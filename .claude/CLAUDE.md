@@ -115,15 +115,18 @@ tlfe/             Tagalog LFG FrontEnd — web inspector (Phase 12.D scaffold;
                   test — see tlfe/README.md)
     package.json  npm config; eslint.config.js / vite.config.ts /
                   tsconfig*.json / .prettierrc.json alongside
-    src/          main.tsx + App.tsx (placeholder inspector view) +
-                  index.css (Tailwind) + test/ (Vitest + App.test.tsx)
+    src/          main.tsx + App.tsx (inspector shell) + views/ (c-/f-/cf-/
+                  a-structure, diagnostics, JSON) + api/ (TanStack-Query
+                  hooks over the generated api/client/) + index.css
+                  (Tailwind); Vitest specs sit beside each module
+                  (*.test.tsx), shared setup in test/setup.ts
 
 (top level)       Dev stack (Phase 13.G/H/I): Dockerfile.tlbe /
                   Dockerfile.tlfe, compose.yaml (profiles: default / auth /
                   observability), deploy/ (keycloak realm, postgres init,
                   alloy + LGTM configs), .env.template, openapi.json
-                  (committed API contract). Plus .claude/ (plans + memory),
-                  CLAUDE.md, README.md (monorepo), LICENSE-MIT, LICENSE-APACHE,
+                  (committed API contract). Plus .claude/ (this CLAUDE.md +
+                  plans), README.md (monorepo), LICENSE-MIT, LICENSE-APACHE,
                   .markdownlint.json, .gitignore (cross-cutting; Python
                   ignores in tlbe/.gitignore, JS in tlfe/.gitignore). Scratch
                   is per-tree, no crossover: tlbe/tmp/ for backend (Python)
@@ -199,7 +202,8 @@ tlfe/             Tagalog LFG FrontEnd — web inspector (Phase 12.D scaffold;
   in branch names.
 - **Audit-before-scheduling**: sentences-closed-per-PR is the gating metric
   for construction-class sub-PRs. If the audit shows 0 direct closures, the
-  candidate goes to the Phase 9+ pile, not the current phase.
+  candidate goes to the backlog (`.claude/plans/tgllfg-out-of-scope.md`
+  §18.1.3), not the current phase.
 - **Anti-deferral**: close pinned variants in-PR or as a named in-Phase
   follow-on. Don't quietly leave variants out of scope without a written
   successor item.
@@ -224,8 +228,8 @@ tlfe/             Tagalog LFG FrontEnd — web inspector (Phase 12.D scaffold;
   pytest just to grep the failure list.
 - **`./tmp` ops are pre-authorized.** Read / write / execute / remove
   `./tmp/*` files freely (probes, logs, head/tail/cat/grep) without asking.
-  The project-local `./tmp/` directory (gitignored) supersedes system `/tmp`
-  as of 2026-05-24 — survives macOS reboot, stays portable across machines.
+  Use the project-local `./tmp/` (gitignored) for scratch, not system `/tmp`:
+  it survives a macOS reboot and stays portable across machines.
 
 ## Where to find context this file doesn't cover
 
