@@ -189,7 +189,8 @@ class TestZamarIntegration:
     """End-to-end harvest over the real source file."""
 
     @pytest.fixture(scope="class")
-    def exemplars(self) -> list:
+    @staticmethod
+    def exemplars() -> list:
         return list(he.extract_zamar2023())
 
     def test_harvest_yields_reasonable_count(self, exemplars: list) -> None:

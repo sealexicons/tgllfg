@@ -29,3 +29,7 @@ tmp/
 
 # Per-session lock state written by the Claude Code harness.
 .claude/scheduled_tasks.lock
+
+# Personal Claude Code permissions/settings (machine-local, never shared).
+# .claude/CLAUDE.md stays tracked: it is the project-wide session brief.
+.claude/settings.local.json
