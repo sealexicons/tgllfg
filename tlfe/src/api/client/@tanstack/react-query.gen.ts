@@ -150,27 +150,30 @@ export const lexSearchInfiniteQueryKey = (options: Options<LexSearchData>): Quer
 /**
  * Fuzzy lemma search
  */
-export const lexSearchInfiniteOptions = (options: Options<LexSearchData>) => infiniteQueryOptions<LexSearchResponse2, AxiosError<LexSearchError>, InfiniteData<LexSearchResponse2>, QueryKey<Options<LexSearchData>>, number | null | Pick<QueryKey<Options<LexSearchData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
-// @ts-ignore
-{
-    queryFn: async ({ pageParam, queryKey, signal }) => {
-        // @ts-ignore
-        const page: Pick<QueryKey<Options<LexSearchData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
-            query: {
-                offset: pageParam
-            }
-        };
-        const params = createInfiniteParams(queryKey, page);
-        const { data } = await lexSearch({
-            ...options,
-            ...params,
-            signal,
-            throwOnError: true
-        });
-        return data;
-    },
-    queryKey: lexSearchInfiniteQueryKey(options)
-});
+export const lexSearchInfiniteOptions = (options: Options<LexSearchData>) => {
+    const opts = infiniteQueryOptions<LexSearchResponse2, AxiosError<LexSearchError>, InfiniteData<LexSearchResponse2>, QueryKey<Options<LexSearchData>>, number | null | Pick<QueryKey<Options<LexSearchData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+    // @ts-ignore
+    {
+        queryFn: async ({ pageParam, queryKey, signal }) => {
+            // @ts-ignore
+            const page: Pick<QueryKey<Options<LexSearchData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+                query: {
+                    offset: pageParam
+                }
+            };
+            const params = createInfiniteParams(queryKey, page);
+            const { data } = await lexSearch({
+                ...options,
+                ...params,
+                signal,
+                throwOnError: true
+            });
+            return data;
+        },
+        queryKey: lexSearchInfiniteQueryKey(options)
+    });
+    return opts as Omit<typeof opts, 'initialData'>;
+};
 
 /**
  * Start a corpus audit (background job)

@@ -23,7 +23,7 @@ from pathlib import Path
 import pytest
 import pytest_asyncio
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
-from testcontainers.postgres import PostgresContainer  # type: ignore[import-untyped]
+from testcontainers.community.postgres import PostgresContainer  # type: ignore[import-untyped]
 
 from fastapi import FastAPI
 

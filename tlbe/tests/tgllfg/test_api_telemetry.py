@@ -14,7 +14,7 @@ from alembic import command
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
-from testcontainers.postgres import PostgresContainer  # type: ignore[import-untyped]
+from testcontainers.community.postgres import PostgresContainer  # type: ignore[import-untyped]
 
 import pytest
 

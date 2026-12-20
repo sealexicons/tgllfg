@@ -19,7 +19,7 @@ import pytest_asyncio
 from alembic import command
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
-from testcontainers.postgres import PostgresContainer  # type: ignore[import-untyped]
+from testcontainers.community.postgres import PostgresContainer  # type: ignore[import-untyped]
 
 from tgllfg.lex import (
     aload_morph_data_from_url,
