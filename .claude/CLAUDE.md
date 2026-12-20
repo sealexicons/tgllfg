@@ -125,8 +125,9 @@ tlfe/             Tagalog LFG FrontEnd — web inspector (Phase 12.D scaffold;
                   Dockerfile.tlfe, compose.yaml (profiles: default / auth /
                   observability), deploy/ (keycloak realm, postgres init,
                   alloy + LGTM configs), .env.template, openapi.json
-                  (committed API contract). Plus .claude/ (this CLAUDE.md +
-                  plans), README.md (monorepo), LICENSE-MIT, LICENSE-APACHE,
+                  (committed API contract), docs/agents/ (config for the
+                  mattpocock-skills engineering skills). Plus .claude/ (this
+                  CLAUDE.md + plans), README.md (monorepo), LICENSE-MIT, LICENSE-APACHE,
                   .markdownlint.json, .gitignore (cross-cutting; Python
                   ignores in tlbe/.gitignore, JS in tlfe/.gitignore). Scratch
                   is per-tree, no crossover: tlbe/tmp/ for backend (Python)
@@ -230,6 +231,25 @@ tlfe/             Tagalog LFG FrontEnd — web inspector (Phase 12.D scaffold;
   `./tmp/*` files freely (probes, logs, head/tail/cat/grep) without asking.
   Use the project-local `./tmp/` (gitignored) for scratch, not system `/tmp`:
   it survives a macOS reboot and stays portable across machines.
+
+## Agent skills
+
+### Issue tracker
+
+Issues are tracked in GitHub Issues for `sealexicons/tgllfg` (via `gh`).
+See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default triage roles, each label named for its role
+(`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`,
+`wontfix`). See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one root `GLOSSARY.md` + `docs/adr/`, created lazily; the
+f-structure feat glossary stays in `tlbe/docs/definitions.md`. See
+`docs/agents/domain.md`.
 
 ## Where to find context this file doesn't cover
 
