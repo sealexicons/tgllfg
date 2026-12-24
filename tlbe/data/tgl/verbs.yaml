@@ -189,6 +189,14 @@
   # sent-8's third V-conjunct: ``pag-aralin ang mga miyembro``.
   affix_class: [mag, in_oblig, an_oblig, maka, pag_gerund, pag_in]
 
+- citation: araw
+  pos: VERB
+  gloss: be sunny
+  transitivity: INTR
+  affix_class: [um]
+  feats: {IMPERSONAL: true}
+  source: audit-corpus
+
 # Phase 10.E.4 iterative-affective redup
 - citation: arte
   pos: VERB
@@ -263,11 +271,20 @@
   transitivity: INTR
   affix_class: [um, ma, maka]
 
+- citation: bagyo
+  pos: VERB
+  gloss: storm (of a typhoon)
+  transitivity: INTR
+  affix_class: [um]
+  feats: {IMPERSONAL: true}
+  source: ref-grammar
+
 - citation: baha
   pos: VERB
   gloss: flood
   transitivity: INTR
   affix_class: [um, ma, maka, magpa]
+  feats: {IMPERSONAL: true}
 
 # Phase 10.E.4 iterative-affective redup
 - citation: bahing
@@ -916,6 +933,14 @@
   transitivity: TR
   affix_class: [mag, in_oblig, an_oblig, i_oblig, i_oblig_ini, maka]
 
+- citation: hangin
+  pos: VERB
+  gloss: be windy
+  transitivity: INTR
+  affix_class: [um]
+  feats: {IMPERSONAL: true}
+  source: audit-corpus
+
 - citation: hango
   pos: VERB
   gloss: fetch, draw out, extract
@@ -1368,6 +1393,14 @@
   transitivity: INTR
   affix_class: [um, maka]
 
+- citation: kidlat
+  pos: VERB
+  gloss: flash (of lightning)
+  transitivity: INTR
+  affix_class: [um]
+  feats: {IMPERSONAL: true}
+  source: ref-grammar
+
 - citation: kilala
   pos: VERB
   gloss: know; recognize
@@ -1438,6 +1471,14 @@
   transitivity: TR
   affix_class: [um, in_oblig, an_oblig, i_oblig, mang, maka, ma]
   suffix_stem: kun  # kunin, kunan
+
+- citation: kulog
+  pos: VERB
+  gloss: thunder
+  transitivity: INTR
+  affix_class: [um]
+  feats: {IMPERSONAL: true}
+  source: ref-grammar
 
 - citation: kumpisal
   pos: VERB
@@ -1661,7 +1702,8 @@
   pos: VERB
   gloss: be earthquaking; tremor
   transitivity: INTR
-  affix_class: [ma, maka]
+  affix_class: [um, ma, maka]
+  feats: {IMPERSONAL: true}
 
 - citation: lingkod
   pos: VERB
