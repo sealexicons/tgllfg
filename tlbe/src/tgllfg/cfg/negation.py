@@ -40,9 +40,9 @@ def register_rules(rules: list[Rule]) -> None:
     # Single grammar rule: the matrix S inherits the inner S's
     # f-structure wholesale via ``(↑) = ↓2`` and overlays
     # POLARITY=NEG. Selectively projecting individual GFs
-    # (PRED, SUBJ, OBJ, ...) was tried first but creates phantom
-    # OBJ slots for intransitive inner clauses, tripping the
-    # coherence check.
+    # (PRED, SUBJ, OBJ, ...) was tried first but, before issue
+    # #267, created phantom OBJ slots for intransitive inner
+    # clauses, tripping the coherence check.
     #
     # The huwag-specific MOOD=IMP override is NOT lifted to the
     # matrix MOOD in Phase 4 §7.2 — the inner clause's verb
@@ -110,9 +110,8 @@ def register_rules(rules: list[Rule]) -> None:
     #
     # The selective-projection alternative (the other option
     # flagged in §7.2) would require enumerating GFs to project
-    # while excluding MOOD. That works in principle but creates
-    # phantom GF slots for undefined features (``(↑ X) = (↓2 X)``
-    # via get-or-create semantics) and tests would still need a
+    # while excluding MOOD. That works in principle, but tests
+    # would still need a
     # way to distinguish the imperative reading from the
     # declarative — which is what CLAUSE-MOOD is for. Choosing
     # feature-architecture is cleaner and more LFG-canonical

@@ -29,12 +29,11 @@ NP``, the post-modifier-DEM ``NP → NP PART DET[DEM]`` family, ``S_GAP →
 S_GAP PP``) already unifies the daughter onto the matrix via ``(↑) = ↓1``,
 which shares every feature the daughter actually carries. Routing such a
 rule through ``_eqs`` then *also* copies the five verb features from a
-daughter that has none of them — and ``(↑ PRED) = ↓1 PRED`` against an
-undefined source auto-vivifies an **empty** ``PRED`` / ``VOICE`` /
-``ASPECT`` / ``MOOD`` / ``LEX-ASTRUCT`` f-node on the lifted phrase (a
-fronted ADV's TOPIC, a PP ADJUNCT, a demonstrative-marked SUBJ). Phase
-14.final.post-13 stripped ``_eqs`` from every such head-sharing lift; use
-a plain equation list there, never ``_eqs``.
+daughter that has none of them. That adds nothing: what the daughter
+lacks isn't copied (issue #267). It used to leave **empty** features on
+the lifted phrase, and Phase 14.final.post-13 stripped ``_eqs`` from
+every such head-sharing lift. Use a plain equation list there, never
+``_eqs``.
 """
 
 # Equations every clausal rule emits to percolate verb features up to

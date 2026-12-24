@@ -85,17 +85,14 @@ class TestPhase8lKasingNounVsKasingAdj:
     def test_kasing_adj_has_no_kasing_n_flag(self) -> None:
         from tgllfg.core.pipeline import parse_text
         # ADJ-base: ``kasingganda`` from ADJ root ``ganda``. The
-        # lift equation ``(↑ KASING_N) = ↓1 KASING_N`` may surface
-        # the feat at matrix level with an empty FStructure value
-        # when the daughter lacks the feat (standard unifier
-        # semantics). The contract is that the value is not
-        # ``True`` — i.e., the matrix is not falsely tagged as a
-        # NOUN-derived equative.
+        # lift equation ``(↑ KASING_N) = ↓1 KASING_N`` copies nothing
+        # when the daughter lacks the feat, so the matrix is not
+        # falsely tagged as a NOUN-derived equative.
         parses = parse_text("Kasingganda si Maria.", n_best=2)
         assert len(parses) >= 1
         f = parses[0][1]
-        assert f.feats.get("KASING_N") is not True, (
-            "ADJ-base kasing- should not carry KASING_N=true"
+        assert "KASING_N" not in f.feats, (
+            "ADJ-base kasing- should not carry KASING_N"
         )
 
     def test_kasing_noun_carries_kasing_n_flag(self) -> None:

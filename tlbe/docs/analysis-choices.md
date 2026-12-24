@@ -379,8 +379,8 @@ matrix.** The full-inheritance equation `(↑) = ↓2` propagates the
 inner verb's MOOD=IND to the matrix, and overlaying MOOD=IMP from
 the particle would clash with that IND. Resolving the clash
 requires either (a) selectively projecting individual GFs from the
-inner clause (which creates phantom OBJ slots for intransitive
-inner clauses, tripping coherence) or (b) a richer feature
+inner clause (which, before issue #267, created phantom OBJ slots for
+intransitive inner clauses, tripping coherence) or (b) a richer feature
 architecture distinguishing predicate-mood from clausal-mood. Both
 are out of scope for §7.2; the imperative-mood lifting is
 revisitable in §7.3 (clitics often co-occur with imperatives) or
@@ -5740,6 +5740,7 @@ technically works. It's rejected here for two reasons:
    GF slots that didn't exist before. Tests that assert "OBJ
    is None" would still pass (the empty fstruct isn't
    semantically meaningful), but it's bookkeeping noise.
+   (No longer so since issue #267; the second reason stands.)
 
 2. **Better separation of concerns.** CLAUSE-MOOD as a
    distinct feature lets future commits add other clausal
@@ -5962,7 +5963,8 @@ LEMMA from N). This redundancy is acceptable — the NP-from-N
 projection wasn't widened to pull NUM/CARDINAL_VALUE because
 defining equations on undefined paths create empty f-structures
 on bare N (a real regression: ``Kumain ang bata.`` would gain a
-spurious ``CARDINAL_VALUE: <empty>`` slot on its SUBJ).
+spurious ``CARDINAL_VALUE: <empty>`` slot on its SUBJ). (No longer
+so since issue #267: copying a missing feature copies nothing.)
 
 ### Clitic-pass change
 
@@ -6327,8 +6329,8 @@ follow-on that needs:
    rules so cardinal-modified ``beses`` carries
    ``SEM_CLASS=FREQUENCY`` to the matrix N (currently only
    PRED + LEMMA + NUM + CARDINAL_VALUE percolate; adding
-   SEM_CLASS hits the empty-f-structure issue documented in
-   Commit 1's two-track design).
+   SEM_CLASS hit the empty-f-structure issue documented in
+   Commit 1's two-track design, fixed since by issue #267).
 2. A new rule ``S → S N`` constraining on
    ``(↓2 SEM_CLASS) =c 'FREQUENCY'``, parallel to the maka-
    ADV rule in this commit.
@@ -6545,8 +6547,8 @@ Equations:
 The constraining equation ``(↓2 ORDINAL) =c 'YES'`` is critical
 for cardinal/ordinal disjointness: without it, the non-conflict
 pattern matcher would accept CARDINAL=YES NUMs (since they
-don't share the ORDINAL key) and create empty ORDINAL_VALUE
-fstructs on the matrix NP. Same fix-pattern as Commit 6's
+don't share the ORDINAL key) and treat them as ordinals with no
+ORDINAL_VALUE. Same fix-pattern as Commit 6's
 PART[DECIMAL_SEP=YES] constraint.
 
 ### Side change: cardinal rules get ``(↓2 CARDINAL) =c 'YES'``
@@ -9475,9 +9477,9 @@ plan §5.4; Phase 4 §7.3.
 The pre-existing single rule for 2P-clitic absorption fires
 on every CLITIC_CLASS=2P PART (ba / pa / na / din / etc.).
 Adding ``(↑ Q_TYPE) = ↓2 Q_TYPE`` as a defining equation
-would pollute the matrix S's f-structure with empty Q_TYPE
+polluted the matrix S's f-structure with empty Q_TYPE
 slots for non-Q clitics (cascading to 19+ baseline entries
-during Commit 5 development).
+during Commit 5 development; fixed since by issue #267).
 
 The split: two sibling rules with mutually-exclusive
 constraints —
@@ -12895,7 +12897,8 @@ probe: ``Tumakbo ang bata.`` yielded
 ``SUBJ.SEM_CLASS=FStructure(feats={}, id=25)``). The C2 grammar
 took Option B (gate on ``LEMMA =c 'sarili'`` directly) instead,
 which is narrower (only fires on the exact lemma) but doesn't
-pollute every NP with an empty SEM_CLASS f-node.
+pollute every NP with an empty SEM_CLASS f-node. (Issue #267 has
+since removed this quirk.)
 
 C2 tests landed at
 ``tests/tgllfg/test_phase5m_reflexive_sarili.py`` —
@@ -13060,7 +13063,8 @@ The unifier's ``_resolve_for_write`` for an atomic-path RHS
 creates a fresh empty f-node when the source path is undefined
 — there's no "if-defined-then-lift" short-circuit. The lift
 therefore pollutes every NP with empty f-nodes for every
-non-applicable modifier feat.
+non-applicable modifier feat. (Issue #267 has since fixed this in
+the unifier: features that never get a value are dropped.)
 
 The same issue surfaces if we naively try to lift APPROX,
 SEASON, etc. on multi-daughter NP rules. The Phase 5f Commits
@@ -13164,7 +13168,7 @@ empty-f-node behavior, the issue arises from
 ``_resolve_for_write`` creating a fresh node when the source
 path is undefined. The behavior is the same for atomic
 (string) and bool feats. So **DEIXIS would create the same
-empty-node pollution**.
+empty-node pollution**. (Fixed since by issue #267.)
 
 The cleanest path is:
 
@@ -13270,8 +13274,9 @@ listing them clarifies the L32 scope rather than deferring them.
 
 - **SHARE+SHARE pattern over explicit-lift** for f-structure
   feat propagation across NP-shell daughters. The unifier's
-  ``(↑ X) = ↓i X`` is creating-if-absent (verified during
-  6.F C2); ``(↑) = ↓i`` is share-without-pollution.
+  ``(↑ X) = ↓i X`` was creating-if-absent (verified during
+  6.F C2; changed by issue #267); ``(↑) = ↓i`` is
+  share-without-pollution.
 - **N-internal composition propagates naturally**. The
   ``N → NUM PART[LINK] N`` rule (Phase 5f Commit 1) produces
   an N with CARDINAL_VALUE. Under SHARE+SHARE, that N's
@@ -13281,7 +13286,7 @@ listing them clarifies the L32 scope rather than deferring them.
 - **DEIXIS access stays at the demonstrative-NP layer**. The
   bare NP-from-DET+N rule lifts CASE / MARKER / DEM but not
   DEIXIS, because non-demonstrative DETs don't have DEIXIS
-  and the explicit-lift would create empty f-nodes.
+  and, before issue #267, the explicit-lift created empty f-nodes.
   Demonstrative NPs handle DEIXIS in their dedicated rule.
 - **Phase 6.F SEM_CLASS deferral folded in**. The Phase 6.F
   C2 SEM_CLASS-lift item is closed by the same SHARE+SHARE
@@ -13342,12 +13347,9 @@ route for case-marked cardinal NPs.
 C3 grammar added explicit ``(↑ APPROX) = ↓2 APPROX`` and
 ``(↑ DISTRIB) = ↓2 DISTRIB`` lifts to the dedicated cardinal-NP
 rule (lifts the modifier feats from the inner NUM daughter
-when present). The unifier's creating-if-absent semantics
-creates empty ``FStructure`` placeholders on bare cardinals
-without an APPROX or DISTRIB wrapper; downstream consumers
-checking ``is True`` correctly skip the placeholder. The
-empty-f-node convention is pinned by the
-``TestEmptyFNodeTolerance`` class in C3.
+when present). At the time, this left empty placeholders on bare
+cardinals. Since issue #267 those have no APPROX or DISTRIB,
+pinned by the ``TestBareCardinal`` class.
 
 C3 tests landed at ``tests/tgllfg/test_phase6_np_projection.py``
 — 13 tests across 6 classes covering: ``SEM_CLASS`` lifts
@@ -13355,7 +13357,7 @@ C3 tests landed at ``tests/tgllfg/test_phase6_np_projection.py``
 (CARDINAL_VALUE, NUM, APPROX, DISTRIB); ORDINAL_VALUE; WHOLE;
 the ``¬ CARDINAL_VALUE`` block on the simple NP rule; the
 ``¬ N_RC`` block + existential RC + canonical NP-level RC
-preservation; and the empty-f-node tolerance convention.
+preservation; and bare cardinals.
 
 C2 also flipped the Phase 5m ``test_sem_class_reflexive_not_in_
 subj_fstructure`` pin to ``test_sem_class_reflexive_lifts_to_
@@ -13476,9 +13478,8 @@ the float. Two reasons this is not the right shape:
 - **Empty-f-node pollution** (the same Phase 6.G issue). The
   unifier's ``(↑ X) = ↓i X`` is creating-if-absent semantics —
   applying it to ``DUAL`` would create empty-FStructure
-  placeholders on every non-DUAL Q-antecedent pair. The
-  ``TestEmptyFNodeTolerance`` precedent (6.G) accepts the
-  convention for binary feats on direct lifts; but here the
+  placeholders on every non-DUAL Q-antecedent pair (until
+  issue #267). Even without them, the
   semantically-correct constraint is one-directional (Q→SUBJ),
   not symmetric propagation.
 
@@ -14243,7 +14244,8 @@ phase (see `.claude/plans/tgllfg-out-of-scope.md` §18.1.3):
   equations** (from 6.G). The unifier's `(↑ X) = ↓i X` is
   creating-if-absent; for binary-feat lifts on optional
   modifiers, SHARE+SHARE works around but a conditional-lift
-  primitive would be cleaner.
+  primitive would be cleaner. (Closed by issue #267: a lift is now
+  conditional without a new primitive.)
 
 ### Test counts across Phase 6
 
@@ -17357,8 +17359,8 @@ lift equations:
 These propagate the new cell's feats from the ADJ daughter up
 to the matrix S, paralleling the Phase 5n.C.3 Commit 7 INTENS
 lift (§18 L37). Daughter ADJs without the feat leave the matrix
-slot with an empty FStructure (standard unifier no-op for
-undefined feats) — the contract is "matrix.X is True iff the
+without it (since issue #267; before, with an empty FStructure) —
+the contract is "matrix.X is True iff the
 daughter explicitly carries X=true".
 
 ### Subject-pro-drop equative + GEN-standard frame
@@ -18480,9 +18482,8 @@ basic predicative-ADJ-S rule lifts `REDUP_SEM` to the matrix
 forms (`Mabait na mabait ka`) surface the intensive at the clause root,
 while the ay-fronted variant (routed through `S_GAP_PREDADJ`, where
 `INTENS` also isn't lifted) keeps the marking on the ADJ constituent.
-The lift creates an empty-`FStructure` no-op node on degree-less
-predicates — a known unifier limitation shared by the existing lifts,
-parked for the Phase 10.L-N U-bucket extension.
+The lift left an empty `FStructure` on degree-less predicates, as the
+existing lifts did, until issue #267.
 
 **Benign spurious parse.** With the clitic in its natural post-complex
 position, `mabait na mabait ka` also admits the pre-existing Phase 5g
@@ -18688,13 +18689,12 @@ moderative, `REDUP_SEM` is a predicate-level / lexical-aspectual feat on
 the VERB; it is *not* percolated to the matrix f-structure root.
 Percolating it would mean adding `REDUP_SEM` to the universal
 `_VERB_PERCOLATION` tuple (PRED/VOICE/ASPECT/MOOD/LEX-ASTRUCT), which
-fires in 100+ clausal rules and would attach an empty `REDUP_SEM` node
-to *every* verb clause (the known empty-FStructure no-op pollution). The
+fires in 100+ clausal rules and would, until issue #267, have attached
+an empty `REDUP_SEM` node to *every* verb clause. The
 asymmetry with the bare-ADJ path (which *does* surface `REDUP_SEM` at the
 clause) is principled: there the ADJ is itself the predicate, so its feat
 is the clause's; here the verb is the predicate and the marker is its
-property. Matrix percolation is parked with the U-bucket
-empty-FStructure work.
+property.
 
 **Voice inventory.** `lakad` is um-only in the lexicon, so post-2
 produces `lumakad-lakad`; the reviewer's canonical `naglakad-lakad`

@@ -26,7 +26,12 @@ from pathlib import Path
 import pytest
 import yaml
 
-from tgllfg.core.pipeline import parse_text_with_fragments
+from tgllfg.core.pipeline import (
+    ParseResult,
+    parse_text_with_fragments,
+)
+
+from .fstructures import empty_features
 
 _CORPUS_PATH = (
     Path(__file__).resolve().parent / "data" / "coverage_corpus.yaml"
@@ -41,10 +46,8 @@ def _load_corpus() -> list[dict]:
 _CORPUS = _load_corpus()
 
 
-def _classify(text: str) -> str:
-    """Run the pipeline and classify the outcome as
-    ``parse`` / ``fragment`` / ``fail``."""
-    result = parse_text_with_fragments(text)
+def _classify(result: ParseResult) -> str:
+    """Classify the outcome as ``parse`` / ``fragment`` / ``fail``."""
     if result.parses:
         return "parse"
     if result.fragments:
@@ -69,7 +72,8 @@ def _classify(text: str) -> str:
 def test_corpus_sentence(entry: dict) -> None:
     text = entry["text"]
     expected = entry["expected"]
-    actual = _classify(text)
+    result = parse_text_with_fragments(text)
+    actual = _classify(result)
     if actual != expected:
         # Soft-fail: report mismatch but allow corpus to evolve.
         # Phase 4 §7.10 target is ~80% full-parse rate, not 100%
@@ -79,6 +83,9 @@ def test_corpus_sentence(entry: dict) -> None:
             f"{text!r}: expected={expected}, actual={actual} "
             f"(construction: {entry.get('construction', '?')})"
         )
+    # An f-structure lists only features that have a value (#267).
+    if result.parses:
+        assert empty_features(result.parses[0][1]) == set()
 
 
 # === Aggregate coverage report =============================================

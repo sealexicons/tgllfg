@@ -68,8 +68,9 @@ def _find_rc_in_lemma(f: FStructure, head_lemma: str) -> FStructure | None:
 
     Walks the f-structure looking for an NP (any GF / set member)
     with the given LEMMA. Returns the first RC (member of that NP's
-    ADJ set) that has a verbal PRED. Returns ``None`` if no RC is
-    found — the test should fail in that case.
+    ADJ set): the one with a PRED and a gap. *Gusto* has no VOICE, so
+    that can't identify it. Returns ``None`` if no RC is found — the
+    test should fail in that case.
     """
     seen: set[int] = set()
     stack: list[FStructure] = [f]
@@ -81,7 +82,7 @@ def _find_rc_in_lemma(f: FStructure, head_lemma: str) -> FStructure | None:
         if cur.feats.get("LEMMA") == head_lemma:
             adj = cur.feats.get("ADJ")
             for m in _members(adj):
-                if "PRED" in m.feats and m.feats.get("VOICE"):
+                if "PRED" in m.feats and "REL-PRO" in m.feats:
                     return m
         for v in cur.feats.values():
             if isinstance(v, FStructure):

@@ -9,28 +9,12 @@ pre-subject rule (``Tumakbo nang mabilis ang bata.``) puts it. It never
 modifies the noun before *nang*: that takes the linker *na* / *-ng*.
 """
 
-from collections.abc import Iterator
-
 import pytest
 
 from tgllfg.core.common import FStructure
 from tgllfg.core.pipeline import parse_text
 
-
-def _nodes(
-    f: FStructure, seen: set[int] | None = None
-) -> Iterator[FStructure]:
-    """Every distinct f-structure reachable from ``f``."""
-    seen = set() if seen is None else seen
-    if id(f) in seen:
-        return
-    seen.add(id(f))
-    yield f
-    for value in f.feats.values():
-        members = value if isinstance(value, frozenset) else [value]
-        for member in members:
-            if isinstance(member, FStructure):
-                yield from _nodes(member, seen)
+from .fstructures import nodes
 
 
 def _lemmas(f: FStructure, slot: str) -> list[str]:
@@ -50,7 +34,7 @@ def _assert_modifies_clause_only(
     for f in _clauses(sentence):
         assert f.feats["PRED"].split()[0] == pred
         assert _lemmas(f, "ADJ").count(manner) == 1
-        assert not any(manner in _lemmas(n, "ADJ-MOD") for n in _nodes(f))
+        assert not any(manner in _lemmas(n, "ADJ-MOD") for n in nodes(f))
 
 
 class TestActorVoice:
@@ -190,7 +174,7 @@ class TestNonActorVoice:
     def test_subject_extracted(self, sentence: str) -> None:
         for f in _clauses(sentence):
             (clause,) = [
-                n for n in _nodes(f) if "bilis" in _lemmas(n, "ADJ")
+                n for n in nodes(f) if "bilis" in _lemmas(n, "ADJ")
             ]
             assert clause.feats["PRED"].startswith("EAT ")
             assert clause.feats["OBJ-AGENT"].feats["LEMMA"] == "bata"
@@ -265,7 +249,7 @@ class TestOtherUsesUnchanged:
         for f in _clauses(sentence):
             assert f.feats["PRED"].startswith("PUNTA ")
             assert subord_type in {
-                n.feats.get("SUBORD_TYPE") for n in _nodes(f)
+                n.feats.get("SUBORD_TYPE") for n in nodes(f)
             }
 
     def test_non_verbal_clause_has_no_manner_phrase(self) -> None:

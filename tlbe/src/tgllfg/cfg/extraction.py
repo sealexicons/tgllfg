@@ -2138,9 +2138,8 @@ def register_rules(rules: list[Rule]) -> None:
         "AdvP",
         ["ADV"],
         # Plain head-share — NOT `_eqs`. An ADV carries no verb features,
-        # so routing through verb-percolation would auto-vivify empty
-        # PRED/VOICE/ASPECT/MOOD/LEX-ASTRUCT on every fronted AdvP's
-        # TOPIC / ADJUNCT (see cfg/_helpers.py). `(↑) = ↓1` already shares
+        # so verb-percolation would copy nothing (see
+        # cfg/_helpers.py). `(↑) = ↓1` already shares
         # the ADV's real feats (LEMMA, ADV_TYPE, DEIXIS_TIME, ...).
         ["(↑) = ↓1"],
     ))
@@ -2223,7 +2222,7 @@ def register_rules(rules: list[Rule]) -> None:
             f"PP[PREP_TYPE={prep_type}]",
             [f"PREP[PREP_TYPE={prep_type}]", "NP[CASE=DAT]"],
             # Head-share on the PREP — NOT `_eqs` (a PREP carries no verb
-            # feats; verb-percolation would empty-vivify on PP ADJUNCTs).
+            # feats; see cfg/_helpers.py).
             [
                 "(↑) = ↓1",
                 "(↑ OBJ) = ↓2",

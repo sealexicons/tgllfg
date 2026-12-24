@@ -20,11 +20,8 @@ consume it).
 
 Representation note (decision A, 2026-05-26): ``REDUP_SEM`` rides on the
 VERB analysis as a predicate-level / lexical-aspectual property; it is
-*not* percolated to the matrix f-structure root (that would require
-adding it to the universal ``_VERB_PERCOLATION`` tuple, polluting every
-verb clause with an empty node). The bare-ADJ path surfaces it at the
-clause because there the ADJ *is* the predicate. Matrix percolation is
-parked with the U-bucket empty-FStructure work.
+*not* percolated to the matrix f-structure root. The bare-ADJ path
+surfaces it at the clause because there the ADJ *is* the predicate.
 
 The reviewer's canonical ``naglakad-lakad`` (mag-) needs ``mag`` on
 ``lakad``'s affix_class — a lexicon-inventory change folded into 10.E.4;
