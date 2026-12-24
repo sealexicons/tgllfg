@@ -1,18 +1,19 @@
 # Copyright (c) 2025-2026 G & R Associates LLC
 # SPDX-License-Identifier: MIT OR Apache-2.0
 
-# tgllfg/fs_checks.py
+# tgllfg/fstruct/checks.py
 
 """LFG well-formedness conditions over solved f-structures.
 
 Three classical conditions land here. **Uniqueness** is enforced
-upstream by the unifier in :mod:`tgllfg.fgraph` (every atom-mismatch
+upstream by the unifier in :mod:`tgllfg.fstruct.graph` (every atom-mismatch
 or type-mismatch is a uniqueness violation in the textbook sense and
 already produces a diagnostic). The others are checked here:
 
 * **Completeness** — every governable grammatical function named in
   a PRED's argument list must be present in the f-structure that
-  bears that PRED.
+  bears that PRED, and its value must have at least one feature.
+  The value needn't have a PRED: pronouns such as *siya* don't.
 * **Coherence** — every governable grammatical function present in
   an f-structure must be named in that f-structure's PRED argument
   list. Adjuncts (``ADJ``) and discourse functions (``TOPIC``,
@@ -30,7 +31,7 @@ object/oblique slots from Bresnan–Kanerva LMT).
 from collections.abc import Iterator
 from dataclasses import dataclass
 
-from ..core.common import CNode, FStructure
+from ..core.common import CNode, FeatureValue, FStructure
 from .graph import Diagnostic
 
 
@@ -160,9 +161,14 @@ def lfg_well_formed(
     ``(well_formed, diagnostics)``; ``well_formed`` is True iff
     ``diagnostics`` is empty (these checks emit only on failure).
 
-    The `ctree` is accepted for the legacy signature but currently
-    unused, so well-formedness diagnostics carry a feature ``path``
-    but no ``cnode_label`` (unlike the equation diagnostics in
+    When `ctree` is a gapped clause on its own (``S_GAP``,
+    ``S_GAP_OBJ``, ...), the function bound to its REL-PRO may be
+    empty: the filler is outside the clause. Code that supplies the
+    filler must check the completed clause again.
+
+    The `ctree` is otherwise unused, so well-formedness diagnostics
+    carry a feature ``path`` but no ``cnode_label`` (unlike the
+    equation diagnostics in
     :mod:`tgllfg.fstruct.unify`, which stamp it). Populating it here
     needs the c-node ↔ f-node correspondence that
     :func:`tgllfg.fstruct.unify.solve` computes and discards (see the
@@ -172,6 +178,8 @@ def lfg_well_formed(
     string alone can't anchor UI highlighting). Phase 12.G closed OBE.
     """
     diagnostics: list[Diagnostic] = []
+    is_gapped = ctree is not None and ctree.label.startswith("S_GAP")
+    open_gap = f.feats.get("REL-PRO") if is_gapped else None
     for node, path in _walk_fstructures(f):
         pred = node.feats.get("PRED")
         if not isinstance(pred, str):
@@ -186,27 +194,38 @@ def lfg_well_formed(
                 detail={"pred": pred},
             ))
             continue
-        diagnostics.extend(_check_completeness(node, template, path))
+        diagnostics.extend(
+            _check_completeness(node, template, path, open_gap)
+        )
         diagnostics.extend(_check_coherence(node, template, path))
         diagnostics.extend(_check_subject_condition(node, template, path))
     return (not diagnostics), diagnostics
 
 
+def _is_empty(value: FeatureValue) -> bool:
+    return isinstance(value, FStructure) and not value.feats
+
+
 def _check_completeness(
-    f: FStructure, pred: PredTemplate, path: tuple[str, ...]
+    f: FStructure,
+    pred: PredTemplate,
+    path: tuple[str, ...],
+    open_gap: FeatureValue,
 ) -> list[Diagnostic]:
     out: list[Diagnostic] = []
     for gf in pred.governables:
         if gf not in f.feats:
-            out.append(Diagnostic(
-                kind="completeness-failed",
-                message=(
-                    f"PRED {pred.name!r} requires {gf!r} but it is not "
-                    f"present in the f-structure"
-                ),
-                path=path,
-                detail={"pred": pred.name, "missing": gf},
-            ))
+            problem = "is not present in the f-structure"
+        elif f.feats[gf] is not open_gap and _is_empty(f.feats[gf]):
+            problem = "has no features"
+        else:
+            continue
+        out.append(Diagnostic(
+            kind="completeness-failed",
+            message=f"PRED {pred.name!r} requires {gf!r} but it {problem}",
+            path=path,
+            detail={"pred": pred.name, "missing": gf},
+        ))
     return out
 
 

@@ -2700,9 +2700,10 @@ def register_rules(rules: list[Rule]) -> None:
     #
     # The RC body is an ``S_GAP`` (SUBJ-gapped clause) following
     # the Phase 4 §7.5 SUBJ-only-relativization restriction
-    # (Kroeger 1993). The gap binds to the head PRON via
-    # ``(↓3 REL-PRO) =c (↓3 SUBJ)`` (anaphoric, not structure-
-    # sharing — same convention as the N-headed rule).
+    # (Kroeger 1993). The gap binds to the head PRON via copies of
+    # its PRED and CASE plus ``(↓3 REL-PRO) =c (↓3 SUBJ)``
+    # (anaphoric, not structure-sharing, as in the N-level rule
+    # ``N → N PART[LINK] S_GAP``).
     #
     # The new rule produces a ``PRON``, so the existing Phase 5m
     # Commit 9 negative-existential rule (``S → PART[EXISTENTIAL=
@@ -2711,7 +2712,7 @@ def register_rules(rules: list[Rule]) -> None:
     # modification — closing the path that the Phase 5m comment
     # ("the relative-clause grammar handles sinumang dumating")
     # had anticipated but not yet implemented.
-    # LHS advertises ``INDEF=NEG_INDEF`` so the Phase 5j Commit 9
+    # LHS advertises ``INDEF=NEG_INDEF`` so the Phase 5m Commit 9
     # negative-existential rule (which expects
     # ``PRON[INDEF=NEG_INDEF]``) admits this rule's LHS under the
     # Phase 6.C graph-constraint matcher. ``(↑) = ↓1`` already
@@ -2730,20 +2731,12 @@ def register_rules(rules: list[Rule]) -> None:
                 f"(↓2 LINK) =c '{link}'",
                 "(↑) = ↓1",
                 "↓3 ∈ (↑ ADJ)",
-                # The SUBJ-gap binding constraint enforces that the
-                # head PRON fills the RC's SUBJ slot. We omit the
-                # REL-PRO PRED/CASE defining-equation copies (used
-                # by the N-headed relativization above) because the
-                # head's f-structure is already shared with the
-                # matrix via ``(↑) = ↓1``; the SUBJ-gap binding
-                # picks up the head's identity transitively without
-                # a separate REL-PRO copy. Skipping the copies also
-                # avoids an empty-FStructure leak when the head's
-                # PRED is undefined (a structural concern with
-                # PRON heads — though the INDEF=NEG_INDEF gate
-                # restricts to sinuman / anuman, both of which do
-                # have PREDs, the simpler equation set is more
-                # robust).
+                # The gap gets the head's PRED and CASE by copy, as on
+                # a noun head. ``(↑) = ↓1`` shares the head with the
+                # projection, not with the gap inside the RC, so
+                # without the copies the RC's SUBJ is empty.
+                "(↓3 REL-PRO PRED) = (↓1 PRED)",
+                "(↓3 REL-PRO CASE) = (↓1 CASE)",
                 "(↓3 REL-PRO) =c (↓3 SUBJ)",
             ],
         ))
