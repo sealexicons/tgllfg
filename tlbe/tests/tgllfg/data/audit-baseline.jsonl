@@ -412,7 +412,7 @@
 {"wave": "wave2-rc1990", "source": "rc1990", "locator": "Ch5-Some Changes/Simple Sentences          35/sent-81", "text_sha": "fa56f7203a4e", "bucket": "parse-success-1"}
 {"wave": "wave2-rc1990", "source": "rc1990", "locator": "Ch5-Some Changes/Simple Sentences          35/sent-82", "text_sha": "bf556abd8356", "bucket": "zero-parse-fragment"}
 {"wave": "wave2-rc1990", "source": "rc1990", "locator": "Ch5-Some Changes/Subject/sent-83", "text_sha": "592a562b20d8", "bucket": "parse-success-N"}
-{"wave": "wave2-rc1990", "source": "rc1990", "locator": "Ch5-Some Changes/Subject/sent-84", "text_sha": "3ee40ac83366", "bucket": "zero-parse-fragment"}
+{"wave": "wave2-rc1990", "source": "rc1990", "locator": "Ch5-Some Changes/Subject/sent-84", "text_sha": "3ee40ac83366", "bucket": "parse-success-1"}
 {"wave": "wave2-rc1990", "source": "rc1990", "locator": "Ch5-Some Changes/Subject/sent-85", "text_sha": "3f6243371aee", "bucket": "zero-parse-fragment"}
 {"wave": "wave2-rc1990", "source": "rc1990", "locator": "Ch5-Some Changes/Subject/sent-86", "text_sha": "a6ba996a2679", "bucket": "zero-parse-fragment"}
 {"wave": "wave2-rc1990", "source": "rc1990", "locator": "Ch5-Some Changes/Subject/sent-87", "text_sha": "1bc75cc8432c", "bucket": "zero-parse-fragment"}
@@ -736,7 +736,7 @@
 {"wave": "wave2-rc1990", "source": "rc1990", "locator": "Ch5-Some Changes/Exercises/sent-405", "text_sha": "99e5bf09241b", "bucket": "zero-parse-fragment"}
 {"wave": "wave2-rc1990", "source": "rc1990", "locator": "Ch5-Some Changes/Conjoining/sent-406", "text_sha": "650e1b134439", "bucket": "zero-parse-fragment"}
 {"wave": "wave2-rc1990", "source": "rc1990", "locator": "Ch5-Some Changes/Conjoining/sent-407", "text_sha": "23af89329796", "bucket": "zero-parse-fragment"}
-{"wave": "wave2-rc1990", "source": "rc1990", "locator": "Ch5-Some Changes/Conjoining/sent-408", "text_sha": "e740ad0c0159", "bucket": "zero-parse-no-fragment"}
+{"wave": "wave2-rc1990", "source": "rc1990", "locator": "Ch5-Some Changes/Conjoining/sent-408", "text_sha": "e740ad0c0159", "bucket": "parse-success-1"}
 {"wave": "wave2-rc1990", "source": "rc1990", "locator": "Ch5-Some Changes/Conjoining/sent-409", "text_sha": "75c1242e5f11", "bucket": "zero-parse-fragment"}
 {"wave": "wave2-rc1990", "source": "rc1990", "locator": "Ch5-Some Changes/Conjoining/sent-410", "text_sha": "5babb98c5463", "bucket": "parse-success-1"}
 {"wave": "wave2-rc1990", "source": "rc1990", "locator": "Ch5-Some Changes/Conjoining/sent-411", "text_sha": "37edb49aee2b", "bucket": "zero-parse-fragment"}
@@ -809,7 +809,7 @@
 {"wave": "wave2-rc1990", "source": "rc1990", "locator": "Ch5-Some Changes/1 2 0      Conjoining/sent-478", "text_sha": "e6e6b0748bb2", "bucket": "zero-parse-fragment"}
 {"wave": "wave2-rc1990", "source": "rc1990", "locator": "Ch5-Some Changes/1 2 0      Conjoining/sent-479", "text_sha": "94fef8b02e74", "bucket": "zero-parse-fragment"}
 {"wave": "wave2-rc1990", "source": "rc1990", "locator": "Ch5-Some Changes/1 2 0      Conjoining/sent-480", "text_sha": "cb2099e56199", "bucket": "zero-parse-fragment"}
-{"wave": "wave2-rc1990", "source": "rc1990", "locator": "Ch5-Some Changes/1 2 0      Conjoining/sent-481", "text_sha": "5f83f2c3f270", "bucket": "zero-parse-fragment"}
+{"wave": "wave2-rc1990", "source": "rc1990", "locator": "Ch5-Some Changes/1 2 0      Conjoining/sent-481", "text_sha": "5f83f2c3f270", "bucket": "parse-success-1"}
 {"wave": "wave2-rc1990", "source": "rc1990", "locator": "Ch5-Some Changes/1 2 0      Conjoining/sent-482", "text_sha": "bbc215ee68ed", "bucket": "zero-parse-fragment"}
 {"wave": "wave2-rc1990", "source": "rc1990", "locator": "Ch5-Some Changes/1 2 0      Conjoining/sent-483", "text_sha": "482593d9ab5e", "bucket": "zero-parse-fragment"}
 {"wave": "wave2-rc1990", "source": "rc1990", "locator": "Ch5-Some Changes/Cause/sent-484", "text_sha": "d3424dcafa2f", "bucket": "parse-success-1"}
@@ -5247,7 +5247,7 @@
 {"wave": "wave4-kroeger1991", "source": "kroeger1991", "locator": "page-53/ex-52c", "text_sha": "5469dcae9a94", "bucket": "parse-success-1"}
 {"wave": "wave4-kroeger1991", "source": "kroeger1991", "locator": "page-53/ex-52d", "text_sha": "1dc7e9dda5b1", "bucket": "zero-parse-fragment"}
 {"wave": "wave4-kroeger1991", "source": "kroeger1991", "locator": "page-53/ex-52e", "text_sha": "cf4834894da9", "bucket": "zero-parse-fragment"}
-{"wave": "wave4-kroeger1991", "source": "kroeger1991", "locator": "page-53/ex-53b", "text_sha": "2b65aeba2276", "bucket": "zero-parse-no-fragment"}
+{"wave": "wave4-kroeger1991", "source": "kroeger1991", "locator": "page-53/ex-53b", "text_sha": "2b65aeba2276", "bucket": "parse-success-1"}
 {"wave": "wave4-kroeger1991", "source": "kroeger1991", "locator": "page-54/ex-54a", "text_sha": "05c571f4876d", "bucket": "zero-parse-no-fragment"}
 {"wave": "wave4-kroeger1991", "source": "kroeger1991", "locator": "page-54/ex-54b", "text_sha": "4760c1d90a97", "bucket": "parse-success-1"}
 {"wave": "wave4-kroeger1991", "source": "kroeger1991", "locator": "page-54/ex-54c", "text_sha": "905946f9d6ad", "bucket": "zero-parse-fragment"}
@@ -5711,7 +5711,7 @@
 {"wave": "wave5-zamar2023", "source": "zamar2023", "locator": "page-136/sent-1", "text_sha": "f1cb5dcf26b8", "bucket": "zero-parse-fragment"}
 {"wave": "wave5-zamar2023", "source": "zamar2023", "locator": "page-136/sent-2", "text_sha": "53d3c9500674", "bucket": "parse-success-1"}
 {"wave": "wave5-zamar2023", "source": "zamar2023", "locator": "page-136/sent-3", "text_sha": "0bb2370c0e5b", "bucket": "zero-parse-fragment"}
-{"wave": "wave5-zamar2023", "source": "zamar2023", "locator": "page-137/sent-1", "text_sha": "f849736d7610", "bucket": "zero-parse-fragment"}
+{"wave": "wave5-zamar2023", "source": "zamar2023", "locator": "page-137/sent-1", "text_sha": "f849736d7610", "bucket": "parse-success-1"}
 {"wave": "wave5-zamar2023", "source": "zamar2023", "locator": "page-137/sent-2", "text_sha": "362d28582a47", "bucket": "zero-parse-fragment"}
 {"wave": "wave5-zamar2023", "source": "zamar2023", "locator": "page-137/sent-3", "text_sha": "cdd4716d4db8", "bucket": "zero-parse-no-fragment"}
 {"wave": "wave5-zamar2023", "source": "zamar2023", "locator": "page-137/sent-4", "text_sha": "d751850d7478", "bucket": "zero-parse-no-fragment"}

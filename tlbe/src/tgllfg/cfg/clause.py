@@ -388,15 +388,79 @@ def register_rules(rules: list[Rule]) -> None:
     # parse to verbs lexically flagged as impersonal. The flag is
     # set only on weather/atmospheric roots in verbs.yaml.
     #
-    # Reference: Schachter & Otanes 1972 §3.13 (impersonal weather
-    # predicates); R&G 1981 PANAHON sent-35.
+    # Only the plain ``-um-`` forms: ``Nabaha`` "got flooded" and
+    # ``Nagpabaha`` "caused a flood" have a subject.
+    #
+    # Reference: Schachter & Otanes 1972 §7.21 (topicless sentences);
+    # R&G 1981 PANAHON sent-35.
+    weather_v = "V[VOICE=AV, MOOD=IND, CAUS=NONE, IMPERSONAL=true]"
     rules.append(Rule(
         "S",
-        ["V[VOICE=AV, IMPERSONAL=true]"],
+        [weather_v],
         _eqs(
             "(↑ SUBJ PRED) = 'PRO'",
         ),
     ))
+
+    # --- Place phrases in weather clauses (issue #270) --------------
+    #
+    # ``Umulan sa Maynila.``                 "It rained in Manila."
+    # ``Umulan nang malakas sa Maynila.``    "It rained hard in Manila."
+    # ``Lumindol kahapon sa Maynila.``
+    #
+    # ``S_WEATHER`` is a weather verb with any modifiers before the
+    # last place phrase; the ``S`` rule adds that phrase. Modifiers
+    # after it attach through the general clause-final rules, so each
+    # word order has one tree.
+    #
+    # The category starts from a weather verb, so other sentences with
+    # a ``sa`` phrase build nothing here. A general ``S → S
+    # NP[CASE=DAT]`` with an equation to restrict it would build a
+    # tree for each of them and reject it later.
+    rules.append(Rule(
+        "S_WEATHER",
+        [weather_v],
+        _eqs(
+            "(↑ SUBJ PRED) = 'PRO'",
+        ),
+    ))
+    rules.append(Rule(
+        "S_WEATHER",
+        ["S_WEATHER", "PART[LINK=NA, LEMMA=nang]", "ADJ[PREDICATIVE]"],
+        [
+            "(↑) = ↓1",
+            "↓3 ∈ (↑ ADJ)",
+            "(↓2 LEMMA) =c 'nang'",
+            "(↓3 PREDICATIVE) =c true",
+        ],
+    ))
+    rules.append(Rule(
+        "S_WEATHER",
+        ["S_WEATHER", "AdvP"],
+        [
+            "(↑) = ↓1",
+            "↓2 ∈ (↑ ADJUNCT)",
+            "(↓2 ADV_TYPE) =c 'TIME'",
+        ],
+    ))
+    for time_frame in ("PERIODIC", "PAST"):  # tuwing Lunes, noong Lunes
+        rules.append(Rule(
+            "S_WEATHER",
+            ["S_WEATHER", f"PP[TIME_FRAME={time_frame}]"],
+            [
+                "(↑) = ↓1",
+                "↓2 ∈ (↑ ADJUNCT)",
+            ],
+        ))
+    for clause in ("S", "S_WEATHER"):
+        rules.append(Rule(
+            clause,
+            ["S_WEATHER", "NP[CASE=DAT]"],
+            [
+                "(↑) = ↓1",
+                "↓2 ∈ (↑ ADJUNCT)",
+            ],
+        ))
 
 
     # --- Phase 5e Commit 26: comparative `parang` ---

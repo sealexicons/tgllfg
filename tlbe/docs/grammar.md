@@ -12,7 +12,7 @@ grouped by base non-terminal. The grammar is V-initial; see
 rationale and [`architecture.md`](architecture.md) for where
 c-structure sits in the pipeline.
 
-**882 rules across 86 labelled non-terminals (34 base categories).** Equations use `↑` (the mother
+**889 rules across 87 labelled non-terminals (35 base categories).** Equations use `↑` (the mother
 f-structure) and `↓i` (the *i*-th daughter, 1-based); `=c` is a
 constraining equation, `¬` negation / absence, `∈` set membership.
 A trailing `[budget=N]` is a Phase 10.I per-span CNode-emission cap.
@@ -40,7 +40,7 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `PRON` | 14 |
 | `Q` | 2 |
 | `QualityN` | 1 |
-| `S` | 366 |
+| `S` | 367 |
 | `S_AY_COMMENT` | 2 |
 | `S_DECL_COMP` | 1 |
 | `S_GAP` | 35 |
@@ -53,12 +53,13 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `S_GAP_OBL` | 10 |
 | `S_GAP_PREDADJ` | 7 |
 | `S_INTERROG_COMP` | 3 |
+| `S_WEATHER` | 6 |
 | `S_XCOMP` | 33 |
 | `S_XCOMP_BARE` | 6 |
 | `S_XCOMP_BARE_COORD` | 4 |
 | `SubordClause` | 22 |
 | `TimeAdv` | 1 |
-| **Total** | **882** |
+| **Total** | **889** |
 
 ## ADJ
 
@@ -2921,13 +2922,17 @@ S → V[VOICE=IV] NP[CASE=NOM]
     (↑ SUBJ) = ↓2
     (↑ OBJ-AGENT PRED) = 'PRO'
 
-S → V[VOICE=AV, IMPERSONAL=true]
+S → V[VOICE=AV, MOOD=IND, CAUS=NONE, IMPERSONAL=true]
     (↑ PRED) = ↓1 PRED
     (↑ VOICE) = ↓1 VOICE
     (↑ ASPECT) = ↓1 ASPECT
     (↑ MOOD) = ↓1 MOOD
     (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
     (↑ SUBJ PRED) = 'PRO'
+
+S → S_WEATHER NP[CASE=DAT]
+    (↑) = ↓1
+    ↓2 ∈ (↑ ADJUNCT)
 
 S → V[COMPARATIVE, CTRL_CLASS=RAISING_BARE] N NP[CASE=NOM]
     (↑ PRED) = 'LIKE <SUBJ, OBJ>'
@@ -6967,6 +6972,41 @@ S_INTERROG_COMP → PART[COMP_TYPE=INTERROG] S
     (↑ COMP_QTYPE) = 'YES_NO'
     (↓1 COMP_TYPE) =c 'INTERROG'
     ¬ (↓2 Q_TYPE)
+```
+
+## S_WEATHER
+
+```text
+S_WEATHER → V[VOICE=AV, MOOD=IND, CAUS=NONE, IMPERSONAL=true]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ PRED) = 'PRO'
+
+S_WEATHER → S_WEATHER PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓2 LEMMA) =c 'nang'
+    (↓3 PREDICATIVE) =c true
+
+S_WEATHER → S_WEATHER AdvP
+    (↑) = ↓1
+    ↓2 ∈ (↑ ADJUNCT)
+    (↓2 ADV_TYPE) =c 'TIME'
+
+S_WEATHER → S_WEATHER PP[TIME_FRAME=PERIODIC]
+    (↑) = ↓1
+    ↓2 ∈ (↑ ADJUNCT)
+
+S_WEATHER → S_WEATHER PP[TIME_FRAME=PAST]
+    (↑) = ↓1
+    ↓2 ∈ (↑ ADJUNCT)
+
+S_WEATHER → S_WEATHER NP[CASE=DAT]
+    (↑) = ↓1
+    ↓2 ∈ (↑ ADJUNCT)
 ```
 
 ## S_XCOMP
