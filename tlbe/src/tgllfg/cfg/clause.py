@@ -3480,27 +3480,68 @@ def register_rules(rules: list[Rule]) -> None:
     # LEMMA=nang). The ADJ daughter joins matrix ADJ-adjunct set;
     # the matrix S's f-structure projects from the V daughter.
     #
-    # Two link variants — the bound ``-ng`` (split off ``-ng`` after
-    # vowel-final words) doesn't appear here since ``nang`` is the
-    # explicit manner-linker form; we cover ``LINK=NA`` only, but
-    # the loop is left in for symmetry / future tightening.
+    # An object or a place phrase can come before the manner phrase:
+    # ``Kumain ng isda nang mabilis ang bata.``,
+    # ``Tumakbo sa bahay nang mabilis ang bata.``
     #
     # Reference: Schachter & Otanes 1972 §6.5 (manner-adverb
     # placement); R&G 1981 PANAHON sent-16.
-    for link in ("NA",):
+    before_manner: list[tuple[list[str], list[str]]] = [
+        ([], []),
+        (["NP[CASE=GEN]"], ["(↑ OBJ) = ↓2"]),
+        (["NP[CASE=DAT]"], ["↓2 ∈ (↑ ADJUNCT)"]),
+    ]
+    for phrases, eqs in before_manner:
+        nang = 2 + len(phrases)
         rules.append(Rule(
             "S",
             [
                 "V[VOICE=AV]",
-                f"PART[LINK={link}]",
+                *phrases,
+                "PART[LINK=NA, LEMMA=nang]",
                 "ADJ[PREDICATIVE]",
                 "NP[CASE=NOM]",
             ],
             [
                 "(↑) = ↓1",
-                "(↑ SUBJ) = ↓4",
+                f"(↑ SUBJ) = ↓{nang + 2}",
+                *eqs,
+                f"↓{nang + 1} ∈ (↑ ADJ)",
+                f"(↓{nang} LEMMA) =c 'nang'",
+                f"(↓{nang + 1} PREDICATIVE) =c true",
+            ],
+        ))
+
+    # --- Clause-final nang-manner-ADJ (issue #268) ------------------
+    #
+    # ``Tumakbo siya nang mabilis.``        "He ran fast."
+    # ``Tumakbo ang bata nang mabilis.``    "The child ran fast."
+    # ``Kumain siya ng isda nang mabilis.`` "He ate fish fast."
+    #
+    # The manner phrase after the subject and any other arguments.
+    # It joins the clause's ``ADJ``, as in the pre-subject rule above.
+    # The noun-adjective rule in ``cfg/nominal.py`` refuses ``nang``,
+    # so the adjective can't modify the noun before it instead.
+    #
+    # ``(↓1 VOICE)`` limits this to verbal clauses. It isn't limited
+    # to actor voice: ``Kinain ko ang isda nang mabilis.`` has the
+    # same analysis.
+    #
+    # After a control verb the phrase belongs to the complement:
+    # ``Gusto kong tumakbo nang mabilis.`` "I want to run fast."
+    # Hence the ``S_XCOMP`` copy, and ``¬ (↓1 XCOMP)`` to keep it off
+    # the control verb. The ``S_GAP`` copy lets it belong to a
+    # relative clause: ``Kumain ang batang tumakbo nang mabilis.``
+    # "The child who ran fast ate", beside "... ate fast".
+    for clause in ("S", "S_GAP", "S_XCOMP"):
+        rules.append(Rule(
+            clause,
+            [clause, "PART[LINK=NA, LEMMA=nang]", "ADJ[PREDICATIVE]"],
+            [
+                "(↑) = ↓1",
                 "↓3 ∈ (↑ ADJ)",
-                f"(↓2 LINK) =c '{link}'",
+                "(↓1 VOICE)",
+                "¬ (↓1 XCOMP)",
                 "(↓2 LEMMA) =c 'nang'",
                 "(↓3 PREDICATIVE) =c true",
             ],

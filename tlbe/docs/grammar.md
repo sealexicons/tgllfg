@@ -12,7 +12,7 @@ grouped by base non-terminal. The grammar is V-initial; see
 rationale and [`architecture.md`](architecture.md) for where
 c-structure sits in the pipeline.
 
-**877 rules across 86 labelled non-terminals (34 base categories).** Equations use `↑` (the mother
+**882 rules across 86 labelled non-terminals (34 base categories).** Equations use `↑` (the mother
 f-structure) and `↓i` (the *i*-th daughter, 1-based); `=c` is a
 constraining equation, `¬` negation / absence, `∈` set membership.
 A trailing `[budget=N]` is a Phase 10.I per-span CNode-emission cap.
@@ -40,10 +40,10 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `PRON` | 14 |
 | `Q` | 2 |
 | `QualityN` | 1 |
-| `S` | 363 |
+| `S` | 366 |
 | `S_AY_COMMENT` | 2 |
 | `S_DECL_COMP` | 1 |
-| `S_GAP` | 34 |
+| `S_GAP` | 35 |
 | `S_GAP_EXIST_NEG` | 1 |
 | `S_GAP_NA` | 7 |
 | `S_GAP_OBJ` | 3 |
@@ -53,12 +53,12 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `S_GAP_OBL` | 10 |
 | `S_GAP_PREDADJ` | 7 |
 | `S_INTERROG_COMP` | 3 |
-| `S_XCOMP` | 32 |
+| `S_XCOMP` | 33 |
 | `S_XCOMP_BARE` | 6 |
 | `S_XCOMP_BARE_COORD` | 4 |
 | `SubordClause` | 22 |
 | `TimeAdv` | 1 |
-| **Total** | **877** |
+| **Total** | **882** |
 
 ## ADJ
 
@@ -447,6 +447,7 @@ N → ADJ PART[LINK=NA] N
 N → N PART[LINK=NA] ADJ
     (↑) = ↓1
     ↓3 ∈ (↑ ADJ-MOD)
+    ¬ (↓2 LEMMA)
     ¬ (↓3 STATIVE_PRED)
 
 N → ADJ PART[LINK=NG] N
@@ -463,6 +464,7 @@ N → ADJ PART[LINK=NG] N
 N → N PART[LINK=NG] ADJ
     (↑) = ↓1
     ↓3 ∈ (↑ ADJ-MOD)
+    ¬ (↓2 LEMMA)
     ¬ (↓3 STATIVE_PRED)
 
 N → N PART[LINK=NA] N
@@ -3784,11 +3786,34 @@ S → V[VOICE=AV, MOOD=NVOL] V[VOICE=AV, ASPECT=CTPL]
     (↓1 SUBJ) = (↓2 SUBJ)
     (↑ SUBJ PRED) = 'PRO'
 
-S → V[VOICE=AV] PART[LINK=NA] ADJ[PREDICATIVE] NP[CASE=NOM]
+S → V[VOICE=AV] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=NOM]
     (↑) = ↓1
     (↑ SUBJ) = ↓4
     ↓3 ∈ (↑ ADJ)
-    (↓2 LINK) =c 'NA'
+    (↓2 LEMMA) =c 'nang'
+    (↓3 PREDICATIVE) =c true
+
+S → V[VOICE=AV] NP[CASE=GEN] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=NOM]
+    (↑) = ↓1
+    (↑ SUBJ) = ↓5
+    (↑ OBJ) = ↓2
+    ↓4 ∈ (↑ ADJ)
+    (↓3 LEMMA) =c 'nang'
+    (↓4 PREDICATIVE) =c true
+
+S → V[VOICE=AV] NP[CASE=DAT] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=NOM]
+    (↑) = ↓1
+    (↑ SUBJ) = ↓5
+    ↓2 ∈ (↑ ADJUNCT)
+    ↓4 ∈ (↑ ADJ)
+    (↓3 LEMMA) =c 'nang'
+    (↓4 PREDICATIVE) =c true
+
+S → S PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓1 VOICE)
+    ¬ (↓1 XCOMP)
     (↓2 LEMMA) =c 'nang'
     (↓3 PREDICATIVE) =c true
 
@@ -6153,6 +6178,14 @@ S_GAP → N NP[CASE=GEN]
     (↓1 KA_PRED) =c true
     ¬ (↓1 WH)
 
+S_GAP → S_GAP PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓1 VOICE)
+    ¬ (↓1 XCOMP)
+    (↓2 LEMMA) =c 'nang'
+    (↓3 PREDICATIVE) =c true
+
 S_GAP → V[VOICE=AV]
     (↑ PRED) = ↓1 PRED
     (↑ VOICE) = ↓1 VOICE
@@ -6939,6 +6972,14 @@ S_INTERROG_COMP → PART[COMP_TYPE=INTERROG] S
 ## S_XCOMP
 
 ```text
+S_XCOMP → S_XCOMP PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓1 VOICE)
+    ¬ (↓1 XCOMP)
+    (↓2 LEMMA) =c 'nang'
+    (↓3 PREDICATIVE) =c true
+
 S_XCOMP[SUBJ_GAP=true] → V[VOICE=AV]
     (↑ PRED) = ↓1 PRED
     (↑ VOICE) = ↓1 VOICE

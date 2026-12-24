@@ -2641,13 +2641,18 @@ def register_rules(rules: list[Rule]) -> None:
                 "(↓1 LEMMA) =c 'mahal'",
             ],
         ))
-        # Post-N: the head N comes first.
+        # Post-N: the head N comes first. ``nang`` + ADJ after a
+        # noun modifies the clause, not the noun (``Tumakbo ang bata
+        # nang mabilis.``, clause.py), so ``nang`` can't be the
+        # linker here. It is the only linker entry with a LEMMA;
+        # ``≠ 'nang'`` would fail for the others, which have none.
         rules.append(Rule(
             "N",
             ["N", f"PART[LINK={link}]", "ADJ"],
             [
                 "(↑) = ↓1",
                 "↓3 ∈ (↑ ADJ-MOD)",
+                "¬ (↓2 LEMMA)",
                 "¬ (↓3 STATIVE_PRED)",
             ],
         ))
@@ -2690,6 +2695,10 @@ def register_rules(rules: list[Rule]) -> None:
     # relations, not the linker-mediated compound. The rule will
     # over-permit `bahay na Juan`-style compositions, but they
     # don't surface in audited corpora.
+    #
+    # Unlike the post-N adjective rule above, this one accepts
+    # ``nang``: repeated-action nouns depend on it (``Lakad nang lakad
+    # ang kartero.``, S&O 1972 p.409).
     for link in ("NA", "NG"):
         rules.append(Rule(
             "N",
