@@ -2754,6 +2754,8 @@ PRON[INDEF=NEG_INDEF] → PRON[INDEF=NEG_INDEF] PART[LINK=NA] S_GAP
     (↓2 LINK) =c 'NA'
     (↑) = ↓1
     ↓3 ∈ (↑ ADJ)
+    (↓3 REL-PRO PRED) = (↓1 PRED)
+    (↓3 REL-PRO CASE) = (↓1 CASE)
     (↓3 REL-PRO) =c (↓3 SUBJ)
 
 PRON[INDEF=NEG_INDEF] → PRON[INDEF=NEG_INDEF] PART[LINK=NG] S_GAP
@@ -2761,6 +2763,8 @@ PRON[INDEF=NEG_INDEF] → PRON[INDEF=NEG_INDEF] PART[LINK=NG] S_GAP
     (↓2 LINK) =c 'NG'
     (↑) = ↓1
     ↓3 ∈ (↑ ADJ)
+    (↓3 REL-PRO PRED) = (↓1 PRED)
+    (↓3 REL-PRO CASE) = (↓1 CASE)
     (↓3 REL-PRO) =c (↓3 SUBJ)
 ```
 

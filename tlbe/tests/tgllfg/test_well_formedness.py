@@ -3,7 +3,8 @@
 
 import pytest
 
-from tgllfg.core.common import FStructure
+from tgllfg.core.common import CNode, FStructure
+from tgllfg.core.pipeline import parse_text, parse_text_with_fragments
 from tgllfg.fstruct import (
     PredTemplate,
     is_governable_gf,
@@ -148,6 +149,82 @@ class TestCompleteness:
         miss = [d for d in diags if d.kind == "completeness-failed"]
         assert len(miss) == 1
         assert miss[0].detail.get("missing") == "OBJ"
+
+    @pytest.mark.parametrize("gf", ["SUBJ", "OBJ"])
+    def test_empty_required_function_rejected(self, gf: str) -> None:
+        # Present, but with no features: nothing identifies the
+        # argument, so the PRED isn't satisfied.
+        args = {
+            "SUBJ": _fs({"CASE": "NOM"}, id_=2),
+            "OBJ": _fs({"CASE": "GEN"}, id_=3),
+        }
+        f = _fs({"PRED": "EAT <SUBJ, OBJ>", **args, gf: _fs({}, id_=4)})
+        ok, diags = lfg_well_formed(f)
+        assert not ok
+        assert [(d.kind, d.detail.get("missing")) for d in diags] == [
+            ("completeness-failed", gf)
+        ]
+        assert diags[0].is_blocking()
+
+    @pytest.mark.parametrize("label, gf, ok", [
+        ("S_GAP", "SUBJ", True),
+        ("S_GAP_OBJ", "OBJ", True),
+        ("S", "SUBJ", False),
+    ])
+    def test_unfilled_gap_accepted_in_bare_gapped_clause(
+        self, label: str, gf: str, ok: bool
+    ) -> None:
+        # Nothing outside the clause has filled its gap yet.
+        gap = _fs({}, id_=4)
+        f = _fs({
+            "PRED": "EAT <SUBJ, OBJ>",
+            "SUBJ": _fs({"CASE": "NOM"}, id_=2),
+            "OBJ": _fs({"CASE": "GEN"}, id_=3),
+            "REL-PRO": gap,
+            gf: gap,
+        })
+        assert lfg_well_formed(f, CNode(label=label))[0] is ok
+
+    def test_empty_function_other_than_the_gap_rejected(self) -> None:
+        f = _fs({
+            "PRED": "EAT <SUBJ, OBJ>",
+            "SUBJ": _fs({}, id_=2),
+            "OBJ": _fs({}, id_=3),
+        })
+        f.feats["REL-PRO"] = f.feats["SUBJ"]
+        _, diags = lfg_well_formed(f, CNode(label="S_GAP"))
+        assert [d.detail.get("missing") for d in diags] == ["OBJ"]
+
+    def test_gapped_fragment_not_reported_incomplete(self) -> None:
+        result = parse_text_with_fragments("Ang kumain ng isda ang.")
+        assert result.parses == []
+        gapped = [
+            fr for fr in result.fragments if fr.ctree.label == "S_GAP"
+        ]
+        assert gapped
+        assert not any(
+            "has no features" in d.message
+            for fr in gapped for d in fr.diagnostics
+        )
+
+    def test_coordinated_ay_clause_shares_topic(self) -> None:
+        (parse,) = parse_text("Ang bata ay kumain at uminom.")
+        topic = parse[1].feats["TOPIC"]
+        assert topic.feats["LEMMA"] == "bata"
+        assert parse[1].feats["SUBJ"] is topic
+        # The matrix is *kumain*; CONJUNCTS holds *uminom*.
+        (conjunct,) = parse[1].feats["CONJUNCTS"]
+        assert conjunct.feats["SUBJ"] is topic
+
+    def test_pronoun_without_pred_accepted(self) -> None:
+        # Pronouns such as *siya* have features but no PRED.
+        (parse,) = parse_text("Tumakbo siya.")
+        subj = parse[1].feats["SUBJ"]
+        assert isinstance(subj, FStructure)
+        assert "PRED" not in subj.feats
+        ok, diags = lfg_well_formed(parse[1])
+        assert ok
+        assert diags == []
 
 
 # === Coherence ============================================================

@@ -19,8 +19,8 @@ parallel to the Phase 4 §7.5 N-headed relativization
 (``NP[CASE=X] → NP[CASE=X] PART[LINK=Y] S_GAP``) but with
 ``PRON`` as both head and projection. The
 ``(↓1 INDEF) =c 'NEG_INDEF'`` constraint keeps the rule narrow
-to negative-indefinite PRONs (today: ``sinuman`` "no one";
-``anuman`` "nothing" gets its lex entry in Phase 5n.B C22).
+to negative-indefinite PRONs (``sinuman`` "no one", ``anuman``
+"nothing").
 Other PRONs (``siya`` / ``ako`` / ``niya`` / ...) lack the
 INDEF feat and don't fire.
 
@@ -34,10 +34,10 @@ implemented.
 
 The RC body is an ``S_GAP`` (SUBJ-gapped clause) following
 the Phase 4 §7.5 SUBJ-only-relativization restriction. The
-gap binds to the head PRON's f-structure via REL-PRO PRED
-and CASE shares plus the ``(↓3 REL-PRO) =c (↓3 SUBJ)``
-constraining equation (anaphoric, not structure-sharing —
-same convention as the N-headed rule).
+gap binds to the head PRON via copies of its PRED and CASE
+into REL-PRO plus the ``(↓3 REL-PRO) =c (↓3 SUBJ)``
+constraining equation (anaphoric, not structure-sharing, as
+in the N-level rule ``N → N PART[LINK=Y] S_GAP``).
 """
 
 import pytest
@@ -106,6 +106,33 @@ class TestWalangSinumangTransitive:
         subj = fs.feats.get("SUBJ")
         assert subj is not None
         assert subj.feats.get("LEMMA") == "sinuman"
+
+
+# === The gap is identified with the head pronoun ======================
+
+
+class TestGapIdentifiedWithHead:
+    """The relative clause's ``SUBJ`` is its ``REL-PRO``, and carries
+    the head pronoun's ``PRED`` and ``CASE`` — as on a noun head."""
+
+    @pytest.mark.parametrize("sentence, pred", [
+        ("Walang sinumang dumating.", "SOMEONE_NEG_INDEF"),
+        ("Walang sinumang kumain.", "SOMEONE_NEG_INDEF"),
+        ("Walang sinumang kumain ng isda.", "SOMEONE_NEG_INDEF"),
+        ("Walang anumang dumating.", "SOMETHING_NEG_INDEF"),
+        ("Walang anumang kinain ng bata.", "SOMETHING_NEG_INDEF"),
+    ])
+    def test_gap_has_head_pred_and_case(
+        self, sentence: str, pred: str
+    ) -> None:
+        result = _exist_neg_parse(sentence)
+        assert result is not None
+        head = result[1].feats["SUBJ"]
+        (rc,) = head.feats["ADJ"]
+        gap = rc.feats["SUBJ"]
+        assert gap is rc.feats["REL-PRO"]
+        assert gap.feats["PRED"] == head.feats["PRED"] == pred
+        assert gap.feats["CASE"] == head.feats["CASE"] == "NOM"
 
 
 # === Phase 5m C9 regression ===========================================
