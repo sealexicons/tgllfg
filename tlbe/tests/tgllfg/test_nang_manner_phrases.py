@@ -1,7 +1,7 @@
 # Copyright (c) 2025-2026 G & R Associates LLC
 # SPDX-License-Identifier: MIT OR Apache-2.0
 
-"""Manner phrases with *nang* after the subject (issue #268).
+"""Manner phrases with *nang* (issues #268 and #269).
 
 ``Tumakbo siya nang mabilis.`` "He ran fast." The adjective describes
 the action, so it belongs in the clause's ``ADJ``, where the older
@@ -81,15 +81,123 @@ class TestActorVoice:
         _assert_modifies_clause_only(sentence, pred, manner)
 
 
-class TestObjectVoice:
-    """Clause-final only; the other positions are issue #269."""
+class TestNonActorVoice:
+    """Object, dative and instrumental voice (issue #269)."""
+
+    @pytest.mark.parametrize("sentence, pred, manner", [
+        # Object voice.
+        ("Kinain niya nang mabilis ang isda.", "EAT", "bilis"),
+        ("Kinain nang mabilis ng bata ang isda.", "EAT", "bilis"),
+        ("Kinain ng bata nang mabilis ang isda.", "EAT", "bilis"),
+        ("Kinain ng bata ang isda nang mabilis.", "EAT", "bilis"),
+        ("Kinain niya ang isda nang mabilis.", "EAT", "bilis"),
+        ("Hindi niya kinain nang mabilis ang isda.", "EAT", "bilis"),
+        # Dative voice.
+        ("Sinulatan niya nang maganda ang bata.", "WRITE", "ganda"),
+        ("Sinulatan nang maganda ng guro ang bata.", "WRITE", "ganda"),
+        ("Sinulatan niya ang bata nang maganda.", "WRITE", "ganda"),
+        # Instrumental voice.
+        ("Isinulat niya nang maganda ang aklat.", "WRITE", "ganda"),
+        ("Isinulat nang maganda ng guro ang aklat.", "WRITE", "ganda"),
+        ("Isinulat niya ang aklat nang maganda.", "WRITE", "ganda"),
+    ])
+    def test_manner_modifies_clause_only(
+        self, sentence: str, pred: str, manner: str
+    ) -> None:
+        _assert_modifies_clause_only(sentence, pred, manner)
 
     @pytest.mark.parametrize("sentence", [
-        "Kinain ko ang isda nang mabilis.",
-        "Kinain ng bata ang isda nang mabilis.",
+        "Kinain nang mabilis ng bata ang isda.",
+        "Kinain ng bata nang mabilis ang isda.",
     ])
-    def test_manner_modifies_clause_only(self, sentence: str) -> None:
-        _assert_modifies_clause_only(sentence, "EAT", "bilis")
+    def test_arguments_keep_their_functions(self, sentence: str) -> None:
+        (f,) = _clauses(sentence)
+        assert f.feats["SUBJ"].feats["LEMMA"] == "isda"
+        assert f.feats["OBJ-AGENT"].feats["LEMMA"] == "bata"
+
+    def test_actor_after_subject(self) -> None:
+        # "The child ate the fish quickly" / "The child's fish was
+        # eaten quickly", as without the manner phrase.
+        actors = []
+        for f in _clauses("Kinain nang mabilis ang isda ng bata."):
+            assert _lemmas(f, "ADJ") == ["bilis"]
+            actors.append(f.feats["OBJ-AGENT"].feats.get("LEMMA"))
+        assert sorted(actors, key=str) == [None, "bata"]
+
+    def test_attested(self) -> None:
+        # "Slice the onion thinly."
+        (f,) = _clauses("Hiwain mo nang manipis ang sibuyas.")
+        assert f.feats["PRED"].startswith("HIWA ")
+        assert _lemmas(f, "ADJ") == ["nipis"]
+
+    @pytest.mark.parametrize("sentence", [
+        # "The teacher fed the child quickly."
+        "Pinakain ng guro nang mabilis ang bata.",
+        "Pinakain nang mabilis ng guro ang bata.",
+    ])
+    def test_causative_actor_is_causer(self, sentence: str) -> None:
+        (f,) = _clauses(sentence)
+        assert _lemmas(f, "ADJ") == ["bilis"]
+        assert f.feats["SUBJ"].feats["LEMMA"] == "bata"
+        assert f.feats["OBJ-CAUSER"].feats["LEMMA"] == "guro"
+
+    @pytest.mark.parametrize("sentence, manner, patient", [
+        # "He wrote the child a letter beautifully", "He gave the child
+        # money quickly", "He fed the child fish quickly".
+        ("Sinulatan niya ng liham nang maganda ang bata.", "ganda", "liham"),
+        ("Sinulatan niya nang maganda ng liham ang bata.", "ganda", "liham"),
+        ("Sinulatan niya nang maganda ang bata ng liham.", "ganda", "liham"),
+        ("Binigyan niya ng pera nang mabilis ang bata.", "bilis", "pera"),
+        ("Binigyan niya nang mabilis ng pera ang bata.", "bilis", "pera"),
+        ("Pinakain niya ng isda nang mabilis ang bata.", "bilis", "isda"),
+        ("Pinakain niya nang mabilis ng isda ang bata.", "bilis", "isda"),
+    ])
+    def test_patient(self, sentence: str, manner: str, patient: str) -> None:
+        patients = []
+        for f in _clauses(sentence):
+            assert _lemmas(f, "ADJ") == [manner]
+            assert f.feats["SUBJ"].feats["LEMMA"] == "bata"
+            if "OBJ-PATIENT" in f.feats:
+                patients.append(f.feats["OBJ-PATIENT"].feats["LEMMA"])
+        assert patients == [patient]
+
+    @pytest.mark.parametrize("sentence", [
+        "Kinain nang mabilis ang isda.",
+        "Sinulatan nang mabilis ang bata.",
+        "Isinulat nang mabilis ang aklat.",
+    ])
+    def test_unexpressed_actor(self, sentence: str) -> None:
+        # "The fish was eaten quickly."
+        (f,) = _clauses(sentence)
+        assert _lemmas(f, "ADJ") == ["bilis"]
+        assert f.feats["OBJ-AGENT"].feats["PRED"] == "PRO"
+
+    @pytest.mark.parametrize("sentence", [
+        "Ibinigay niya nang mabilis ang pera sa bata.",
+        "Ibinigay nang mabilis ng guro ang pera sa bata.",
+    ])
+    def test_place_or_recipient_phrase(self, sentence: str) -> None:
+        # The *sa*-phrase can belong to the clause, not only the noun.
+        plain = "Ibinigay niya ang pera sa bata."
+        assert len(_clauses(sentence)) == len(_clauses(plain))
+        assert all(_lemmas(f, "ADJ") == ["bilis"] for f in _clauses(sentence))
+
+    @pytest.mark.parametrize("sentence", [
+        "Ang isda ay kinain nang mabilis ng bata.",
+        "Ano ang kinain nang mabilis ng bata?",
+        "Ang isdang kinain nang mabilis ng bata ay malaki.",
+    ])
+    def test_subject_extracted(self, sentence: str) -> None:
+        for f in _clauses(sentence):
+            (clause,) = [
+                n for n in _nodes(f) if "bilis" in _lemmas(n, "ADJ")
+            ]
+            assert clause.feats["PRED"].startswith("EAT ")
+            assert clause.feats["OBJ-AGENT"].feats["LEMMA"] == "bata"
+
+    def test_linked_form_before_verb(self) -> None:
+        (f,) = _clauses("Mabilis niyang kinain ang isda.")
+        assert _lemmas(f, "ADJ") == ["bilis"]
 
 
 class TestControlComplement:
@@ -99,6 +207,9 @@ class TestControlComplement:
     @pytest.mark.parametrize("sentence, pred", [
         ("Gusto kong tumakbo nang mabilis.", "TAKBO"),
         ("Gusto kong kainin ang isda nang mabilis.", "EAT"),
+        ("Gusto kong kainin nang mabilis ang isda.", "EAT"),
+        ("Gusto kong sulatan nang mabilis ang bata.", "WRITE"),
+        ("Gusto kong pakainin nang mabilis ang bata.", "CAUSE-EAT"),
         ("Hindi ko gustong tumakbo nang mabilis.", "TAKBO"),
     ])
     def test_manner_modifies_complement(

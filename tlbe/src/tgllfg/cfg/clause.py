@@ -3576,6 +3576,98 @@ def register_rules(rules: list[Rule]) -> None:
             ],
         ))
 
+    # --- Pre-subject nang-manner-ADJ, non-actor voices (issue #269) --
+    #
+    # ``Kinain niya nang mabilis ang isda.``
+    # ``Kinain nang mabilis ng bata ang isda.``
+    #     "He / the child ate the fish quickly."
+    # ``Sinulatan niya nang maganda ang bata.``   (dative)
+    # ``Isinulat niya nang maganda ang aklat.``   (instrumental)
+    #
+    # The same analysis as in actor voice above. The manner phrase goes
+    # anywhere between the verb and the subject, in each word order that
+    # the voice allows without it. After the subject, the clause-final
+    # rule below applies.
+    #
+    # The first ng-phrase is the actor and the second the patient. The
+    # frames with a patient matter even though it is optional: without
+    # them ``Sinulatan niya ng liham nang maganda ang bata.`` "He wrote
+    # the child a letter beautifully" makes the letter a possessor.
+    phrase_cats = {
+        "SUBJ": "NP[CASE=NOM]",
+        "OBJ-AGENT": "NP[CASE=GEN]",
+        "OBJ-CAUSER": "NP[CASE=GEN]",
+        "OBJ-PATIENT": "NP[CASE=GEN]",
+        "ADJUNCT": "NP[CASE=DAT]",
+    }
+
+    def add_manner_rule(
+        clause: str, verb: str, frame: list[str], before: int, *extras: str
+    ) -> None:
+        """Add ``clause → verb frame`` with the manner phrase placed
+        before ``frame[before]``."""
+        rhs = [verb]
+        eqs = ["(↑) = ↓1"]
+        for i, gf in enumerate(frame):
+            if i == before:
+                rhs += ["PART[LINK=NA, LEMMA=nang]", "ADJ[PREDICATIVE]"]
+                eqs += [
+                    f"↓{len(rhs)} ∈ (↑ ADJ)",
+                    f"(↓{len(rhs) - 1} LEMMA) =c 'nang'",
+                    f"(↓{len(rhs)} PREDICATIVE) =c true",
+                ]
+            rhs.append(phrase_cats[gf])
+            eqs.append(
+                f"↓{len(rhs)} ∈ (↑ ADJUNCT)"
+                if gf == "ADJUNCT"
+                else f"(↑ {gf}) = ↓{len(rhs)}"
+            )
+        rules.append(Rule(clause, rhs, [*eqs, *extras]))
+
+    for verb, actor, takes_patient in (
+        ("V[VOICE=OV, CAUS=NONE]", "OBJ-AGENT", False),
+        ("V[VOICE=OV, CAUS=DIRECT]", "OBJ-CAUSER", True),
+        ("V[VOICE=DV, CAUS=NONE]", "OBJ-AGENT", True),
+        ("V[VOICE=DV, CAUS=DIRECT]", "OBJ-CAUSER", True),
+        ("V[VOICE=IV]", "OBJ-AGENT", True),
+    ):
+        frames = [
+            [actor, "SUBJ"],
+            ["SUBJ", actor],
+            [actor, "SUBJ", "ADJUNCT"],
+            ["SUBJ", actor, "ADJUNCT"],
+        ]
+        if takes_patient:
+            frames += [
+                [actor, "OBJ-PATIENT", "SUBJ"],
+                [actor, "SUBJ", "OBJ-PATIENT"],
+                ["SUBJ", actor, "OBJ-PATIENT"],
+            ]
+        for frame in frames:
+            for before in range(frame.index("SUBJ") + 1):
+                add_manner_rule("S", verb, frame, before)
+
+        # ``Kinain nang mabilis ang isda.`` "The fish was eaten
+        # quickly." As without the manner phrase, a causative needs an
+        # expressed actor.
+        if actor == "OBJ-AGENT":
+            add_manner_rule(
+                "S", verb, ["SUBJ"], 0, "(↑ OBJ-AGENT PRED) = 'PRO'"
+            )
+
+        # ``Gusto kong kainin nang mabilis ang isda.`` "I want to eat
+        # the fish quickly." The actor is shared with the control verb.
+        add_manner_rule(
+            "S_XCOMP", verb, ["SUBJ"], 0, f"(↑ {actor}) = (↑ REL-PRO)"
+        )
+
+        # ``Ang isdang kinain nang mabilis ng bata ay malaki.`` "The
+        # fish that the child ate quickly is big." The subject is the gap.
+        for frame in ([actor], [actor, "ADJUNCT"]):
+            add_manner_rule(
+                "S_GAP", verb, frame, 0, "(↑ SUBJ) = (↑ REL-PRO)"
+            )
+
     # --- Clause-final nang-manner-ADJ (issue #268) ------------------
     #
     # ``Tumakbo siya nang mabilis.``        "He ran fast."

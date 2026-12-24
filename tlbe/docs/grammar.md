@@ -12,7 +12,7 @@ grouped by base non-terminal. The grammar is V-initial; see
 rationale and [`architecture.md`](architecture.md) for where
 c-structure sits in the pipeline.
 
-**889 rules across 87 labelled non-terminals (35 base categories).** Equations use `↑` (the mother
+**961 rules across 87 labelled non-terminals (35 base categories).** Equations use `↑` (the mother
 f-structure) and `↓i` (the *i*-th daughter, 1-based); `=c` is a
 constraining equation, `¬` negation / absence, `∈` set membership.
 A trailing `[budget=N]` is a Phase 10.I per-span CNode-emission cap.
@@ -40,10 +40,10 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `PRON` | 14 |
 | `Q` | 2 |
 | `QualityN` | 1 |
-| `S` | 367 |
+| `S` | 424 |
 | `S_AY_COMMENT` | 2 |
 | `S_DECL_COMP` | 1 |
-| `S_GAP` | 35 |
+| `S_GAP` | 45 |
 | `S_GAP_EXIST_NEG` | 1 |
 | `S_GAP_NA` | 7 |
 | `S_GAP_OBJ` | 3 |
@@ -54,12 +54,12 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `S_GAP_PREDADJ` | 7 |
 | `S_INTERROG_COMP` | 3 |
 | `S_WEATHER` | 6 |
-| `S_XCOMP` | 33 |
+| `S_XCOMP` | 38 |
 | `S_XCOMP_BARE` | 6 |
 | `S_XCOMP_BARE_COORD` | 4 |
 | `SubordClause` | 22 |
 | `TimeAdv` | 1 |
-| **Total** | **889** |
+| **Total** | **961** |
 
 ## ADJ
 
@@ -3814,6 +3814,501 @@ S → V[VOICE=AV] NP[CASE=DAT] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CAS
     (↓3 LEMMA) =c 'nang'
     (↓4 PREDICATIVE) =c true
 
+S → V[VOICE=OV, CAUS=NONE] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=GEN] NP[CASE=NOM]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓2 LEMMA) =c 'nang'
+    (↓3 PREDICATIVE) =c true
+    (↑ OBJ-AGENT) = ↓4
+    (↑ SUBJ) = ↓5
+
+S → V[VOICE=OV, CAUS=NONE] NP[CASE=GEN] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=NOM]
+    (↑) = ↓1
+    (↑ OBJ-AGENT) = ↓2
+    ↓4 ∈ (↑ ADJ)
+    (↓3 LEMMA) =c 'nang'
+    (↓4 PREDICATIVE) =c true
+    (↑ SUBJ) = ↓5
+
+S → V[VOICE=OV, CAUS=NONE] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=NOM] NP[CASE=GEN]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓2 LEMMA) =c 'nang'
+    (↓3 PREDICATIVE) =c true
+    (↑ SUBJ) = ↓4
+    (↑ OBJ-AGENT) = ↓5
+
+S → V[VOICE=OV, CAUS=NONE] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=GEN] NP[CASE=NOM] NP[CASE=DAT]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓2 LEMMA) =c 'nang'
+    (↓3 PREDICATIVE) =c true
+    (↑ OBJ-AGENT) = ↓4
+    (↑ SUBJ) = ↓5
+    ↓6 ∈ (↑ ADJUNCT)
+
+S → V[VOICE=OV, CAUS=NONE] NP[CASE=GEN] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=NOM] NP[CASE=DAT]
+    (↑) = ↓1
+    (↑ OBJ-AGENT) = ↓2
+    ↓4 ∈ (↑ ADJ)
+    (↓3 LEMMA) =c 'nang'
+    (↓4 PREDICATIVE) =c true
+    (↑ SUBJ) = ↓5
+    ↓6 ∈ (↑ ADJUNCT)
+
+S → V[VOICE=OV, CAUS=NONE] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=NOM] NP[CASE=GEN] NP[CASE=DAT]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓2 LEMMA) =c 'nang'
+    (↓3 PREDICATIVE) =c true
+    (↑ SUBJ) = ↓4
+    (↑ OBJ-AGENT) = ↓5
+    ↓6 ∈ (↑ ADJUNCT)
+
+S → V[VOICE=OV, CAUS=NONE] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=NOM]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓2 LEMMA) =c 'nang'
+    (↓3 PREDICATIVE) =c true
+    (↑ SUBJ) = ↓4
+    (↑ OBJ-AGENT PRED) = 'PRO'
+
+S → V[VOICE=OV, CAUS=DIRECT] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=GEN] NP[CASE=NOM]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓2 LEMMA) =c 'nang'
+    (↓3 PREDICATIVE) =c true
+    (↑ OBJ-CAUSER) = ↓4
+    (↑ SUBJ) = ↓5
+
+S → V[VOICE=OV, CAUS=DIRECT] NP[CASE=GEN] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=NOM]
+    (↑) = ↓1
+    (↑ OBJ-CAUSER) = ↓2
+    ↓4 ∈ (↑ ADJ)
+    (↓3 LEMMA) =c 'nang'
+    (↓4 PREDICATIVE) =c true
+    (↑ SUBJ) = ↓5
+
+S → V[VOICE=OV, CAUS=DIRECT] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=NOM] NP[CASE=GEN]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓2 LEMMA) =c 'nang'
+    (↓3 PREDICATIVE) =c true
+    (↑ SUBJ) = ↓4
+    (↑ OBJ-CAUSER) = ↓5
+
+S → V[VOICE=OV, CAUS=DIRECT] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=GEN] NP[CASE=NOM] NP[CASE=DAT]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓2 LEMMA) =c 'nang'
+    (↓3 PREDICATIVE) =c true
+    (↑ OBJ-CAUSER) = ↓4
+    (↑ SUBJ) = ↓5
+    ↓6 ∈ (↑ ADJUNCT)
+
+S → V[VOICE=OV, CAUS=DIRECT] NP[CASE=GEN] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=NOM] NP[CASE=DAT]
+    (↑) = ↓1
+    (↑ OBJ-CAUSER) = ↓2
+    ↓4 ∈ (↑ ADJ)
+    (↓3 LEMMA) =c 'nang'
+    (↓4 PREDICATIVE) =c true
+    (↑ SUBJ) = ↓5
+    ↓6 ∈ (↑ ADJUNCT)
+
+S → V[VOICE=OV, CAUS=DIRECT] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=NOM] NP[CASE=GEN] NP[CASE=DAT]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓2 LEMMA) =c 'nang'
+    (↓3 PREDICATIVE) =c true
+    (↑ SUBJ) = ↓4
+    (↑ OBJ-CAUSER) = ↓5
+    ↓6 ∈ (↑ ADJUNCT)
+
+S → V[VOICE=OV, CAUS=DIRECT] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=GEN] NP[CASE=GEN] NP[CASE=NOM]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓2 LEMMA) =c 'nang'
+    (↓3 PREDICATIVE) =c true
+    (↑ OBJ-CAUSER) = ↓4
+    (↑ OBJ-PATIENT) = ↓5
+    (↑ SUBJ) = ↓6
+
+S → V[VOICE=OV, CAUS=DIRECT] NP[CASE=GEN] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=GEN] NP[CASE=NOM]
+    (↑) = ↓1
+    (↑ OBJ-CAUSER) = ↓2
+    ↓4 ∈ (↑ ADJ)
+    (↓3 LEMMA) =c 'nang'
+    (↓4 PREDICATIVE) =c true
+    (↑ OBJ-PATIENT) = ↓5
+    (↑ SUBJ) = ↓6
+
+S → V[VOICE=OV, CAUS=DIRECT] NP[CASE=GEN] NP[CASE=GEN] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=NOM]
+    (↑) = ↓1
+    (↑ OBJ-CAUSER) = ↓2
+    (↑ OBJ-PATIENT) = ↓3
+    ↓5 ∈ (↑ ADJ)
+    (↓4 LEMMA) =c 'nang'
+    (↓5 PREDICATIVE) =c true
+    (↑ SUBJ) = ↓6
+
+S → V[VOICE=OV, CAUS=DIRECT] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=GEN] NP[CASE=NOM] NP[CASE=GEN]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓2 LEMMA) =c 'nang'
+    (↓3 PREDICATIVE) =c true
+    (↑ OBJ-CAUSER) = ↓4
+    (↑ SUBJ) = ↓5
+    (↑ OBJ-PATIENT) = ↓6
+
+S → V[VOICE=OV, CAUS=DIRECT] NP[CASE=GEN] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=NOM] NP[CASE=GEN]
+    (↑) = ↓1
+    (↑ OBJ-CAUSER) = ↓2
+    ↓4 ∈ (↑ ADJ)
+    (↓3 LEMMA) =c 'nang'
+    (↓4 PREDICATIVE) =c true
+    (↑ SUBJ) = ↓5
+    (↑ OBJ-PATIENT) = ↓6
+
+S → V[VOICE=OV, CAUS=DIRECT] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=NOM] NP[CASE=GEN] NP[CASE=GEN]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓2 LEMMA) =c 'nang'
+    (↓3 PREDICATIVE) =c true
+    (↑ SUBJ) = ↓4
+    (↑ OBJ-CAUSER) = ↓5
+    (↑ OBJ-PATIENT) = ↓6
+
+S → V[VOICE=DV, CAUS=NONE] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=GEN] NP[CASE=NOM]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓2 LEMMA) =c 'nang'
+    (↓3 PREDICATIVE) =c true
+    (↑ OBJ-AGENT) = ↓4
+    (↑ SUBJ) = ↓5
+
+S → V[VOICE=DV, CAUS=NONE] NP[CASE=GEN] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=NOM]
+    (↑) = ↓1
+    (↑ OBJ-AGENT) = ↓2
+    ↓4 ∈ (↑ ADJ)
+    (↓3 LEMMA) =c 'nang'
+    (↓4 PREDICATIVE) =c true
+    (↑ SUBJ) = ↓5
+
+S → V[VOICE=DV, CAUS=NONE] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=NOM] NP[CASE=GEN]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓2 LEMMA) =c 'nang'
+    (↓3 PREDICATIVE) =c true
+    (↑ SUBJ) = ↓4
+    (↑ OBJ-AGENT) = ↓5
+
+S → V[VOICE=DV, CAUS=NONE] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=GEN] NP[CASE=NOM] NP[CASE=DAT]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓2 LEMMA) =c 'nang'
+    (↓3 PREDICATIVE) =c true
+    (↑ OBJ-AGENT) = ↓4
+    (↑ SUBJ) = ↓5
+    ↓6 ∈ (↑ ADJUNCT)
+
+S → V[VOICE=DV, CAUS=NONE] NP[CASE=GEN] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=NOM] NP[CASE=DAT]
+    (↑) = ↓1
+    (↑ OBJ-AGENT) = ↓2
+    ↓4 ∈ (↑ ADJ)
+    (↓3 LEMMA) =c 'nang'
+    (↓4 PREDICATIVE) =c true
+    (↑ SUBJ) = ↓5
+    ↓6 ∈ (↑ ADJUNCT)
+
+S → V[VOICE=DV, CAUS=NONE] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=NOM] NP[CASE=GEN] NP[CASE=DAT]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓2 LEMMA) =c 'nang'
+    (↓3 PREDICATIVE) =c true
+    (↑ SUBJ) = ↓4
+    (↑ OBJ-AGENT) = ↓5
+    ↓6 ∈ (↑ ADJUNCT)
+
+S → V[VOICE=DV, CAUS=NONE] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=GEN] NP[CASE=GEN] NP[CASE=NOM]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓2 LEMMA) =c 'nang'
+    (↓3 PREDICATIVE) =c true
+    (↑ OBJ-AGENT) = ↓4
+    (↑ OBJ-PATIENT) = ↓5
+    (↑ SUBJ) = ↓6
+
+S → V[VOICE=DV, CAUS=NONE] NP[CASE=GEN] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=GEN] NP[CASE=NOM]
+    (↑) = ↓1
+    (↑ OBJ-AGENT) = ↓2
+    ↓4 ∈ (↑ ADJ)
+    (↓3 LEMMA) =c 'nang'
+    (↓4 PREDICATIVE) =c true
+    (↑ OBJ-PATIENT) = ↓5
+    (↑ SUBJ) = ↓6
+
+S → V[VOICE=DV, CAUS=NONE] NP[CASE=GEN] NP[CASE=GEN] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=NOM]
+    (↑) = ↓1
+    (↑ OBJ-AGENT) = ↓2
+    (↑ OBJ-PATIENT) = ↓3
+    ↓5 ∈ (↑ ADJ)
+    (↓4 LEMMA) =c 'nang'
+    (↓5 PREDICATIVE) =c true
+    (↑ SUBJ) = ↓6
+
+S → V[VOICE=DV, CAUS=NONE] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=GEN] NP[CASE=NOM] NP[CASE=GEN]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓2 LEMMA) =c 'nang'
+    (↓3 PREDICATIVE) =c true
+    (↑ OBJ-AGENT) = ↓4
+    (↑ SUBJ) = ↓5
+    (↑ OBJ-PATIENT) = ↓6
+
+S → V[VOICE=DV, CAUS=NONE] NP[CASE=GEN] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=NOM] NP[CASE=GEN]
+    (↑) = ↓1
+    (↑ OBJ-AGENT) = ↓2
+    ↓4 ∈ (↑ ADJ)
+    (↓3 LEMMA) =c 'nang'
+    (↓4 PREDICATIVE) =c true
+    (↑ SUBJ) = ↓5
+    (↑ OBJ-PATIENT) = ↓6
+
+S → V[VOICE=DV, CAUS=NONE] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=NOM] NP[CASE=GEN] NP[CASE=GEN]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓2 LEMMA) =c 'nang'
+    (↓3 PREDICATIVE) =c true
+    (↑ SUBJ) = ↓4
+    (↑ OBJ-AGENT) = ↓5
+    (↑ OBJ-PATIENT) = ↓6
+
+S → V[VOICE=DV, CAUS=NONE] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=NOM]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓2 LEMMA) =c 'nang'
+    (↓3 PREDICATIVE) =c true
+    (↑ SUBJ) = ↓4
+    (↑ OBJ-AGENT PRED) = 'PRO'
+
+S → V[VOICE=DV, CAUS=DIRECT] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=GEN] NP[CASE=NOM]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓2 LEMMA) =c 'nang'
+    (↓3 PREDICATIVE) =c true
+    (↑ OBJ-CAUSER) = ↓4
+    (↑ SUBJ) = ↓5
+
+S → V[VOICE=DV, CAUS=DIRECT] NP[CASE=GEN] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=NOM]
+    (↑) = ↓1
+    (↑ OBJ-CAUSER) = ↓2
+    ↓4 ∈ (↑ ADJ)
+    (↓3 LEMMA) =c 'nang'
+    (↓4 PREDICATIVE) =c true
+    (↑ SUBJ) = ↓5
+
+S → V[VOICE=DV, CAUS=DIRECT] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=NOM] NP[CASE=GEN]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓2 LEMMA) =c 'nang'
+    (↓3 PREDICATIVE) =c true
+    (↑ SUBJ) = ↓4
+    (↑ OBJ-CAUSER) = ↓5
+
+S → V[VOICE=DV, CAUS=DIRECT] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=GEN] NP[CASE=NOM] NP[CASE=DAT]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓2 LEMMA) =c 'nang'
+    (↓3 PREDICATIVE) =c true
+    (↑ OBJ-CAUSER) = ↓4
+    (↑ SUBJ) = ↓5
+    ↓6 ∈ (↑ ADJUNCT)
+
+S → V[VOICE=DV, CAUS=DIRECT] NP[CASE=GEN] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=NOM] NP[CASE=DAT]
+    (↑) = ↓1
+    (↑ OBJ-CAUSER) = ↓2
+    ↓4 ∈ (↑ ADJ)
+    (↓3 LEMMA) =c 'nang'
+    (↓4 PREDICATIVE) =c true
+    (↑ SUBJ) = ↓5
+    ↓6 ∈ (↑ ADJUNCT)
+
+S → V[VOICE=DV, CAUS=DIRECT] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=NOM] NP[CASE=GEN] NP[CASE=DAT]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓2 LEMMA) =c 'nang'
+    (↓3 PREDICATIVE) =c true
+    (↑ SUBJ) = ↓4
+    (↑ OBJ-CAUSER) = ↓5
+    ↓6 ∈ (↑ ADJUNCT)
+
+S → V[VOICE=DV, CAUS=DIRECT] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=GEN] NP[CASE=GEN] NP[CASE=NOM]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓2 LEMMA) =c 'nang'
+    (↓3 PREDICATIVE) =c true
+    (↑ OBJ-CAUSER) = ↓4
+    (↑ OBJ-PATIENT) = ↓5
+    (↑ SUBJ) = ↓6
+
+S → V[VOICE=DV, CAUS=DIRECT] NP[CASE=GEN] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=GEN] NP[CASE=NOM]
+    (↑) = ↓1
+    (↑ OBJ-CAUSER) = ↓2
+    ↓4 ∈ (↑ ADJ)
+    (↓3 LEMMA) =c 'nang'
+    (↓4 PREDICATIVE) =c true
+    (↑ OBJ-PATIENT) = ↓5
+    (↑ SUBJ) = ↓6
+
+S → V[VOICE=DV, CAUS=DIRECT] NP[CASE=GEN] NP[CASE=GEN] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=NOM]
+    (↑) = ↓1
+    (↑ OBJ-CAUSER) = ↓2
+    (↑ OBJ-PATIENT) = ↓3
+    ↓5 ∈ (↑ ADJ)
+    (↓4 LEMMA) =c 'nang'
+    (↓5 PREDICATIVE) =c true
+    (↑ SUBJ) = ↓6
+
+S → V[VOICE=DV, CAUS=DIRECT] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=GEN] NP[CASE=NOM] NP[CASE=GEN]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓2 LEMMA) =c 'nang'
+    (↓3 PREDICATIVE) =c true
+    (↑ OBJ-CAUSER) = ↓4
+    (↑ SUBJ) = ↓5
+    (↑ OBJ-PATIENT) = ↓6
+
+S → V[VOICE=DV, CAUS=DIRECT] NP[CASE=GEN] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=NOM] NP[CASE=GEN]
+    (↑) = ↓1
+    (↑ OBJ-CAUSER) = ↓2
+    ↓4 ∈ (↑ ADJ)
+    (↓3 LEMMA) =c 'nang'
+    (↓4 PREDICATIVE) =c true
+    (↑ SUBJ) = ↓5
+    (↑ OBJ-PATIENT) = ↓6
+
+S → V[VOICE=DV, CAUS=DIRECT] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=NOM] NP[CASE=GEN] NP[CASE=GEN]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓2 LEMMA) =c 'nang'
+    (↓3 PREDICATIVE) =c true
+    (↑ SUBJ) = ↓4
+    (↑ OBJ-CAUSER) = ↓5
+    (↑ OBJ-PATIENT) = ↓6
+
+S → V[VOICE=IV] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=GEN] NP[CASE=NOM]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓2 LEMMA) =c 'nang'
+    (↓3 PREDICATIVE) =c true
+    (↑ OBJ-AGENT) = ↓4
+    (↑ SUBJ) = ↓5
+
+S → V[VOICE=IV] NP[CASE=GEN] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=NOM]
+    (↑) = ↓1
+    (↑ OBJ-AGENT) = ↓2
+    ↓4 ∈ (↑ ADJ)
+    (↓3 LEMMA) =c 'nang'
+    (↓4 PREDICATIVE) =c true
+    (↑ SUBJ) = ↓5
+
+S → V[VOICE=IV] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=NOM] NP[CASE=GEN]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓2 LEMMA) =c 'nang'
+    (↓3 PREDICATIVE) =c true
+    (↑ SUBJ) = ↓4
+    (↑ OBJ-AGENT) = ↓5
+
+S → V[VOICE=IV] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=GEN] NP[CASE=NOM] NP[CASE=DAT]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓2 LEMMA) =c 'nang'
+    (↓3 PREDICATIVE) =c true
+    (↑ OBJ-AGENT) = ↓4
+    (↑ SUBJ) = ↓5
+    ↓6 ∈ (↑ ADJUNCT)
+
+S → V[VOICE=IV] NP[CASE=GEN] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=NOM] NP[CASE=DAT]
+    (↑) = ↓1
+    (↑ OBJ-AGENT) = ↓2
+    ↓4 ∈ (↑ ADJ)
+    (↓3 LEMMA) =c 'nang'
+    (↓4 PREDICATIVE) =c true
+    (↑ SUBJ) = ↓5
+    ↓6 ∈ (↑ ADJUNCT)
+
+S → V[VOICE=IV] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=NOM] NP[CASE=GEN] NP[CASE=DAT]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓2 LEMMA) =c 'nang'
+    (↓3 PREDICATIVE) =c true
+    (↑ SUBJ) = ↓4
+    (↑ OBJ-AGENT) = ↓5
+    ↓6 ∈ (↑ ADJUNCT)
+
+S → V[VOICE=IV] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=GEN] NP[CASE=GEN] NP[CASE=NOM]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓2 LEMMA) =c 'nang'
+    (↓3 PREDICATIVE) =c true
+    (↑ OBJ-AGENT) = ↓4
+    (↑ OBJ-PATIENT) = ↓5
+    (↑ SUBJ) = ↓6
+
+S → V[VOICE=IV] NP[CASE=GEN] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=GEN] NP[CASE=NOM]
+    (↑) = ↓1
+    (↑ OBJ-AGENT) = ↓2
+    ↓4 ∈ (↑ ADJ)
+    (↓3 LEMMA) =c 'nang'
+    (↓4 PREDICATIVE) =c true
+    (↑ OBJ-PATIENT) = ↓5
+    (↑ SUBJ) = ↓6
+
+S → V[VOICE=IV] NP[CASE=GEN] NP[CASE=GEN] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=NOM]
+    (↑) = ↓1
+    (↑ OBJ-AGENT) = ↓2
+    (↑ OBJ-PATIENT) = ↓3
+    ↓5 ∈ (↑ ADJ)
+    (↓4 LEMMA) =c 'nang'
+    (↓5 PREDICATIVE) =c true
+    (↑ SUBJ) = ↓6
+
+S → V[VOICE=IV] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=GEN] NP[CASE=NOM] NP[CASE=GEN]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓2 LEMMA) =c 'nang'
+    (↓3 PREDICATIVE) =c true
+    (↑ OBJ-AGENT) = ↓4
+    (↑ SUBJ) = ↓5
+    (↑ OBJ-PATIENT) = ↓6
+
+S → V[VOICE=IV] NP[CASE=GEN] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=NOM] NP[CASE=GEN]
+    (↑) = ↓1
+    (↑ OBJ-AGENT) = ↓2
+    ↓4 ∈ (↑ ADJ)
+    (↓3 LEMMA) =c 'nang'
+    (↓4 PREDICATIVE) =c true
+    (↑ SUBJ) = ↓5
+    (↑ OBJ-PATIENT) = ↓6
+
+S → V[VOICE=IV] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=NOM] NP[CASE=GEN] NP[CASE=GEN]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓2 LEMMA) =c 'nang'
+    (↓3 PREDICATIVE) =c true
+    (↑ SUBJ) = ↓4
+    (↑ OBJ-AGENT) = ↓5
+    (↑ OBJ-PATIENT) = ↓6
+
+S → V[VOICE=IV] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=NOM]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓2 LEMMA) =c 'nang'
+    (↓3 PREDICATIVE) =c true
+    (↑ SUBJ) = ↓4
+    (↑ OBJ-AGENT PRED) = 'PRO'
+
 S → S PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE]
     (↑) = ↓1
     ↓3 ∈ (↑ ADJ)
@@ -6183,6 +6678,91 @@ S_GAP → N NP[CASE=GEN]
     (↓1 KA_PRED) =c true
     ¬ (↓1 WH)
 
+S_GAP → V[VOICE=OV, CAUS=NONE] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=GEN]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓2 LEMMA) =c 'nang'
+    (↓3 PREDICATIVE) =c true
+    (↑ OBJ-AGENT) = ↓4
+    (↑ SUBJ) = (↑ REL-PRO)
+
+S_GAP → V[VOICE=OV, CAUS=NONE] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=GEN] NP[CASE=DAT]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓2 LEMMA) =c 'nang'
+    (↓3 PREDICATIVE) =c true
+    (↑ OBJ-AGENT) = ↓4
+    ↓5 ∈ (↑ ADJUNCT)
+    (↑ SUBJ) = (↑ REL-PRO)
+
+S_GAP → V[VOICE=OV, CAUS=DIRECT] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=GEN]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓2 LEMMA) =c 'nang'
+    (↓3 PREDICATIVE) =c true
+    (↑ OBJ-CAUSER) = ↓4
+    (↑ SUBJ) = (↑ REL-PRO)
+
+S_GAP → V[VOICE=OV, CAUS=DIRECT] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=GEN] NP[CASE=DAT]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓2 LEMMA) =c 'nang'
+    (↓3 PREDICATIVE) =c true
+    (↑ OBJ-CAUSER) = ↓4
+    ↓5 ∈ (↑ ADJUNCT)
+    (↑ SUBJ) = (↑ REL-PRO)
+
+S_GAP → V[VOICE=DV, CAUS=NONE] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=GEN]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓2 LEMMA) =c 'nang'
+    (↓3 PREDICATIVE) =c true
+    (↑ OBJ-AGENT) = ↓4
+    (↑ SUBJ) = (↑ REL-PRO)
+
+S_GAP → V[VOICE=DV, CAUS=NONE] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=GEN] NP[CASE=DAT]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓2 LEMMA) =c 'nang'
+    (↓3 PREDICATIVE) =c true
+    (↑ OBJ-AGENT) = ↓4
+    ↓5 ∈ (↑ ADJUNCT)
+    (↑ SUBJ) = (↑ REL-PRO)
+
+S_GAP → V[VOICE=DV, CAUS=DIRECT] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=GEN]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓2 LEMMA) =c 'nang'
+    (↓3 PREDICATIVE) =c true
+    (↑ OBJ-CAUSER) = ↓4
+    (↑ SUBJ) = (↑ REL-PRO)
+
+S_GAP → V[VOICE=DV, CAUS=DIRECT] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=GEN] NP[CASE=DAT]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓2 LEMMA) =c 'nang'
+    (↓3 PREDICATIVE) =c true
+    (↑ OBJ-CAUSER) = ↓4
+    ↓5 ∈ (↑ ADJUNCT)
+    (↑ SUBJ) = (↑ REL-PRO)
+
+S_GAP → V[VOICE=IV] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=GEN]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓2 LEMMA) =c 'nang'
+    (↓3 PREDICATIVE) =c true
+    (↑ OBJ-AGENT) = ↓4
+    (↑ SUBJ) = (↑ REL-PRO)
+
+S_GAP → V[VOICE=IV] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=GEN] NP[CASE=DAT]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓2 LEMMA) =c 'nang'
+    (↓3 PREDICATIVE) =c true
+    (↑ OBJ-AGENT) = ↓4
+    ↓5 ∈ (↑ ADJUNCT)
+    (↑ SUBJ) = (↑ REL-PRO)
+
 S_GAP → S_GAP PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE]
     (↑) = ↓1
     ↓3 ∈ (↑ ADJ)
@@ -7012,6 +7592,46 @@ S_WEATHER → S_WEATHER NP[CASE=DAT]
 ## S_XCOMP
 
 ```text
+S_XCOMP → V[VOICE=OV, CAUS=NONE] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=NOM]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓2 LEMMA) =c 'nang'
+    (↓3 PREDICATIVE) =c true
+    (↑ SUBJ) = ↓4
+    (↑ OBJ-AGENT) = (↑ REL-PRO)
+
+S_XCOMP → V[VOICE=OV, CAUS=DIRECT] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=NOM]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓2 LEMMA) =c 'nang'
+    (↓3 PREDICATIVE) =c true
+    (↑ SUBJ) = ↓4
+    (↑ OBJ-CAUSER) = (↑ REL-PRO)
+
+S_XCOMP → V[VOICE=DV, CAUS=NONE] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=NOM]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓2 LEMMA) =c 'nang'
+    (↓3 PREDICATIVE) =c true
+    (↑ SUBJ) = ↓4
+    (↑ OBJ-AGENT) = (↑ REL-PRO)
+
+S_XCOMP → V[VOICE=DV, CAUS=DIRECT] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=NOM]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓2 LEMMA) =c 'nang'
+    (↓3 PREDICATIVE) =c true
+    (↑ SUBJ) = ↓4
+    (↑ OBJ-CAUSER) = (↑ REL-PRO)
+
+S_XCOMP → V[VOICE=IV] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] NP[CASE=NOM]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓2 LEMMA) =c 'nang'
+    (↓3 PREDICATIVE) =c true
+    (↑ SUBJ) = ↓4
+    (↑ OBJ-AGENT) = (↑ REL-PRO)
+
 S_XCOMP → S_XCOMP PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE]
     (↑) = ↓1
     ↓3 ∈ (↑ ADJ)
