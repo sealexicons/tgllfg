@@ -22,6 +22,7 @@ import sys
 import time
 from collections import Counter, defaultdict
 from dataclasses import MISSING, dataclass, field, fields
+from itertools import chain
 from pathlib import Path
 from typing import Iterator
 
@@ -282,6 +283,50 @@ def extract_transcriptions() -> Iterator[Exemplar]:
                 marked_ungrammatical=sent.startswith(("*", "?")),
                 ocr_quality="transcription",
             )
+
+
+# === Source 1b: misc.md (hand-transcribed song subtitles) ================
+
+
+def _song_exemplars(text: str) -> Iterator[Exemplar]:
+    """Yield one Exemplar per distinct sentence of the songs in ``text``.
+
+    Each song is an H2 section, titled up to the first `` - ``. Blank
+    lines separate stanzas; ``//`` and ``[singing]`` are not lyrics.
+    Sentences run across lines but not across stanzas, and a repeated
+    chorus is kept once.
+    """
+    seen: set[str] = set()
+    for section in re.split(r"^## ", text, flags=re.MULTILINE)[1:]:
+        heading, _, body = section.partition("\n")
+        title = heading.split(" - ")[0].strip()
+        sent_idx = 0
+        for stanza in re.split(r"\n\s*\n", body):
+            stanza = normalize_orthography(stanza)
+            if stanza.startswith(("//", "[")):
+                continue
+            for sent in _split_sentences(stanza):
+                if sent in seen:
+                    continue
+                seen.add(sent)
+                sent_idx += 1
+                yield Exemplar(
+                    source="vanessa/transcriptions",
+                    locator=f"{title}/sent-{sent_idx}",
+                    text_raw=sent,
+                    text_normalized=sent,
+                    has_gloss=False,
+                    gloss_en=None,
+                    marked_ungrammatical=False,
+                    ocr_quality="transcription",
+                )
+
+
+def extract_vanessa_transcriptions() -> Iterator[Exemplar]:
+    """Walk misc.md: songs by the artist Vanessa, transcribed by hand
+    from the subtitles of the published videos."""
+    path = REFERENCES_DIR / "transcriptions" / "misc.md"
+    yield from _song_exemplars(path.read_text(encoding="utf-8"))
 
 
 # === Tagalog-sentence heuristic ==========================================
@@ -1990,7 +2035,10 @@ def cmd_extract() -> None:
     EXEMPLARS_DIR.mkdir(parents=True, exist_ok=True)
 
     pairs: list[tuple[str, Iterator]] = [
-        ("wave1-exemplars.jsonl", extract_transcriptions()),
+        (
+            "wave1-exemplars.jsonl",
+            chain(extract_transcriptions(), extract_vanessa_transcriptions()),
+        ),
         ("wave1-rb86-verbs.jsonl", extract_rb86_verb_inventory()),
         ("wave2-rc1990.jsonl", extract_rc1990()),
         ("wave2-rg-intermediate.jsonl", extract_rg_intermediate()),
