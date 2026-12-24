@@ -43,6 +43,7 @@ jobs:
           - "wave3-so1972"
           - "wave4-kroeger1991"
           - "wave5-zamar2023"
+          - "wave6-domigpe2012"
           - "unattributed-constructions"
     steps:
       - uses: actions/checkout@v6

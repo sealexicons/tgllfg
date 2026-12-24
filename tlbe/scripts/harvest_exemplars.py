@@ -1577,6 +1577,278 @@ def _zamar_extract_from_page(
                 )
 
 
+# === Source 8: Domigpe & Domingo 2012 (wave 6: elementary workbook) ======
+#
+# Jiedson Domigpe & Nenita Domingo, *Elementary Tagalog Workbook* (Tuttle
+# 2012). Scanned PDF with a good text layer; the `.txt` is `pdftotext
+# -raw`, which follows the answer key's two columns and keeps the hyphens
+# at line ends. Locators are PDF pages (printed page + 2).
+#
+# Two kinds of page, named in the locator:
+#
+# * `body`: the exercises. Readings, dialogues, questions and
+#   transformation prompts are good Tagalog. Editing exercises are wrong
+#   on purpose, and fill-in sentences lose their blanks in the text
+#   layer, so each activity is admitted or not by its instructions.
+# * `key`: the answer key, numbered model answers for all 24 lessons.
+
+_DOMIGPE_FIRST_PAGE = 9
+_DOMIGPE_KEY_PAGE = 177
+_DOMIGPE_LAST_PAGE = 194  # then the CD track list and the back cover
+
+_DOMIGPE_HEADER_RE = re.compile(
+    r"^(\W*Name:|.*\bDate:|Activity ?\d|Lesson ?\d|Unit ?\d|\d{1,3}$"
+    r"|(\d{1,3} )?Answer Key|.*Uni[tr] \d+:)",
+    re.IGNORECASE,
+)
+_DOMIGPE_INSTRUCTION_RE = re.compile(
+    r"^(Some of|Read|Convert|Complete|Circle|Fill|Match|Matching|Answer|Change"
+    r"|Changing|Form|Forming|Write|Rewrite|Give|Listen|Choose|Conjugate"
+    r"|Look|Use|Using|Translate|Identify|Combine|Rearrange|Insert|Put"
+    r"|Select|Underline|Create|Make|Describe|Working on|Editing)\b"
+)
+# Instructions of activities whose sentences are incomplete or wrong.
+_DOMIGPE_UNUSABLE_RE = re.compile(
+    r"editing|fill in|blank|complete the|circl|choos|ungrammatical|errors"
+    r"|parenthes|match |form sentences|using the words|conjugat|underlined"
+    r"|unscramble|rearrange|insert|appropriate|correct (word|verb|form)"
+    r"|write x|give the tagalog|provide",
+    re.IGNORECASE,
+)
+_DOMIGPE_ITEM_RE = re.compile(r"(?:^|(?<=\s))\d{1,2}\s?\.(?:\s+|$|(?=[A-Z]))")
+_DOMIGPE_SPEAKER_RE = re.compile(r"^(?:[A-Z][\w.]*(?: [A-Z\d]\w*)?\s?: ?)+")
+_DOMIGPE_LABEL_RE = re.compile(
+    r"^(?:Message \d |UI |O[Rr] |(?:AF|OF|IDO)/|.*Petsa: .*Gawain: )"
+)
+_DOMIGPE_ALTERNATIVE_RE = re.compile(
+    r"\s*/\s+(?=[A-Z])|(?<=[.?!])\s*/\s*|(?<=[.?!]) or (?=[A-Z])"
+)
+_DOMIGPE_BAD_CHARS_RE = re.compile(
+    r"[+()\[\]/|{}@*_=<>~©®€]|\b[A-Z][\w.]*(?: \d)?\s?:"
+    r"|\.\s*\.|\d\s*$|[a-z][A-Z]"
+)
+_DOMIGPE_VERB_PREFIX_RE = re.compile(r"ng$|^(nag|mag|um|na|ma|pina|ipina)")
+_DOMIGPE_HYPHEN_PREFIX_RE = re.compile(
+    r"(i?p|t|m|n|pin|makap|nakap)ag|[mn]ang|ika\w*"
+)
+# "at", "o" and "may" are also English or a stray letter.
+_DOMIGPE_TGL_MARKERS = _TGL_MARKERS - {"at", "o", "may"}
+# English words that are not also Tagalog; two or more mark a sentence as
+# English (one may be in a title).
+_DOMIGPE_ENGLISH = frozenset(
+    "the is are was were they he she it his her with and of to in for my"
+    " your you we our what who where when how does did do not have has this"
+    " that from will can an be like likes goes lives".split()
+)
+
+# Answers that show a correction next to the struck-out word, both of
+# which the text layer keeps, and other text that is not a sentence.
+_DOMIGPE_SKIP_RE = re.compile(
+    r"\b(ng ang|ang ng|ang na|nito ito|niya siya|siya niya|ka mo ng|ka ang"
+    r"|ka ang mga|mo ng (ito|mga ito|mantika)|(po ninyo|ninyo) ang ito"
+    r"|magpapatulong magpatulong|binisita bibisitahin|Pagkatumalis)\b"
+    r"|^(Gaano ang|Dalawang \"combo 1\.|Isa nga pong ang|Sa (kaklase|kapatid)"
+    r" ko\b|Sa mga magulang ko|Sa doktor|Sa nars|Japan ba|Nakapulang"
+    r" bestida|ESANG|Inayos na Nanay|Marikina|Tuwing kita|Ano bang At"
+    r"|Tinola-|Ba maalat|Opo, pakilagay po ninyo ng maraming)"
+)
+
+# Text-layer errors, checked against the page images.
+_DOMIGPE_OCR_FIXES = (
+    (re.compile(r"\b(IHang|Hang|Tang)(?= (taon|oras)\b)"), "Ilang"),
+    (re.compile(r"^\[lang\b"), "Ilang"),
+    (re.compile(r"^Harawan\b"), "Ilarawan"),
+    (re.compile(r"\bTuuwi\b"), "Iuuwi"),
+    (re.compile(r"\bO sge\b"), "O sige"),
+    (re.compile(r"\bbayan 0 siyudad\b"), "bayan o siyudad"),
+    (re.compile(r"\bParafiaque\b"), "Parañaque"),
+    (re.compile(r"\bymedya\b"), "y medya"),
+    (re.compile(r"\bako\. papasok\b"), "ako papasok"),
+    (re.compile(r"\bMakatingmakati\b"), "Makating-makati"),
+    (re.compile(r"\bMawalanggalang\b"), "Mawalang-galang"),
+    # A heading, salutation or word list run together with the sentence.
+    (re.compile(r"^(Ang Talambuhay Ko|Mahal na Celina,) "), ""),
+    (re.compile(r"^Word Bank .*(?=Magandang gabi!|Kahapon, alas"
+                r"|Ang hardin ng lola)"), ""),
+)
+
+# The book's own misprints: kept in `text_raw`, corrected in
+# `text_normalized`, which is what the audit parses.
+_DOMIGPE_MISPRINTS = {
+    "Binibing": "Binibining",
+    "negostante": "negosyante",
+    "kapaterya": "kapeterya",
+    "haop": "hayop",
+    "walaong": "walong",
+    "klinka": "klinika",
+    "Lza": "Liza",
+    "dumdaan": "dumadaan",
+    "biskleta": "bisikleta",
+    "itutok": "tuktok",
+    "matalungin": "matulungin",
+    "Nerrisa": "Nerissa",
+    "Coregidor": "Corregidor",
+    "Olonggapo": "Olongapo",
+}
+_DOMIGPE_MISPRINT_RE = re.compile(
+    r"\b(" + "|".join(_DOMIGPE_MISPRINTS) + r")\b"
+)
+
+
+def _domigpe_join_lines(lines: list[str], hyphenated: set[str]) -> str:
+    """Join the lines of a paragraph. A hyphen at a line end stays if
+    the word has one: it occurs hyphenated elsewhere in the book, is a
+    reduplication, or has a prefix that takes one before a vowel."""
+    out = ""
+    for line in lines:
+        if not out.endswith("-"):
+            out += (" " if out else "") + line
+            continue
+        first = re.findall(r"[\w']*", out[:-1].rpartition(" ")[2].lower())[0]
+        second = re.findall(r"[\w']*", line.lower())[0]
+        keep = (
+            f"{first}-{second}" in hyphenated
+            or first == second
+            or first == "taga"
+            or (
+                second[:1] in tuple("aeiou")
+                and _DOMIGPE_HYPHEN_PREFIX_RE.fullmatch(first) is not None
+            )
+        )
+        out = (out if keep else out[:-1]) + line
+    return out
+
+
+def _domigpe_sentences(item: str) -> Iterator[str]:
+    """Split a numbered item or paragraph into sentences: at alternative
+    answers, after quoted speech, and at final punctuation."""
+    for answer in _DOMIGPE_ALTERNATIVE_RE.split(item):
+        for part in re.split(r"(?<=[.?!][\"”]) (?=[A-Z])", answer):
+            yield from _split_sentences(part)
+
+
+def _domigpe_clean(text: str) -> str | None:
+    """The sentence in ``text``, or None if it is not a usable one."""
+    text = text.translate(str.maketrans({"’": "'", "‘": "'", "“": '"', "”": '"'}))
+    # The text layer reads some apostrophes as opening double quotes.
+    text = re.sub(r"\"(?=(yan|yun|ko)\b)", "'", text)
+    text = text.strip(" |")
+    if text.count('"') % 2:
+        text = text.replace('"', "")
+    text = _DOMIGPE_SPEAKER_RE.sub("", text)
+    text = _DOMIGPE_LABEL_RE.sub("", text)
+    for pattern, replacement in _DOMIGPE_OCR_FIXES:
+        text = pattern.sub(replacement, text)
+    text = normalize_orthography(text)
+    if re.search(r"\s\.\s?\.$", text):  # an ellipsis: the answer is partial
+        return None
+    text = re.sub(r"(?<=[.?!]) \.$", "", text)
+    text = re.sub(r"\s+(?=[.?!]$)", "", text)
+    words = re.findall(r"[\w'-]+", text.lower())
+    if (
+        len(words) < 2
+        or not text[0].isupper()
+        or not re.search(r"[.?!]\"?$", text)
+        or _DOMIGPE_BAD_CHARS_RE.search(text)
+        or _DOMIGPE_SKIP_RE.search(text)
+        or sum(w in _DOMIGPE_ENGLISH for w in words) >= 2
+    ):
+        return None
+    has_marker = not _DOMIGPE_TGL_MARKERS.isdisjoint(words)
+    if any(w in _DOMIGPE_ENGLISH for w in words) and not has_marker:
+        return None
+    if not has_marker and not any(
+        _DOMIGPE_VERB_PREFIX_RE.search(w) for w in words
+    ):
+        return None
+    return text
+
+
+def _domigpe_paragraphs(
+    page_num: int, text: str, usable: bool
+) -> Iterator[tuple[list[str], bool]]:
+    """Yield the paragraphs of a page, and whether the activity each
+    belongs to is usable. ``usable`` is the state left by the page
+    before; the last item gives the state for the next page."""
+    lines: list[str] = []
+    in_instruction = False
+    is_key = page_num >= _DOMIGPE_KEY_PAGE
+    for line in filter(None, map(str.strip, text.splitlines())):
+        if _DOMIGPE_HEADER_RE.match(line):
+            yield lines, usable
+            lines = []
+            continue
+        if not is_key:
+            if _DOMIGPE_INSTRUCTION_RE.match(line):
+                yield lines, usable
+                lines = []
+                if not in_instruction:
+                    usable = True
+                in_instruction = True
+                if _DOMIGPE_UNUSABLE_RE.search(line):
+                    usable = False
+                continue
+            if in_instruction and _DOMIGPE_UNUSABLE_RE.search(line):
+                usable = False
+            in_instruction = False
+            line = re.sub(r"^\W*(?=\d{1,2}\s?\.\s)", "", line)
+            if _DOMIGPE_ITEM_RE.match(line) or _DOMIGPE_SPEAKER_RE.match(line):
+                yield lines, usable
+                lines = []
+        lines.append(line)
+    yield lines, usable
+
+
+def _domigpe_extract(pages: Iterator[tuple[int, str]]) -> Iterator[Exemplar]:
+    """Yield one Exemplar per distinct Tagalog sentence."""
+    page_list = list(pages)
+    hyphenated = {
+        w
+        for _, text in page_list
+        for w in re.findall(r"\b[a-z]+-[a-z]+\b", text.lower())
+    }
+    seen: set[str] = set()
+    usable = False
+    for page_num, text in page_list:
+        kind = "key" if page_num >= _DOMIGPE_KEY_PAGE else "body"
+        usable = usable or kind == "key"
+        sent_idx = 0
+        for lines, usable in _domigpe_paragraphs(page_num, text, usable):
+            if not usable:
+                continue
+            for item in _DOMIGPE_ITEM_RE.split(
+                _domigpe_join_lines(lines, hyphenated)
+            ):
+                for part in _domigpe_sentences(item):
+                    cleaned = _domigpe_clean(part)
+                    if cleaned is None or cleaned in seen:
+                        continue
+                    seen.add(cleaned)
+                    sent_idx += 1
+                    yield Exemplar(
+                        source="domigpe2012",
+                        locator=f"page-{page_num}/{kind}/sent-{sent_idx}",
+                        text_raw=cleaned,
+                        text_normalized=_DOMIGPE_MISPRINT_RE.sub(
+                            lambda m: _DOMIGPE_MISPRINTS[m.group()], cleaned
+                        ),
+                        has_gloss=False,
+                        gloss_en=None,
+                        marked_ungrammatical=False,
+                        ocr_quality="clean-ocr",
+                    )
+
+
+def extract_domigpe2012() -> Iterator[Exemplar]:
+    """Walk the *Elementary Tagalog Workbook* for Tagalog sentences."""
+    path = REFERENCES_DIR / "Domigpe-Elementary-Tagalog-Workbook-2014.txt"
+    yield from _domigpe_extract(
+        (n, text)
+        for n, text in _pages_from_pdftotext(path)
+        if _DOMIGPE_FIRST_PAGE <= n <= _DOMIGPE_LAST_PAGE
+    )
+
+
 # === Source 2: R&B 1986 (verb-base inventory) =============================
 
 
@@ -1727,6 +1999,7 @@ def cmd_extract() -> None:
         ("wave3-rg-conversational.jsonl", extract_rg_conversational()),
         ("wave4-kroeger1991.jsonl", extract_kroeger1991()),
         ("wave5-zamar2023.jsonl", extract_zamar2023()),
+        ("wave6-domigpe2012.jsonl", extract_domigpe2012()),
     ]
     for fname, it in pairs:
         path = EXEMPLARS_DIR / fname
@@ -1743,6 +2016,7 @@ _PARSE_SOURCES = [
     ("wave3-rg-conversational.jsonl", "wave3-rg-conversational-parse-results.jsonl", 500),
     ("wave4-kroeger1991.jsonl", "wave4-kroeger1991-parse-results.jsonl", None),
     ("wave5-zamar2023.jsonl", "wave5-zamar2023-parse-results.jsonl", None),
+    ("wave6-domigpe2012.jsonl", "wave6-domigpe2012-parse-results.jsonl", None),
     # Phase 10.E.5: hand-authored unattributed-construction corpus
     # (tracked source). Parse it like any wave so the curated forms get a
     # self-check, but report it SEPARATELY (``unattributed-report``) — it
@@ -2234,6 +2508,7 @@ _XWAVE_SOURCES = [
     ("Wave 3 — R&G Conversational", "wave3-rg-conversational-parse-results.jsonl"),
     ("Wave 4 — Kroeger 1991", "wave4-kroeger1991-parse-results.jsonl"),
     ("Wave 5 — Zamar 2023", "wave5-zamar2023-parse-results.jsonl"),
+    ("Wave 6 — Domigpe & Domingo 2012", "wave6-domigpe2012-parse-results.jsonl"),
 ]
 
 # Harvest-noise OOV tokens (Phase 8/9 — not real OOV; surface from

@@ -29,7 +29,7 @@ Two invocation modes:
            --baseline-dir tmp/pre_<sub-pr>/ \\
            --current-dir data/tgl/exemplars/
 
-   The directory mode iterates over the canonical 9-wave +
+   The directory mode iterates over the canonical waves +
    unattributed file list (matching ``audit_corpus.py``'s
    ``WAVE_FILES``) and emits a per-wave diff followed by a grand-total
    summary.
@@ -57,6 +57,7 @@ WAVE_FILES: list[str] = [
     "wave3-so1972",
     "wave4-kroeger1991",
     "wave5-zamar2023",
+    "wave6-domigpe2012",
     "unattributed-constructions",
 ]
 
@@ -150,7 +151,7 @@ def _diff_one(
 def _diff_dirs(
     baseline_dir: Path, current_dir: Path, max_examples: int,
 ) -> int:
-    """Multi-wave diff over the canonical 9-wave + unattributed list."""
+    """Multi-wave diff over the canonical waves + unattributed list."""
     total_cl = total_re = total_bo = 0
     pre_total_ok = post_total_ok = 0
     pre_total = post_total = 0
