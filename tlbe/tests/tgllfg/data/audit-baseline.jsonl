@@ -160,7 +160,7 @@
 {"wave": "wave2-ramos1971", "source": "ramos1971", "locator": "entry-bàbad/sent-38", "text_sha": "61316db62b9c", "bucket": "zero-parse-fragment"}
 {"wave": "wave2-ramos1971", "source": "ramos1971", "locator": "entry-bagihe/sent-39", "text_sha": "c5a204270e89", "bucket": "zero-parse-fragment"}
 {"wave": "wave2-ramos1971", "source": "ramos1971", "locator": "entry-bàie/sent-40", "text_sha": "8d209e9381c1", "bucket": "zero-parse-fragment"}
-{"wave": "wave2-ramos1971", "source": "ramos1971", "locator": "entry-balták/sent-41", "text_sha": "083a8963c76a", "bucket": "parse-success-1"}
+{"wave": "wave2-ramos1971", "source": "ramos1971", "locator": "entry-balták/sent-41", "text_sha": "083a8963c76a", "bucket": "zero-parse-fragment"}
 {"wave": "wave2-ramos1971", "source": "ramos1971", "locator": "entry-banllya/sent-42", "text_sha": "71171e9d25ee", "bucket": "zero-parse-fragment"}
 {"wave": "wave2-ramos1971", "source": "ramos1971", "locator": "entry-bantii'/sent-43", "text_sha": "be523531ffd1", "bucket": "zero-parse-fragment"}
 {"wave": "wave2-ramos1971", "source": "ramos1971", "locator": "entry-banggi'/sent-44", "text_sha": "3b04c1539509", "bucket": "zero-parse-fragment"}
@@ -313,7 +313,7 @@
 {"wave": "wave2-ramos1971", "source": "ramos1971", "locator": "entry-tira/sent-191", "text_sha": "418c18620640", "bucket": "parse-success-1"}
 {"wave": "wave2-ramos1971", "source": "ramos1971", "locator": "entry-tubò/sent-192", "text_sha": "ac086119e42d", "bucket": "parse-success-1"}
 {"wave": "wave2-ramos1971", "source": "ramos1971", "locator": "entry-tùlak/sent-193", "text_sha": "fc84ad5ca59b", "bucket": "parse-success-N"}
-{"wave": "wave2-ramos1971", "source": "ramos1971", "locator": "entry-tulog/sent-194", "text_sha": "252f2c3beae3", "bucket": "zero-parse-fragment"}
+{"wave": "wave2-ramos1971", "source": "ramos1971", "locator": "entry-tulog/sent-194", "text_sha": "252f2c3beae3", "bucket": "parse-success-1"}
 {"wave": "wave2-ramos1971", "source": "ramos1971", "locator": "entry-tulong/sent-195", "text_sha": "392d67ff153c", "bucket": "zero-parse-fragment"}
 {"wave": "wave2-ramos1971", "source": "ramos1971", "locator": "entry-tiingo/sent-196", "text_sha": "8b68a1f6675a", "bucket": "parse-success-1"}
 {"wave": "wave2-ramos1971", "source": "ramos1971", "locator": "entry-tiingo/sent-197", "text_sha": "d197b56f0efb", "bucket": "zero-parse-fragment"}
@@ -500,9 +500,9 @@
 {"wave": "wave2-rc1990", "source": "rc1990", "locator": "Ch5-Some Changes/Modifier       Verb/sent-169", "text_sha": "51526a2a06ae", "bucket": "zero-parse-fragment"}
 {"wave": "wave2-rc1990", "source": "rc1990", "locator": "Ch5-Some Changes/Modifier       Verb/sent-170", "text_sha": "3552fb1aaa7c", "bucket": "zero-parse-fragment"}
 {"wave": "wave2-rc1990", "source": "rc1990", "locator": "Ch5-Some Changes/Modifier       Verb/sent-171", "text_sha": "800172231dcd", "bucket": "zero-parse-fragment"}
-{"wave": "wave2-rc1990", "source": "rc1990", "locator": "Ch5-Some Changes/Modifier       Verb/sent-172", "text_sha": "41882dffb67a", "bucket": "zero-parse-fragment"}
+{"wave": "wave2-rc1990", "source": "rc1990", "locator": "Ch5-Some Changes/Modifier       Verb/sent-172", "text_sha": "41882dffb67a", "bucket": "parse-success-1"}
 {"wave": "wave2-rc1990", "source": "rc1990", "locator": "Ch5-Some Changes/Modifier       Verb/sent-173", "text_sha": "dad8124218f2", "bucket": "zero-parse-fragment"}
-{"wave": "wave2-rc1990", "source": "rc1990", "locator": "Ch5-Some Changes/Modifier       Verb/sent-174", "text_sha": "35dfcbbd7437", "bucket": "zero-parse-fragment"}
+{"wave": "wave2-rc1990", "source": "rc1990", "locator": "Ch5-Some Changes/Modifier       Verb/sent-174", "text_sha": "35dfcbbd7437", "bucket": "parse-success-1"}
 {"wave": "wave2-rc1990", "source": "rc1990", "locator": "Ch5-Some Changes/Modifier       Verb/sent-175", "text_sha": "98e63e442374", "bucket": "zero-parse-fragment"}
 {"wave": "wave2-rc1990", "source": "rc1990", "locator": "Ch5-Some Changes/Exercise/sent-176", "text_sha": "dd99c6228e71", "bucket": "zero-parse-fragment"}
 {"wave": "wave2-rc1990", "source": "rc1990", "locator": "Ch5-Some Changes/Exercise/sent-177", "text_sha": "f1e1ce07f0c8", "bucket": "zero-parse-fragment"}
@@ -607,9 +607,9 @@
 {"wave": "wave2-rc1990", "source": "rc1990", "locator": "Ch5-Some Changes/Exercises/sent-276", "text_sha": "d19655656b17", "bucket": "zero-parse-no-fragment"}
 {"wave": "wave2-rc1990", "source": "rc1990", "locator": "Ch5-Some Changes/Exercises/sent-277", "text_sha": "d881719f9ab9", "bucket": "parse-success-1"}
 {"wave": "wave2-rc1990", "source": "rc1990", "locator": "Ch5-Some Changes/Exercises/sent-278", "text_sha": "2eb5d68c70d5", "bucket": "parse-success-1"}
-{"wave": "wave2-rc1990", "source": "rc1990", "locator": "Ch5-Some Changes/Exercises/sent-279", "text_sha": "252f2c3beae3", "bucket": "zero-parse-fragment"}
+{"wave": "wave2-rc1990", "source": "rc1990", "locator": "Ch5-Some Changes/Exercises/sent-279", "text_sha": "252f2c3beae3", "bucket": "parse-success-1"}
 {"wave": "wave2-rc1990", "source": "rc1990", "locator": "Ch5-Some Changes/Exercises/sent-280", "text_sha": "b676e4c5b257", "bucket": "parse-success-N"}
-{"wave": "wave2-rc1990", "source": "rc1990", "locator": "Ch5-Some Changes/Exercises/sent-281", "text_sha": "8a2908f78cc3", "bucket": "zero-parse-fragment"}
+{"wave": "wave2-rc1990", "source": "rc1990", "locator": "Ch5-Some Changes/Exercises/sent-281", "text_sha": "8a2908f78cc3", "bucket": "parse-success-1"}
 {"wave": "wave2-rc1990", "source": "rc1990", "locator": "Ch5-Some Changes/Exercises/sent-282", "text_sha": "b525714ee031", "bucket": "parse-success-1"}
 {"wave": "wave2-rc1990", "source": "rc1990", "locator": "Ch5-Some Changes/Exercises/sent-283", "text_sha": "bb3deee2a0c5", "bucket": "zero-parse-fragment"}
 {"wave": "wave2-rc1990", "source": "rc1990", "locator": "Ch5-Some Changes/Exercises/sent-284", "text_sha": "48c92d143477", "bucket": "zero-parse-fragment"}
@@ -1690,7 +1690,7 @@
 {"wave": "wave2-rg-intermediate", "source": "rg-intermediate", "locator": "page-46/numbered/sent-337", "text_sha": "889853a90005", "bucket": "zero-parse-fragment"}
 {"wave": "wave2-rg-intermediate", "source": "rg-intermediate", "locator": "page-46/numbered/sent-338", "text_sha": "e460dcdab210", "bucket": "parse-success-1"}
 {"wave": "wave2-rg-intermediate", "source": "rg-intermediate", "locator": "page-46/numbered/sent-339", "text_sha": "9688bcedaa4d", "bucket": "zero-parse-fragment"}
-{"wave": "wave2-rg-intermediate", "source": "rg-intermediate", "locator": "page-46/numbered/sent-340", "text_sha": "7e5dd8006326", "bucket": "parse-success-1"}
+{"wave": "wave2-rg-intermediate", "source": "rg-intermediate", "locator": "page-46/numbered/sent-340", "text_sha": "7e5dd8006326", "bucket": "zero-parse-fragment"}
 {"wave": "wave2-rg-intermediate", "source": "rg-intermediate", "locator": "page-46/numbered/sent-341", "text_sha": "bc972e5d46fb", "bucket": "parse-success-1"}
 {"wave": "wave2-rg-intermediate", "source": "rg-intermediate", "locator": "page-46/numbered/sent-342", "text_sha": "7a96e7b55bd6", "bucket": "parse-success-1"}
 {"wave": "wave2-rg-intermediate", "source": "rg-intermediate", "locator": "page-46/numbered/sent-343", "text_sha": "7e1b03ab2b6e", "bucket": "zero-parse-fragment"}
@@ -1866,7 +1866,7 @@
 {"wave": "wave2-rg-intermediate", "source": "rg-intermediate", "locator": "page-72/dialog/sent-513", "text_sha": "45d1f5cf6ad6", "bucket": "parse-success-1"}
 {"wave": "wave2-rg-intermediate", "source": "rg-intermediate", "locator": "page-72/dialog/sent-514", "text_sha": "5f27e9548638", "bucket": "zero-parse-fragment"}
 {"wave": "wave2-rg-intermediate", "source": "rg-intermediate", "locator": "page-73/numbered/sent-515", "text_sha": "f536c65e57f1", "bucket": "parse-success-1"}
-{"wave": "wave2-rg-intermediate", "source": "rg-intermediate", "locator": "page-74/prose/sent-516", "text_sha": "83cd74c0b113", "bucket": "zero-parse-no-fragment"}
+{"wave": "wave2-rg-intermediate", "source": "rg-intermediate", "locator": "page-74/prose/sent-516", "text_sha": "83cd74c0b113", "bucket": "zero-parse-fragment"}
 {"wave": "wave2-rg-intermediate", "source": "rg-intermediate", "locator": "page-74/prose/sent-517", "text_sha": "921b7777b562", "bucket": "zero-parse-fragment"}
 {"wave": "wave2-rg-intermediate", "source": "rg-intermediate", "locator": "page-74/prose/sent-518", "text_sha": "071007efb851", "bucket": "zero-parse-fragment"}
 {"wave": "wave2-rg-intermediate", "source": "rg-intermediate", "locator": "page-75/prose/sent-519", "text_sha": "5315884c98a1", "bucket": "zero-parse-fragment"}
@@ -2733,7 +2733,7 @@
 {"wave": "wave2-rg-intermediate", "source": "rg-intermediate", "locator": "page-199/prose/sent-1380", "text_sha": "a3bb33e46cba", "bucket": "zero-parse-fragment"}
 {"wave": "wave2-rg-intermediate", "source": "rg-intermediate", "locator": "page-199/dialog/sent-1381", "text_sha": "4d7fbca63bfb", "bucket": "zero-parse-fragment"}
 {"wave": "wave2-rg-intermediate", "source": "rg-intermediate", "locator": "page-199/numbered/sent-1382", "text_sha": "97958f3b3163", "bucket": "zero-parse-fragment"}
-{"wave": "wave2-rg-intermediate", "source": "rg-intermediate", "locator": "page-199/prose/sent-1383", "text_sha": "1c36d4661601", "bucket": "zero-parse-no-fragment"}
+{"wave": "wave2-rg-intermediate", "source": "rg-intermediate", "locator": "page-199/prose/sent-1383", "text_sha": "1c36d4661601", "bucket": "zero-parse-fragment"}
 {"wave": "wave2-rg-intermediate", "source": "rg-intermediate", "locator": "page-201/dialog/sent-1384", "text_sha": "606da93d711c", "bucket": "zero-parse-fragment"}
 {"wave": "wave2-rg-intermediate", "source": "rg-intermediate", "locator": "page-201/dialog/sent-1385", "text_sha": "6e1207bddb6d", "bucket": "zero-parse-fragment"}
 {"wave": "wave2-rg-intermediate", "source": "rg-intermediate", "locator": "page-201/dialog/sent-1386", "text_sha": "47d805f418b5", "bucket": "zero-parse-fragment"}
@@ -2820,7 +2820,7 @@
 {"wave": "wave2-rg-intermediate", "source": "rg-intermediate", "locator": "page-213/prose/sent-1467", "text_sha": "1bcbf6152c6a", "bucket": "zero-parse-fragment"}
 {"wave": "wave2-rg-intermediate", "source": "rg-intermediate", "locator": "page-213/numbered/sent-1468", "text_sha": "67213837aa0d", "bucket": "zero-parse-fragment"}
 {"wave": "wave2-rg-intermediate", "source": "rg-intermediate", "locator": "page-214/dialog/sent-1469", "text_sha": "4cd21fff36cb", "bucket": "zero-parse-no-fragment"}
-{"wave": "wave2-rg-intermediate", "source": "rg-intermediate", "locator": "page-214/prose/sent-1470", "text_sha": "b2c7be128d87", "bucket": "zero-parse-fragment"}
+{"wave": "wave2-rg-intermediate", "source": "rg-intermediate", "locator": "page-214/prose/sent-1470", "text_sha": "b2c7be128d87", "bucket": "parse-success-1"}
 {"wave": "wave2-rg-intermediate", "source": "rg-intermediate", "locator": "page-214/dialog/sent-1471", "text_sha": "67858e96b6aa", "bucket": "zero-parse-fragment"}
 {"wave": "wave2-rg-intermediate", "source": "rg-intermediate", "locator": "page-214/dialog/sent-1472", "text_sha": "07c1d99b5e08", "bucket": "zero-parse-fragment"}
 {"wave": "wave2-rg-intermediate", "source": "rg-intermediate", "locator": "page-214/dialog/sent-1473", "text_sha": "dc12439a6354", "bucket": "zero-parse-no-fragment"}
@@ -2999,7 +2999,7 @@
 {"wave": "wave2-rg-intermediate", "source": "rg-intermediate", "locator": "page-234/prose/sent-1646", "text_sha": "cf092c84f9e9", "bucket": "zero-parse-fragment"}
 {"wave": "wave2-rg-intermediate", "source": "rg-intermediate", "locator": "page-235/prose/sent-1647", "text_sha": "9da559b64206", "bucket": "zero-parse-fragment"}
 {"wave": "wave2-rg-intermediate", "source": "rg-intermediate", "locator": "page-235/dialog/sent-1648", "text_sha": "6b20aa781035", "bucket": "zero-parse-fragment"}
-{"wave": "wave2-rg-intermediate", "source": "rg-intermediate", "locator": "page-235/dialog/sent-1649", "text_sha": "11fc49a91f7c", "bucket": "zero-parse-fragment"}
+{"wave": "wave2-rg-intermediate", "source": "rg-intermediate", "locator": "page-235/dialog/sent-1649", "text_sha": "11fc49a91f7c", "bucket": "parse-success-1"}
 {"wave": "wave2-rg-intermediate", "source": "rg-intermediate", "locator": "page-235/prose/sent-1650", "text_sha": "9dc825603668", "bucket": "parse-success-1"}
 {"wave": "wave2-rg-intermediate", "source": "rg-intermediate", "locator": "page-235/dialog/sent-1651", "text_sha": "58383b4cc007", "bucket": "zero-parse-fragment"}
 {"wave": "wave2-rg-intermediate", "source": "rg-intermediate", "locator": "page-235/numbered/sent-1652", "text_sha": "ead19eb0bc90", "bucket": "parse-success-1"}
@@ -3452,7 +3452,7 @@
 {"wave": "wave3-rg-conversational", "source": "rg-conversational", "locator": "page-56/prose/sent-180", "text_sha": "166b5df1f3d8", "bucket": "zero-parse-no-fragment"}
 {"wave": "wave3-rg-conversational", "source": "rg-conversational", "locator": "page-56/prose/sent-181", "text_sha": "689eb3fa1bef", "bucket": "zero-parse-no-fragment"}
 {"wave": "wave3-rg-conversational", "source": "rg-conversational", "locator": "page-56/prose/sent-182", "text_sha": "a564738c7f16", "bucket": "parse-success-1"}
-{"wave": "wave3-rg-conversational", "source": "rg-conversational", "locator": "page-56/prose/sent-183", "text_sha": "abd312398b38", "bucket": "zero-parse-fragment"}
+{"wave": "wave3-rg-conversational", "source": "rg-conversational", "locator": "page-56/prose/sent-183", "text_sha": "abd312398b38", "bucket": "parse-success-1"}
 {"wave": "wave3-rg-conversational", "source": "rg-conversational", "locator": "page-57/numbered/sent-184", "text_sha": "7169b6896714", "bucket": "zero-parse-fragment"}
 {"wave": "wave3-rg-conversational", "source": "rg-conversational", "locator": "page-57/numbered/sent-185", "text_sha": "28065404c136", "bucket": "parse-success-1"}
 {"wave": "wave3-rg-conversational", "source": "rg-conversational", "locator": "page-57/prose/sent-186", "text_sha": "253781699ceb", "bucket": "parse-success-N"}
@@ -3629,8 +3629,8 @@
 {"wave": "wave3-rg-conversational", "source": "rg-conversational", "locator": "page-82/dialog/sent-357", "text_sha": "7dfe06429032", "bucket": "zero-parse-fragment"}
 {"wave": "wave3-rg-conversational", "source": "rg-conversational", "locator": "page-82/prose/sent-358", "text_sha": "8e7ee6998d5f", "bucket": "zero-parse-no-fragment"}
 {"wave": "wave3-rg-conversational", "source": "rg-conversational", "locator": "page-83/dialog/sent-359", "text_sha": "ace05a38b0d1", "bucket": "zero-parse-fragment"}
-{"wave": "wave3-rg-conversational", "source": "rg-conversational", "locator": "page-84/prose/sent-360", "text_sha": "95d811a92dc2", "bucket": "zero-parse-fragment"}
-{"wave": "wave3-rg-conversational", "source": "rg-conversational", "locator": "page-84/prose/sent-361", "text_sha": "803a2b910318", "bucket": "zero-parse-fragment"}
+{"wave": "wave3-rg-conversational", "source": "rg-conversational", "locator": "page-84/prose/sent-360", "text_sha": "95d811a92dc2", "bucket": "parse-success-1"}
+{"wave": "wave3-rg-conversational", "source": "rg-conversational", "locator": "page-84/prose/sent-361", "text_sha": "803a2b910318", "bucket": "parse-success-1"}
 {"wave": "wave3-rg-conversational", "source": "rg-conversational", "locator": "page-85/prose/sent-362", "text_sha": "701bafff8b9d", "bucket": "zero-parse-fragment"}
 {"wave": "wave3-rg-conversational", "source": "rg-conversational", "locator": "page-85/numbered/sent-363", "text_sha": "418f6e943d81", "bucket": "zero-parse-fragment"}
 {"wave": "wave3-rg-conversational", "source": "rg-conversational", "locator": "page-85/prose/sent-364", "text_sha": "4437a741e8b9", "bucket": "parse-success-1"}
@@ -5899,7 +5899,7 @@
 {"wave": "wave5-zamar2023", "source": "zamar2023", "locator": "page-193/sent-1", "text_sha": "dc3f6ef4df07", "bucket": "zero-parse-no-fragment"}
 {"wave": "wave5-zamar2023", "source": "zamar2023", "locator": "page-193/sent-2", "text_sha": "67f06984ec88", "bucket": "zero-parse-no-fragment"}
 {"wave": "wave5-zamar2023", "source": "zamar2023", "locator": "page-193/sent-3", "text_sha": "98abcc60b088", "bucket": "parse-success-1"}
-{"wave": "wave5-zamar2023", "source": "zamar2023", "locator": "page-194/sent-1", "text_sha": "f28cbfacd61d", "bucket": "zero-parse-no-fragment"}
+{"wave": "wave5-zamar2023", "source": "zamar2023", "locator": "page-194/sent-1", "text_sha": "f28cbfacd61d", "bucket": "zero-parse-fragment"}
 {"wave": "wave5-zamar2023", "source": "zamar2023", "locator": "page-194/sent-2", "text_sha": "8b36698b8da7", "bucket": "parse-success-1"}
 {"wave": "wave5-zamar2023", "source": "zamar2023", "locator": "page-194/sent-3", "text_sha": "6bba9a642f98", "bucket": "zero-parse-fragment"}
 {"wave": "wave5-zamar2023", "source": "zamar2023", "locator": "page-194/sent-4", "text_sha": "c60735831bb9", "bucket": "zero-parse-fragment"}

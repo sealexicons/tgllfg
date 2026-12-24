@@ -453,8 +453,11 @@ VERB / ADJ roots is parked pending corpus pressure
 The diagnostic question for whether to generalize: does the
 audit corpus contain ≥5 non-attested roots whose surface
 forms would be closed by enabling the class globally? If
-yes, generalize; if not, keep per-root opt-in. Phase 9.X.pre-4
-applied this rule to all 5 introduced classes.
+not, keep per-root opt-in. If yes, check what else the general
+rule would generate, and generalize only if that is sound: the
+bare *ma-* class `ma_inf` passed the count and stays opt-in
+(ADR-0021). Phase 9.X.pre-4 applied the count to all 5
+introduced classes.
 
 ### 6.4 Sample-shift in seeded xwave-report
 

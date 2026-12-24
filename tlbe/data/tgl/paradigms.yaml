@@ -665,9 +665,12 @@
 # would surface as a VERB ``mainit`` (from this cell) and an ADJ
 # ``mainit`` (from ma_adj) — the ADJ reading is dominant and the
 # extra VERB parse spawns unwanted ambiguity. Explicit opt-in keeps
-# the bare-INF available only on VERB roots where the tough/equi
-# usage is attested (no productive ADJ counterpart) and where the
-# ``mainit``-style ambiguity is sterile.
+# the bare-INF available only on VERB roots where the form is
+# attested and has no productive ADJ counterpart. ADR-0021 records
+# why this stays a list and not a general rule.
+#
+# The form is also the command (``Matulog ka.``) and follows
+# ``huwag`` (``Huwag kang matakot.``).
 #
 # Surfaces: ``matulog`` (ma + tulog "to sleep"), ``maupo`` (ma + upo
 # "to sit down"), ``matuto`` (ma + tuto "to learn").
@@ -682,7 +685,7 @@
   feats: {MOOD: SOC}
   operations:
     - {op: prefix, value: "ma"}
-  notes: matulog, maupo, matuto (bare ma- NVOL INF for tough/equi-control)
+  notes: matulog, maupo, matuto (bare ma- form)
 
 # Phase 9.X.pre-4.7: pag- gerund nominalization. Two cells per
 # opted-in VERB root, both with ``base_pos: VERB`` and
