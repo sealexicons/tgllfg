@@ -56,7 +56,7 @@ graph is back at depth 0. Find remains correct in either mode —
 compression is a pure optimization.
 """
 
-from collections.abc import Mapping
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 from typing import Literal
 
@@ -390,6 +390,60 @@ class FGraph:
                 return None
             cur = v.attrs[feat]
         return cur
+
+    # --- Dropping features without a value ---------------------------------
+
+    def drop_unset_features(
+        self, keep: Iterable[NodeId], is_function: Callable[[str], bool]
+    ) -> None:
+        """Remove every feature whose node never got a value.
+
+        ``(↑ X) = ↓1 X`` creates a node for ``X`` even when the
+        daughter has none, so that a later equation can still supply
+        the value on either side. Call this once no more defining
+        equations will run (issue #267).
+
+        A feature stays when its node carries information without a
+        value:
+
+        * it is in ``keep``: the f-structure of a c-node, which may
+          have no features;
+        * it is a member of a set;
+        * different features share it, at least one of them a
+          grammatical function (``is_function``): ``(↑ SUBJ) = (↑
+          REL-PRO)`` says that the subject is the gap. ``(↑ V_LEMMA)
+          = ↓1 LEMMA`` says nothing if there is no ``LEMMA``.
+
+        A structure left with no features goes the same way. Not
+        journalled: don't call it while a snapshot is outstanding.
+        """
+        assert self._snapshot_depth == 0
+        kept = {self.find(n) for n in keep}
+        for v in self._store.values():
+            if isinstance(v, SetValue):
+                kept.update(self.find(m) for m in v.members)
+        while True:
+            holders: dict[NodeId, list[tuple[ComplexValue, str]]] = {}
+            for v in self._store.values():
+                if not isinstance(v, ComplexValue):
+                    continue
+                for feat, child in v.attrs.items():
+                    root = self.find(child)
+                    value = self._store.get(root)
+                    if root not in kept and (
+                        value is None
+                        or (isinstance(value, ComplexValue) and not value.attrs)
+                    ):
+                        holders.setdefault(root, []).append((v, feat))
+            dropped = False
+            for uses in holders.values():
+                names = {feat for _, feat in uses}
+                if len(names) == 1 or not any(map(is_function, names)):
+                    for holder, feat in uses:
+                        del holder.attrs[feat]
+                    dropped = True
+            if not dropped:
+                return
 
     # --- Cycle detection ---------------------------------------------------
 

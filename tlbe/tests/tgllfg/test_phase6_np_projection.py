@@ -26,13 +26,8 @@ This test file verifies the per-modifier lifts:
   cardinal-NP rule.
 * ``WHOLE`` — lifts via dedicated whole-NP rule (existed pre-6.G).
 
-**Note on empty-f-node tolerance**: for bare cardinals (``isang
-aklat`` without APPROX or DISTRIB modifiers), the cardinal-NP
-rule's explicit lifts create empty ``FStructure`` placeholders
-at ``NP.APPROX`` / ``NP.DISTRIB`` because the unifier's
-``(↑ X) = ↓2 X`` is creating-if-absent semantics. Downstream
-consumers checking ``is True`` skip these placeholders. The
-TestEmptyFNodeTolerance class pins this convention.
+A bare cardinal (``isang aklat``) has neither APPROX nor DISTRIB, so the
+phrase has neither (issue #267): see TestBareCardinal.
 """
 
 from tgllfg.core.common import FStructure
@@ -199,38 +194,15 @@ class TestNLevelRCTagBlock:
         assert len(rc_parses) == 1
 
 
-# === Empty-f-node tolerance ===========================================
+# === Bare cardinals =======================================================
 
 
-class TestEmptyFNodeTolerance:
-    """The cardinal-NP rule's explicit ``(↑ APPROX) = ↓2 APPROX``
-    and ``(↑ DISTRIB) = ↓2 DISTRIB`` lifts use the unifier's
-    creating-if-absent semantics. For bare cardinals (no APPROX
-    or DISTRIB modifier wrap), an empty ``FStructure``
-    placeholder is created at ``NP.APPROX`` / ``NP.DISTRIB``.
-    Downstream consumers checking ``is True`` correctly skip the
-    placeholder (an empty FStructure is not the bool ``True``).
+class TestBareCardinal:
+    """The cardinal rule copies APPROX and DISTRIB from the numeral. A
+    bare cardinal has neither, so the phrase doesn't either."""
 
-    This test class pins the convention so future grammar
-    changes that switch to a conditional-lift mechanism (if
-    surfaced) detectably alter the behavior."""
-
-    def test_bare_cardinal_approx_is_empty_fstructure(self) -> None:
+    def test_no_modifier_features(self) -> None:
         obj = _get_obj("Bumili ako ng isang aklat.")
         assert obj is not None
-        approx = obj.feats.get("APPROX")
-        # Convention: empty FStructure placeholder (NOT the bool
-        # True), and NOT None.
-        assert approx is not None
-        assert approx is not True
-        assert isinstance(approx, FStructure)
-        assert not approx.feats  # empty placeholder
-
-    def test_bare_cardinal_distrib_is_empty_fstructure(self) -> None:
-        obj = _get_obj("Bumili ako ng isang aklat.")
-        assert obj is not None
-        distrib = obj.feats.get("DISTRIB")
-        assert distrib is not None
-        assert distrib is not True
-        assert isinstance(distrib, FStructure)
-        assert not distrib.feats
+        assert "APPROX" not in obj.feats
+        assert "DISTRIB" not in obj.feats

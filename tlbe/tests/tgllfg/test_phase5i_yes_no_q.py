@@ -22,11 +22,9 @@ two parallel rules:
 * Rule B (``ba`` only): matches PART[CLITIC_CLASS=2P, QUESTION=YES]
   and lifts ``(↑ Q_TYPE) = 'YES_NO'``.
 
-The two-rule split is cleaner than a single rule with
-``(↑ Q_TYPE) = ↓2 Q_TYPE`` defining-equation lift: the latter
-creates an empty FStructure on the matrix when the daughter
-lacks Q_TYPE (perturbing f-structure rendering for ~20 baseline
-entries with non-ba 2P clitics).
+The rule was split because a single ``(↑ Q_TYPE) = ↓2 Q_TYPE`` lift
+used to leave an empty Q_TYPE on the matrix when the daughter lacked
+it. It no longer does (issue #267), but the split stays.
 
 The ``ba`` lex feat ``QUESTION: true`` (Python boolean) is
 changed to ``QUESTION: "YES"`` (string) so the category-pattern

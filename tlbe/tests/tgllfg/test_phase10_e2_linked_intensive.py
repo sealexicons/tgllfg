@@ -52,8 +52,7 @@ from tgllfg.text import (
 
 def _clause_redup_sems(text: str) -> set[str]:
     """The atom-valued ``REDUP_SEM`` of every parse's matrix
-    f-structure (ignores the empty-FStructure no-op nodes the
-    lift-from-absent leaves on degree-less predicates)."""
+    f-structure. Degree-less predicates have none."""
     out: set[str] = set()
     for _ct, fs, _a, _d in parse_text(text):
         v = fs.feats.get("REDUP_SEM")

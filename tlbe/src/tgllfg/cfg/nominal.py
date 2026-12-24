@@ -487,8 +487,8 @@ def register_rules(rules: list[Rule]) -> None:
             [
                 # Head-share only — `(↑) = ↓1` already shares the head NP's
                 # real feats (PRED included). NOT `_eqs`: the head is an NP,
-                # not a verb, so verb-percolation would auto-vivify empty
-                # PRED/VOICE/ASPECT/MOOD/LEX-ASTRUCT (see cfg/_helpers.py).
+                # not a verb, so verb-percolation would copy nothing (see
+                # cfg/_helpers.py).
                 "(↑) = ↓1",
                 "(↑ DEIXIS) = ↓3 DEIXIS",
             ],
@@ -503,8 +503,8 @@ def register_rules(rules: list[Rule]) -> None:
             [
                 # Head-share only — `(↑) = ↓1` already shares the head NP's
                 # real feats (PRED included). NOT `_eqs`: the head is an NP,
-                # not a verb, so verb-percolation would auto-vivify empty
-                # PRED/VOICE/ASPECT/MOOD/LEX-ASTRUCT (see cfg/_helpers.py).
+                # not a verb, so verb-percolation would copy nothing (see
+                # cfg/_helpers.py).
                 "(↑) = ↓1",
                 "(↑ DEIXIS) = ↓3 DEIXIS",
             ],
@@ -519,8 +519,8 @@ def register_rules(rules: list[Rule]) -> None:
             [
                 # Head-share only — `(↑) = ↓1` already shares the head NP's
                 # real feats (PRED included). NOT `_eqs`: the head is an NP,
-                # not a verb, so verb-percolation would auto-vivify empty
-                # PRED/VOICE/ASPECT/MOOD/LEX-ASTRUCT (see cfg/_helpers.py).
+                # not a verb, so verb-percolation would copy nothing (see
+                # cfg/_helpers.py).
                 "(↑) = ↓1",
                 "(↑ DEIXIS) = ↓3 DEIXIS",
             ],
@@ -553,8 +553,8 @@ def register_rules(rules: list[Rule]) -> None:
             [
                 # Head-share only — `(↑) = ↓1` already shares the head NP's
                 # real feats (PRED included). NOT `_eqs`: the head is an NP,
-                # not a verb, so verb-percolation would auto-vivify empty
-                # PRED/VOICE/ASPECT/MOOD/LEX-ASTRUCT (see cfg/_helpers.py).
+                # not a verb, so verb-percolation would copy nothing (see
+                # cfg/_helpers.py).
                 "(↑) = ↓1",
                 "(↑ DEIXIS) = ↓3 DEIXIS",
             ],
@@ -569,8 +569,8 @@ def register_rules(rules: list[Rule]) -> None:
             [
                 # Head-share only — `(↑) = ↓1` already shares the head NP's
                 # real feats (PRED included). NOT `_eqs`: the head is an NP,
-                # not a verb, so verb-percolation would auto-vivify empty
-                # PRED/VOICE/ASPECT/MOOD/LEX-ASTRUCT (see cfg/_helpers.py).
+                # not a verb, so verb-percolation would copy nothing (see
+                # cfg/_helpers.py).
                 "(↑) = ↓1",
                 "(↑ DEIXIS) = ↓3 DEIXIS",
             ],
@@ -956,8 +956,7 @@ def register_rules(rules: list[Rule]) -> None:
     # produces NP directly so the cardinal's NUM and
     # CARDINAL_VALUE land on the matrix NP without needing to
     # widen the bare ``NP[CASE=X] → DET/ADP[CASE=X] N``
-    # projection (which would create empty f-structs for the
-    # bare-N path).
+    # projection.
     #
     # Chained cardinals (``*ng tatlong dalawang bata``) are
     # blocked by the rule shape — the rightmost daughter is N,
@@ -974,16 +973,13 @@ def register_rules(rules: list[Rule]) -> None:
     # explicit ``(↑ APPROX) = ↓2 APPROX`` and ``(↑ DISTRIB) = ↓2
     # DISTRIB`` lifts so the modifier feats surface on the matrix
     # NP. For non-APPROX / non-DISTRIB cardinals (bare ``isang
-    # aklat``), the lifts create empty f-nodes at ``NP.APPROX`` /
-    # ``NP.DISTRIB``; downstream consumers checking the value as
-    # ``is True`` skip the empty case naturally.
+    # aklat``), the lifts copy nothing.
     # Phase 10.J.post-12.7 commit 1: split the rule into measure-N vs
     # non-measure-N head variants. The original single rule used
     # path-to-path defining equations ``(↑ MEASURE) = ↓4 MEASURE`` and
     # ``(↑ MEASURE_HEAD) = ↓4 MEASURE_HEAD`` to lift the head-N's
-    # measure markers onto the matrix NP. The unifier's defining-eq
-    # semantics (``_resolve_for_write`` on both sides) creates the
-    # destination path even when the source path is undefined — so
+    # measure markers onto the matrix NP. Until issue #267, copying
+    # an undefined feature left an empty one on the matrix, so
     # **every** cardinal-modified NP came out with an empty ``MEASURE``
     # f-struct on its matrix, even for non-measure heads like ``bata``
     # / ``wika``. The downstream NP-possessive guard
@@ -1028,8 +1024,7 @@ def register_rules(rules: list[Rule]) -> None:
         # CARDINAL=YES, not just any NUM. Without this,
         # ORDINAL=YES NUMs (Phase 5f Commit 7) match by
         # non-conflict (no shared CARDINAL key) and
-        # produce empty CARDINAL_VALUE fstructs on the
-        # matrix NP. Same fix-pattern as Commit 6's
+        # parse as cardinals with no CARDINAL_VALUE. Same fix-pattern as Commit 6's
         # PART[DECIMAL_SEP] constraint.
         "(↓2 CARDINAL) =c true",
     ]
@@ -1200,7 +1195,7 @@ def register_rules(rules: list[Rule]) -> None:
                     # ORDINAL=YES (parallel to the cardinal rule's
                     # ``(↓2 CARDINAL) =c true`` — the non-conflict
                     # matcher would otherwise match CARDINAL=YES
-                    # NUMs and create empty ORDINAL_VALUE fstructs).
+                    # NUMs, which have no ORDINAL_VALUE).
                     "(↓2 ORDINAL) =c true",
                 ],
             ))
@@ -1645,10 +1640,8 @@ def register_rules(rules: list[Rule]) -> None:
     # ``aling bata`` "which child" — wh-Q-modified N. The Phase 5f
     # Commit 15 vague-Q N-level companion above lifts QUANT and
     # VAGUE but not WH; non-wh Qs (lahat / iba / marami / etc.)
-    # don't carry WH so a single rule with ``(↑ WH) = ↓1 WH`` would
-    # create an empty FStructure on matrix WH for them (same
-    # baseline-perturbation pattern Phase 5i Commit 5 closed by
-    # splitting into two parallel rules).
+    # don't carry WH so the two are separate rules, as in Phase 5i
+    # Commit 5.
     #
     # This wh-Q variant constrains on ``Q[VAGUE, WH]`` so
     # it fires only on Phase 5i wh-Q heads (``alin`` / ``ilan``-WH

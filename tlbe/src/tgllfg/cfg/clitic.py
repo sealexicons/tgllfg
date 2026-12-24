@@ -237,12 +237,10 @@ def register_rules(rules: list[Rule]) -> None:
     #   Q_TYPE=YES_NO]) — same shape as Rule A plus a literal
     #   ``(↑ Q_TYPE) = 'YES_NO'`` lift onto the matrix S.
     #
-    # The two-rule split is cleaner than a single rule with a
-    # defining equation ``(↑ Q_TYPE) = ↓2 Q_TYPE``: the equation
-    # creates an empty FStructure on the matrix when ↓2 lacks
-    # Q_TYPE, perturbing the f-structure rendering for every
-    # non-ba 2P-clitic absorption (baseline test failures across
-    # ~20 corpus entries).
+    # The rule was split because a single ``(↑ Q_TYPE) = ↓2 Q_TYPE``
+    # used to leave an empty Q_TYPE on the matrix when ↓2 lacked it.
+    # Since issue #267 it leaves nothing, so the split is a matter
+    # of style.
     #
     # The lifted matrix-level Q_TYPE pairs with Phase 5i Commits 2
     # / 4 wh-fronting (which set ``Q_TYPE: WH``) so downstream

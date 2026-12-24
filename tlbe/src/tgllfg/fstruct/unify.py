@@ -23,6 +23,12 @@ two passes over the parsed equations:
    mutating). The orchestration here therefore does not snapshot
    around individual equation calls; it simply records diagnostics
    and proceeds.
+   Copying a feature that the source lacks, as ``(↑ X) = ↓1 X`` may
+   do, leaves an unset node on both sides, so that a later equation
+   can still give it a value. When the pass ends, features that never
+   got one are dropped (:meth:`FGraph.drop_unset_features`), so
+   neither the constraints nor the result see them. Shared gaps and
+   daughters without features stay.
 2. **Constraint pass.** Apply ``ConstrainingEquation``,
    ``ExistentialConstraint``, ``NegExistentialConstraint``, and
    ``NegEquation`` against the *solved* graph. These never grow the
@@ -54,6 +60,7 @@ in Phase 6.B per :file:`.claude/plans/tgllfg-phase-6.md` §5.2
 from dataclasses import dataclass, field, replace
 
 from ..core.common import CNode, FStructure
+from .checks import is_governable_gf
 from .equations import (
     Atom,
     ConstrainingEquation,
@@ -141,6 +148,9 @@ def solve(root: CNode) -> SolveResult:
     # Phase 10.M: re-pass deferred FU defining-equations to fixpoint.
     # No-op when the queue is empty (the common case).
     _repass_deferred_fu(deferred_fu, graph, diagnostics)
+    graph.drop_unset_features(
+        keep=nid_for.values(), is_function=is_governable_gf
+    )
     _pass_constraining(root, graph, nid_for, parsed_for, diagnostics)
 
     fstr, node_objs = _project(graph, nid_for[id(root)])

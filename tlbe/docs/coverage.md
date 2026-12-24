@@ -891,10 +891,8 @@ latter is now removed (full-wave audit confirms 0 regressions — the
 spurious entries were inert).
 
 `REDUP_SEM` rides on the VERB analysis as a predicate-level property; it
-is not percolated to the matrix f-structure root (decision A — that
-would require the universal `_VERB_PERCOLATION` tuple, attaching an empty
-node to every verb clause; parked with the U-bucket empty-FStructure
-work). The bare-ADJ path surfaces it at the clause because there the ADJ
+is not percolated to the matrix f-structure root (decision A: it is a
+property of the verb, not of the clause). The bare-ADJ path surfaces it at the clause because there the ADJ
 is itself the predicate.
 
 `lakad` is um-only here, so the produced form is `lumakad-lakad`; the
@@ -3420,9 +3418,9 @@ tag, indirect, predicative-Q, DAT-pivot, DAT-fronting.
   Phase 4 §7.3 2P-clitic absorption rule into two: a generic
   rule (with ``¬ (↓2 QUESTION)`` constraint) and a ba-only
   rule that lifts ``Q_TYPE='YES_NO'`` onto the matrix. The
-  split avoids the defining-equation pollution that
-  ``(↑ Q_TYPE) = ↓2 Q_TYPE`` would create on non-ba clitic
-  absorptions.
+  split avoided the empty Q_TYPE that
+  ``(↑ Q_TYPE) = ↓2 Q_TYPE`` left on non-ba clitic
+  absorptions before issue #267.
 - **Aling pre-N selector + wh-N cleft** (Commit 6) — drop
   standalone ``aling`` Q lex entry so ``split_linker_ng``
   splits ``aling`` → ``alin`` + ``-ng``; add wh-Q + N
@@ -4087,8 +4085,8 @@ Phase 5n.B's structural innovations:
   indefinites (`sinuman` / `anuman`). Drops the REL-PRO
   PRED/CASE defining-equation copies that the N-headed rule
   uses, to avoid an empty-FStructure leak when the head
-  PRON's PRED is undefined (the simpler equation set is
-  structurally equivalent for the negative-indef closure).
+  PRON's PRED is undefined. (Issue #266 restored the copies,
+  and #267 removed the leak.)
 
 - **C11.5 engineering**: the engineering commit between C11
   and C12 introduced `@pytest.mark.slow`, `hatch run test-slow`,
