@@ -57,7 +57,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.engine = engine
     app.state.sessionmaker = async_sessionmaker(engine, expire_on_commit=False)
     # Warm the compiled grammar once so the first /parse doesn't pay the
-    # rule-compilation cost. Phase 15 may relocate this to a shared redis
+    # rule-compilation cost. Phase 100 may relocate this to a shared redis
     # cache for multi-replica deployments.
     app.state.grammar = Grammar.load_default()
     # Phase 13.F: in keycloak mode, cache the realm signing keys for local

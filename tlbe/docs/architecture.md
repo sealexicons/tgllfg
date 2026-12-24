@@ -221,6 +221,7 @@ proxy to `tlbe`, immutable caching on hashed assets, and gzip; it runs as the
 
 ## The road ahead
 
-- **Phase 15** — production deployment: a prod compose, a Helm chart + k8s
+- **Phase 100** (future work, not scheduled) — production deployment: a prod
+  compose, a Helm chart + k8s
   templates (initial single-node cluster), an arm64 `tlfe` image, and a
   redis-backed compiled-grammar cache.

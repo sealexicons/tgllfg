@@ -1,0 +1,20 @@
+<!--
+Copyright (c) 2025-2026 G & R Associates LLC
+SPDX-License-Identifier: MIT OR Apache-2.0
+-->
+
+# Plans and references
+
+- **Plans** (`.claude/plans/`) are personal working notes, not project
+  artifacts. Root: `tgllfg-evolution.md`, with `tgllfg-roadmap.md`; per-phase
+  plans-of-record: `tgllfg-phase-<n>.md`. No phase is currently open; Phase 100
+  (production deployment, `tgllfg-phase-100.md`) is future work.
+- **Tagalog reference works** (`tlbe/data/tgl/references/`) are licensed PDFs.
+  Cite the hand-transcribed excerpts in `transcriptions/` in preference to OCR.
+- **Audit corpus** (`tlbe/data/tgl/exemplars/`) is tracked under fair use, so
+  every exemplar needs a citation; derived `*-parse-results.jsonl` stay
+  gitignored. Audit with `tgllfg audit`.
+- **Linguistic decisions** → `tlbe/docs/analysis-choices.md` and
+  `diagnostics.md`; **audit coverage history** → `tlbe/docs/coverage.md`;
+  **pipeline, REST API and dev stack** → `tlbe/docs/architecture.md`.
+- `tlbe/docs/grammar.md` is generated; `test_grammar_doc_sync` keeps it in sync.
