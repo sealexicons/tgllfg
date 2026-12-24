@@ -4550,6 +4550,23 @@ which are the printed page plus 2.
 The overall rate falls because of the new sentences; no existing result
 changed. Most of the failures contain a word that the lexicon lacks.
 
+## Wave 1: song transcriptions
+
+In December 2026, wave 1 gained 89 distinct sentences from four songs by the
+artist Vanessa, transcribed by hand from the subtitles of the published videos
+(source `vanessa/transcriptions`, `extract_vanessa_transcriptions()`). A
+repeated chorus counts once.
+
+| Source | Parsed | Rate |
+| --- | --- | --- |
+| `rg81/transcriptions` | 122 / 122 | 100% |
+| `vanessa/transcriptions` | 4 / 89 | 4.5% |
+| Wave 1 | 126 / 211 | 59.7% |
+
+Song lyrics use poetic word order, dropped words and literary vocabulary, and
+most of the failures contain a word that the lexicon lacks. Wave 1 is therefore
+no longer at 100%; the `rg81` transcriptions still are.
+
 ## How to regenerate
 
 ```sh

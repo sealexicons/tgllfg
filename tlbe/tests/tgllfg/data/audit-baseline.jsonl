@@ -120,6 +120,95 @@
 {"wave": "wave1-exemplars", "source": "rg81/transcriptions", "locator": "ANG PAMILYA/sent-16", "text_sha": "4ff17ed1d658", "bucket": "parse-success-1"}
 {"wave": "wave1-exemplars", "source": "rg81/transcriptions", "locator": "ANG PAMILYA/sent-17", "text_sha": "6ccfcef3741d", "bucket": "parse-success-N"}
 {"wave": "wave1-exemplars", "source": "rg81/transcriptions", "locator": "ANG PAMILYA/sent-18", "text_sha": "7165a75bc475", "bucket": "parse-success-1"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "At the End of the Step/sent-1", "text_sha": "d62bbedd837a", "bucket": "zero-parse-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "At the End of the Step/sent-2", "text_sha": "ff990844f482", "bucket": "zero-parse-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "At the End of the Step/sent-3", "text_sha": "bb08f4159035", "bucket": "zero-parse-no-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "At the End of the Step/sent-4", "text_sha": "ff8855531c32", "bucket": "zero-parse-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "At the End of the Step/sent-5", "text_sha": "bfc02a918a58", "bucket": "zero-parse-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "At the End of the Step/sent-6", "text_sha": "603bd426b5e9", "bucket": "zero-parse-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "At the End of the Step/sent-7", "text_sha": "24b6ca8a46a3", "bucket": "zero-parse-no-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "At the End of the Step/sent-8", "text_sha": "ab00710618df", "bucket": "zero-parse-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "At the End of the Step/sent-9", "text_sha": "bc81b7f87698", "bucket": "zero-parse-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "At the End of the Step/sent-10", "text_sha": "81f8b7b3053c", "bucket": "zero-parse-no-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "At the End of the Step/sent-11", "text_sha": "5a639beb4d9a", "bucket": "zero-parse-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "At the End of the Step/sent-12", "text_sha": "041a6df4f58a", "bucket": "zero-parse-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "At the End of the Step/sent-13", "text_sha": "f5b0dff36ebe", "bucket": "parse-success-1"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "At the End of the Step/sent-14", "text_sha": "67201ffdf768", "bucket": "zero-parse-no-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "At the End of the Step/sent-15", "text_sha": "88eef498f0fb", "bucket": "zero-parse-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "At the End of the Step/sent-16", "text_sha": "5cf42b4365cb", "bucket": "zero-parse-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "At the End of the Step/sent-17", "text_sha": "04f66e387c6b", "bucket": "zero-parse-no-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "At the End of the Step/sent-18", "text_sha": "818b62096992", "bucket": "zero-parse-no-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "At the End of the Step/sent-19", "text_sha": "529f0cc99440", "bucket": "parse-success-1"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "At the End of the Step/sent-20", "text_sha": "5a0dd8d7f985", "bucket": "zero-parse-no-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "At the End of the Step/sent-21", "text_sha": "ecef0bb82297", "bucket": "zero-parse-no-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "At the End of the Step/sent-22", "text_sha": "deef814c8ec2", "bucket": "zero-parse-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "At the End of the Step/sent-23", "text_sha": "8e19d61a6056", "bucket": "zero-parse-no-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "At the End of the Step/sent-24", "text_sha": "3a466cd6dc3a", "bucket": "zero-parse-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "At the End of the Step/sent-25", "text_sha": "af992e340fce", "bucket": "zero-parse-no-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "At the End of the Step/sent-26", "text_sha": "16ff54ed6b1d", "bucket": "zero-parse-no-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Kapit bisig sa unos/sent-1", "text_sha": "1f04decd276d", "bucket": "zero-parse-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Kapit bisig sa unos/sent-2", "text_sha": "c0bd896061ac", "bucket": "zero-parse-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Kapit bisig sa unos/sent-3", "text_sha": "4c7f89e85ff7", "bucket": "zero-parse-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Kapit bisig sa unos/sent-4", "text_sha": "3bb0b63ed51d", "bucket": "zero-parse-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Kapit bisig sa unos/sent-5", "text_sha": "78b132166ecf", "bucket": "zero-parse-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Kapit bisig sa unos/sent-6", "text_sha": "90e5e9873813", "bucket": "zero-parse-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Kapit bisig sa unos/sent-7", "text_sha": "4ab578c2102e", "bucket": "zero-parse-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Kapit bisig sa unos/sent-8", "text_sha": "74989076a618", "bucket": "zero-parse-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Kapit bisig sa unos/sent-9", "text_sha": "2c81c3b082fa", "bucket": "zero-parse-no-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Kapit bisig sa unos/sent-10", "text_sha": "96f399710e67", "bucket": "zero-parse-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Kapit bisig sa unos/sent-11", "text_sha": "8378b27ca187", "bucket": "zero-parse-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Kapit bisig sa unos/sent-12", "text_sha": "ca1a5b7fc7bd", "bucket": "zero-parse-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Kapit bisig sa unos/sent-13", "text_sha": "ac7a09fd522f", "bucket": "zero-parse-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Kapit bisig sa unos/sent-14", "text_sha": "f3e098959779", "bucket": "zero-parse-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Kapit bisig sa unos/sent-15", "text_sha": "682b5b63b326", "bucket": "zero-parse-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Kapit bisig sa unos/sent-16", "text_sha": "b9aa02db78c6", "bucket": "zero-parse-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Kapit bisig sa unos/sent-17", "text_sha": "106f7852f419", "bucket": "parse-success-N"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Kapit bisig sa unos/sent-18", "text_sha": "72f4693c1112", "bucket": "zero-parse-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Kapit bisig sa unos/sent-19", "text_sha": "18fc5ce9b246", "bucket": "zero-parse-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Kapit bisig sa unos/sent-20", "text_sha": "fec2e80c3e3f", "bucket": "zero-parse-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Kapit bisig sa unos/sent-21", "text_sha": "607f04cf708d", "bucket": "zero-parse-no-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Kapit bisig sa unos/sent-22", "text_sha": "75f48baa60b9", "bucket": "zero-parse-no-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Kapit bisig sa unos/sent-23", "text_sha": "4c6b59fc28d6", "bucket": "zero-parse-no-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Kapit bisig sa unos/sent-24", "text_sha": "48a28067261f", "bucket": "zero-parse-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Kapit bisig sa unos/sent-25", "text_sha": "e3621ca3ef67", "bucket": "zero-parse-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Kapit bisig sa unos/sent-26", "text_sha": "3a3308d576f4", "bucket": "zero-parse-no-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Good Morning/sent-1", "text_sha": "18aab6503c4a", "bucket": "zero-parse-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Good Morning/sent-2", "text_sha": "5dad38a415fd", "bucket": "zero-parse-no-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Good Morning/sent-3", "text_sha": "41bd2a1cc873", "bucket": "zero-parse-no-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Good Morning/sent-4", "text_sha": "a2cecd19d35d", "bucket": "zero-parse-no-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Good Morning/sent-5", "text_sha": "d1f5221faff2", "bucket": "zero-parse-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Good Morning/sent-6", "text_sha": "63bb9aef8ab3", "bucket": "zero-parse-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Good Morning/sent-7", "text_sha": "9103b6639e01", "bucket": "zero-parse-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Good Morning/sent-8", "text_sha": "d41d27ce77e5", "bucket": "zero-parse-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Good Morning/sent-9", "text_sha": "6323de6a2fdd", "bucket": "zero-parse-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Good Morning/sent-10", "text_sha": "ccb0a36ae55b", "bucket": "zero-parse-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Good Morning/sent-11", "text_sha": "53cc42fc64fd", "bucket": "zero-parse-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Good Morning/sent-12", "text_sha": "e04d53b51982", "bucket": "zero-parse-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Good Morning/sent-13", "text_sha": "a98c989b13cd", "bucket": "zero-parse-no-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Good Morning/sent-14", "text_sha": "9afd62c399aa", "bucket": "zero-parse-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Good Morning/sent-15", "text_sha": "5096f39c6f22", "bucket": "zero-parse-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Good Morning/sent-16", "text_sha": "8a4909b1c871", "bucket": "zero-parse-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Good Morning/sent-17", "text_sha": "5504e8e04535", "bucket": "zero-parse-no-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Good Morning/sent-18", "text_sha": "8719ddadaae0", "bucket": "zero-parse-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Good Morning/sent-19", "text_sha": "df5c4ba0d113", "bucket": "zero-parse-no-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Haring Walang Korona/sent-1", "text_sha": "d2b33e9d9a55", "bucket": "zero-parse-no-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Haring Walang Korona/sent-2", "text_sha": "116e2472cfee", "bucket": "zero-parse-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Haring Walang Korona/sent-3", "text_sha": "7ea8cc3892c7", "bucket": "zero-parse-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Haring Walang Korona/sent-4", "text_sha": "99b88c672a87", "bucket": "zero-parse-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Haring Walang Korona/sent-5", "text_sha": "7f133c9e1178", "bucket": "zero-parse-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Haring Walang Korona/sent-6", "text_sha": "699e8c3f6e4c", "bucket": "zero-parse-no-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Haring Walang Korona/sent-7", "text_sha": "0046d50f6da4", "bucket": "parse-success-1"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Haring Walang Korona/sent-8", "text_sha": "962ef28cce47", "bucket": "zero-parse-no-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Haring Walang Korona/sent-9", "text_sha": "3c6f4f76f443", "bucket": "zero-parse-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Haring Walang Korona/sent-10", "text_sha": "a51ab1bdd946", "bucket": "zero-parse-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Haring Walang Korona/sent-11", "text_sha": "742e538b1de4", "bucket": "zero-parse-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Haring Walang Korona/sent-12", "text_sha": "5723e81a206b", "bucket": "zero-parse-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Haring Walang Korona/sent-13", "text_sha": "c66e898aa620", "bucket": "zero-parse-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Haring Walang Korona/sent-14", "text_sha": "60b04c377240", "bucket": "zero-parse-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Haring Walang Korona/sent-15", "text_sha": "021fdbb04b41", "bucket": "zero-parse-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Haring Walang Korona/sent-16", "text_sha": "3deb25e2c97a", "bucket": "zero-parse-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Haring Walang Korona/sent-17", "text_sha": "71c5a1649bf5", "bucket": "zero-parse-fragment"}
+{"wave": "wave1-exemplars", "source": "vanessa/transcriptions", "locator": "Haring Walang Korona/sent-18", "text_sha": "2348b398f33b", "bucket": "zero-parse-no-fragment"}
 {"wave": "wave2-ramos1971", "source": "ramos1971", "locator": "entry-at/sent-1", "text_sha": "fe7e5a27b442", "bucket": "parse-success-N"}
 {"wave": "wave2-ramos1971", "source": "ramos1971", "locator": "entry-at/sent-2", "text_sha": "3b5350c300c7", "bucket": "zero-parse-fragment"}
 {"wave": "wave2-ramos1971", "source": "ramos1971", "locator": "entry-at/sent-3", "text_sha": "2b488bd88677", "bucket": "parse-success-1"}
