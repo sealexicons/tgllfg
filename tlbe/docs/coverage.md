@@ -234,6 +234,7 @@ Three named pre-1 OOV-probe pin chain items deferred from pre-4
 (stem-alternation cases needing irregular-form mechanism on
 `Root`): `kunin` (`kuha` h→n alternation), `hiwain` (`hiwa`
 no-h-epenthesis variant), `naging` (irregular PFV of `maging`).
+Issue #272 later closed `kunin` and `hiwain`.
 
 Cumulative pre-1..pre-4: +242 abs / +10.40pp (391 → 633).
 

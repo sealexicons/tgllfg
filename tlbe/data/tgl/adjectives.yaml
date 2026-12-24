@@ -195,10 +195,22 @@
   gloss: easy, quick
   affix_class: [ma_adj]
 
+- citation: damdamin
+  pos: ADJ
+  gloss: emotional, full of feeling
+  affix_class: [ma_adj]
+  source: audit-corpus
+
 - citation: dilaw
   pos: ADJ
   gloss: yellow
   affix_class: []
+
+- citation: dilim
+  pos: ADJ
+  gloss: dark
+  affix_class: [ma_adj]
+  source: audit-corpus
 
 - citation: dulas
   pos: ADJ
@@ -873,6 +885,12 @@
   pos: ADJ
   gloss: durable, sturdy
   affix_class: [ma_adj]
+
+- citation: tindi
+  pos: ADJ
+  gloss: intense, severe
+  affix_class: [ma_adj]
+  source: audit-corpus
 
 # Phase 9.X.c32: ``tiwala`` is polysemous. nouns.yaml carries the
 # NOUN entry ("trust, confidence"). This bare ADJ entry covers

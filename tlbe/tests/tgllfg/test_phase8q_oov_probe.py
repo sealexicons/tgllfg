@@ -106,16 +106,12 @@ class TestOovProbeRealOov:
         # adjectives.yaml) → ``kumbidado`` → closed in 9.X.pre-1.22
         # (added as Spanish-loan bare ADJ in adjectives.yaml) →
         # ``gawin`` → closed in 9.X.pre-4.2 (new ``a_deletion``
-        # sandhi flag on ``gawa`` root) → ``kunin`` (current).
-        # ``kunin`` is the OV-imperative paradigm form of root
-        # ``kuha`` (which IS in the lex). Its non-generation
-        # involves an irregular stem alternation (kuha → kun- via
-        # /h/ → /n/ substitution + /a/-deletion) that the current
-        # ``in_oblig`` paradigm engine doesn't handle — a
-        # paradigm-cell gap the lex sweep can't close.
-        oov = oov_probe("Kunin mo ang aklat.")
+        # sandhi flag on ``gawa`` root) → ``kunin`` → closed by
+        # issue #272 (``suffix_stem`` on ``kuha``). Now a nonsense
+        # word, which no lexicon work will close.
+        oov = oov_probe("Matulox mo ang aklat.")
         oov_lower = {tok.lower() for tok in oov}
-        assert "kunin" in oov_lower
+        assert "matulox" in oov_lower
 
     def test_real_ng_ending_oov_still_reported(self) -> None:
         # ``maling`` is a real lex gap that happens to end in -ng.

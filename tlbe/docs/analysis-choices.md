@@ -19043,10 +19043,11 @@ F-bucket (forest-density, 10.I–K), the U-bucket (FU unifier extensions,
   exceeded; cap raise to 10000 regresses PANAHON sent-16
   (7.66s → 14.81s, exceeds 10s audit per-item timeout). Phase
   10.I+ scope.
-- **Specific irregular paradigm gaps** — `kunin` (kuha
-  irregular), `hiwain` (hiwa no-h-epenthesis), `ibaba` TR-sense
+- **Specific irregular paradigm gaps** — `ibaba` TR-sense
   (need separate TR `baba` entry; existing INTR blocks
   `i_oblig` opt-in). Each requires per-root engineering.
+  (`kunin` and `hiwain`, once listed here, were closed by issue
+  #272 with `suffix_stem` and `no_h_epenthesis`.)
 - **Productive generalization of opt-in paradigm classes** —
   Phase 9 introduced 5 per-root opt-in affix_classes (`paki`,
   `ma_soc`, `pag_gerund`, `pa_direct`, `i_loc`) that fire only
