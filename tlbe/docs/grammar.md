@@ -4490,6 +4490,7 @@ S → PRON
 
 S → NOUN[FRAGMENT_HOST=true]
     (↑) = ↓1
+    (↑ PRED) = 'NOUN(↑ FORM)'
     (↑ CLAUSE_TYPE) = 'FRAGMENT'
 
 S → NP[CASE=NOM, COORD=BUT_NOT]

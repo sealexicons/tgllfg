@@ -16,9 +16,8 @@ deterministic string serialisation:
 
 * ``c`` — :func:`tgllfg.renderers.render_c` of the c-tree.
 * ``f`` — :func:`tgllfg.renderers.render_f` of the f-structure
-  (JSON form, with reentrancy back-references keyed by the per-parse
-  ``FStructure.id`` counter; deterministic when rule firing order is
-  preserved).
+  (JSON form; shared nodes are numbered in print order, so the output
+  does not shift with ``FStructure.id``).
 * ``a`` — :func:`tgllfg.renderers.render_a` of the a-structure.
 * ``diagnostics`` — list of ``(kind, message, path, equation,
   cnode_label)`` tuples in the order they accumulated.
@@ -29,11 +28,12 @@ that loses its parse) serialise to ``None``.
 
 Usage::
 
-    hatch run python scripts/check_parses_unchanged.py --capture
-    hatch run python scripts/check_parses_unchanged.py --check
+    uv run python scripts/check_parses_unchanged.py --capture
+    uv run python scripts/check_parses_unchanged.py --check
 
-``--capture`` writes ``tests/tgllfg/data/parses.baseline.pkl`` (commit
-that file once, on main, before the per-module extractions begin).
+``--capture`` writes ``tests/tgllfg/data/parses.baseline.pkl``. Review
+what changed before recapturing, and commit the file with the change
+that caused it.
 ``--check`` recomputes the parses and exits non-zero if any entry
 differs from the baseline. The aligned-by-corpus-index layout is
 deliberate: three sentences appear twice in ``coverage_corpus.yaml``,
@@ -41,6 +41,7 @@ so a dict keyed by text would silently drop duplicates.
 """
 
 import argparse
+import multiprocessing as mp
 import pickle
 import sys
 from pathlib import Path
@@ -48,6 +49,7 @@ from typing import Any
 
 import yaml
 
+from tgllfg.audit import default_workers
 from tgllfg.core.pipeline import parse_text
 from tgllfg.renderers import render_a, render_c, render_f
 
@@ -81,16 +83,23 @@ def _load_corpus() -> list[dict[str, Any]]:
         return yaml.safe_load(fh) or []
 
 
-def _build(corpus: list[dict[str, Any]]) -> list[dict[str, Any] | None]:
-    """Run the pipeline over the corpus in order, returning one
-    serialised top-1 parse per entry (or ``None`` for non-parse
-    entries / parse losses)."""
-    return [_serialize_top(entry["text"]) for entry in corpus]
+def build(
+    texts: list[str], workers: int | None = None
+) -> list[dict[str, Any] | None]:
+    """Run the pipeline over ``texts``, returning one serialised top-1
+    parse per text, in order (or ``None`` where nothing parses). The
+    result does not depend on ``workers``."""
+    if workers is None:
+        workers = default_workers()
+    if workers <= 1:
+        return [_serialize_top(t) for t in texts]
+    with mp.Pool(workers) as pool:
+        return pool.map(_serialize_top, texts, chunksize=8)
 
 
 def _capture() -> int:
     corpus = _load_corpus()
-    parses = _build(corpus)
+    parses = build([entry["text"] for entry in corpus])
     with _BASELINE_PATH.open("wb") as fh:
         pickle.dump(parses, fh)
     rel = _BASELINE_PATH.relative_to(_REPO_ROOT)
@@ -119,7 +128,7 @@ def _check() -> int:
             file=sys.stderr,
         )
         return 2
-    current = _build(corpus)
+    current = build([entry["text"] for entry in corpus])
     diffs: list[int] = [
         i for i, (cur, ref) in enumerate(zip(current, baseline)) if cur != ref
     ]
