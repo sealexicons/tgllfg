@@ -23,7 +23,7 @@ tlbe/
   tests/tgllfg/   per-feature test modules
   scripts/        audit, harvest and corpus-generation scripts
 tlfe/src/         views/ (c-/f-/a-structure …), api/ (hooks over generated client/)
-docs/             project instructions indexed by .claude/CLAUDE.md; agents/ (skill config)
+docs/             project instructions indexed by .claude/CLAUDE.md; adr/ (decisions); agents/ (skill config)
 deploy/           config for the compose.yaml dev stack
 openapi.json      committed API contract
 .claude/plans/    plans (gitignored)

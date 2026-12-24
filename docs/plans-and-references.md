@@ -14,6 +14,8 @@ SPDX-License-Identifier: MIT OR Apache-2.0
 - **Audit corpus** (`tlbe/data/tgl/exemplars/`) is tracked under fair use, so
   every exemplar needs a citation; derived `*-parse-results.jsonl` stay
   gitignored. Audit with `tgllfg audit`.
+- **Architecture decisions** → `docs/adr/` (index: `docs/adr/README.md`). Read the
+  relevant one before changing a design; add an ADR when you make such a decision.
 - **Linguistic decisions** → `tlbe/docs/analysis-choices.md` and
   `diagnostics.md`; **audit coverage history** → `tlbe/docs/coverage.md`;
   **pipeline, REST API and dev stack** → `tlbe/docs/architecture.md`.
