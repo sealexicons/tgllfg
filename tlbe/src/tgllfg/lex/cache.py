@@ -48,6 +48,7 @@ class LemmaEntry:
     transitivity: str = ""
     affix_class: tuple[str, ...] = ()
     sandhi_flags: tuple[str, ...] = ()
+    suffix_stem: str = ""
 
 
 @dataclass(frozen=True)
@@ -215,6 +216,7 @@ async def build_cache(session: AsyncSession) -> LexCache:
             transitivity=r.transitivity or "",
             affix_class=tuple(r.affix_class or ()),
             sandhi_flags=tuple(r.sandhi_flags or ()),
+            suffix_stem=r.suffix_stem or "",
         )
         for r in (await session.scalars(select(m.Lemma))).all()
     ]

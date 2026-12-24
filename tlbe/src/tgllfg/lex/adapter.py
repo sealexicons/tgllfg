@@ -58,6 +58,7 @@ def cache_to_morph_data(cache: LexCache, iso_code: str = "tgl") -> MorphData:
                 transitivity=lemma.transitivity,
                 affix_class=list(lemma.affix_class),
                 sandhi_flags=list(lemma.sandhi_flags),
+                suffix_stem=lemma.suffix_stem,
             ))
             continue
         for sense in senses:
@@ -68,6 +69,7 @@ def cache_to_morph_data(cache: LexCache, iso_code: str = "tgl") -> MorphData:
                 transitivity=lemma.transitivity,
                 affix_class=list(lemma.affix_class),
                 sandhi_flags=list(lemma.sandhi_flags),
+                suffix_stem=lemma.suffix_stem,
                 feats=dict(sense.feats),
             ))
 

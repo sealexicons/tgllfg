@@ -175,3 +175,21 @@ def test_cache_to_morph_data_unknown_language_returns_empty() -> None:
     empty = cache_to_morph_data(LexCache(), iso_code="tgl")
     assert empty.roots == []
     assert empty.paradigm_cells == []
+
+
+async def test_suffix_stem_round_trips_through_db(
+    postgres_container: PostgresContainer, seeded_engine: AsyncEngine
+) -> None:
+    """A root's irregular ``suffix_stem`` survives YAML → DB → cache →
+    adapter → MorphData, and shapes the generated form."""
+    db_data = await aload_morph_data_from_url(postgres_container.get_connection_url())
+
+    kuha = next(r for r in db_data.roots if r.citation == "kuha")
+    assert kuha.suffix_stem == "kun"
+
+    cell = next(
+        c
+        for c in db_data.paradigm_cells
+        if c.voice == "OV" and c.mood == "SOC" and c.affix_class == "in_oblig"
+    )
+    assert generate_form(kuha, cell) == "kunin"

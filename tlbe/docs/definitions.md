@@ -290,6 +290,7 @@ links back here for glosses. Type column: `Binary` (`true` / absent),
 | an_oblig | -an obligatory: takes the `-an` DV suffix. |
 | in_oblig | -in obligatory: takes the `-in` OV suffix and the realis `-in-` infix. |
 | i_oblig | i- obligatory: takes the `i-` IV prefix. |
+| in_exp | Experiencer -in-: AV forms with no agent, whose subject is the one affected (*minalat siya* "he got hoarse"; MOOD=NVOL, or SOC in the bare form *malatin*). Intransitive roots only. |
 | ma | ma- non-volitional / stative AV class (MOOD=NVOL). |
 | mag | mag- AV class (e.g. *naglinis*). |
 | maka | maka- abilitative AV class (MOOD=ABIL). |
@@ -340,6 +341,10 @@ extends the same machinery to PART (via `Particle.affix_class`).
 | ----------------------- | ------------------------------------------------------------------------------------------------------- |
 | d_to_r | Apply intervocalic /d/ → /r/ post-processor (e.g. *dadating* → *darating*). |
 | high_vowel_deletion | Delete a stem-final /i/ or /u/ before a vowel-initial suffix (e.g. *bili* + *-in* → *bilhin*). |
+| no_h_epenthesis | Join a vowel-final stem and a vowel-initial suffix without /h/ (e.g. *hiwa* + *-in* → *hiwain*). |
+
+When no flag derives the right stem, the root gives it in `suffix_stem:`. Every form with a suffix is
+built on that stem: *kuha* has `kun`, giving *kunin*, *kukunin* and *kinunan*, but *kinuha*.
 
 ### Engineering / project
 

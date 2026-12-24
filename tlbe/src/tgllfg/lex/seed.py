@@ -139,6 +139,7 @@ async def _upsert_lemmas(
             "transitivity": head.transitivity or "",
             "affix_class": list(head.affix_class or ()),
             "sandhi_flags": list(head.sandhi_flags or ()),
+            "suffix_stem": head.suffix_stem,
         })
     stmt = pg_insert(m.Lemma).values(lemma_rows)
     stmt = stmt.on_conflict_do_update(
@@ -148,6 +149,7 @@ async def _upsert_lemmas(
             "transitivity": stmt.excluded.transitivity,
             "affix_class": stmt.excluded.affix_class,
             "sandhi_flags": stmt.excluded.sandhi_flags,
+            "suffix_stem": stmt.excluded.suffix_stem,
         },
     )
     await session.execute(stmt)

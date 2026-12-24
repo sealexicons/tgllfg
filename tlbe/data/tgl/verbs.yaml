@@ -19,6 +19,10 @@
 #   in_oblig   — OV with -in suffix / -in- realis infix
 #   an_oblig   — DV with -an suffix
 #   i_oblig    — IV with i- prefix
+#   in_exp     — experiencer -in-, with no agent (minalat)
+#
+# A root whose suffixed forms use another stem gives it in
+# `suffix_stem` (kuha: kun, for kunin).
 #
 # Other R&B-attested classes (ipag-, ipang-, magpa-, ika-, magka-,
 # pag- -an, ma-/ma- -an, maki-, magsi-) are not yet in the engine
@@ -444,6 +448,15 @@
   transitivity: INTR
   affix_class: [mag, maka]
 
+- citation: bugbog
+  pos: VERB
+  # INTR: only ``mabugbog`` "get bruised" is attested, and its subject
+  # is what gets bruised. The transitive "beat up" is not listed.
+  gloss: get bruised, be battered
+  transitivity: INTR
+  affix_class: [ma, ma_inf]
+  source: audit-corpus
+
 - citation: buhat
   pos: VERB
   gloss: lift, carry
@@ -667,6 +680,15 @@
   gloss: be dramatic, make a scene
   transitivity: INTR
   affix_class: [mag, v_iter_redup]
+
+- citation: drayb
+  pos: VERB
+  gloss: drive (a vehicle)
+  transitivity: TR
+  affix_class: [mag]
+  feats: {AV_ABSOL: true}
+  source: audit-corpus
+  loan: ENGLISH
 
 - citation: dukit
   pos: VERB
@@ -996,6 +1018,7 @@
   gloss: ask for, request
   transitivity: TR
   affix_class: [um, mag, in_oblig, an_oblig, maka]
+  suffix_stem: hing  # hingin, hingan
 
 - citation: hintay
   pos: VERB
@@ -1059,6 +1082,7 @@
   gloss: slice; cut
   transitivity: TR
   affix_class: [um, mag, in_oblig, an_oblig, maka]
+  sandhi_flags: [no_h_epenthesis]  # hiwain, hiwaan
 
 - citation: hiwalay
   pos: VERB
@@ -1221,7 +1245,7 @@
   pos: VERB
   gloss: avoid, evade
   transitivity: TR
-  affix_class: [um, mag, an_oblig, maka]
+  affix_class: [um, mag, an_oblig, maka, ma_an]
 
 - citation: iyak
   pos: VERB
@@ -1413,6 +1437,7 @@
   gloss: get, take
   transitivity: TR
   affix_class: [um, in_oblig, an_oblig, i_oblig, mang, maka, ma]
+  suffix_stem: kun  # kunin, kunan
 
 - citation: kumpisal
   pos: VERB
@@ -1737,6 +1762,13 @@
   gloss: love, hold dear; treasure
   transitivity: TR
   affix_class: [um, mag, in_oblig, an_oblig, maka]
+  source: audit-corpus
+
+- citation: malat
+  pos: VERB
+  gloss: become hoarse
+  transitivity: INTR
+  affix_class: [in_exp]
   source: audit-corpus
 
 - citation: mali

@@ -151,6 +151,9 @@ def _load_roots(path: Path) -> list[Root]:
         sandhi_flags_raw = rec.get("sandhi_flags", [])
         if not isinstance(sandhi_flags_raw, list):
             raise ValueError(f"{where}: 'sandhi_flags' must be a list")
+        suffix_stem_raw = rec.get("suffix_stem", "")
+        if not isinstance(suffix_stem_raw, str):
+            raise ValueError(f"{where}: 'suffix_stem' must be a string")
         feats_raw = rec.get("feats", {})
         if not isinstance(feats_raw, dict):
             raise ValueError(f"{where}: 'feats' must be a mapping")
@@ -213,6 +216,7 @@ def _load_roots(path: Path) -> list[Root]:
             transitivity=rec.get("transitivity", ""),
             affix_class=list(affix_class_raw),
             sandhi_flags=list(sandhi_flags_raw),
+            suffix_stem=suffix_stem_raw,
             feats=dict(feats_raw),
             synonyms=list(synonyms_raw),
             subclass=list(subclass_raw),

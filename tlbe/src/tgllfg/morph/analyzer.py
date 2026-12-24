@@ -119,7 +119,8 @@ _ADDITIVE_ADJ_AFFIX_CLASSES = frozenset({"adj_redup", "adj_cv2_redup"})
 
 def generate_form(root: Root, cell: ParadigmCell) -> str:
     """Apply ``cell.operations`` to ``root.citation`` in YAML-declared
-    order and return the resulting surface form.
+    order and return the resulting surface form. In a cell with a
+    suffix, a root's ``suffix_stem`` replaces the citation.
 
     Per-root sandhi flags (Phase 2C) are applied at the appropriate
     stage: ``high_vowel_deletion`` modifies suffix attachment;
@@ -136,11 +137,22 @@ def generate_form(root: Root, cell: ParadigmCell) -> str:
     return _generate_one(root, cell, set(root.sandhi_flags))
 
 
+def _has_suffix(cell: ParadigmCell) -> bool:
+    return any(op.op == "suffix" for op in cell.operations)
+
+
 def _generate_one(
     root: Root, cell: ParadigmCell, flags: set[str],
 ) -> str:
-    """Apply ``cell.operations`` under a given ``flags`` set."""
+    """Apply ``cell.operations`` under a given ``flags`` set.
+
+    A cell with a suffix starts from the root's ``suffix_stem``, if it
+    has one, so the other operations apply to that stem too: ``kuha``
+    (``kun``) gives ``ku-kun-in`` and ``k-in-un-an``.
+    """
     base = root.citation
+    if root.suffix_stem and _has_suffix(cell):
+        base = root.suffix_stem
     for op in cell.operations:
         base = _apply(op, base, flags, root.citation)
     if "d_to_r" in flags:
@@ -183,9 +195,7 @@ def _generate_form_variants(root: Root, cell: ParadigmCell) -> list[str]:
         if alt != primary and alt not in variants:
             variants.append(alt)
 
-    if "also_n_epenthesis" in flags and any(
-        op.op == "suffix" for op in cell.operations
-    ):
+    if "also_n_epenthesis" in flags and _has_suffix(cell):
         # The default form uses the engine's h-epenthesis (because
         # ``n_epenthesis`` isn't a sandhi flag on this root path —
         # ``also_n_epenthesis`` is the *variant-generation* flag,
@@ -206,9 +216,7 @@ def _generate_form_variants(root: Root, cell: ParadigmCell) -> list[str]:
     # See S&O 1972 §4.21 for medial-vowel-syncope as a per-root lex
     # choice; Zamar 2023 §13.4 lists the syncope form as modern
     # principal for several CVC-final roots.
-    if "also_medial_vowel_syncope" in flags and any(
-        op.op == "suffix" for op in cell.operations
-    ):
+    if "also_medial_vowel_syncope" in flags and _has_suffix(cell):
         alt = _generate_one(
             root, cell, flags | {"medial_vowel_syncope"},
         )

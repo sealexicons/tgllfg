@@ -71,6 +71,7 @@ class Lemma(Base):
     sandhi_flags: Mapped[Any] = mapped_column(
         JSONB, nullable=False, server_default=text("'[]'::jsonb")
     )
+    suffix_stem: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("''"))
 
 
 class LemmaSense(Base):

@@ -39,6 +39,10 @@ class Root:
     #                            of suffix attachment (bili + -in →
     #                            bilhin instead of bilihin).
     sandhi_flags: list[str] = field(default_factory=list)
+    # The stem that suffixes attach to, when no sandhi rule derives it
+    # from the citation: ``kun`` for ``kuha`` (``kunin``, ``kinunan``;
+    # but ``kinuha``, with no suffix). Empty for regular roots.
+    suffix_stem: str = ""
     # Per-root lex features that the analyzer copies into every
     # generated MorphAnalysis. Phase 4 §7.6 introduces ``CTRL_CLASS``
     # (PSYCH / INTRANS / TRANS) to discriminate control-verb classes

@@ -687,6 +687,52 @@
     - {op: prefix, value: "ma"}
   notes: matulog, maupo, matuto (bare ma- form)
 
+# Experiencer ``-in-`` (issue #272): ``Minalat siya.`` "He got hoarse."
+# The subject is the one affected, and there is no agent. S&O 1972
+# §5.6 lists these as an ``-in`` class of intransitive verbs
+# (``antukin`` "feel sleepy"); Zamar 2023 §6.6.3 calls them
+# experiencer-focus ``-in`` verbs (``ubuhin`` "be afflicted with
+# cough"). So they are AV and NVOL, like the ``ma`` class
+# (``matakot``), and not OV, which would call for an agent.
+- voice: AV
+  aspect: PFV
+  mood: NVOL
+  transitivity: INTR
+  affix_class: in_exp
+  operations:
+    - {op: infix, value: in}
+  notes: minalat, inubo
+
+- voice: AV
+  aspect: IPFV
+  mood: NVOL
+  transitivity: INTR
+  affix_class: in_exp
+  operations:
+    - {op: cv_redup}
+    - {op: infix, value: in}
+  notes: minamalat, inuubo
+
+- voice: AV
+  aspect: CTPL
+  mood: NVOL
+  transitivity: INTR
+  affix_class: in_exp
+  operations:
+    - {op: cv_redup}
+    - {op: suffix, value: in}
+  notes: mamalatin, uubuhin
+
+- voice: AV
+  aspect: CTPL
+  mood: SOC
+  transitivity: INTR
+  affix_class: in_exp
+  feats: {MOOD: SOC}
+  operations:
+    - {op: suffix, value: in}
+  notes: malatin, ubuhin (bare form)
+
 # Phase 9.X.pre-4.7: pag- gerund nominalization. Two cells per
 # opted-in VERB root, both with ``base_pos: VERB`` and
 # ``pos: NOUN`` (POS-flip output to the nouns index via

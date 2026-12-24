@@ -63,6 +63,11 @@
   gloss: book
   synonyms: [libro]
 
+- citation: aklatan
+  pos: NOUN
+  gloss: library
+  source: audit-corpus
+
 - citation: akwaryum
   pos: NOUN
   gloss: aquarium
@@ -350,6 +355,11 @@
   gloss: storm, typhoon
   source: audit-corpus
 
+- citation: baha
+  pos: NOUN
+  gloss: flood
+  source: audit-corpus
+
 - citation: bahagi
   pos: NOUN
   gloss: part
@@ -428,6 +438,12 @@
   pos: NOUN
   gloss: foreigner
   source: audit-corpus
+
+- citation: banyo
+  pos: NOUN
+  gloss: bathroom
+  source: audit-corpus
+  loan: SPANISH
 
 - citation: bar
   pos: NOUN
@@ -698,6 +714,11 @@
 - citation: buhok
   pos: NOUN
   gloss: hair
+
+- citation: buhos
+  pos: NOUN
+  gloss: pouring, downpour
+  source: audit-corpus
 
 - citation: bukid
   pos: NOUN
@@ -1519,6 +1540,12 @@
   pos: NOUN
   gloss: fish
 
+- citation: istasyon
+  pos: NOUN
+  gloss: station
+  source: audit-corpus
+  loan: SPANISH
+
 - citation: istudyante
   pos: NOUN
   gloss: student
@@ -1890,6 +1917,11 @@
 - citation: kasagutan
   pos: NOUN
   gloss: answer, response
+  source: audit-corpus
+
+- citation: kasalan
+  pos: NOUN
+  gloss: wedding
   source: audit-corpus
 
 - citation: kasalanan
@@ -2269,6 +2301,11 @@
   gloss: lesson
   source: audit-corpus
   loan: SPANISH
+
+- citation: lindol
+  pos: NOUN
+  gloss: earthquake
+  source: audit-corpus
 
 - citation: linggo
   pos: NOUN
@@ -4148,6 +4185,12 @@
 - citation: traktor
   pos: NOUN
   gloss: tractor
+  source: audit-corpus
+  loan: ENGLISH
+
+- citation: trapik
+  pos: NOUN
+  gloss: traffic
   source: audit-corpus
   loan: ENGLISH
 
