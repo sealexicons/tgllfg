@@ -24,7 +24,7 @@ in ``app.state.audit_tasks`` so the app lifespan (:mod:`tgllfg.api.app`)
 can **cancel in-flight runs on shutdown** — each job's ``finally``
 terminates its subprocess, so none is orphaned. One run at a time
 (``409`` otherwise). The in-process job registry + single-run guard are
-single-worker assumptions; durable / cross-worker state is Phase 15.
+single-worker assumptions; durable / cross-worker state is Phase 100.
 
 The audit command + summarizer + differ are injected so the HTTP layer,
 the job lifecycle, and shutdown cancellation are testable without running
