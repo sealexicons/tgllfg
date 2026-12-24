@@ -1864,9 +1864,10 @@
 #     the V via the existing Phase 5g ``S → ADJ PART[LINK] S`` rule
 #     with this LINK=NA ``nang`` variant.
 # This third lex entry coexists with the TEMP_SINCE / TEMP_WHEN
-# subordinator readings above; downstream chart rules disambiguate
-# by required daughter shape (subordinator rules expect S; linker
-# rules expect ADJ / ADV / NUM).
+# subordinator readings above; chart rules pick an entry by its
+# COMP_TYPE or LINK. Among linkers only this one may have a LEMMA:
+# the noun-adjective rule (cfg/nominal.py) uses that to refuse it,
+# since ``nang mabilis`` after a noun modifies the clause (issue #268).
 - surface: nang
   pos: PART
   feats: {LINK: NA, LEMMA: nang}

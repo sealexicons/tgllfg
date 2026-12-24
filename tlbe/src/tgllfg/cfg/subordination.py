@@ -387,7 +387,7 @@ def register_rules(rules: list[Rule]) -> None:
     # which requires the PREP[SOURCE] ``mula`` daughter. The bare-``nang``
     # form heads the audit-named ``Nang dumating si Ben, ...`` (S&O 1972
     # p.196) / ``Nang tamaan siya ng baseball...`` (R&C 1990) class.
-    # The ``nang`` PART has TWO lex entries (Phase 8.M particles.yaml):
+    # The ``nang`` PART has two subordinator entries (particles.yaml):
     # ``TEMP_SINCE`` (only fires composed with ``mula``) and
     # ``TEMP_WHEN`` (fires bare). The chart's =c constraints route each
     # rule to its matching lex variant without spurious ambiguity.
