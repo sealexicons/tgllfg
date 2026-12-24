@@ -27,6 +27,8 @@ This document summarises the parser's coverage on two tiers:
    open-ended naturalistic-tier parse rate; was **7.4%** at Phase
    8 entry, **30.91%** (Waves 1-4) at Phase 9 close, **30.42%**
    (Waves 1-5) post-10.Z. The ≥80% target applies to this tier.
+   Wave 6 (Domigpe & Domingo 2012) was added in December 2026; see
+   [§ Wave 6](#wave-6-domigpe--domingo-2012).
 
 The curated-tier coverage report (per-section breakdown, what's
 covered, what's intentionally not) is the body of this doc. The
@@ -4521,6 +4523,32 @@ list (see `docs/analysis-choices.md`):
   pa-OV-direct frames; remaining variants still deferred.
 - **Pre-NP partitive quantifier** (`lahat ng bata`) — lifted in
   Phase 5b §7.8 follow-on (flat 3-child rule, no QP non-terminal).
+
+## Wave 6: Domigpe & Domingo 2012
+
+Jiedson Domigpe and Nenita Domingo, *Elementary Tagalog Workbook* (Tuttle
+2012), harvested in December 2026 by `extract_domigpe2012()` in
+`scripts/harvest_exemplars.py`. It adds 1,484 distinct sentences of simple,
+present-day Tagalog: 915 model answers from the answer key (`key` in the
+locator) and 569 from the exercise pages (`body`). Locators give PDF pages,
+which are the printed page plus 2.
+
+- Exercises whose sentences are incomplete or deliberately wrong (editing,
+  fill-in, multiple choice) are left out, going by their instructions.
+- Text-layer errors were checked against the page images and corrected. The
+  book's own misprints are kept in `text_raw` and corrected in
+  `text_normalized`, which is what the audit parses.
+
+| Sentences | Parsed | Rate |
+| --- | --- | --- |
+| Answer key | 202 / 915 | 22.1% |
+| Exercise pages | 116 / 569 | 20.4% |
+| Wave 6 | 318 / 1,484 | 21.4% |
+| Waves 1-5 and unattributed | 1,994 / 6,086 | 32.8% |
+| All | 2,312 / 7,570 | 30.5% |
+
+The overall rate falls because of the new sentences; no existing result
+changed. Most of the failures contain a word that the lexicon lacks.
 
 ## How to regenerate
 

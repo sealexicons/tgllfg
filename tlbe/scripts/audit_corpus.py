@@ -12,7 +12,7 @@ workflows; this entry point is preserved for the established
 Output: one ``<wave>-parse-results.jsonl`` per wave under
 ``data/tgl/exemplars/`` (schema ``{source, locator, bucket, text}``),
 plus a per-wave + grand-total summary on stdout. ~88-90s wall on a
-12-core CPU for the full 9-wave + unattributed audit (~6000 sentences);
+12-core CPU for the full audit, waves 1-5 + unattributed (~6000 sentences);
 the sequential equivalent (``--workers 1``) takes 7-10 minutes.
 
 Usage:

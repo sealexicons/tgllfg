@@ -34,7 +34,7 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
-# Canonical 9-wave + unattributed corpus. Each entry: (wave_id, filename).
+# Canonical wave files + unattributed corpus. Each entry: (wave_id, filename).
 # Order matches the historical sequential audit's reporting order.
 WAVE_FILES: list[tuple[str, str]] = [
     ("wave1-exemplars", "wave1-exemplars.jsonl"),
@@ -46,6 +46,7 @@ WAVE_FILES: list[tuple[str, str]] = [
     ("wave3-so1972", "wave3-so1972.jsonl"),
     ("wave4-kroeger1991", "wave4-kroeger1991.jsonl"),
     ("wave5-zamar2023", "wave5-zamar2023.jsonl"),
+    ("wave6-domigpe2012", "wave6-domigpe2012.jsonl"),
     ("unattributed-constructions", "unattributed-constructions.jsonl"),
 ]
 
