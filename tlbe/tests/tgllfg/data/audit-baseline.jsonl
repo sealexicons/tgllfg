@@ -1915,7 +1915,7 @@
 {"wave": "wave2-rg-intermediate", "source": "rg-intermediate", "locator": "page-81/numbered/sent-562", "text_sha": "e58e8990cef1", "bucket": "zero-parse-fragment"}
 {"wave": "wave2-rg-intermediate", "source": "rg-intermediate", "locator": "page-81/numbered/sent-563", "text_sha": "f9d79936ab58", "bucket": "zero-parse-fragment"}
 {"wave": "wave2-rg-intermediate", "source": "rg-intermediate", "locator": "page-82/numbered/sent-564", "text_sha": "c45a431b58e9", "bucket": "parse-success-1"}
-{"wave": "wave2-rg-intermediate", "source": "rg-intermediate", "locator": "page-82/numbered/sent-565", "text_sha": "10039c64de9d", "bucket": "zero-parse-fragment"}
+{"wave": "wave2-rg-intermediate", "source": "rg-intermediate", "locator": "page-82/numbered/sent-565", "text_sha": "10039c64de9d", "bucket": "parse-success-1"}
 {"wave": "wave2-rg-intermediate", "source": "rg-intermediate", "locator": "page-82/numbered/sent-566", "text_sha": "215f5ec15627", "bucket": "zero-parse-fragment"}
 {"wave": "wave2-rg-intermediate", "source": "rg-intermediate", "locator": "page-82/numbered/sent-567", "text_sha": "06ceee9da835", "bucket": "zero-parse-fragment"}
 {"wave": "wave2-rg-intermediate", "source": "rg-intermediate", "locator": "page-82/numbered/sent-568", "text_sha": "21ebea505c19", "bucket": "zero-parse-fragment"}
@@ -3789,7 +3789,7 @@
 {"wave": "wave3-rg-conversational", "source": "rg-conversational", "locator": "page-117/prose/sent-517", "text_sha": "6e65aedfc457", "bucket": "parse-success-1"}
 {"wave": "wave3-rg-conversational", "source": "rg-conversational", "locator": "page-117/prose/sent-518", "text_sha": "2a41b9eeaea4", "bucket": "parse-success-N"}
 {"wave": "wave3-rg-conversational", "source": "rg-conversational", "locator": "page-117/dialog/sent-519", "text_sha": "7dd28d57c9df", "bucket": "parse-success-N"}
-{"wave": "wave3-rg-conversational", "source": "rg-conversational", "locator": "page-118/prose/sent-520", "text_sha": "81bfa516ca19", "bucket": "zero-parse-fragment"}
+{"wave": "wave3-rg-conversational", "source": "rg-conversational", "locator": "page-118/prose/sent-520", "text_sha": "81bfa516ca19", "bucket": "parse-success-1"}
 {"wave": "wave3-rg-conversational", "source": "rg-conversational", "locator": "page-118/prose/sent-521", "text_sha": "9faad6806060", "bucket": "zero-parse-fragment"}
 {"wave": "wave3-rg-conversational", "source": "rg-conversational", "locator": "page-118/prose/sent-522", "text_sha": "6c519e362d55", "bucket": "parse-success-N"}
 {"wave": "wave3-rg-conversational", "source": "rg-conversational", "locator": "page-118/prose/sent-523", "text_sha": "e0a7abf4d2d8", "bucket": "zero-parse-fragment"}
