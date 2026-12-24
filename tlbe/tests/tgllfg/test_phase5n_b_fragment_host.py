@@ -90,6 +90,25 @@ class TestFragmentWithPoliteClitic:
         assert fs.feats.get("REGISTER") == register
 
 
+# === The fragment has a predicate (issue #263) =======================
+
+
+class TestFragmentHasPred:
+    """The host noun is the fragment's predicate, as it is wherever a
+    NOUN projects through ``N``."""
+
+    @pytest.mark.parametrize("sentence", [
+        "Salamat.",
+        "Salamat po.",
+        "Kumusta.",
+        "Tabi-tabi po.",
+    ])
+    def test_pred(self, sentence: str) -> None:
+        result = _fragment_parse(sentence)
+        assert result is not None
+        assert result[1].feats.get("PRED") == "NOUN(↑ FORM)"
+
+
 # === Negative: non-fragment-host NOUNs don't qualify =================
 
 

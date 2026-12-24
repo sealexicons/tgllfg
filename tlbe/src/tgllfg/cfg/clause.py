@@ -5529,13 +5529,14 @@ def register_rules(rules: list[Rule]) -> None:
     # whose lex entry carries the feat (``salamat`` / ``kumusta`` /
     # ``tabitabi``) enter the rule. ``(↑ FRAGMENT_HOST) =c true``
     # becomes redundant and is dropped. C-tree shape changes from
-    # ``S → N → N[N_CORE] → NOUN`` to ``S → NOUN`` — both yield the
-    # same f-structure via ``(↑) = ↓1`` sharing.
+    # ``S → N → N[N_CORE] → NOUN`` to ``S → NOUN``. Bypassing ``N``
+    # also bypasses its PRED equation, so this rule states it (#263).
     rules.append(Rule(
         "S",
         ["NOUN[FRAGMENT_HOST=true]"],
         [
             "(↑) = ↓1",
+            "(↑ PRED) = 'NOUN(↑ FORM)'",
             "(↑ CLAUSE_TYPE) = 'FRAGMENT'",
         ],
     ))
