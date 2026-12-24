@@ -214,7 +214,7 @@
   pos: VERB
   gloss: take pity (on), feel compassion (for)
   transitivity: INTR
-  affix_class: [ma, maka]
+  affix_class: [ma, ma_inf, maka]
   source: audit-corpus
 
 - citation: away
@@ -454,7 +454,7 @@
   pos: VERB
   gloss: have life, live
   transitivity: INTR
-  affix_class: [ma, maka]
+  affix_class: [ma, ma_inf, maka]
 
 - citation: buhos
   pos: VERB
@@ -605,7 +605,7 @@
   pos: VERB
   gloss: lie face down
   transitivity: INTR
-  affix_class: [ma, maka]
+  affix_class: [ma, ma_inf, maka]
 
 - citation: dasal
   pos: VERB
@@ -808,7 +808,7 @@
   pos: VERB
   gloss: wake up
   transitivity: INTR
-  affix_class: [um, mag, ma, maka]
+  affix_class: [um, mag, ma, ma_inf, maka]
 
 - citation: guho
   pos: VERB
@@ -958,7 +958,7 @@
   pos: VERB
   gloss: lie down
   transitivity: INTR
-  affix_class: [um, ma, maka]
+  affix_class: [um, ma, ma_inf, maka]
 
 - citation: higit
   pos: VERB
@@ -1110,7 +1110,7 @@
   pos: VERB
   gloss: fall (INTR); drop, deposit (TR)
   transitivity: TR
-  affix_class: [mag, ma, i_oblig, an_oblig, maka]
+  affix_class: [mag, ma, ma_inf, i_oblig, an_oblig, maka]
   feats: {AV_ABSOL: true}
 
 - citation: ibig
@@ -1147,13 +1147,13 @@
   pos: VERB
   gloss: be envious
   transitivity: INTR
-  affix_class: [mag, ma, maka]
+  affix_class: [mag, ma, ma_inf, maka]
 
 - citation: inis
   pos: VERB
   gloss: be annoyed
   transitivity: INTR
-  affix_class: [ma, maka]
+  affix_class: [ma, ma_inf, maka]
 
 - citation: init
   pos: VERB
@@ -1383,7 +1383,7 @@
   pos: VERB
   gloss: listen, pay attention
   transitivity: INTR
-  affix_class: [ma, maka]
+  affix_class: [ma, ma_inf, maka]
   source: audit-corpus
 
 - citation: kita
@@ -1581,7 +1581,7 @@
   pos: VERB
   gloss: take a bath
   transitivity: INTR
-  affix_class: [ma, maka]
+  affix_class: [ma, ma_inf, maka]
 
 - citation: ligpit
   pos: VERB
@@ -2667,7 +2667,7 @@
   pos: VERB
   gloss: be afraid
   transitivity: INTR
-  affix_class: [ma, maka]
+  affix_class: [ma, ma_inf, maka]
 
 - citation: talo
   pos: VERB
@@ -2677,7 +2677,7 @@
   # ``makipagtalo`` / ``nakipagtalo`` / ``nakikipagtalo`` "argue with X"
   # (S&O 1972 §5.27; Zamar 2023 paradigm-table attested across all
   # 4 aspect/mood combinations).
-  affix_class: [mang, ma, maka, makipag]
+  affix_class: [mang, ma, ma_inf, maka, makipag]
 
 - citation: talon
   pos: VERB
@@ -2920,7 +2920,7 @@
   pos: VERB
   gloss: sleep
   transitivity: INTR
-  affix_class: [um, mag, ma, maka]
+  affix_class: [um, mag, ma, ma_inf, maka]
 
 - citation: tulong
   pos: VERB
@@ -3002,7 +3002,7 @@
   pos: VERB
   gloss: dry up, become dry
   transitivity: INTR
-  affix_class: [ma, maka]
+  affix_class: [ma, ma_inf, maka]
   source: audit-corpus
 
 # Phase 10.E.4 iterative-affective redup
@@ -3066,7 +3066,7 @@
   pos: VERB
   gloss: sit
   transitivity: INTR
-  affix_class: [um, ma, maka, magpa_an]
+  affix_class: [um, ma, ma_inf, maka, magpa_an]
 
 - citation: urong
   pos: VERB
@@ -3118,7 +3118,7 @@
   pos: VERB
   gloss: be lost, disappear, become absent
   transitivity: INTR
-  affix_class: [ma, maka]
+  affix_class: [ma, ma_inf, maka]
   source: audit-corpus
 
 - citation: walis
