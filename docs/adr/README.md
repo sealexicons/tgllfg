@@ -32,6 +32,8 @@ in [definitions.md](../../tlbe/docs/definitions.md).
   the reflexive noun phrase
 - [ADR-0009](0009-noun-phrases-share-the-noun-f-structure.md): A noun phrase shares one
   f-structure with its case marker and noun
+- [ADR-0030](0030-actor-voice-without-an-object.md): Actor-voice verbs don't need an
+  object
 
 ## Engine
 

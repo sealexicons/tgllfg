@@ -18,6 +18,8 @@ voice-aware heuristic. The package layers, in dependency order:
 * :mod:`.oblique_classifier` — the post-solve mutation that
   reclassifies ``ADJUNCT`` members with ``CASE=DAT`` into typed
   ``OBL-θ`` slots based on the mapping the engine produces.
+* :mod:`.unclaimed_object` — rejects a parse that hides a verb's
+  object as the owner of a pronoun or a person.
 * :mod:`.check` — the pipeline-facing :func:`lmt_check` /
   :func:`apply_lmt_with_check` that locate the matrix lex entry,
   run the engine + classifier, and surface diagnostics.
@@ -47,6 +49,7 @@ from .common import (
 )
 from .legacy import apply_lmt
 from .oblique_classifier import classify_oblique_slots
+from .unclaimed_object import relatives_without_object
 from .principles import (
     ROLE_HIERARCHY,
     apply_voice_constraints,
@@ -66,6 +69,8 @@ __all__ = [
     "Role",
     "obj_theta",
     "obl_theta",
+    # Hidden objects
+    "relatives_without_object",
     # Principles
     "ROLE_HIERARCHY",
     "apply_voice_constraints",

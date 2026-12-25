@@ -24,6 +24,11 @@
 # A root whose suffixed forms use another stem gives it in
 # `suffix_stem` (kuha: kun, for kunin).
 #
+# `transitivity: TR` allows an object in actor voice but doesn't
+# require one (ADR-0030). Older comments below give a missing object
+# as the reason for `AV_ABSOL: true`; that mark now matters only in
+# object voice and with a *ng* actor alone (see docs/definitions.md).
+#
 # Other R&B-attested classes (ipag-, ipang-, magpa-, ika-, magka-,
 # pag- -an, ma-/ma- -an, maki-, magsi-) are not yet in the engine
 # and are deferred to a Phase 2C / Phase 4 follow-on. Where R&B
@@ -46,6 +51,7 @@
   gloss: reach, hand to
   transitivity: TR
   affix_class: [um, mag, in_oblig, an_oblig, maka, paki]
+  feats: {GIVE_CLASS: true}
 
 - citation: agaw
   pos: VERB
@@ -146,6 +152,7 @@
   gloss: offer; propose
   transitivity: TR
   affix_class: [um, mag, in_oblig, an_oblig, maka]
+  feats: {GIVE_CLASS: true}
 
 - citation: amoy
   pos: VERB
@@ -404,6 +411,7 @@
   sandhi_flags: [also_medial_vowel_syncope]
   transitivity: TR
   affix_class: [mag, an_oblig, i_oblig, maka]
+  feats: {GIVE_CLASS: true}
 
 - citation: bihis
   pos: VERB
@@ -1043,6 +1051,7 @@
   gloss: ask for, request
   transitivity: TR
   affix_class: [um, mag, in_oblig, an_oblig, maka]
+  feats: {GIVE_CLASS: true}
   suffix_stem: hing  # hingin, hingan
 
 - citation: hintay
@@ -1068,6 +1077,7 @@
   gloss: borrow (an object)
   transitivity: TR
   affix_class: [um, mag, in_oblig, maka, magpa_an]
+  feats: {GIVE_CLASS: true}
 
 - citation: hirap
   pos: VERB
@@ -2043,6 +2053,7 @@
   gloss: pass (an object), hand over
   transitivity: TR
   affix_class: [um, mag, in_oblig, maka]
+  feats: {GIVE_CLASS: true}
 
 - citation: pasok
   pos: VERB
@@ -2242,7 +2253,7 @@
   gloss: give a gift
   transitivity: TR
   affix_class: [mag, i_oblig, an_oblig, maka]
-  feats: {AV_ABSOL: true}
+  feats: {AV_ABSOL: true, GIVE_CLASS: true}
 
 # Phase 10.E.4 iterative-affective redup
 - citation: reklamo

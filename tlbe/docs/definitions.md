@@ -240,7 +240,7 @@ links back here for glosses. Type column: `Binary` (`true` / absent),
 | WH | Binary | wh-Q / wh-PRON marker. Phase 5i. |
 | WHOLE | Binary | Phase 5l `buong` / `lahat ng N` whole-NP marker; lifts via dedicated whole-NP rule. |
 | WH_LEMMA | String | Phase 6.E free-relative head wh-lemma lifted from the kung-S daughter. |
-| AV_ABSOL | Binary | AV verb appears with an absolutive (GEN) patient argument; gates AV-TR rules (Phase 9.O.4). |
+| AV_ABSOL | Binary | Root allows a clause that leaves an argument of object voice unsaid (*ang inaani* "what is harvested") or has only a *ng* actor (*Naalala ko.*, *Malimutan ko.*). Actor voice without an object needs no mark (ADR-0030). |
 | CF | Binary | Clause is counterfactual (`sakali` / `kahit pa`). Distinct from the S&O voice abbrev CF = Causative Focus in the voice table above. |
 | CLOCK_MARKER | Binary | PART is the clock-time hour marker (`alas-`). |
 | COLLABORATIVE | Binary | ADV is collaborative-manner (`tulung-tulong`) — Phase 10.J.post-8.5.5. |
@@ -260,6 +260,7 @@ links back here for glosses. Type column: `Binary` (`true` / absent),
 | EXTRACTED | Binary | NP-of-extraction marker. |
 | FOCUS_NEG | Binary | `ni`-focus-negation construction marker (Phase 8.V). |
 | GAPPING | Binary | Matrix carries a gapping coordination. |
+| GIVE_CLASS | Binary | Verb of giving or getting something (`bigay`, `abot`, `hiram`): a *ng* phrase after its *sa* phrase is the object (*Nagbigay siya sa bata ng libro*), not the owner. |
 | GUESS | Enum | `NAME` on a noun that is not in the lexicon and was guessed to be a name from its capital, or on a name of several words such as *Jose Rizal* (ADR-0029). Absent on lexicon entries. |
 | HAVE | Binary | Possessive-predicate marker. |
 | IDIOM_NEG_INDEF | Binary | NP is the `wh + pa + man` idiomatic NEG-indefinite (`ano pa man` "whatever"); marker stays on the matrix NP — Phase 10.J.post-12.16. |

@@ -32,10 +32,10 @@ stay split — they're handled by the existing
 ``merge_hyphen_compounds`` pre-pass (``src/tgllfg/text/multiword.py``).
 
 The fix unblocks the surface layer; many of these forms still
-fail to parse due to other pre-existing grammar gaps (TR-without-
-OBJ for ``Mag-aral ka.``, ``Nag-uusap ang dalaga.``; missing
-``pag-`` nominalization paradigm cell for ``pag-aaral``). Those
-are deferred to 9.O / construction class.
+failed to parse due to other grammar gaps at the time (TR-without-
+OBJ for ``Mag-aral ka.``, ``Nag-uusap ang dalaga.``, closed by #283;
+missing ``pag-`` nominalization paradigm cell for ``pag-aaral``). Those
+were deferred to 9.O / construction class.
 """
 
 import pytest
@@ -135,8 +135,8 @@ class TestTokenizerEdgeCases:
 
 class TestAuditCorpusReachability:
     """The tokenizer fix is necessary but not sufficient: many of
-    these audit sentences also need grammar rules (TR-without-OBJ
-    consumption, pag-nominalization paradigm) that are deferred
+    these audit sentences also needed grammar rules (TR-without-OBJ
+    consumption, pag-nominalization paradigm) that were deferred
     to 9.O. The pinning here documents the unblocked-at-tokenizer
     level."""
 

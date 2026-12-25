@@ -87,10 +87,11 @@ def test_binary_feats_count_matches_audit() -> None:
     constraining gate into a chart-time daughter pattern
     ``PART[NAMAN=true]``, pruning the spurious chart enumerations
     where any PART filled the rule's daughter slot).
+    #283 adds ``GIVE_CLASS`` → 76 (verbs of giving or getting).
     Drift means update both the doc and this assertion together."""
-    assert len(BINARY_FEATS) == 75, (
+    assert len(BINARY_FEATS) == 76, (
         f"BINARY_FEATS has {len(BINARY_FEATS)} entries; "
-        f"docs/feats-binary-audit.md says 75. "
+        f"docs/feats-binary-audit.md says 76. "
         f"Update both together if the audit changes."
     )
 

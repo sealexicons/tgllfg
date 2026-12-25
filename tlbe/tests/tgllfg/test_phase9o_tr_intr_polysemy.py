@@ -13,9 +13,9 @@ and the INTR ``<SUBJ>``-only entries when the analysis is AV+TR
 and the root carries ``AV_ABSOL: true``. The parser tries both
 and picks whichever leads to a complete parse — TR for
 ``Tumitingin siya sa aklat.`` (with overt OBJ-locative), INTR
-for ``Tumingin siya.`` (no overt OBJ). For non-AV voices (OV, DV,
-IV, LF) the flag has no effect; only the canonical TR entry is
-synthesized as before.
+for ``Tumingin siya.`` (no overt OBJ). Since #283 every transitive
+root gets both entries in AV; the flag now matters in OV and DV and
+for a ng actor alone (ADR-0030).
 
 Closes the 8.I + 8.O carryovers (alala / pasok) plus the six 9.D
 N-V zero-conversion pairs (laro / regalo / sakit / tanong /
@@ -106,8 +106,8 @@ class TestAvTrStillParses:
 
 class TestSynthEntries:
     """``_synthesize_verb_entries`` (the multi-entry refactor)
-    returns multiple LexicalEntry objects for the AV+TR+AV_ABSOL
-    case; one for other cases."""
+    returns multiple LexicalEntry objects for AV+TR, and for OV or DV
+    with AV_ABSOL; one for other cases."""
 
     def test_single_entry_for_intr(self) -> None:
         from tgllfg.core.common import MorphAnalysis
@@ -121,7 +121,8 @@ class TestSynthEntries:
         assert len(entries) == 1
         assert "<SUBJ>" in entries[0].pred
 
-    def test_single_entry_for_av_tr_without_absol(self) -> None:
+    def test_two_entries_for_av_tr_without_absol(self) -> None:
+        """Since #283 actor voice gets both entries by default."""
         from tgllfg.core.common import MorphAnalysis
         from tgllfg.core.lexicon import _synthesize_verb_entries
         ma = MorphAnalysis(
@@ -130,8 +131,10 @@ class TestSynthEntries:
                    "MOOD": "IND", "TR": "TR"},
         )
         entries = _synthesize_verb_entries(ma)
-        assert len(entries) == 1
-        assert "<SUBJ, OBJ>" in entries[0].pred
+        assert [e.pred for e in entries] == [
+            "BILI <SUBJ, OBJ>",
+            "BILI <SUBJ>",
+        ]
 
     def test_two_entries_for_av_tr_with_absol(self) -> None:
         from tgllfg.core.common import MorphAnalysis

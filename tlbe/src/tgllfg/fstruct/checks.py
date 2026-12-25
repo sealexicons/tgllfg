@@ -122,7 +122,7 @@ def is_governable_gf(name: str) -> bool:
 
 # === Walking f-structures =================================================
 
-def _walk_fstructures(
+def walk_fstructures(
     f: FStructure, seen: set[int] | None = None
 ) -> Iterator[tuple[FStructure, tuple[str, ...]]]:
     """Yield ``(node, path_from_root)`` for every f-structure
@@ -180,7 +180,7 @@ def lfg_well_formed(
     diagnostics: list[Diagnostic] = []
     is_gapped = ctree is not None and ctree.label.startswith("S_GAP")
     open_gap = f.feats.get("REL-PRO") if is_gapped else None
-    for node, path in _walk_fstructures(f):
+    for node, path in walk_fstructures(f):
         pred = node.feats.get("PRED")
         if not isinstance(pred, str):
             continue
@@ -277,5 +277,6 @@ __all__ = [
     "PredTemplate",
     "parse_pred_template",
     "is_governable_gf",
+    "walk_fstructures",
     "lfg_well_formed",
 ]

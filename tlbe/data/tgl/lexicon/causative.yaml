@@ -113,6 +113,18 @@
     CAUS: INDIRECT
   intrinsic: AV_CAUS_INDIRECT_2ARG
 
+# Without an object (#283): "Nagpakain siya" (he fed people).
+- lemma: kain
+  voice: AV
+  pred: "CAUSE-EAT <SUBJ>"
+  a_structure: [CAUSER]
+  gf_defaults:
+    CAUSER: SUBJ
+  morph_constraints:
+    CAUS: INDIRECT
+  intrinsic_classification:
+    CAUSER: ["-", "-"]
+
 # basa — read / cause-to-read.
 - lemma: basa
   voice: OV
@@ -172,8 +184,30 @@
     CTRL_CLASS: INTRANS
   intrinsic: AV_CAUS_INDIRECT
 
+- lemma: basa
+  voice: AV
+  pred: "CAUSE-READ <SUBJ, OBJ>"
+  a_structure: [CAUSER, PATIENT]
+  gf_defaults:
+    CAUSER: SUBJ
+    PATIENT: OBJ
+  morph_constraints:
+    CAUS: INDIRECT
+  intrinsic: AV_CAUS_INDIRECT_2ARG
+
+- lemma: basa
+  voice: AV
+  pred: "CAUSE-READ <SUBJ>"
+  a_structure: [CAUSER]
+  gf_defaults:
+    CAUSER: SUBJ
+  morph_constraints:
+    CAUS: INDIRECT
+  intrinsic_classification:
+    CAUSER: ["-", "-"]
+
 # inom — drink / cause-to-drink. (inom has no plain-AV / OV / DV
-# entries in BASE — only causatives — so all five lemma entries
+# entries in BASE — only causatives — so all its lemma entries
 # land here.)
 - lemma: inom
   voice: OV
@@ -232,6 +266,28 @@
     CAUS: INDIRECT
     CTRL_CLASS: INTRANS
   intrinsic: AV_CAUS_INDIRECT
+
+- lemma: inom
+  voice: AV
+  pred: "CAUSE-DRINK <SUBJ, OBJ>"
+  a_structure: [CAUSER, PATIENT]
+  gf_defaults:
+    CAUSER: SUBJ
+    PATIENT: OBJ
+  morph_constraints:
+    CAUS: INDIRECT
+  intrinsic: AV_CAUS_INDIRECT_2ARG
+
+- lemma: inom
+  voice: AV
+  pred: "CAUSE-DRINK <SUBJ>"
+  a_structure: [CAUSER]
+  gf_defaults:
+    CAUSER: SUBJ
+  morph_constraints:
+    CAUS: INDIRECT
+  intrinsic_classification:
+    CAUSER: ["-", "-"]
 
 # Phase 10.X.pre-1: aral — study, learn / cause-to-study (= teach).
 # Parallel to kain → CAUSE-EAT and basa → CAUSE-READ above.

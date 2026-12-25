@@ -36,6 +36,7 @@ parsed f-structure, and surfaces typed diagnostics.
 | `tgllfg/lmt/common.py` | Data types (`Role`, `IntrinsicFeatures`, `IntrinsicClassification`, `MappingResult`); typed-GF helpers (`obj_theta`, `obl_theta`); the canonical-intrinsic table (`default_intrinsics`); lex-entry bridges (`intrinsics_for`, `stipulated_gfs_for`). |
 | `tgllfg/lmt/principles.py` | The seven BK 1989 principles as named pure functions, plus the orchestrator `compute_mapping` and the `ROLE_HIERARCHY` ordering. |
 | `tgllfg/lmt/oblique_classifier.py` | Post-solve mutation that reclassifies `ADJUNCT` members with `CASE=DAT` into typed `OBL-θ` slots based on the engine's mapping. |
+| `tgllfg/lmt/unclaimed_object.py` | Rejects a parse that hides a verb's object as the owner of a pronoun or a person, and gives the ranker a tie-break between two verbs that could take the object. |
 | `tgllfg/lmt/check.py` | Pipeline-facing `lmt_check` / `apply_lmt_with_check`. Locates the matrix lex entry, runs engine + classifier, surfaces diagnostics. |
 | `tgllfg/lmt/legacy.py` | Phase 4 voice-aware heuristic. Used only when `find_matrix_lex_entry` returns `None` (defensive fallback). |
 <!-- markdownlint-enable MD013 -->
@@ -320,6 +321,7 @@ surface as `lmt-mismatch` diagnostics.
 | Engine predicts SUBJ but f-structure has none | `subject-condition-failed` | **Blocking** |
 | Engine emits `lmt-biuniqueness-violated` | `lmt-biuniqueness-violated` | **Blocking** |
 | Engine emits `subject-condition-failed` (lex-only) | dropped | Structural well-formedness catches the case where the f-structure also lacks SUBJ |
+| A *ng* phrase owns a phrase that can't have an owner, and the verb lacks its object (`unclaimed_object.py`) | `object-read-as-owner` | **Blocking** |
 | GF-set differences (OBJ ⇄ OBJ-θ, OBL classification leftovers) | `lmt-mismatch` | Informational (in `NON_BLOCKING_KINDS`) |
 <!-- markdownlint-enable MD013 -->
 

@@ -139,6 +139,9 @@ DiagKind = Literal[
     # instead.
     "lmt-mismatch",
     "lmt-biuniqueness-violated",
+    # #283: a transitive verb lacks its object while a ng phrase owns
+    # something that can't have an owner, such as a pronoun. Blocking.
+    "object-read-as-owner",
     # Informational only — do not block a parse from being returned.
     "deferred",
     "unsupported",

@@ -1999,6 +1999,36 @@ def register_rules(rules: list[Rule]) -> None:
             ] + v2_extras_eqs,
         ))
 
+    # The same with an object after the shared subject (#283):
+    # ``Kumain siya ng isda at uminom ng tubig.``
+    for v2_daughters, v2_eqs in (
+        ([], []),
+        (["NP[CASE=DAT]"], ["↓6 ∈ (↓5 ADJUNCT)"]),
+        (["NP[CASE=GEN]"], ["(↓5 OBJ) = ↓6"]),
+    ):
+        rules.append(Rule(
+            "S",
+            [
+                "V[VOICE=AV]",
+                "NP[CASE=NOM]",
+                "NP[CASE=GEN]",
+                "PART[COORD=AND]",
+                "V[VOICE=AV]",
+                *v2_daughters,
+            ],
+            [
+                "(↑ SUBJ) = ↓2",
+                "(↓1 SUBJ) = ↓2",
+                "(↓1 OBJ) = ↓3",
+                "(↓5 SUBJ) = ↓2",
+                "↓1 ∈ (↑ CONJUNCTS)",
+                "↓5 ∈ (↑ CONJUNCTS)",
+                "(↑ COORD) = 'AND'",
+                "(↓4 COORD) =c 'AND'",
+                *v2_eqs,
+            ],
+        ))
+
 
     # --- Phase 10.J.post-1: binary NP coord with leading comma ---
     #

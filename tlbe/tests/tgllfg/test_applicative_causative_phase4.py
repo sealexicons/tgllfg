@@ -209,12 +209,12 @@ def test_kumain_does_not_match_causative_entry() -> None:
     assert pred is not None and "CAUSE" not in str(pred)
 
 
-def test_nagpakain_only_matches_causative_entry() -> None:
+def test_nagpakain_only_matches_causative_entries() -> None:
     """``Nagpakain ang nanay na kumain`` parses only with the
-    INDIRECT causative entry — the regular kain AV-tr / AV-intr
-    entries do not match because they constrain CAUS=NONE."""
+    INDIRECT causative entries — the regular kain AV-tr / AV-intr
+    entries do not match because they constrain CAUS=NONE. The
+    second reading is "the mother who ate fed (someone)" (#283)."""
     results = parse_text("Nagpakain ang nanay na kumain.")
-    preds = {str(f.feats.get("PRED")) for _, f, _, _ in results}
-    assert preds == {"CAUSE-EAT <SUBJ, XCOMP>"}, (
-        f"unexpected PREDs: {preds}"
-    )
+    preds = [str(f.feats.get("PRED")) for _, f, _, _ in results]
+    assert preds[0] == "CAUSE-EAT <SUBJ, XCOMP>"
+    assert set(preds[1:]) == {"CAUSE-EAT <SUBJ>"}

@@ -64,6 +64,11 @@ class LexicalEntry:
         str, tuple[bool | None, bool | None]
     ] = field(default_factory=dict)
 
+    @property
+    def subject_only(self) -> bool:
+        """True if the predicate takes a subject and nothing else."""
+        return self.pred.endswith(" <SUBJ>")
+
 
 @dataclass
 class CNode:
