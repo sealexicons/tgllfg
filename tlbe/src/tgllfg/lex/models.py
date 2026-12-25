@@ -27,6 +27,20 @@ class Base(DeclarativeBase):
 
 _UUID_PK_DEFAULT = text("gen_random_uuid()")
 
+# The ``Root`` fields that ``lemma`` stores in a column of the same name.
+# ``lemma_sense.morph_overrides`` may replace any of them.
+LEMMA_MORPH_FIELDS = (
+    "transitivity",
+    "affix_class",
+    "sandhi_flags",
+    "suffix_stem",
+    "redup_syllables",
+)
+
+# ``paradigm_cell.kind``: a ``VerbalCell`` or an ``AdjectiveCell``.
+VERBAL_KIND = "VERBAL"
+ADJECTIVAL_KIND = "ADJECTIVAL"
+
 
 class Language(Base):
     __tablename__ = "language"
@@ -85,6 +99,10 @@ class LemmaSense(Base):
     sense at ``sense_index = 0``. Per-sense ``feats`` is the
     discriminator that prior Phase 5f writes had to drop because the
     schema couldn't carry it.
+
+    ``morph_overrides`` maps names in ``LEMMA_MORPH_FIELDS`` to this
+    sense's own value, where it differs from the lemma's. ``ordering``
+    is the entry's place in the YAML, or NULL if seeding didn't write it.
     """
 
     __tablename__ = "lemma_sense"
@@ -103,6 +121,10 @@ class LemmaSense(Base):
     feats: Mapped[Any] = mapped_column(
         JSONB, nullable=False, server_default=text("'{}'::jsonb")
     )
+    morph_overrides: Mapped[Any] = mapped_column(
+        JSONB, nullable=False, server_default=text("'{}'::jsonb")
+    )
+    ordering: Mapped[int | None] = mapped_column(Integer)
     gloss: Mapped[str | None] = mapped_column(Text)
     source_ref: Mapped[str | None] = mapped_column(Text)
     notes: Mapped[str | None] = mapped_column(Text)
@@ -195,6 +217,10 @@ class Particle(Base):
     features: Mapped[Any] = mapped_column(JSONB, nullable=False)
     is_clitic: Mapped[bool] = mapped_column(Boolean, nullable=False)
     clitic_class: Mapped[str | None] = mapped_column(Text)
+    affix_class: Mapped[Any] = mapped_column(
+        JSONB, nullable=False, server_default=text("'[]'::jsonb")
+    )
+    ordering: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("0"))
     notes: Mapped[str | None] = mapped_column(Text)
 
 
@@ -209,6 +235,10 @@ class Pronoun(Base):
     surface: Mapped[str] = mapped_column(Text, nullable=False)
     features: Mapped[Any] = mapped_column(JSONB, nullable=False)
     is_clitic: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    affix_class: Mapped[Any] = mapped_column(
+        JSONB, nullable=False, server_default=text("'[]'::jsonb")
+    )
+    ordering: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("0"))
 
 
 class Example(Base):
@@ -246,13 +276,14 @@ class VoiceAlias(Base):
 
 
 class ParadigmCellRow(Base):
-    """Operational view of a verb paradigm cell.
+    """Operational view of a paradigm cell.
 
     The §6.2 ``paradigm`` / ``paradigm_slot`` / ``affix`` triple
     describes affix inventories abstractly. This table mirrors the
     ``ParadigmCell`` shape consumed by ``morph.analyzer.generate_form``:
     one row per (voice, aspect, mood, transitivity, affix_class) cell,
-    with the ordered operation list stored as JSONB.
+    with the ordered operation list stored as JSONB. A cell of
+    ``ADJECTIVAL_KIND`` has no voice, aspect, mood or transitivity.
     """
 
     __tablename__ = "paradigm_cell"
@@ -262,12 +293,21 @@ class ParadigmCellRow(Base):
     language_id: Mapped[UUID] = mapped_column(
         PG_UUID(as_uuid=True), ForeignKey("language.id"), nullable=False
     )
+    kind: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("'VERBAL'"))
+    base_pos: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("'VERB'"))
+    pos: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("''"))
     voice: Mapped[str] = mapped_column(Text, nullable=False)
     aspect: Mapped[str] = mapped_column(Text, nullable=False)
     mood: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("'IND'"))
     transitivity: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("''"))
     affix_class: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("''"))
     operations: Mapped[Any] = mapped_column(JSONB, nullable=False)
+    feats: Mapped[Any] = mapped_column(
+        JSONB, nullable=False, server_default=text("'{}'::jsonb")
+    )
+    lemma_redup_hyphen: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, server_default=text("false")
+    )
     ordering: Mapped[int] = mapped_column(Integer, nullable=False)
     notes: Mapped[str | None] = mapped_column(Text)
 
@@ -279,6 +319,9 @@ class LexMetadata(Base):
 
 
 __all__ = [
+    "ADJECTIVAL_KIND",
+    "LEMMA_MORPH_FIELDS",
+    "VERBAL_KIND",
     "Affix",
     "Base",
     "Example",

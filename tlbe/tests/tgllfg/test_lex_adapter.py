@@ -5,14 +5,17 @@
 
 After migrating + seeding a Postgres testcontainer, the
 ``aload_morph_data_from_url`` path must produce a ``MorphData`` that
-the analyzer treats as equivalent to the YAML-loaded one. We don't
-require structural identity (UUIDs, ordering of equally-keyed rows)
-— we require the *analytic outputs* to be identical for a
-representative slice.
+equals the YAML-loaded one, entry by entry and in the same order,
+and gives the analyzer the same word indexes. Order matters: the last
+of two pronoun rows with one spelling wins, and parses of an ambiguous
+word follow the order of its entries.
 """
 
 import asyncio
 from collections.abc import AsyncIterator
+from dataclasses import fields, replace
+from itertools import zip_longest
+from typing import Any
 
 import pytest
 import pytest_asyncio
@@ -29,11 +32,13 @@ from tgllfg.lex import (
 from tgllfg.lex.loader import (
     BACKEND_ENV,
     DATABASE_URL_ENV,
+    IncompatibleDataVersionError,
     resolve_morph_data,
 )
 from tgllfg.lex.seed import seed_database
 from tgllfg.morph import Analyzer, load_morph_data
 from tgllfg.morph.analyzer import generate_form
+from tgllfg.morph.paradigms import MorphData
 
 pytestmark = pytest.mark.postgres
 
@@ -59,22 +64,83 @@ async def seeded_engine(
         await engine.dispose()
 
 
-def _surface_set(data: object) -> set[str]:
-    return {p.surface for p in data.particles}  # type: ignore[attr-defined]
+# ``Root`` fields that the database doesn't store, because the analyzer
+# doesn't use them. The test below fails if the YAML uses any other field
+# that is lost.
+_UNSEEDED_ROOT_FIELDS: dict[str, Any] = {
+    "synonyms": [],
+    "subclass": [],
+    "source": "",
+    "loan": "",
+}
 
 
-async def test_db_morph_data_matches_yaml_morph_data_shape(
+def _yaml_as_seeded() -> MorphData:
+    data = load_morph_data()
+    return replace(data, roots=[replace(r, **_UNSEEDED_ROOT_FIELDS) for r in data.roots])
+
+
+async def test_db_morph_data_equals_yaml_morph_data(
     postgres_container: PostgresContainer, seeded_engine: AsyncEngine
 ) -> None:
-    yaml_data = load_morph_data()
+    yaml_data = _yaml_as_seeded()
     db_data = await aload_morph_data_from_url(postgres_container.get_connection_url())
 
-    assert {r.citation for r in db_data.roots} == {r.citation for r in yaml_data.roots}
-    assert {(c.voice, c.aspect, c.mood, c.affix_class) for c in db_data.paradigm_cells} == {
-        (c.voice, c.aspect, c.mood, c.affix_class) for c in yaml_data.paradigm_cells
-    }
-    assert {p.surface for p in db_data.particles} == {p.surface for p in yaml_data.particles}
-    assert {p.surface for p in db_data.pronouns} == {p.surface for p in yaml_data.pronouns}
+    for f in fields(MorphData):
+        expected, actual = getattr(yaml_data, f.name), getattr(db_data, f.name)
+        assert expected, f"no {f.name} in the YAML: nothing is compared"
+        differing = [(e, a) for e, a in zip_longest(expected, actual) if e != a]
+        assert not differing, f"{f.name}: {len(differing)} differ, first {differing[0]}"
+
+
+async def test_db_word_indexes_equal_yaml_word_indexes(
+    postgres_container: PostgresContainer, seeded_engine: AsyncEngine
+) -> None:
+    db_data = await aload_morph_data_from_url(postgres_container.get_connection_url())
+    yaml_tables = vars(Analyzer(load_morph_data())._index)
+    db_tables = vars(Analyzer(db_data)._index)
+
+    assert yaml_tables.keys() == db_tables.keys()
+    for name, expected in yaml_tables.items():
+        actual = db_tables[name]
+        assert expected, f"no {name} in the YAML index: nothing is compared"
+        differing = sorted(
+            w for w in expected.keys() | actual.keys() if expected.get(w) != actual.get(w)
+        )
+        assert not differing, f"{name}: {len(differing)} words differ: {differing[:10]}"
+
+
+async def test_db_equals_yaml_after_seeding_twice(
+    postgres_container: PostgresContainer, seeded_engine: AsyncEngine
+) -> None:
+    await seed_database(postgres_container.get_connection_url())
+
+    db_data = await aload_morph_data_from_url(postgres_container.get_connection_url())
+    assert db_data == _yaml_as_seeded()
+
+
+async def test_upgrading_a_seeded_database(
+    postgres_container: PostgresContainer, seeded_engine: AsyncEngine
+) -> None:
+    """A database seeded before revision 0008 must be seeded again
+    before the parser accepts it, and then equals the YAML."""
+    url = postgres_container.get_connection_url()
+    cfg = build_alembic_config(url)
+
+    await asyncio.to_thread(command.downgrade, cfg, "0007")
+    async with seeded_engine.connect() as conn:
+        # The adjective cells have no meaning in the older schema.
+        count = await conn.scalar(text("SELECT count(*) FROM paradigm_cell"))
+    assert count == len(load_morph_data().paradigm_cells)
+    with pytest.raises(IncompatibleDataVersionError, match="lex migrate"):
+        await aload_morph_data_from_url(url)
+
+    await asyncio.to_thread(command.upgrade, cfg, "head")
+    with pytest.raises(IncompatibleDataVersionError, match="older than"):
+        await aload_morph_data_from_url(url)
+
+    await seed_database(url)
+    assert await aload_morph_data_from_url(url) == _yaml_as_seeded()
 
 
 async def test_analyzer_off_db_generates_same_kain_paradigm(

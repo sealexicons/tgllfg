@@ -11,18 +11,21 @@ sources:
 - **Project-owned YAML** under `data/tgl/`: roots, paradigms,
   particles, pronouns, sandhi rules, affix inventory. Loaded into
   the DB by `tgllfg lex seed`. The YAML is the source of truth for
-  these tables; re-seeding overwrites them.
+  these tables; re-seeding overwrites them, and deletes the lemmas
+  that are no longer in the YAML.
 - **External CSV imports** with citation tracking, e.g. public-domain
   wordlists or OCR'd dictionaries. Loaded by `tgllfg lex import`,
   attributed to a `source` row. Idempotent UPSERT on
-  `(language_id, citation_form, pos)`.
+  `(language_id, citation_form, pos)`. Imported lemmas have a
+  `source_ref`, and seeding never deletes them. While the YAML has the
+  same word, the parser uses the YAML entry.
 
 ## Components
 
 <!-- markdownlint-disable MD013 -->
 | Module | Purpose |
 | --------------------------- | ------------------------------------------------------------------ |
-| `alembic/` | Schema migrations. Migration 0001 is the §6.2 baseline; 0002 adds `paradigm_cell` and `lemma.transitivity` / `lemma.affix_class`. |
+| `alembic/` | Schema migrations. Migration 0001 is the §6.2 baseline; 0002 adds `paradigm_cell` and `lemma.transitivity` / `lemma.affix_class`; 0004 adds `lemma_sense`; 0008 adds the fields that seeding used to drop. |
 | `src/tgllfg/lex/models.py` | SQLAlchemy 2.x ORM mirroring the migrations. |
 | `src/tgllfg/lex/cache.py` | Frozen-dataclass `LexCache` + `build_cache(session)`. Parser-facing, no SQLAlchemy types leak. |
 | `src/tgllfg/lex/repo.py` | `AsyncLexRepository` for ad-hoc reads. |
@@ -107,6 +110,20 @@ The parser picks its lexicon backend from `TGLLFG_LEX_BACKEND`:
 keep working without any database (`TGLLFG_LEX_BACKEND` unset →
 `yaml`). When `TGLLFG_LEX_BACKEND=db`, `DATABASE_URL` is required.
 
+### Both backends give the same lexicon
+
+A freshly seeded database gives the same entries as the YAML, in the
+same order, and so the same words with the same analyses.
+`test_lex_adapter.py` compares the two in full, and `uv run poe
+test-gate`, the final gate before a commit, always runs it.
+
+A new field on a root, cell, particle or pronoun
+(`morph/paradigms.py`) therefore needs a column (`lex/models.py` and a
+migration), a value in `lex/seed.py`, and a line in `lex/cache.py` and
+`lex/adapter.py`. Once an entry in the YAML uses the field, the
+comparison fails until it has them. It leaves out `synonyms`, `subclass`, `source` and `loan` of a root,
+which the database doesn't store and the analyzer doesn't use.
+
 ## Data-version compatibility
 
 `tgllfg lex seed` writes a `data_version` row into `lex_metadata`. At
@@ -114,7 +131,7 @@ parser startup the DB-backed loader checks this against
 `MIN_COMPATIBLE_DATA_VERSION` (defined in `src/tgllfg/lex/loader.py`).
 If the DB's version is older than the parser requires, the loader
 raises `IncompatibleDataVersionError` with a recovery hint
-(re-run `tgllfg lex seed`). The check fires only on the `db`
+(run `tgllfg lex migrate` and `tgllfg lex seed`). The check fires only on the `db`
 backend; the YAML path has no version concept.
 
 When introducing a breaking change to the seed shape:
@@ -122,7 +139,8 @@ When introducing a breaking change to the seed shape:
 1. Bump `DATA_VERSION` in `src/tgllfg/lex/seed.py`.
 2. Bump `MIN_COMPATIBLE_DATA_VERSION` in `src/tgllfg/lex/loader.py`
    to match.
-3. Re-run `tgllfg lex seed` to update existing databases.
+3. Run `tgllfg lex migrate` and `tgllfg lex seed` to update existing
+   databases.
 
 ## Adding a lemma end-to-end
 
@@ -163,9 +181,9 @@ needed — the cache is built fresh on each load).
 
 ## Schema overview
 
-See `alembic/versions/0001_baseline.py` and `0002_paradigm_cell.py`
-for the canonical specification. Tables: `language`, `source`,
-`lemma`, `lex_entry`, `affix`, `paradigm`, `paradigm_slot`,
+See the migrations in `alembic/versions/` for the canonical
+specification. Tables: `language`, `source`,
+`lemma`, `lemma_sense`, `lex_entry`, `affix`, `paradigm`, `paradigm_slot`,
 `paradigm_cell`, `sandhi_rule`, `particle`, `pronoun`, `example`,
 `voice_alias`, `lex_metadata`. Plan §6.2 has the rationale for each;
 `docs/analysis-choices.md` records the deviations made when

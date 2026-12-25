@@ -26,6 +26,7 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from tgllfg.lex.adapter import cache_to_morph_data
 from tgllfg.lex.cache import build_cache
+from tgllfg.lex.repo import AsyncLexRepository
 from tgllfg.lex.seed import _ensure_async_url
 from tgllfg.morph.loader import load_morph_data
 from tgllfg.morph.paradigms import MorphData
@@ -39,12 +40,13 @@ DATABASE_URL_ENV = "DATABASE_URL"
 # breaking change to the seed shape; the parser will then refuse to
 # start against an older seed instead of producing subtly wrong
 # parses.
-MIN_COMPATIBLE_DATA_VERSION = "0.1.0"
+MIN_COMPATIBLE_DATA_VERSION = "0.2.0"
 
 
 class IncompatibleDataVersionError(RuntimeError):
     """The DB-side ``data_version`` is older than this parser
-    requires. Re-run ``tgllfg lex seed`` to bring it up to date."""
+    requires. Run ``tgllfg lex migrate`` and ``tgllfg lex seed`` to
+    bring it up to date."""
 
 
 def _parse_version(v: str) -> tuple[int, ...]:
@@ -66,10 +68,11 @@ async def aload_morph_data_from_url(database_url: str, iso_code: str = "tgl") ->
     sessionmaker = async_sessionmaker(engine, expire_on_commit=False)
     try:
         async with sessionmaker() as session:
+            # First, because reading the tables of an older schema fails.
+            _check_data_version(await AsyncLexRepository(session).get_metadata("data_version"))
             cache = await build_cache(session)
     finally:
         await engine.dispose()
-    _check_data_version(cache.metadata.get("data_version"))
     return cache_to_morph_data(cache, iso_code=iso_code)
 
 
@@ -82,7 +85,7 @@ def _check_data_version(observed: str | None) -> None:
         raise IncompatibleDataVersionError(
             f"seeded data_version={observed!r} is older than this parser's "
             f"minimum compatible {MIN_COMPATIBLE_DATA_VERSION!r}; "
-            "re-run `tgllfg lex seed`"
+            "run `tgllfg lex migrate` and `tgllfg lex seed`"
         )
 
 
