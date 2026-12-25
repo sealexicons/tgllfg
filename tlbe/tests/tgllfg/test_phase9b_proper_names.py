@@ -33,6 +33,8 @@ multi-clause SUBJ binding, OCR noise) and pinned out-of-scope.
 
 import pytest
 
+from tgllfg.core.common import FStructure
+
 
 class TestPhase9bLexLoadable:
     """Each new name is indexed by the morphology analyzer."""
@@ -189,16 +191,16 @@ class TestPhase9bOutOfScope:
         assert topic is not None and subj is not None
         assert topic.id == subj.id, "TOPIC == SUBJ for ay-fronting"
 
-    def test_lisa_appositive_kay_ben(self) -> None:
+    def test_lisa_kay_ben_closed_by_objectless_verbs(self) -> None:
         """page-237/numbered/sent-1695 ``Sasama ba si Lisa kay Ben?``
-        — closes in 9.B lex but the audit version blocks. Probe
-        confirms still failing — likely Q-particle ``ba`` + DAT-PRON
-        ``kay`` interaction. Pin until 9.U."""
+        — closed by #283: *sama* takes an object, and this sentence
+        has none."""
         from tgllfg.core.pipeline import parse_text
-        s = "Sasama ba si Lisa kay Ben?"
-        # If this starts parsing post-9.B, that's a positive
-        # surprise — flip to TestPhase9bClosedIn9b
-        assert len(parse_text(s, n_best=2)) == 0
+        fs = parse_text("Sasama ba si Lisa kay Ben?", n_best=2)[0][1]
+        assert fs.feats["PRED"] == "SAMA <SUBJ>"
+        subj = fs.feats["SUBJ"]
+        assert isinstance(subj, FStructure)
+        assert subj.feats["LEMMA"] == "lisa"
 
     def test_kamag_anak_closed_in_post_8_5_7(self) -> None:
         """page-238/sent (R&G Intermediate) ``Kamag-anak siya ng

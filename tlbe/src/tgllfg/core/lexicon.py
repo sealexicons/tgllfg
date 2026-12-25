@@ -359,28 +359,15 @@ def _synthesize_verb_entries(ma: MorphAnalysis) -> list[LexicalEntry]:
     AGENT/ACTOR ``[-r, -o]``; non-AV pivot → patient-like role
     ``[-r, -o]``; non-pivots ``[+r, +o]``).
 
-    Phase 9.O B3.A: when the root carries ``feats: {AV_ABSOL: true}``
-    AND the analysis is AV+TR, a *second* entry is synthesized with
-    the AV-INTR (``<SUBJ>``-only) shape. The two entries co-exist:
-    the parser tries both and picks whichever produces a complete
-    parse. Concretely:
+    A transitive verb in actor voice gets two entries, one with an
+    object and one without (#283): *Nag-aaral siya ng Tagalog.* and
+    *Nag-aaral siya.* are both complete. Completeness and coherence
+    then keep the entry that fits the sentence.
 
-      - ``Tumingin siya kay Ben.`` parses via the TR entry (the AV
-        oblique ``kay Ben`` slot fills via the existing oblique-NP
-        rule; the OBJ slot is satisfied by the implicit pivot SUBJ
-        ``siya``... no wait, TR-AV still requires an overt OBJ; in
-        practice the TR entry would fail here too and the parse
-        comes via the INTR entry with ``kay Ben`` as a free OBL).
-      - ``Tumingin siya.`` parses via the INTR entry (1-arg,
-        AGENT→SUBJ only).
-      - ``Tinitingnan ko ang aklat.`` (OV-IPFV) — voice ≠ AV, so the
-        AV_ABSOL flag is irrelevant; only the OV-TR entry is
-        synthesized as before.
-
-    Single source of TR/INTR polysemy for AV-absolutive uses,
-    closing the 8.I + 8.O + 9.D-named six (``laro`` / ``regalo`` /
-    ``sakit`` / ``tanong`` / ``tingin`` — ``tabi`` is already
-    INTR-coded) verb roots' AV-absolutive carryover.
+    In the other voices a second, ``<SUBJ>``-only entry is made only
+    for a root with ``feats: {AV_ABSOL: true}``, for a clause that
+    leaves the actor or the patient unsaid (*ang inaani* "what is
+    harvested", *Malimutan ko.* "I might forget").
     """
     pred_name = ma.lemma.upper()
     voice = ma.feats.get("VOICE")
@@ -407,21 +394,15 @@ def _synthesize_verb_entries(ma: MorphAnalysis) -> list[LexicalEntry]:
             gf_defaults={"AGENT": "SUBJ", "PATIENT": "OBJ"},
             intrinsic_classification=_AV_TR_AGENT_PATIENT,
         )
-        if av_absolutive:
-            # Phase 9.O B3.A: also synthesize the AV-absolutive
-            # (INTR-style) variant — same PRED-name but
-            # ``<SUBJ>``-only. Parser picks whichever variant
-            # leads to a complete parse.
-            intr_entry = LexicalEntry(
-                lemma=ma.lemma,
-                pred=f"{pred_name} <SUBJ>",
-                a_structure=["ACTOR"],
-                morph_constraints={},
-                gf_defaults={"ACTOR": "SUBJ"},
-                intrinsic_classification=_AV_INTR_ACTOR,
-            )
-            return [tr_entry, intr_entry]
-        return [tr_entry]
+        intr_entry = LexicalEntry(
+            lemma=ma.lemma,
+            pred=f"{pred_name} <SUBJ>",
+            a_structure=["ACTOR"],
+            morph_constraints={},
+            gf_defaults={"ACTOR": "SUBJ"},
+            intrinsic_classification=_AV_INTR_ACTOR,
+        )
+        return [tr_entry, intr_entry]
     pred_non_av = f"{pred_name} <SUBJ, OBJ-AGENT>"
     if voice == "DV":
         dv_tr_entry = LexicalEntry(
@@ -495,6 +476,23 @@ def _synthesize_verb_entry(ma: MorphAnalysis) -> LexicalEntry:
     return _synthesize_verb_entries(ma)[0]
 
 
+def _names_a_state(ma: MorphAnalysis, cand_list: list[MorphAnalysis]) -> bool:
+    """True for a transitive ability form that also names a state (#283).
+
+    *Nakahanda na ang pagkain* says that the food is ready, not that it
+    was able to prepare something. Such a form is a verb only when it
+    has an object.
+    """
+    if ma.feats.get("MOOD") != "ABIL" or ma.feats.get("TR") != "TR":
+        return False
+    return any(
+        other.pos == "ADJ"
+        and other.lemma == ma.lemma
+        and other.feats.get("RESULTATIVE") is True
+        for other in cand_list
+    )
+
+
 def lookup_lexicon(
     mlist: list[list[MorphAnalysis]],
 ) -> list[list[tuple[MorphAnalysis, LexicalEntry | None]]]:
@@ -515,15 +513,13 @@ def lookup_lexicon(
         pairs: list[tuple[MorphAnalysis, LexicalEntry | None]] = []
         for ma in cand_list:
             if ma.pos == "VERB":
-                matched = False
-                if ma.lemma in BASE:
-                    for le in BASE[ma.lemma]:
-                        if all(
-                            ma.feats.get(k) == v
-                            for k, v in le.morph_constraints.items()
-                        ):
-                            pairs.append((ma, le))
-                            matched = True
+                entries = [
+                    le for le in BASE.get(ma.lemma, ())
+                    if all(
+                        ma.feats.get(k) == v
+                        for k, v in le.morph_constraints.items()
+                    )
+                ]
                 # Phase 4 §7.10: fall back to synthesis when no BASE
                 # entry matches the morph analysis. Previously this
                 # only fired for lemmas absent from BASE; verbs in
@@ -533,16 +529,13 @@ def lookup_lexicon(
                 # gf-mappings so unauthored voices still parse.
                 #
                 # Phase 9.O B3.A: ``_synthesize_verb_entries`` may
-                # return more than one entry (specifically for
-                # AV+TR+AV_ABSOL roots, where both the TR and
-                # absolutive-INTR shapes are emitted). The caller
-                # extends the pair list with every synthesized entry.
-                if not matched:
-                    for le in _synthesize_verb_entries(ma):
-                        pairs.append((ma, le))
+                # return more than one entry (with and without an
+                # object, for a transitive verb in AV).
+                if not entries:
+                    entries = _synthesize_verb_entries(ma)
                 # Phase 9.X.c52: when AV_ABSOL=true is set on the
                 # MorphAnalysis (lex feat from verbs.yaml) AND the
-                # BASE entries don't already include a 1-arg
+                # matching BASE entries don't include a 1-arg
                 # ``<SUBJ>``-only variant, synthesize the absolutive
                 # INTR variant alongside. This admits the
                 # headless-RC and pre-N participial uses
@@ -550,22 +543,19 @@ def lookup_lexicon(
                 # PANAHON sent-28) for verbs that are otherwise
                 # BASE-matched (which would skip the synth path
                 # entirely under the original lookup logic).
-                if (
-                    matched
-                    and bool(ma.feats.get("AV_ABSOL"))
+                elif (
+                    bool(ma.feats.get("AV_ABSOL"))
                     and ma.feats.get("TR") == "TR"
                     and ma.feats.get("VOICE") in {"AV", "OV", "DV"}
+                    and not any(le.subject_only for le in entries)
                 ):
-                    base_preds = {
-                        pe.pred for pe in BASE.get(ma.lemma, ())
-                    }
-                    pred_name = ma.lemma.upper()
-                    intr_pred = f"{pred_name} <SUBJ>"
-                    if intr_pred not in base_preds:
-                        for le in _synthesize_verb_entries(ma):
-                            if le.pred == intr_pred:
-                                pairs.append((ma, le))
-                                break
+                    entries += [
+                        le for le in _synthesize_verb_entries(ma)
+                        if le.subject_only
+                    ]
+                if _names_a_state(ma, cand_list):
+                    entries = [le for le in entries if not le.subject_only]
+                pairs.extend((ma, le) for le in entries)
             else:
                 pairs.append((ma, None))
         out.append(pairs)

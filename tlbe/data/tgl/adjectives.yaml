@@ -707,6 +707,56 @@
   affix_class: [naka_resultative]
   source: audit-corpus
 
+# States in *naka-* on roots that are also transitive verbs (#283):
+# ``Nakahanda na ang pagkain`` "the food is ready". Without these the
+# verb reading, "was able to prepare", would be the only one. S&O
+# §4.10 (9) defines the form. Left out: *nakapatay* also means "the
+# one who killed", and *nakasuot* takes an object.
+- citation: ayos
+  pos: ADJ
+  gloss: arranged, neat
+  affix_class: [naka_resultative]
+
+- citation: balot
+  pos: ADJ
+  gloss: wrapped, covered
+  affix_class: [naka_resultative]
+
+- citation: bukas
+  pos: ADJ
+  gloss: open
+  affix_class: [naka_resultative]
+
+- citation: handa
+  pos: ADJ
+  gloss: ready, prepared
+  affix_class: [naka_resultative]
+
+- citation: kabit
+  pos: ADJ
+  gloss: attached, fastened
+  affix_class: [naka_resultative]
+
+- citation: lagay
+  pos: ADJ
+  gloss: placed, put
+  affix_class: [naka_resultative]
+
+- citation: patong
+  pos: ADJ
+  gloss: lying on top
+  affix_class: [naka_resultative]
+
+- citation: sara
+  pos: ADJ
+  gloss: closed
+  affix_class: [naka_resultative]
+
+- citation: tago
+  pos: ADJ
+  gloss: hidden
+  affix_class: [naka_resultative]
+
 - citation: pula
   pos: ADJ
   gloss: red

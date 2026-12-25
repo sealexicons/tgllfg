@@ -127,3 +127,33 @@
     AGENT: SUBJ
   transitive: false
   intrinsic: AV_INTR_AGENT
+
+# gawa, tapon, bigay — make, throw, give without an object (#283):
+# "Gumawa siya". Verbs without entries here get this frame from
+# ``_synthesize_verb_entries``.
+- lemma: gawa
+  voice: AV
+  pred: "MAKE <SUBJ>"
+  a_structure: [AGENT]
+  gf_defaults:
+    AGENT: SUBJ
+  transitive: false
+  intrinsic: AV_INTR_AGENT
+
+- lemma: tapon
+  voice: AV
+  pred: "THROW <SUBJ>"
+  a_structure: [AGENT]
+  gf_defaults:
+    AGENT: SUBJ
+  transitive: false
+  intrinsic: AV_INTR_AGENT
+
+- lemma: bigay
+  voice: AV
+  pred: "GIVE <SUBJ>"
+  a_structure: [AGENT]
+  gf_defaults:
+    AGENT: SUBJ
+  transitive: false
+  intrinsic: AV_INTR_AGENT

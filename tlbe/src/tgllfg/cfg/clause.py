@@ -107,7 +107,7 @@ def register_rules(rules: list[Rule]) -> None:
     # ``Natulog kaagad si Maria.``   "Maria fell asleep right away."
     # ``Sumulat dati si Pedro.``      "Pedro wrote (previously)."
     #
-    # AV verb (intransitive or AV_ABSOL-licensed TR) with an adverbial
+    # AV verb without an object, with an adverbial
     # phrase inserted before the SUBJ-NP. The existing
     # ``V[VOICE=AV] NP[CASE=NOM]`` rule (line 50) handles bare V-SUBJ
     # and the post-wrap ``S → S AdvP`` (discourse.py:377) handles
@@ -1556,7 +1556,7 @@ def register_rules(rules: list[Rule]) -> None:
     #
     # Three rule variants for V's argument structure:
     #
-    #   1. Bare V (V-INTR or V-TR with AV_ABSOL):
+    #   1. Bare V (no object):
     #      ``Mahirap kumilos.``
     #   2. V + GEN-OBJ:
     #      ``Mahirap kumain ng prutas.``
@@ -1658,7 +1658,7 @@ def register_rules(rules: list[Rule]) -> None:
     #
     # Three shapes mirror the impersonal-tough rule:
     #
-    #   1. Bare V (V-INTR or V-TR with AV_ABSOL):
+    #   1. Bare V (no object):
     #      ``Mahilig matuto si Maria.``
     #   2. V + GEN-OBJ:
     #      ``Mahilig magtanim ng bulaklak ang tiya ko.``

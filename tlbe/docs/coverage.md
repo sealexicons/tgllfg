@@ -4298,7 +4298,7 @@ list (see `docs/analysis-choices.md`):
   (``Tumakbo ang kinain ng aso``), headless RC in OBJ position
   (``Nakita ko ang tumakbo``), inner-NEG composition. Bare
   AV-tr headless without overt OBJ requires a hand-authored
-  intransitive BASE entry — the synthesizer fallback emits
+  intransitive BASE entry (lifted in #283) — the synthesizer emitted
   only ``<SUBJ, OBJ>`` for TR-marked AV verbs, deferred as a
   separate engineering follow-up.
 - **Multi-pronoun RC composition** — lifted in Phase 5e Commit 4.
@@ -4605,6 +4605,53 @@ parse:
 One long sentence without a parse (`Gusto kong magkuwento sa iyo ...`) takes about as long
 as the audit's 10-second limit with or without the change, and now counts as a timeout. The
 pinned forest sizes did not grow.
+
+## Actor voice without an object (#283)
+
+Since December 2026, a transitive verb in actor voice parses without an object
+([ADR-0030](../../docs/adr/0030-actor-voice-without-an-object.md)).
+
+| Sentences | Before | After |
+| --- | --- | --- |
+| Wave 6 | 438 / 1,484 (29.5%) | 469 / 1,484 (31.6%) |
+| All | 2,621 / 7,659 (34.2%) | 2,769 / 7,659 (36.2%) |
+
+It closed 149 sentences and lost one, `Sinabi ni Rosie na bumili si Jimmy ng alak.` That
+one had parsed as "Rosie, who bought, said Jimmy of the wine". The grammar lacks reported
+speech after *ni* and a name; `Sinabi niya na ...` parses.
+
+More changes were needed to keep objects from being misread:
+
+- The object can follow a *sa* phrase with a pronoun, a demonstrative or a person:
+  `Nag-abot siya sa akin ng sulat.` With a verb of giving or getting (`GIVE_CLASS`), it can
+  follow any noun: `Nagbigay siya sa bata ng libro.` Otherwise the *ng* phrase is the
+  noun's owner (`sa Unibersidad ng Pilipinas`).
+- When two verbs could take the object, the nearer one does: in
+  `Kumain ang naglinis ng bahay.` the house was cleaned, not eaten.
+- A pronoun before *ang* stays in place when a particle follows it:
+  `Sila rin ang sasayaw ng pandanggo.` now has *pandanggo* as the object.
+- Two verbs can share a subject when the first has an object:
+  `Kumain siya ng isda at uminom ng tubig.`
+- *Nakaayos*, *nakabalot*, *nakabukas*, *nakahanda*, *nakakabit*, *nakalagay*,
+  *nakapatong*, *nakasara* and *nakatago* are states.
+
+*Bigay* gained frames without a place or a recipient (`Nagbigay siya ng libro.`), and the
+*magpa-* forms of *basa* and *inom* gained frames without an infinitive.
+
+Of the sentences that parsed before and after, 10 have a new top parse:
+
+- In 3, *mag-aaral* is the verb "will study" instead of the noun "student".
+- In 4, the pronoun before *ang* is the predicate.
+- In 2, a phrase goes with the nearer word: *bahay* is what B thought of buying in
+  `Bakit nakaisip si B na bumili ng bahay?`, and *ko* goes with *tatay* in
+  `Aba, ikaw ang magtanong sa tatay ko.`
+- `Kumain kayo ng kendi at matatamis.` now has *kendi* as the object. *Matatamis* is still
+  read as a verb.
+
+In 98 sentences only one parse is left where there were several, mostly because the *ng*
+phrase no longer attaches to a pronoun or a name. In 37 sentences the single parse gained
+company. Most have a noun with a *ng* phrase after it, which can be its owner (`Nabasag ang
+ulo ng babae.`), or a noun that is also a verb form (*magsasaka* "farmer", "will farm").
 
 ## How to regenerate
 

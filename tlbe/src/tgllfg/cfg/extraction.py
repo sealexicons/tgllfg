@@ -43,7 +43,7 @@ fifth, after np / clause / clitic / negation, and before control /
 discourse — see the plan's "Migration strategy" §H.
 """
 
-from ._helpers import _eqs
+from ._helpers import _eqs, _object_after_dat
 from .grammar import Rule
 
 
@@ -249,7 +249,7 @@ def register_rules(rules: list[Rule]) -> None:
     #
     # Three shapes mirror the matrix tough rules:
     #
-    #   1. Bare V (V-INTR or V-TR with AV_ABSOL):
+    #   1. Bare V (no object):
     #      ``taong mahilig matuto``
     #   2. V + GEN-OBJ:
     #      ``taong mahilig magtanim ng bulaklak``
@@ -385,6 +385,20 @@ def register_rules(rules: list[Rule]) -> None:
                 f"(↑ {obj_target}) = ↓2",
                 "↓3 ∈ (↑ ADJUNCT)",
                 "(↑ SUBJ) = (↑ REL-PRO)",
+            ),
+        ))
+
+    # The *sa* phrase before the object (#283): ``ang nagbigay sa
+    # kaniya ng mga bulaklak``.
+    for gate in _object_after_dat("↓2"):
+        rules.append(Rule(
+            "S_GAP",
+            ["V[VOICE=AV]", "NP[CASE=DAT]", "NP[CASE=GEN]"],
+            _eqs(
+                "↓2 ∈ (↑ ADJUNCT)",
+                "(↑ OBJ) = ↓3",
+                "(↑ SUBJ) = (↑ REL-PRO)",
+                *gate,
             ),
         ))
 

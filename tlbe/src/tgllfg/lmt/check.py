@@ -18,7 +18,9 @@ Diagnostic policy:
   surface through ``subject-condition-failed`` and
   ``lmt-biuniqueness-violated`` respectively, both already
   blocking by absence from
-  :data:`tgllfg.fstruct.NON_BLOCKING_KINDS`.
+  :data:`tgllfg.fstruct.NON_BLOCKING_KINDS`. So is
+  ``object-read-as-owner``, from
+  :func:`tgllfg.lmt.unclaimed_object.check_unclaimed_object`.
 
 * **Informational** — non-SUBJ GF set differences (e.g., the
   Phase 4 grammar emits bare ``OBJ`` while the engine predicts
@@ -47,6 +49,7 @@ from .common import intrinsics_for, stipulated_gfs_for
 from .legacy import apply_lmt
 from .oblique_classifier import classify_oblique_slots
 from .principles import compute_mapping
+from .unclaimed_object import check_unclaimed_object
 
 
 def find_matrix_lex_entry(
@@ -281,14 +284,19 @@ def apply_lmt_with_check(
     The fallback path keeps the synthesizer-driven parses
     (verbs absent from :data:`BASE`) producing an :class:`AStructure`
     even though the LMT bridge has nothing to read intrinsics from.
-    No diagnostics are emitted on the fallback — the synthesizer's
+    No LMT diagnostics are emitted on the fallback — the synthesizer's
     own intrinsics already match its ``gf_defaults``, so the legacy
     heuristic and the engine agree by construction.
+
+    Either way, :func:`check_unclaimed_object` rejects a parse that
+    hides a verb's object as the owner of a pronoun or a person.
     """
+    hidden_objects = check_unclaimed_object(f, lex_items)
     le = find_matrix_lex_entry(f, lex_items)
     if le is None:
-        return apply_lmt(f), []
+        return apply_lmt(f), hidden_objects
     astructure, diagnostics = lmt_check(f, le)
+    diagnostics.extend(hidden_objects)
 
     # Recursively check embedded XCOMP/COMP sub-f-structures. Pass
     # an empty ``seen`` set; ``_walk_xcomp_subs`` handles the

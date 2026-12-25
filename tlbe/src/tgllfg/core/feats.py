@@ -55,6 +55,7 @@ BINARY_FEATS: frozenset[str] = frozenset(
         "FRAGMENT_HOST",
         "FREE_REL",
         "GAPPING",
+        "GIVE_CLASS",
         "HAVE",
         "HUMAN",
         "IDIOM_NEG_INDEF",

@@ -36,7 +36,7 @@ from ..clitics import reorder_clitics
 from .common import AStructure, CNode, FStructure
 from ..fstruct import Diagnostic, lfg_well_formed, solve
 from .lexicon import lookup_lexicon
-from ..lmt import apply_lmt_with_check
+from ..lmt import apply_lmt_with_check, relatives_without_object
 from ..morph import analyze_tokens
 from ..parse import parse_with_annotations
 from ..text import (
@@ -615,7 +615,9 @@ def parse_text_with_fragments(
         )
         if max_candidates is not None and len(candidates) >= max_candidates:
             break
-    candidates.sort(key=lambda r: _rank_key(r[0]))
+    candidates.sort(key=lambda r: (
+        _rank_key(r[0]), relatives_without_object(r[1], lex_items)
+    ))
     # Phase 14.final.post-12: collapse spurious *c-structure* ambiguity that
     # neutralizes in the f-structure — e.g. a SEM_CLASS=TIME noun projects via
     # both ``N[N_CORE] → NOUN`` and ``N[SEM_CLASS=TIME] → NOUN`` and a general
@@ -954,7 +956,9 @@ def _parse_segment_as(
         )
         if max_candidates is not None and len(candidates) >= max_candidates:
             break
-    candidates.sort(key=lambda r: _rank_key(r[0]))
+    candidates.sort(key=lambda r: (
+        _rank_key(r[0]), relatives_without_object(r[1], lex_items)
+    ))
     if candidates:
         return candidates[:n_best]
 

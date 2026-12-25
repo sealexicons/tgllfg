@@ -108,7 +108,7 @@ class TestSocIntransitive:
 
 
 class TestSocTransitive:
-    """Transitive AV-mag-SOC verbs require an overt OBJ (mag- + TR
+    """Transitive AV-mag-SOC verbs with an overt OBJ (mag- + TR
     root yields PRED ``<SUBJ, OBJ>``). The standard AV transitive
     S frame fires unchanged; MOOD=SOC propagates from V."""
 

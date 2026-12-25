@@ -22,6 +22,8 @@ Currently exports:
   rule-specific extras passed by the caller. Used 100+ times in the
   Phase 4 / 5 / 5f rule corpus; the only contract is that ``↓1`` is
   the verb.
+* ``_object_after_dat`` — the constraints that let a *ng* phrase after
+  a *sa* phrase be the verb's object.
 
 **Contract — ``↓1`` must be the verb.** ``_eqs`` is for V-initial clausal
 rules only. A head-sharing *non-verb* lift (``AdvP → ADV``, ``PP → PREP
@@ -51,3 +53,31 @@ _VERB_PERCOLATION: tuple[str, ...] = (
 def _eqs(*extras: str) -> list[str]:
     """Build an equation list: verb percolation followed by extras."""
     return [*_VERB_PERCOLATION, *extras]
+
+
+def _object_after_dat(daughter: str) -> tuple[list[str], ...]:
+    """Constraints for a rule in which the object follows a *sa* phrase
+    (#283). `daughter` is the *sa* phrase, and ``↓1`` the verb.
+
+    A *ng* phrase after *sa Unibersidad* is its owner (*ng Pilipinas*).
+    After a pronoun, a demonstrative or a person, it is the verb's
+    object: *Nag-abot siya sa akin ng sulat* "he handed me a letter".
+    With a verb of giving or getting, it is the object after any noun:
+    *Nagbigay siya sa bata ng libro* "she gave the child a book".
+    Make one rule for each list.
+    """
+    return (
+        # nagbigay sa bata
+        ["(↓1 GIVE_CLASS) =c true"],
+        # sa akin, sa kanya
+        [
+            f"¬ ({daughter} PRED)",
+            f"¬ ({daughter} COORD)",
+            f"¬ ({daughter} HUMAN)",
+            f"¬ ({daughter} DEIXIS)",
+        ],
+        # dito, doon
+        [f"({daughter} DEIXIS)", f"¬ ({daughter} HUMAN)"],
+        # kay Ben, kina Ana
+        [f"({daughter} HUMAN) =c true"],
+    )

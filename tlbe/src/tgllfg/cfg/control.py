@@ -29,7 +29,7 @@ sixth, after np / clause / clitic / negation / extraction, and
 before discourse — see the plan's "Migration strategy" §H.
 """
 
-from ._helpers import _eqs
+from ._helpers import _eqs, _object_after_dat
 from .grammar import Rule
 
 
@@ -85,6 +85,19 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑ SUBJ) = (↑ REL-PRO)",
         ),
     ))
+    # The *sa* phrase before the object (#283): ``Gusto kong magbigay
+    # sa kanya ng libro``.
+    for gate in _object_after_dat("↓2"):
+        rules.append(Rule(
+            "S_XCOMP[SUBJ_GAP=true]",
+            ["V[VOICE=AV]", "NP[CASE=DAT]", "NP[CASE=GEN]"],
+            _eqs(
+                "↓2 ∈ (↑ ADJUNCT)",
+                "(↑ OBJ) = ↓3",
+                "(↑ SUBJ) = (↑ REL-PRO)",
+                *gate,
+            ),
+        ))
     # Phase 5n.A Commit 13 (§18 L70): AV intransitive embedded
     # clause with trailing DAT-NP as ADJUNCT, no overt GEN-OBJ.
     # ``Dapat akong kumain sa labas.`` "I should eat outside" — the
@@ -1093,6 +1106,41 @@ def register_rules(rules: list[Rule]) -> None:
                 "↓4 ∈ (↑ ADJUNCT)",
             ),
         ))
+
+    # Actor voice with the *sa* phrase before the object (#283):
+    # ``Nag-abot siya sa akin ng sulat``. ``_object_after_dat`` keeps out
+    # ``Nag-aaral siya sa Unibersidad ng Pilipinas``.
+    for gate in _object_after_dat("↓3"):
+        rules.append(Rule(
+            "S",
+            ["V[VOICE=AV]", "NP[CASE=NOM]", "NP[CASE=DAT]", "NP[CASE=GEN]"],
+            _eqs(
+                "(↑ SUBJ) = ↓2",
+                "↓3 ∈ (↑ ADJUNCT)",
+                "(↑ OBJ) = ↓4",
+                *gate,
+            ),
+        ))
+    for gate in _object_after_dat("↓2"):
+        rules.append(Rule(
+            "S",
+            ["V[VOICE=AV]", "NP[CASE=DAT]", "NP[CASE=GEN]", "NP[CASE=NOM]"],
+            _eqs(
+                "↓2 ∈ (↑ ADJUNCT)",
+                "(↑ OBJ) = ↓3",
+                "(↑ SUBJ) = ↓4",
+                *gate,
+            ),
+        ))
+    rules.append(Rule(
+        "S",
+        ["V[VOICE=AV]", "NP[CASE=DAT]", "NP[CASE=NOM]", "NP[CASE=GEN]"],
+        _eqs(
+            "↓2 ∈ (↑ ADJUNCT)",
+            "(↑ SUBJ) = ↓3",
+            "(↑ OBJ) = ↓4",
+        ),
+    ))
 
     # Phase 6.F Commit 2: sarili anaphora binding (§18.1.2 L104).
     # Phase 11.B.2: 24 matrix-rule bindings here removed; binding

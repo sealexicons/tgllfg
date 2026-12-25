@@ -107,6 +107,30 @@
     LOCATION: OBL-LOC
   intrinsic: AV_DITRANS_AGENT_THEME_RECIP_LOC
 
+# bigay without the place, and without place or recipient (#283):
+# "Nagbigay siya ng libro kay Ben", "Nagbigay siya ng libro".
+- lemma: bigay
+  voice: AV
+  pred: "GIVE <SUBJ, OBJ, OBL-RECIP>"
+  a_structure: [AGENT, THEME, RECIPIENT]
+  gf_defaults:
+    AGENT: SUBJ
+    THEME: OBJ
+    RECIPIENT: OBL-RECIP
+  intrinsic_classification:
+    AGENT: ["-", "-"]
+    THEME: ["-", "+"]
+    RECIPIENT: ["+", "-"]
+
+- lemma: bigay
+  voice: AV
+  pred: "GIVE <SUBJ, OBJ>"
+  a_structure: [AGENT, THEME]
+  gf_defaults:
+    AGENT: SUBJ
+    THEME: OBJ
+  intrinsic: AV_TR_AGENT_THEME
+
 # gawa — make. AV-tr + OV patient-pivot.
 - lemma: gawa
   voice: AV

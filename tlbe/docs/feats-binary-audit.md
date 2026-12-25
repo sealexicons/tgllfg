@@ -42,7 +42,7 @@ Subsequent phases extended the inventory: 9.O.3 (+1), 9.O.4 (+1),
 9.O.5 (+1), 9.X.c11 (+1), 9.X.c19 (+1), 9.X.c22 (+1), 9.X.c49 (+1),
 9.X.post-2 (+1), 10.E.1 (+1), 10.G (+1), 10.J.post-8.5.2 (+1),
 10.J.post-8.5.5 (+1), 10.J.post-12.2 (+2), 10.K.2 (+1),
-10.J.post-12.6 (+2), 11.B.1 (+1) → 75 total. Each extension is
+10.J.post-12.6 (+2), 11.B.1 (+1), #283 (+1) → 76 total. Each extension is
 documented inline below.
 
 Every entry below is migrated from string-sentinel `YES`/`NO` to
@@ -60,7 +60,7 @@ negative.
 | --- | --- |
 | `APPROX` | NP is an approximator (e.g., `mga`) |
 | `ASK_CLASS` | verb is in the "ask"-class for indirect Q complementizer |
-| `AV_ABSOL` | AV verb appears in absolutive (Phase 9.O.4) |
+| `AV_ABSOL` | root allows object voice with an unsaid argument, or a *ng* actor alone (ADR-0030) |
 | `CARDINAL` | NUM is a cardinal numeral |
 | `CF` | clause is counterfactual (subj of `sakali` / `kahit pa`) |
 | `CLOCK_MARKER` | PART is the clock-time hour marker (`alas`) |
@@ -90,6 +90,7 @@ negative.
 | `FRAGMENT_HOST` | clause licenses NP-fragment answers |
 | `FREE_REL` | NP is a free-relative kung-S head (Phase 6.E) |
 | `GAPPING` | matrix carries a gapping conjunction |
+| `GIVE_CLASS` | verb of giving or getting; its object may follow the *sa* phrase |
 | `HAVE` | possessive predicate marker |
 | `HUMAN` | NP/PRON is human-class |
 | `IDIOM_NEG_INDEF` | NP is the ``wh + pa + man`` idiomatic NEG_INDEF surface (``ano pa man`` "whatever"; ``sino pa man`` "whoever"); marker stays on the matrix NP (no INDEF binding, so NP-coord composes cleanly) — Phase 10.J.post-12.16 |

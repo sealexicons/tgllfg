@@ -12,7 +12,7 @@ grouped by base non-terminal. The grammar is V-initial; see
 rationale and [`architecture.md`](architecture.md) for where
 c-structure sits in the pipeline.
 
-**961 rules across 87 labelled non-terminals (35 base categories).** Equations use `↑` (the mother
+**981 rules across 87 labelled non-terminals (35 base categories).** Equations use `↑` (the mother
 f-structure) and `↓i` (the *i*-th daughter, 1-based); `=c` is a
 constraining equation, `¬` negation / absence, `∈` set membership.
 A trailing `[budget=N]` is a Phase 10.I per-span CNode-emission cap.
@@ -40,10 +40,10 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `PRON` | 14 |
 | `Q` | 2 |
 | `QualityN` | 1 |
-| `S` | 424 |
+| `S` | 436 |
 | `S_AY_COMMENT` | 2 |
 | `S_DECL_COMP` | 1 |
-| `S_GAP` | 45 |
+| `S_GAP` | 49 |
 | `S_GAP_EXIST_NEG` | 1 |
 | `S_GAP_NA` | 7 |
 | `S_GAP_OBJ` | 3 |
@@ -54,12 +54,12 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `S_GAP_PREDADJ` | 7 |
 | `S_INTERROG_COMP` | 3 |
 | `S_WEATHER` | 6 |
-| `S_XCOMP` | 38 |
+| `S_XCOMP` | 42 |
 | `S_XCOMP_BARE` | 6 |
 | `S_XCOMP_BARE_COORD` | 4 |
 | `SubordClause` | 22 |
 | `TimeAdv` | 1 |
-| **Total** | **961** |
+| **Total** | **981** |
 
 ## ADJ
 
@@ -6356,6 +6356,112 @@ S → V[VOICE=IV] NP[CASE=GEN] NP[CASE=NOM] NP[CASE=DAT]
     (↑ OBJ-AGENT) = ↓2
     ↓4 ∈ (↑ ADJUNCT)
 
+S → V[VOICE=AV] NP[CASE=NOM] NP[CASE=DAT] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    ↓3 ∈ (↑ ADJUNCT)
+    (↑ OBJ) = ↓4
+    (↓1 GIVE_CLASS) =c true
+
+S → V[VOICE=AV] NP[CASE=NOM] NP[CASE=DAT] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    ↓3 ∈ (↑ ADJUNCT)
+    (↑ OBJ) = ↓4
+    ¬ (↓3 PRED)
+    ¬ (↓3 COORD)
+    ¬ (↓3 HUMAN)
+    ¬ (↓3 DEIXIS)
+
+S → V[VOICE=AV] NP[CASE=NOM] NP[CASE=DAT] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    ↓3 ∈ (↑ ADJUNCT)
+    (↑ OBJ) = ↓4
+    (↓3 DEIXIS)
+    ¬ (↓3 HUMAN)
+
+S → V[VOICE=AV] NP[CASE=NOM] NP[CASE=DAT] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    ↓3 ∈ (↑ ADJUNCT)
+    (↑ OBJ) = ↓4
+    (↓3 HUMAN) =c true
+
+S → V[VOICE=AV] NP[CASE=DAT] NP[CASE=GEN] NP[CASE=NOM]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    ↓2 ∈ (↑ ADJUNCT)
+    (↑ OBJ) = ↓3
+    (↑ SUBJ) = ↓4
+    (↓1 GIVE_CLASS) =c true
+
+S → V[VOICE=AV] NP[CASE=DAT] NP[CASE=GEN] NP[CASE=NOM]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    ↓2 ∈ (↑ ADJUNCT)
+    (↑ OBJ) = ↓3
+    (↑ SUBJ) = ↓4
+    ¬ (↓2 PRED)
+    ¬ (↓2 COORD)
+    ¬ (↓2 HUMAN)
+    ¬ (↓2 DEIXIS)
+
+S → V[VOICE=AV] NP[CASE=DAT] NP[CASE=GEN] NP[CASE=NOM]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    ↓2 ∈ (↑ ADJUNCT)
+    (↑ OBJ) = ↓3
+    (↑ SUBJ) = ↓4
+    (↓2 DEIXIS)
+    ¬ (↓2 HUMAN)
+
+S → V[VOICE=AV] NP[CASE=DAT] NP[CASE=GEN] NP[CASE=NOM]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    ↓2 ∈ (↑ ADJUNCT)
+    (↑ OBJ) = ↓3
+    (↑ SUBJ) = ↓4
+    (↓2 HUMAN) =c true
+
+S → V[VOICE=AV] NP[CASE=DAT] NP[CASE=NOM] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    ↓2 ∈ (↑ ADJUNCT)
+    (↑ SUBJ) = ↓3
+    (↑ OBJ) = ↓4
+
 S → S PART[COORD=AND] S
     ↓1 ∈ (↑ CONJUNCTS)
     ↓3 ∈ (↑ CONJUNCTS)
@@ -6555,6 +6661,38 @@ S → V[VOICE=AV] NP[CASE=NOM] PART[COORD=AND] V[VOICE=AV] NP[CASE=GEN]
     (↑ COORD) = 'AND'
     (↓3 COORD) =c 'AND'
     (↓4 OBJ) = ↓5
+
+S → V[VOICE=AV] NP[CASE=NOM] NP[CASE=GEN] PART[COORD=AND] V[VOICE=AV]
+    (↑ SUBJ) = ↓2
+    (↓1 SUBJ) = ↓2
+    (↓1 OBJ) = ↓3
+    (↓5 SUBJ) = ↓2
+    ↓1 ∈ (↑ CONJUNCTS)
+    ↓5 ∈ (↑ CONJUNCTS)
+    (↑ COORD) = 'AND'
+    (↓4 COORD) =c 'AND'
+
+S → V[VOICE=AV] NP[CASE=NOM] NP[CASE=GEN] PART[COORD=AND] V[VOICE=AV] NP[CASE=DAT]
+    (↑ SUBJ) = ↓2
+    (↓1 SUBJ) = ↓2
+    (↓1 OBJ) = ↓3
+    (↓5 SUBJ) = ↓2
+    ↓1 ∈ (↑ CONJUNCTS)
+    ↓5 ∈ (↑ CONJUNCTS)
+    (↑ COORD) = 'AND'
+    (↓4 COORD) =c 'AND'
+    ↓6 ∈ (↓5 ADJUNCT)
+
+S → V[VOICE=AV] NP[CASE=NOM] NP[CASE=GEN] PART[COORD=AND] V[VOICE=AV] NP[CASE=GEN]
+    (↑ SUBJ) = ↓2
+    (↓1 SUBJ) = ↓2
+    (↓1 OBJ) = ↓3
+    (↓5 SUBJ) = ↓2
+    ↓1 ∈ (↑ CONJUNCTS)
+    ↓5 ∈ (↑ CONJUNCTS)
+    (↑ COORD) = 'AND'
+    (↓4 COORD) =c 'AND'
+    (↓5 OBJ) = ↓6
 
 S → S SubordClause
     (↑) = ↓1
@@ -7057,6 +7195,54 @@ S_GAP → V[VOICE=IV] NP[CASE=GEN] NP[CASE=DAT]
     (↑ OBJ-AGENT) = ↓2
     ↓3 ∈ (↑ ADJUNCT)
     (↑ SUBJ) = (↑ REL-PRO)
+
+S_GAP → V[VOICE=AV] NP[CASE=DAT] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    ↓2 ∈ (↑ ADJUNCT)
+    (↑ OBJ) = ↓3
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↓1 GIVE_CLASS) =c true
+
+S_GAP → V[VOICE=AV] NP[CASE=DAT] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    ↓2 ∈ (↑ ADJUNCT)
+    (↑ OBJ) = ↓3
+    (↑ SUBJ) = (↑ REL-PRO)
+    ¬ (↓2 PRED)
+    ¬ (↓2 COORD)
+    ¬ (↓2 HUMAN)
+    ¬ (↓2 DEIXIS)
+
+S_GAP → V[VOICE=AV] NP[CASE=DAT] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    ↓2 ∈ (↑ ADJUNCT)
+    (↑ OBJ) = ↓3
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↓2 DEIXIS)
+    ¬ (↓2 HUMAN)
+
+S_GAP → V[VOICE=AV] NP[CASE=DAT] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    ↓2 ∈ (↑ ADJUNCT)
+    (↑ OBJ) = ↓3
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↓2 HUMAN) =c true
 
 S_GAP → PART[POLARITY=NEG] S_GAP
     (↑) = ↓2
@@ -7759,6 +7945,54 @@ S_XCOMP[SUBJ_GAP=true] → V[VOICE=AV] NP[CASE=GEN] NP[CASE=DAT]
     (↑ OBJ) = ↓2
     ↓3 ∈ (↑ ADJUNCT)
     (↑ SUBJ) = (↑ REL-PRO)
+
+S_XCOMP[SUBJ_GAP=true] → V[VOICE=AV] NP[CASE=DAT] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    ↓2 ∈ (↑ ADJUNCT)
+    (↑ OBJ) = ↓3
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↓1 GIVE_CLASS) =c true
+
+S_XCOMP[SUBJ_GAP=true] → V[VOICE=AV] NP[CASE=DAT] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    ↓2 ∈ (↑ ADJUNCT)
+    (↑ OBJ) = ↓3
+    (↑ SUBJ) = (↑ REL-PRO)
+    ¬ (↓2 PRED)
+    ¬ (↓2 COORD)
+    ¬ (↓2 HUMAN)
+    ¬ (↓2 DEIXIS)
+
+S_XCOMP[SUBJ_GAP=true] → V[VOICE=AV] NP[CASE=DAT] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    ↓2 ∈ (↑ ADJUNCT)
+    (↑ OBJ) = ↓3
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↓2 DEIXIS)
+    ¬ (↓2 HUMAN)
+
+S_XCOMP[SUBJ_GAP=true] → V[VOICE=AV] NP[CASE=DAT] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    ↓2 ∈ (↑ ADJUNCT)
+    (↑ OBJ) = ↓3
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↓2 HUMAN) =c true
 
 S_XCOMP[SUBJ_GAP=true] → V[VOICE=AV] NP[CASE=DAT]
     (↑ PRED) = ↓1 PRED

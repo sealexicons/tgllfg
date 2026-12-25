@@ -3471,6 +3471,10 @@ combinations are disjoint.
 
 ### Synthesizer-fallback limitation: AV-tr RC needs overt OBJ
 
+**Lifted in #283** (ADR-0030): the synthesizer now emits both
+frames for AV-tr, and bare ``ang umiinom`` parses. The original
+note follows.
+
 The synthesizer-fallback path (Phase 4 §7.2,
 :func:`_synthesize_verb_entry`) emits exactly ONE entry per
 voice for verbs not in BASE: AV-tr produces ``<SUBJ, OBJ>`` (no
@@ -3508,7 +3512,7 @@ are linguistically valid and both surface in n-best output).
   bare headless RC because completeness fails. A synthesizer
   enhancement that emits both ``<SUBJ>`` and ``<SUBJ, OBJ>``
   variants for TR-marked AV verbs would lift this; deferred
-  as an engineering follow-up.
+  as an engineering follow-up. (Lifted in #283.)
 - **Headless RC modifying another NP.** ``ang aklat ng kumain``
   (a possessive structure where the possessor is itself a
   headless RC) might admit interesting parses; not exercised.
@@ -18255,7 +18259,7 @@ in `docs/feats-binary-audit.md`:
 
 - `STATIVE_PRED` (9.O.3) — ADJ is a stative-predicate that
   takes a GEN-AGENT (`Mahal niya ang anak.`)
-- `AV_ABSOL` (9.O.4) — AV verb licenses absolutive shape
+- `AV_ABSOL` (9.O.4) — verb licenses absolutive shape
   (`Naalala ko.`, no overt SUBJ)
 - `POLITE_MARKER` (9.O.5) — `mangyari` polite-imperative wrapper
 - `MGA_INTERNAL` (9.X.c11) — N is `mga`-marked via N-level rule

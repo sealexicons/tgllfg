@@ -655,8 +655,8 @@ def _is_pre_ay_pron(
 def _is_pre_ang_pred_pron(
     analyses: list[list[MorphAnalysis]], i: int
 ) -> bool:
-    """True if ``analyses[i]`` is a NOM PRON-clitic immediately
-    followed by an ``ang`` / ``si`` NOM determiner — signaling a
+    """True if ``analyses[i]`` is a NOM PRON-clitic followed (but for
+    adverbial clitics) by an ``ang`` / ``si`` NOM determiner — a
     PRON-pivot predicational sentence (``Ako ang guro.``,
     ``Siya si Juan.``).
 
@@ -679,6 +679,9 @@ def _is_pre_ang_pred_pron(
     via the standalone-DEM rule wrapping to NP). Excluding DEM here
     is harmless coverage-wise and stays narrowly targeted at the
     ``ang`` / ``si`` predication.
+
+    Adverbial clitics may stand between the two (#283): ``Sila rin
+    ang bibili ng isda.``, ``Ako na ang gagawa.``
     """
     if not _is_pron_clitic(analyses[i]):
         return False
@@ -691,9 +694,12 @@ def _is_pre_ang_pred_pron(
         for ma in analyses[i]
     ):
         return False
-    if i + 1 >= len(analyses):
+    j = i + 1
+    while j < len(analyses) and _is_adv_clitic(analyses[j]):
+        j += 1
+    if j >= len(analyses):
         return False
-    next_cands = analyses[i + 1]
+    next_cands = analyses[j]
     return any(
         ma.pos == "DET"
         and ma.feats.get("CASE") == "NOM"
