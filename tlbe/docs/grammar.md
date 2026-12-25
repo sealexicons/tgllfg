@@ -286,6 +286,7 @@ N → PART PART[LINK=NG] N
 N → NUM[CARDINAL] PART[LINK=NA] N
     (↑ PRED) = ↓3 PRED
     (↑ LEMMA) = ↓3 LEMMA
+    (↑ GUESS) = ↓3 GUESS
     (↑ NUM) = ↓1 NUM
     (↑ CARDINAL_VALUE) = ↓1 CARDINAL_VALUE
     ¬ (↓3 CARDINAL_VALUE)
@@ -295,6 +296,7 @@ N → NUM[CARDINAL] PART[LINK=NA] N
 N → NUM[CARDINAL] PART[LINK=NG] N
     (↑ PRED) = ↓3 PRED
     (↑ LEMMA) = ↓3 LEMMA
+    (↑ GUESS) = ↓3 GUESS
     (↑ NUM) = ↓1 NUM
     (↑ CARDINAL_VALUE) = ↓1 CARDINAL_VALUE
     ¬ (↓3 CARDINAL_VALUE)
@@ -304,6 +306,7 @@ N → NUM[CARDINAL] PART[LINK=NG] N
 N → Q PART[LINK=NA] N
     (↑ PRED) = ↓3 PRED
     (↑ LEMMA) = ↓3 LEMMA
+    (↑ GUESS) = ↓3 GUESS
     (↑ QUANT) = ↓1 QUANT
     (↑ VAGUE) = true
     ¬ (↓3 VAGUE)
@@ -313,6 +316,7 @@ N → Q PART[LINK=NA] N
 N → Q PART[LINK=NG] N
     (↑ PRED) = ↓3 PRED
     (↑ LEMMA) = ↓3 LEMMA
+    (↑ GUESS) = ↓3 GUESS
     (↑ QUANT) = ↓1 QUANT
     (↑ VAGUE) = true
     ¬ (↓3 VAGUE)
@@ -322,6 +326,7 @@ N → Q PART[LINK=NG] N
 N[WH=true, VAGUE=true] → Q[VAGUE, WH] PART[LINK=NA] N
     (↑ PRED) = ↓3 PRED
     (↑ LEMMA) = ↓3 LEMMA
+    (↑ GUESS) = ↓3 GUESS
     (↑ QUANT) = ↓1 QUANT
     (↑ VAGUE) = true
     (↑ WH) = true
@@ -333,6 +338,7 @@ N[WH=true, VAGUE=true] → Q[VAGUE, WH] PART[LINK=NA] N
 N[WH=true, VAGUE=true] → Q[VAGUE, WH] PART[LINK=NG] N
     (↑ PRED) = ↓3 PRED
     (↑ LEMMA) = ↓3 LEMMA
+    (↑ GUESS) = ↓3 GUESS
     (↑ QUANT) = ↓1 QUANT
     (↑ VAGUE) = true
     (↑ WH) = true
@@ -344,6 +350,7 @@ N[WH=true, VAGUE=true] → Q[VAGUE, WH] PART[LINK=NG] N
 N[WH=true] → PRON[WH=true, CASE=NOM] PART[LINK=NA] N
     (↑ PRED) = ↓3 PRED
     (↑ LEMMA) = ↓3 LEMMA
+    (↑ GUESS) = ↓3 GUESS
     (↑ WH) = true
     (↑ WH_LEMMA) = ↓1 LEMMA
     ¬ (↓3 VAGUE)
@@ -352,6 +359,7 @@ N[WH=true] → PRON[WH=true, CASE=NOM] PART[LINK=NA] N
 N[WH=true] → PRON[WH=true, CASE=NOM] PART[LINK=NG] N
     (↑ PRED) = ↓3 PRED
     (↑ LEMMA) = ↓3 LEMMA
+    (↑ GUESS) = ↓3 GUESS
     (↑ WH) = true
     (↑ WH_LEMMA) = ↓1 LEMMA
     ¬ (↓3 VAGUE)
@@ -360,6 +368,7 @@ N[WH=true] → PRON[WH=true, CASE=NOM] PART[LINK=NG] N
 N → N[N_CORE] PART[LINK=NA] N
     (↑ PRED) = ↓3 PRED
     (↑ LEMMA) = ↓3 LEMMA
+    (↑ GUESS) = ↓3 GUESS
     (↑ MEASURE_HEAD) = ↓1 LEMMA
     (↑ MEASURE) = true
     (↓1 MEASURE) =c true
@@ -368,6 +377,7 @@ N → N[N_CORE] PART[LINK=NA] N
 N → N[N_CORE] PART[LINK=NG] N
     (↑ PRED) = ↓3 PRED
     (↑ LEMMA) = ↓3 LEMMA
+    (↑ GUESS) = ↓3 GUESS
     (↑ MEASURE_HEAD) = ↓1 LEMMA
     (↑ MEASURE) = true
     (↓1 MEASURE) =c true
@@ -804,31 +814,37 @@ NP[CASE=NOM] → DET[CASE=NOM, DEM] PART[LINK=NA] N
     (↑) = ↓1
     (↑ PRED) = ↓3 PRED
     (↑ LEMMA) = ↓3 LEMMA
+    (↑ GUESS) = ↓3 GUESS
 
 NP[CASE=GEN] → ADP[CASE=GEN, DEM] PART[LINK=NA] N
     (↑) = ↓1
     (↑ PRED) = ↓3 PRED
     (↑ LEMMA) = ↓3 LEMMA
+    (↑ GUESS) = ↓3 GUESS
 
 NP[CASE=DAT] → ADP[CASE=DAT, DEM] PART[LINK=NA] N
     (↑) = ↓1
     (↑ PRED) = ↓3 PRED
     (↑ LEMMA) = ↓3 LEMMA
+    (↑ GUESS) = ↓3 GUESS
 
 NP[CASE=NOM] → DET[CASE=NOM, DEM] PART[LINK=NG] N
     (↑) = ↓1
     (↑ PRED) = ↓3 PRED
     (↑ LEMMA) = ↓3 LEMMA
+    (↑ GUESS) = ↓3 GUESS
 
 NP[CASE=GEN] → ADP[CASE=GEN, DEM] PART[LINK=NG] N
     (↑) = ↓1
     (↑ PRED) = ↓3 PRED
     (↑ LEMMA) = ↓3 LEMMA
+    (↑ GUESS) = ↓3 GUESS
 
 NP[CASE=DAT] → ADP[CASE=DAT, DEM] PART[LINK=NG] N
     (↑) = ↓1
     (↑ PRED) = ↓3 PRED
     (↑ LEMMA) = ↓3 LEMMA
+    (↑ GUESS) = ↓3 GUESS
 
 NP[CASE=NOM] → NP[CASE=NOM] PP[PREP_TYPE=RANGE]
     (↑) = ↓1
@@ -859,6 +875,7 @@ NP[CASE=NOM] → DET[CASE=NOM] NUM[CARDINAL] PART[LINK=NA] N
     (↑) = ↓1
     (↑ PRED) = ↓4 PRED
     (↑ LEMMA) = ↓4 LEMMA
+    (↑ GUESS) = ↓4 GUESS
     (↑ NUM) = ↓2 NUM
     (↑ CARDINAL_VALUE) = ↓2 CARDINAL_VALUE
     (↑ APPROX) = ↓2 APPROX
@@ -873,6 +890,7 @@ NP[CASE=NOM] → DET[CASE=NOM] NUM[CARDINAL] PART[LINK=NA] N
     (↑) = ↓1
     (↑ PRED) = ↓4 PRED
     (↑ LEMMA) = ↓4 LEMMA
+    (↑ GUESS) = ↓4 GUESS
     (↑ NUM) = ↓2 NUM
     (↑ CARDINAL_VALUE) = ↓2 CARDINAL_VALUE
     (↑ APPROX) = ↓2 APPROX
@@ -885,6 +903,7 @@ NP[CASE=NOM] → DET[CASE=NOM] NUM[CARDINAL] PART[LINK=NG] N
     (↑) = ↓1
     (↑ PRED) = ↓4 PRED
     (↑ LEMMA) = ↓4 LEMMA
+    (↑ GUESS) = ↓4 GUESS
     (↑ NUM) = ↓2 NUM
     (↑ CARDINAL_VALUE) = ↓2 CARDINAL_VALUE
     (↑ APPROX) = ↓2 APPROX
@@ -899,6 +918,7 @@ NP[CASE=NOM] → DET[CASE=NOM] NUM[CARDINAL] PART[LINK=NG] N
     (↑) = ↓1
     (↑ PRED) = ↓4 PRED
     (↑ LEMMA) = ↓4 LEMMA
+    (↑ GUESS) = ↓4 GUESS
     (↑ NUM) = ↓2 NUM
     (↑ CARDINAL_VALUE) = ↓2 CARDINAL_VALUE
     (↑ APPROX) = ↓2 APPROX
@@ -911,6 +931,7 @@ NP[CASE=GEN] → ADP[CASE=GEN] NUM[CARDINAL] PART[LINK=NA] N
     (↑) = ↓1
     (↑ PRED) = ↓4 PRED
     (↑ LEMMA) = ↓4 LEMMA
+    (↑ GUESS) = ↓4 GUESS
     (↑ NUM) = ↓2 NUM
     (↑ CARDINAL_VALUE) = ↓2 CARDINAL_VALUE
     (↑ APPROX) = ↓2 APPROX
@@ -925,6 +946,7 @@ NP[CASE=GEN] → ADP[CASE=GEN] NUM[CARDINAL] PART[LINK=NA] N
     (↑) = ↓1
     (↑ PRED) = ↓4 PRED
     (↑ LEMMA) = ↓4 LEMMA
+    (↑ GUESS) = ↓4 GUESS
     (↑ NUM) = ↓2 NUM
     (↑ CARDINAL_VALUE) = ↓2 CARDINAL_VALUE
     (↑ APPROX) = ↓2 APPROX
@@ -937,6 +959,7 @@ NP[CASE=GEN] → ADP[CASE=GEN] NUM[CARDINAL] PART[LINK=NG] N
     (↑) = ↓1
     (↑ PRED) = ↓4 PRED
     (↑ LEMMA) = ↓4 LEMMA
+    (↑ GUESS) = ↓4 GUESS
     (↑ NUM) = ↓2 NUM
     (↑ CARDINAL_VALUE) = ↓2 CARDINAL_VALUE
     (↑ APPROX) = ↓2 APPROX
@@ -951,6 +974,7 @@ NP[CASE=GEN] → ADP[CASE=GEN] NUM[CARDINAL] PART[LINK=NG] N
     (↑) = ↓1
     (↑ PRED) = ↓4 PRED
     (↑ LEMMA) = ↓4 LEMMA
+    (↑ GUESS) = ↓4 GUESS
     (↑ NUM) = ↓2 NUM
     (↑ CARDINAL_VALUE) = ↓2 CARDINAL_VALUE
     (↑ APPROX) = ↓2 APPROX
@@ -963,6 +987,7 @@ NP[CASE=DAT] → ADP[CASE=DAT] NUM[CARDINAL] PART[LINK=NA] N
     (↑) = ↓1
     (↑ PRED) = ↓4 PRED
     (↑ LEMMA) = ↓4 LEMMA
+    (↑ GUESS) = ↓4 GUESS
     (↑ NUM) = ↓2 NUM
     (↑ CARDINAL_VALUE) = ↓2 CARDINAL_VALUE
     (↑ APPROX) = ↓2 APPROX
@@ -977,6 +1002,7 @@ NP[CASE=DAT] → ADP[CASE=DAT] NUM[CARDINAL] PART[LINK=NA] N
     (↑) = ↓1
     (↑ PRED) = ↓4 PRED
     (↑ LEMMA) = ↓4 LEMMA
+    (↑ GUESS) = ↓4 GUESS
     (↑ NUM) = ↓2 NUM
     (↑ CARDINAL_VALUE) = ↓2 CARDINAL_VALUE
     (↑ APPROX) = ↓2 APPROX
@@ -989,6 +1015,7 @@ NP[CASE=DAT] → ADP[CASE=DAT] NUM[CARDINAL] PART[LINK=NG] N
     (↑) = ↓1
     (↑ PRED) = ↓4 PRED
     (↑ LEMMA) = ↓4 LEMMA
+    (↑ GUESS) = ↓4 GUESS
     (↑ NUM) = ↓2 NUM
     (↑ CARDINAL_VALUE) = ↓2 CARDINAL_VALUE
     (↑ APPROX) = ↓2 APPROX
@@ -1003,6 +1030,7 @@ NP[CASE=DAT] → ADP[CASE=DAT] NUM[CARDINAL] PART[LINK=NG] N
     (↑) = ↓1
     (↑ PRED) = ↓4 PRED
     (↑ LEMMA) = ↓4 LEMMA
+    (↑ GUESS) = ↓4 GUESS
     (↑ NUM) = ↓2 NUM
     (↑ CARDINAL_VALUE) = ↓2 CARDINAL_VALUE
     (↑ APPROX) = ↓2 APPROX
@@ -1015,6 +1043,7 @@ NP[CASE=NOM] → DET[CASE=NOM] ADJ PART[LINK=NA] NUM[CARDINAL] PART[LINK=NA] N
     (↑) = ↓1
     (↑ PRED) = ↓6 PRED
     (↑ LEMMA) = ↓6 LEMMA
+    (↑ GUESS) = ↓6 GUESS
     (↑ NUM) = ↓4 NUM
     (↑ CARDINAL_VALUE) = ↓4 CARDINAL_VALUE
     (↑ APPROX) = ↓4 APPROX
@@ -1028,6 +1057,7 @@ NP[CASE=NOM] → DET[CASE=NOM] ADJ PART[LINK=NA] NUM[CARDINAL] PART[LINK=NG] N
     (↑) = ↓1
     (↑ PRED) = ↓6 PRED
     (↑ LEMMA) = ↓6 LEMMA
+    (↑ GUESS) = ↓6 GUESS
     (↑ NUM) = ↓4 NUM
     (↑ CARDINAL_VALUE) = ↓4 CARDINAL_VALUE
     (↑ APPROX) = ↓4 APPROX
@@ -1041,6 +1071,7 @@ NP[CASE=NOM] → DET[CASE=NOM] ADJ PART[LINK=NG] NUM[CARDINAL] PART[LINK=NA] N
     (↑) = ↓1
     (↑ PRED) = ↓6 PRED
     (↑ LEMMA) = ↓6 LEMMA
+    (↑ GUESS) = ↓6 GUESS
     (↑ NUM) = ↓4 NUM
     (↑ CARDINAL_VALUE) = ↓4 CARDINAL_VALUE
     (↑ APPROX) = ↓4 APPROX
@@ -1054,6 +1085,7 @@ NP[CASE=NOM] → DET[CASE=NOM] ADJ PART[LINK=NG] NUM[CARDINAL] PART[LINK=NG] N
     (↑) = ↓1
     (↑ PRED) = ↓6 PRED
     (↑ LEMMA) = ↓6 LEMMA
+    (↑ GUESS) = ↓6 GUESS
     (↑ NUM) = ↓4 NUM
     (↑ CARDINAL_VALUE) = ↓4 CARDINAL_VALUE
     (↑ APPROX) = ↓4 APPROX
@@ -1067,6 +1099,7 @@ NP[CASE=GEN] → ADP[CASE=GEN] ADJ PART[LINK=NA] NUM[CARDINAL] PART[LINK=NA] N
     (↑) = ↓1
     (↑ PRED) = ↓6 PRED
     (↑ LEMMA) = ↓6 LEMMA
+    (↑ GUESS) = ↓6 GUESS
     (↑ NUM) = ↓4 NUM
     (↑ CARDINAL_VALUE) = ↓4 CARDINAL_VALUE
     (↑ APPROX) = ↓4 APPROX
@@ -1080,6 +1113,7 @@ NP[CASE=GEN] → ADP[CASE=GEN] ADJ PART[LINK=NA] NUM[CARDINAL] PART[LINK=NG] N
     (↑) = ↓1
     (↑ PRED) = ↓6 PRED
     (↑ LEMMA) = ↓6 LEMMA
+    (↑ GUESS) = ↓6 GUESS
     (↑ NUM) = ↓4 NUM
     (↑ CARDINAL_VALUE) = ↓4 CARDINAL_VALUE
     (↑ APPROX) = ↓4 APPROX
@@ -1093,6 +1127,7 @@ NP[CASE=GEN] → ADP[CASE=GEN] ADJ PART[LINK=NG] NUM[CARDINAL] PART[LINK=NA] N
     (↑) = ↓1
     (↑ PRED) = ↓6 PRED
     (↑ LEMMA) = ↓6 LEMMA
+    (↑ GUESS) = ↓6 GUESS
     (↑ NUM) = ↓4 NUM
     (↑ CARDINAL_VALUE) = ↓4 CARDINAL_VALUE
     (↑ APPROX) = ↓4 APPROX
@@ -1106,6 +1141,7 @@ NP[CASE=GEN] → ADP[CASE=GEN] ADJ PART[LINK=NG] NUM[CARDINAL] PART[LINK=NG] N
     (↑) = ↓1
     (↑ PRED) = ↓6 PRED
     (↑ LEMMA) = ↓6 LEMMA
+    (↑ GUESS) = ↓6 GUESS
     (↑ NUM) = ↓4 NUM
     (↑ CARDINAL_VALUE) = ↓4 CARDINAL_VALUE
     (↑ APPROX) = ↓4 APPROX
@@ -1119,6 +1155,7 @@ NP[CASE=DAT] → ADP[CASE=DAT] ADJ PART[LINK=NA] NUM[CARDINAL] PART[LINK=NA] N
     (↑) = ↓1
     (↑ PRED) = ↓6 PRED
     (↑ LEMMA) = ↓6 LEMMA
+    (↑ GUESS) = ↓6 GUESS
     (↑ NUM) = ↓4 NUM
     (↑ CARDINAL_VALUE) = ↓4 CARDINAL_VALUE
     (↑ APPROX) = ↓4 APPROX
@@ -1132,6 +1169,7 @@ NP[CASE=DAT] → ADP[CASE=DAT] ADJ PART[LINK=NA] NUM[CARDINAL] PART[LINK=NG] N
     (↑) = ↓1
     (↑ PRED) = ↓6 PRED
     (↑ LEMMA) = ↓6 LEMMA
+    (↑ GUESS) = ↓6 GUESS
     (↑ NUM) = ↓4 NUM
     (↑ CARDINAL_VALUE) = ↓4 CARDINAL_VALUE
     (↑ APPROX) = ↓4 APPROX
@@ -1145,6 +1183,7 @@ NP[CASE=DAT] → ADP[CASE=DAT] ADJ PART[LINK=NG] NUM[CARDINAL] PART[LINK=NA] N
     (↑) = ↓1
     (↑ PRED) = ↓6 PRED
     (↑ LEMMA) = ↓6 LEMMA
+    (↑ GUESS) = ↓6 GUESS
     (↑ NUM) = ↓4 NUM
     (↑ CARDINAL_VALUE) = ↓4 CARDINAL_VALUE
     (↑ APPROX) = ↓4 APPROX
@@ -1158,6 +1197,7 @@ NP[CASE=DAT] → ADP[CASE=DAT] ADJ PART[LINK=NG] NUM[CARDINAL] PART[LINK=NG] N
     (↑) = ↓1
     (↑ PRED) = ↓6 PRED
     (↑ LEMMA) = ↓6 LEMMA
+    (↑ GUESS) = ↓6 GUESS
     (↑ NUM) = ↓4 NUM
     (↑ CARDINAL_VALUE) = ↓4 CARDINAL_VALUE
     (↑ APPROX) = ↓4 APPROX
@@ -1171,6 +1211,7 @@ NP[CASE=NOM] → DET[CASE=NOM] NUM[ORDINAL] PART[LINK=NA] N
     (↑) = ↓1
     (↑ PRED) = ↓4 PRED
     (↑ LEMMA) = ↓4 LEMMA
+    (↑ GUESS) = ↓4 GUESS
     (↑ ORDINAL_VALUE) = ↓2 ORDINAL_VALUE
     ¬ (↓4 ORDINAL_VALUE)
     (↓2 ORDINAL) =c true
@@ -1179,6 +1220,7 @@ NP[CASE=NOM] → DET[CASE=NOM] NUM[ORDINAL] PART[LINK=NG] N
     (↑) = ↓1
     (↑ PRED) = ↓4 PRED
     (↑ LEMMA) = ↓4 LEMMA
+    (↑ GUESS) = ↓4 GUESS
     (↑ ORDINAL_VALUE) = ↓2 ORDINAL_VALUE
     ¬ (↓4 ORDINAL_VALUE)
     (↓2 ORDINAL) =c true
@@ -1187,6 +1229,7 @@ NP[CASE=GEN] → ADP[CASE=GEN] NUM[ORDINAL] PART[LINK=NA] N
     (↑) = ↓1
     (↑ PRED) = ↓4 PRED
     (↑ LEMMA) = ↓4 LEMMA
+    (↑ GUESS) = ↓4 GUESS
     (↑ ORDINAL_VALUE) = ↓2 ORDINAL_VALUE
     ¬ (↓4 ORDINAL_VALUE)
     (↓2 ORDINAL) =c true
@@ -1195,6 +1238,7 @@ NP[CASE=GEN] → ADP[CASE=GEN] NUM[ORDINAL] PART[LINK=NG] N
     (↑) = ↓1
     (↑ PRED) = ↓4 PRED
     (↑ LEMMA) = ↓4 LEMMA
+    (↑ GUESS) = ↓4 GUESS
     (↑ ORDINAL_VALUE) = ↓2 ORDINAL_VALUE
     ¬ (↓4 ORDINAL_VALUE)
     (↓2 ORDINAL) =c true
@@ -1203,6 +1247,7 @@ NP[CASE=DAT] → ADP[CASE=DAT] NUM[ORDINAL] PART[LINK=NA] N
     (↑) = ↓1
     (↑ PRED) = ↓4 PRED
     (↑ LEMMA) = ↓4 LEMMA
+    (↑ GUESS) = ↓4 GUESS
     (↑ ORDINAL_VALUE) = ↓2 ORDINAL_VALUE
     ¬ (↓4 ORDINAL_VALUE)
     (↓2 ORDINAL) =c true
@@ -1211,6 +1256,7 @@ NP[CASE=DAT] → ADP[CASE=DAT] NUM[ORDINAL] PART[LINK=NG] N
     (↑) = ↓1
     (↑ PRED) = ↓4 PRED
     (↑ LEMMA) = ↓4 LEMMA
+    (↑ GUESS) = ↓4 GUESS
     (↑ ORDINAL_VALUE) = ↓2 ORDINAL_VALUE
     ¬ (↓4 ORDINAL_VALUE)
     (↓2 ORDINAL) =c true
@@ -1353,6 +1399,7 @@ NP[CASE=NOM] → DET[CASE=NOM] Q PART[LINK=NA] N
     (↑) = ↓1
     (↑ PRED) = ↓4 PRED
     (↑ LEMMA) = ↓4 LEMMA
+    (↑ GUESS) = ↓4 GUESS
     (↑ QUANT) = ↓2 QUANT
     (↑ VAGUE) = true
     ¬ (↓4 VAGUE)
@@ -1362,6 +1409,7 @@ NP[CASE=NOM] → DET[CASE=NOM] Q PART[LINK=NG] N
     (↑) = ↓1
     (↑ PRED) = ↓4 PRED
     (↑ LEMMA) = ↓4 LEMMA
+    (↑ GUESS) = ↓4 GUESS
     (↑ QUANT) = ↓2 QUANT
     (↑ VAGUE) = true
     ¬ (↓4 VAGUE)
@@ -1371,6 +1419,7 @@ NP[CASE=GEN] → ADP[CASE=GEN] Q PART[LINK=NA] N
     (↑) = ↓1
     (↑ PRED) = ↓4 PRED
     (↑ LEMMA) = ↓4 LEMMA
+    (↑ GUESS) = ↓4 GUESS
     (↑ QUANT) = ↓2 QUANT
     (↑ VAGUE) = true
     ¬ (↓4 VAGUE)
@@ -1380,6 +1429,7 @@ NP[CASE=GEN] → ADP[CASE=GEN] Q PART[LINK=NG] N
     (↑) = ↓1
     (↑ PRED) = ↓4 PRED
     (↑ LEMMA) = ↓4 LEMMA
+    (↑ GUESS) = ↓4 GUESS
     (↑ QUANT) = ↓2 QUANT
     (↑ VAGUE) = true
     ¬ (↓4 VAGUE)
@@ -1389,6 +1439,7 @@ NP[CASE=DAT] → ADP[CASE=DAT] Q PART[LINK=NA] N
     (↑) = ↓1
     (↑ PRED) = ↓4 PRED
     (↑ LEMMA) = ↓4 LEMMA
+    (↑ GUESS) = ↓4 GUESS
     (↑ QUANT) = ↓2 QUANT
     (↑ VAGUE) = true
     ¬ (↓4 VAGUE)
@@ -1398,6 +1449,7 @@ NP[CASE=DAT] → ADP[CASE=DAT] Q PART[LINK=NG] N
     (↑) = ↓1
     (↑ PRED) = ↓4 PRED
     (↑ LEMMA) = ↓4 LEMMA
+    (↑ GUESS) = ↓4 GUESS
     (↑ QUANT) = ↓2 QUANT
     (↑ VAGUE) = true
     ¬ (↓4 VAGUE)
@@ -1407,6 +1459,7 @@ NP[CASE=NOM] → DET[CASE=NOM] Q N
     (↑) = ↓1
     (↑ PRED) = ↓3 PRED
     (↑ LEMMA) = ↓3 LEMMA
+    (↑ GUESS) = ↓3 GUESS
     (↑ QUANT) = ↓2 QUANT
     (↑ UNIV) = true
     ¬ (↓3 UNIV)
@@ -1416,6 +1469,7 @@ NP[CASE=GEN] → ADP[CASE=GEN] Q N
     (↑) = ↓1
     (↑ PRED) = ↓3 PRED
     (↑ LEMMA) = ↓3 LEMMA
+    (↑ GUESS) = ↓3 GUESS
     (↑ QUANT) = ↓2 QUANT
     (↑ UNIV) = true
     ¬ (↓3 UNIV)
@@ -1425,6 +1479,7 @@ NP[CASE=DAT] → ADP[CASE=DAT] Q N
     (↑) = ↓1
     (↑ PRED) = ↓3 PRED
     (↑ LEMMA) = ↓3 LEMMA
+    (↑ GUESS) = ↓3 GUESS
     (↑ QUANT) = ↓2 QUANT
     (↑ UNIV) = true
     ¬ (↓3 UNIV)
@@ -1433,6 +1488,7 @@ NP[CASE=DAT] → ADP[CASE=DAT] Q N
 NP[CASE=NOM] → Q N
     (↑ PRED) = ↓2 PRED
     (↑ LEMMA) = ↓2 LEMMA
+    (↑ GUESS) = ↓2 GUESS
     (↑ QUANT) = ↓1 QUANT
     (↑ UNIV) = true
     (↑ CASE) = 'NOM'
@@ -1487,6 +1543,7 @@ NP[CASE=NOM] → DET[CASE=NOM] Q PART[LINK=NA] N
     (↑) = ↓1
     (↑ PRED) = ↓4 PRED
     (↑ LEMMA) = ↓4 LEMMA
+    (↑ GUESS) = ↓4 GUESS
     (↑ QUANT) = ↓2 QUANT
     (↑ DISTRIB_POSS) = true
     ¬ (↓4 DISTRIB_POSS)
@@ -1496,6 +1553,7 @@ NP[CASE=NOM] → DET[CASE=NOM] Q PART[LINK=NG] N
     (↑) = ↓1
     (↑ PRED) = ↓4 PRED
     (↑ LEMMA) = ↓4 LEMMA
+    (↑ GUESS) = ↓4 GUESS
     (↑ QUANT) = ↓2 QUANT
     (↑ DISTRIB_POSS) = true
     ¬ (↓4 DISTRIB_POSS)
@@ -1505,6 +1563,7 @@ NP[CASE=GEN] → ADP[CASE=GEN] Q PART[LINK=NA] N
     (↑) = ↓1
     (↑ PRED) = ↓4 PRED
     (↑ LEMMA) = ↓4 LEMMA
+    (↑ GUESS) = ↓4 GUESS
     (↑ QUANT) = ↓2 QUANT
     (↑ DISTRIB_POSS) = true
     ¬ (↓4 DISTRIB_POSS)
@@ -1514,6 +1573,7 @@ NP[CASE=GEN] → ADP[CASE=GEN] Q PART[LINK=NG] N
     (↑) = ↓1
     (↑ PRED) = ↓4 PRED
     (↑ LEMMA) = ↓4 LEMMA
+    (↑ GUESS) = ↓4 GUESS
     (↑ QUANT) = ↓2 QUANT
     (↑ DISTRIB_POSS) = true
     ¬ (↓4 DISTRIB_POSS)
@@ -1523,6 +1583,7 @@ NP[CASE=DAT] → ADP[CASE=DAT] Q PART[LINK=NA] N
     (↑) = ↓1
     (↑ PRED) = ↓4 PRED
     (↑ LEMMA) = ↓4 LEMMA
+    (↑ GUESS) = ↓4 GUESS
     (↑ QUANT) = ↓2 QUANT
     (↑ DISTRIB_POSS) = true
     ¬ (↓4 DISTRIB_POSS)
@@ -1532,6 +1593,7 @@ NP[CASE=DAT] → ADP[CASE=DAT] Q PART[LINK=NG] N
     (↑) = ↓1
     (↑ PRED) = ↓4 PRED
     (↑ LEMMA) = ↓4 LEMMA
+    (↑ GUESS) = ↓4 GUESS
     (↑ QUANT) = ↓2 QUANT
     (↑ DISTRIB_POSS) = true
     ¬ (↓4 DISTRIB_POSS)
@@ -1540,6 +1602,7 @@ NP[CASE=DAT] → ADP[CASE=DAT] Q PART[LINK=NG] N
 NP[CASE=NOM] → Q PART[LINK=NA] N
     (↑ PRED) = ↓3 PRED
     (↑ LEMMA) = ↓3 LEMMA
+    (↑ GUESS) = ↓3 GUESS
     (↑ QUANT) = ↓1 QUANT
     (↑ DISTRIB_POSS) = true
     (↑ CASE) = 'NOM'
@@ -1549,6 +1612,7 @@ NP[CASE=NOM] → Q PART[LINK=NA] N
 NP[CASE=NOM] → Q PART[LINK=NG] N
     (↑ PRED) = ↓3 PRED
     (↑ LEMMA) = ↓3 LEMMA
+    (↑ GUESS) = ↓3 GUESS
     (↑ QUANT) = ↓1 QUANT
     (↑ DISTRIB_POSS) = true
     (↑ CASE) = 'NOM'
@@ -1559,6 +1623,7 @@ NP[CASE=NOM] → DET[CASE=NOM] PRON[CASE=DAT] PART[LINK=NA] N
     (↑) = ↓1
     (↑ PRED) = ↓4 PRED
     (↑ LEMMA) = ↓4 LEMMA
+    (↑ GUESS) = ↓4 GUESS
     (↑ POSS) = ↓2
     ¬ (↑ POSS-EXTRACTED)
 
@@ -1566,6 +1631,7 @@ NP[CASE=NOM] → DET[CASE=NOM] PRON[CASE=DAT] PART[LINK=NG] N
     (↑) = ↓1
     (↑ PRED) = ↓4 PRED
     (↑ LEMMA) = ↓4 LEMMA
+    (↑ GUESS) = ↓4 GUESS
     (↑ POSS) = ↓2
     ¬ (↑ POSS-EXTRACTED)
 
@@ -1573,6 +1639,7 @@ NP[CASE=GEN] → ADP[CASE=GEN] PRON[CASE=DAT] PART[LINK=NA] N
     (↑) = ↓1
     (↑ PRED) = ↓4 PRED
     (↑ LEMMA) = ↓4 LEMMA
+    (↑ GUESS) = ↓4 GUESS
     (↑ POSS) = ↓2
     ¬ (↑ POSS-EXTRACTED)
 
@@ -1580,6 +1647,7 @@ NP[CASE=GEN] → ADP[CASE=GEN] PRON[CASE=DAT] PART[LINK=NG] N
     (↑) = ↓1
     (↑ PRED) = ↓4 PRED
     (↑ LEMMA) = ↓4 LEMMA
+    (↑ GUESS) = ↓4 GUESS
     (↑ POSS) = ↓2
     ¬ (↑ POSS-EXTRACTED)
 
@@ -1587,6 +1655,7 @@ NP[CASE=DAT] → ADP[CASE=DAT] PRON[CASE=DAT] PART[LINK=NA] N
     (↑) = ↓1
     (↑ PRED) = ↓4 PRED
     (↑ LEMMA) = ↓4 LEMMA
+    (↑ GUESS) = ↓4 GUESS
     (↑ POSS) = ↓2
     ¬ (↑ POSS-EXTRACTED)
 
@@ -1594,6 +1663,7 @@ NP[CASE=DAT] → ADP[CASE=DAT] PRON[CASE=DAT] PART[LINK=NG] N
     (↑) = ↓1
     (↑ PRED) = ↓4 PRED
     (↑ LEMMA) = ↓4 LEMMA
+    (↑ GUESS) = ↓4 GUESS
     (↑ POSS) = ↓2
     ¬ (↑ POSS-EXTRACTED)
 
@@ -1601,6 +1671,7 @@ NP[CASE=NOM] → DET[CASE=NOM] Q PART[LINK=NA] N
     (↑) = ↓1
     (↑ PRED) = ↓4 PRED
     (↑ LEMMA) = ↓4 LEMMA
+    (↑ GUESS) = ↓4 GUESS
     (↑ QUANT) = ↓2 QUANT
     (↑ WHOLE) = true
     ¬ (↓4 WHOLE)
@@ -1610,6 +1681,7 @@ NP[CASE=NOM] → DET[CASE=NOM] Q PART[LINK=NG] N
     (↑) = ↓1
     (↑ PRED) = ↓4 PRED
     (↑ LEMMA) = ↓4 LEMMA
+    (↑ GUESS) = ↓4 GUESS
     (↑ QUANT) = ↓2 QUANT
     (↑ WHOLE) = true
     ¬ (↓4 WHOLE)
@@ -1619,6 +1691,7 @@ NP[CASE=GEN] → ADP[CASE=GEN] Q PART[LINK=NA] N
     (↑) = ↓1
     (↑ PRED) = ↓4 PRED
     (↑ LEMMA) = ↓4 LEMMA
+    (↑ GUESS) = ↓4 GUESS
     (↑ QUANT) = ↓2 QUANT
     (↑ WHOLE) = true
     ¬ (↓4 WHOLE)
@@ -1628,6 +1701,7 @@ NP[CASE=GEN] → ADP[CASE=GEN] Q PART[LINK=NG] N
     (↑) = ↓1
     (↑ PRED) = ↓4 PRED
     (↑ LEMMA) = ↓4 LEMMA
+    (↑ GUESS) = ↓4 GUESS
     (↑ QUANT) = ↓2 QUANT
     (↑ WHOLE) = true
     ¬ (↓4 WHOLE)
@@ -1637,6 +1711,7 @@ NP[CASE=DAT] → ADP[CASE=DAT] Q PART[LINK=NA] N
     (↑) = ↓1
     (↑ PRED) = ↓4 PRED
     (↑ LEMMA) = ↓4 LEMMA
+    (↑ GUESS) = ↓4 GUESS
     (↑ QUANT) = ↓2 QUANT
     (↑ WHOLE) = true
     ¬ (↓4 WHOLE)
@@ -1646,6 +1721,7 @@ NP[CASE=DAT] → ADP[CASE=DAT] Q PART[LINK=NG] N
     (↑) = ↓1
     (↑ PRED) = ↓4 PRED
     (↑ LEMMA) = ↓4 LEMMA
+    (↑ GUESS) = ↓4 GUESS
     (↑ QUANT) = ↓2 QUANT
     (↑ WHOLE) = true
     ¬ (↓4 WHOLE)
@@ -1654,6 +1730,7 @@ NP[CASE=DAT] → ADP[CASE=DAT] Q PART[LINK=NG] N
 NP[CASE=NOM] → Q PART[LINK=NA] N
     (↑ PRED) = ↓3 PRED
     (↑ LEMMA) = ↓3 LEMMA
+    (↑ GUESS) = ↓3 GUESS
     (↑ QUANT) = ↓1 QUANT
     (↑ WHOLE) = true
     (↑ CASE) = 'NOM'
@@ -1663,6 +1740,7 @@ NP[CASE=NOM] → Q PART[LINK=NA] N
 NP[CASE=NOM] → Q PART[LINK=NG] N
     (↑ PRED) = ↓3 PRED
     (↑ LEMMA) = ↓3 LEMMA
+    (↑ GUESS) = ↓3 GUESS
     (↑ QUANT) = ↓1 QUANT
     (↑ WHOLE) = true
     (↑ CASE) = 'NOM'
@@ -3447,6 +3525,7 @@ S → N NP[CASE=NOM]
     (↑ PRED) = 'BE-N <SUBJ>'
     (↑ SUBJ) = ↓2
     (↑ N_LEMMA) = ↓1 LEMMA
+    (↑ N_GUESS) = ↓1 GUESS
     (↑ PREDICATIVE) = true
     ¬ (↓1 WH)
 
@@ -3454,6 +3533,7 @@ S → V[COPULA] N NP[CASE=NOM]
     (↑ PRED) = 'BECOME-N <SUBJ>'
     (↑ SUBJ) = ↓3
     (↑ N_LEMMA) = ↓2 LEMMA
+    (↑ N_GUESS) = ↓2 GUESS
     (↑ PREDICATIVE) = true
     (↑ COPULA) = true
     (↑ ASPECT) = ↓1 ASPECT
@@ -3484,6 +3564,7 @@ S → V[COPULA] PRON[CASE=NOM] PART[LINK=NG] N
     (↑ PRED) = 'BECOME-N <SUBJ>'
     (↑ SUBJ) = ↓2
     (↑ N_LEMMA) = ↓4 LEMMA
+    (↑ N_GUESS) = ↓4 GUESS
     (↑ PREDICATIVE) = true
     (↑ COPULA) = true
     (↑ ASPECT) = ↓1 ASPECT
@@ -3494,6 +3575,7 @@ S → V[COPULA] PRON[CASE=NOM] PART[LINK=NG] N NP[CASE=DAT]
     (↑ PRED) = 'BECOME-N <SUBJ>'
     (↑ SUBJ) = ↓2
     (↑ N_LEMMA) = ↓4 LEMMA
+    (↑ N_GUESS) = ↓4 GUESS
     ↓5 ∈ (↑ ADJUNCT)
     (↑ PREDICATIVE) = true
     (↑ COPULA) = true
@@ -3505,6 +3587,7 @@ S → V[COPULA] PRON[CASE=NOM] PART[LINK=NA] N
     (↑ PRED) = 'BECOME-N <SUBJ>'
     (↑ SUBJ) = ↓2
     (↑ N_LEMMA) = ↓4 LEMMA
+    (↑ N_GUESS) = ↓4 GUESS
     (↑ PREDICATIVE) = true
     (↑ COPULA) = true
     (↑ ASPECT) = ↓1 ASPECT
@@ -3515,6 +3598,7 @@ S → V[COPULA] PRON[CASE=NOM] PART[LINK=NA] N NP[CASE=DAT]
     (↑ PRED) = 'BECOME-N <SUBJ>'
     (↑ SUBJ) = ↓2
     (↑ N_LEMMA) = ↓4 LEMMA
+    (↑ N_GUESS) = ↓4 GUESS
     ↓5 ∈ (↑ ADJUNCT)
     (↑ PREDICATIVE) = true
     (↑ COPULA) = true
@@ -3526,6 +3610,7 @@ S → N NP[CASE=GEN] NP[CASE=NOM]
     (↑ PRED) = 'BE-N <SUBJ>'
     (↑ SUBJ) = ↓3
     (↑ N_LEMMA) = ↓1 LEMMA
+    (↑ N_GUESS) = ↓1 GUESS
     (↑ POSS) = ↓2
     (↑ PREDICATIVE) = true
     ¬ (↓1 WH)
@@ -3533,6 +3618,7 @@ S → N NP[CASE=GEN] NP[CASE=NOM]
 S → N NP[CASE=GEN] PART[LINK=NA] S_XCOMP
     (↑ PRED) = 'BE-N <SUBJ, XCOMP>'
     (↑ N_LEMMA) = ↓1 LEMMA
+    (↑ N_GUESS) = ↓1 GUESS
     (↑ SUBJ) = ↓2
     (↑ XCOMP) = ↓4
     (↑ SUBJ) = (↑ XCOMP REL-PRO)
@@ -3542,6 +3628,7 @@ S → N NP[CASE=GEN] PART[LINK=NA] S_XCOMP
 S → N NP[CASE=GEN] PART[LINK=NG] S_XCOMP
     (↑ PRED) = 'BE-N <SUBJ, XCOMP>'
     (↑ N_LEMMA) = ↓1 LEMMA
+    (↑ N_GUESS) = ↓1 GUESS
     (↑ SUBJ) = ↓2
     (↑ XCOMP) = ↓4
     (↑ SUBJ) = (↑ XCOMP REL-PRO)
@@ -3552,6 +3639,7 @@ S → N NP[CASE=DAT] NP[CASE=NOM]
     (↑ PRED) = 'BE-N <SUBJ>'
     (↑ SUBJ) = ↓3
     (↑ N_LEMMA) = ↓1 LEMMA
+    (↑ N_GUESS) = ↓1 GUESS
     (↑ LOC) = ↓2
     (↑ PREDICATIVE) = true
     (↓1 KA_PRED) =c true
@@ -3652,6 +3740,7 @@ S → NP[CASE=NOM] PART[LINK=AY] N
     (↑ SUBJ) = ↓1
     (↑ TOPIC) = ↓1
     (↑ N_LEMMA) = ↓3 LEMMA
+    (↑ N_GUESS) = ↓3 GUESS
     (↑ PREDICATIVE) = true
     ¬ (↓3 WH)
 
@@ -3660,6 +3749,7 @@ S → SubordClause PART[LINK=AY] N
     (↑ SUBJ) = ↓1
     (↑ TOPIC) = ↓1
     (↑ N_LEMMA) = ↓3 LEMMA
+    (↑ N_GUESS) = ↓3 GUESS
     (↑ PREDICATIVE) = true
 
 S → ADJ[PREDICATIVE] NP[CASE=NOM] PART[LINK=NA] S_DECL_COMP
@@ -3683,6 +3773,7 @@ S → NP[CASE=NOM] PART[LINK=AY] N NP[CASE=GEN]
     (↑ SUBJ) = ↓1
     (↑ TOPIC) = ↓1
     (↑ N_LEMMA) = ↓3 LEMMA
+    (↑ N_GUESS) = ↓3 GUESS
     (↑ PRED-NP-POSS) = ↓4
     (↑ PREDICATIVE) = true
     ¬ (↓3 WH)
@@ -4413,6 +4504,7 @@ S[Q_TYPE=WH] → PRON[WH, CASE=DAT] N NP[CASE=NOM]
     (↑ PRED) = 'BE-N <SUBJ>'
     (↑ SUBJ) = ↓3
     (↑ N_LEMMA) = ↓2 LEMMA
+    (↑ N_GUESS) = ↓2 GUESS
     (↑ POSS) = ↓1
     (↑ Q_TYPE) = 'WH'
     (↑ WH_LEMMA) = ↓1 LEMMA
@@ -6673,6 +6765,7 @@ S_GAP → N NP[CASE=GEN]
     (↑ PRED) = 'BE-N <SUBJ>'
     (↑ SUBJ) = (↑ REL-PRO)
     (↑ N_LEMMA) = ↓1 LEMMA
+    (↑ N_GUESS) = ↓1 GUESS
     (↑ POSS) = ↓2
     (↑ PREDICATIVE) = true
     (↓1 KA_PRED) =c true

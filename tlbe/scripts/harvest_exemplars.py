@@ -2110,7 +2110,7 @@ def oov_probe(text: str) -> list[str]:
         split_apostrophe_y,
         split_linker_ng,
     )
-    from tgllfg.text.multiword import merge_hyphen_compounds
+    from tgllfg.text.multiword import merge_hyphen_compounds, merge_names
     from tgllfg.morph.analyzer import analyze_tokens
 
     try:
@@ -2130,6 +2130,8 @@ def oov_probe(text: str) -> list[str]:
         toks = split_apostrophe_y(toks)
         toks = split_linker_ng(toks)
         toks = merge_hyphen_compounds(toks)
+        # A guessed name needs no lexicon entry (ADR-0029).
+        toks = merge_names(toks)
         analyses = analyze_tokens(toks)
         unk: list[str] = []
         for t, a_list in zip(toks, analyses):

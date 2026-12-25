@@ -218,6 +218,7 @@ links back here for glosses. Type column: `Binary` (`true` / absent),
 | MEASURE | Binary | Measure-NP marker (e.g. `kilo`); reserved feat, no current corpus surfaces. |
 | MIRATIVE | Binary | Phase 5m mirative discourse marker. |
 | MODAL | Binary | Phase 5j modal-Q marker (e.g. `puwede` / `maaari`). |
+| N_GUESS | Enum | The `GUESS` of a predicate noun (`Ang pangalan ko ay Patrick.`), beside its `N_LEMMA`. |
 | N_RC | Binary | Phase 6.G tag-feat on N-level RC output; blocks N→NP RC double-firing under SHARE+SHARE. |
 | ORDINAL | Binary | Marks ordinal numerals (`ika-` series). |
 | ORDINAL_VALUE | Numeric-string | The ordinal's numeric payload (e.g. `'1'` for `una`). Lifts via Phase 5f ordinal-NP rule. |
@@ -259,6 +260,7 @@ links back here for glosses. Type column: `Binary` (`true` / absent),
 | EXTRACTED | Binary | NP-of-extraction marker. |
 | FOCUS_NEG | Binary | `ni`-focus-negation construction marker (Phase 8.V). |
 | GAPPING | Binary | Matrix carries a gapping coordination. |
+| GUESS | Enum | `NAME` on a noun that is not in the lexicon and was guessed to be a name from its capital, or on a name of several words such as *Jose Rizal* (ADR-0029). Absent on lexicon entries. |
 | HAVE | Binary | Possessive-predicate marker. |
 | IDIOM_NEG_INDEF | Binary | NP is the `wh + pa + man` idiomatic NEG-indefinite (`ano pa man` "whatever"); marker stays on the matrix NP — Phase 10.J.post-12.16. |
 | IMPERSONAL | Binary | Predicate licenses a bare clause with a synthesized PRO SUBJ (weather `umulan`; atmospheric ADJ `mainit`; Phase 9.X.c49). |
@@ -372,7 +374,7 @@ built on that stem: *kuha* has `kun`, giving *kunin*, *kukunin* and *kinunan*, b
 | MR | Merge Request | Synonym for PR in some shops; user uses both. |
 | OBE | Overcome By Events | A planned item rendered moot by prior work — e.g. Phase 12.G (`cnode_label` plumbing already shipped in Phases 6/10). Used in plan ledgers + breadcrumb docstrings to mark a carry-forward closed with no new code. |
 | OCR | Optical Character Recognition | Used to ingest dictionary scans during Phase 2C scale-up. |
-| OOV | Out-Of-Vocabulary | A surface form the morph analyzer can't analyze — falls through to `pos='_UNK'`. The Phase 8 coverage audit (rolled up into `docs/coverage.md` § "Phase 9 — Naturalistic-tier audit closures") reports OOV inventories per source as a lex-gap signal. Probed by `oov_probe` in `scripts/harvest_exemplars.py`; Phase 8.Q corrected the probe to apply `split_linker_ng` before reporting, removing false positives on clitic-glued surfaces (`akong` = `ako` + `-ng`, etc.). |
+| OOV | Out-Of-Vocabulary | A surface form the morph analyzer can't analyze — falls through to `pos='_UNK'`, unless its capital makes it a guessed name (ADR-0029). The Phase 8 coverage audit (rolled up into `docs/coverage.md` § "Phase 9 — Naturalistic-tier audit closures") reports OOV inventories per source as a lex-gap signal. Probed by `oov_probe` in `scripts/harvest_exemplars.py`; Phase 8.Q corrected the probe to apply `split_linker_ng` before reporting, removing false positives on clitic-glued surfaces (`akong` = `ako` + `-ng`, etc.). |
 | ORM | Object-Relational Mapper | SQLAlchemy 2.x. |
 | OS | Operating System | |
 | PDF | Portable Document Format | |

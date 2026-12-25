@@ -609,6 +609,7 @@ def register_rules(rules: list[Rule]) -> None:
                 "(↑) = ↓1",
                 "(↑ PRED) = ↓3 PRED",
                 "(↑ LEMMA) = ↓3 LEMMA",
+                "(↑ GUESS) = ↓3 GUESS",
             ],
         ))
         rules.append(Rule(
@@ -622,6 +623,7 @@ def register_rules(rules: list[Rule]) -> None:
                 "(↑) = ↓1",
                 "(↑ PRED) = ↓3 PRED",
                 "(↑ LEMMA) = ↓3 LEMMA",
+                "(↑ GUESS) = ↓3 GUESS",
             ],
         ))
         rules.append(Rule(
@@ -635,6 +637,7 @@ def register_rules(rules: list[Rule]) -> None:
                 "(↑) = ↓1",
                 "(↑ PRED) = ↓3 PRED",
                 "(↑ LEMMA) = ↓3 LEMMA",
+                "(↑ GUESS) = ↓3 GUESS",
             ],
         ))
 
@@ -1015,6 +1018,7 @@ def register_rules(rules: list[Rule]) -> None:
         "(↑) = ↓1",
         "(↑ PRED) = ↓4 PRED",
         "(↑ LEMMA) = ↓4 LEMMA",
+        "(↑ GUESS) = ↓4 GUESS",
         "(↑ NUM) = ↓2 NUM",
         "(↑ CARDINAL_VALUE) = ↓2 CARDINAL_VALUE",
         "(↑ APPROX) = ↓2 APPROX",
@@ -1082,6 +1086,7 @@ def register_rules(rules: list[Rule]) -> None:
             [
                 "(↑ PRED) = ↓3 PRED",
                 "(↑ LEMMA) = ↓3 LEMMA",
+                "(↑ GUESS) = ↓3 GUESS",
                 "(↑ NUM) = ↓1 NUM",
                 "(↑ CARDINAL_VALUE) = ↓1 CARDINAL_VALUE",
                 "¬ (↓3 CARDINAL_VALUE)",
@@ -1142,6 +1147,7 @@ def register_rules(rules: list[Rule]) -> None:
                         "(↑) = ↓1",
                         "(↑ PRED) = ↓6 PRED",
                         "(↑ LEMMA) = ↓6 LEMMA",
+                        "(↑ GUESS) = ↓6 GUESS",
                         "(↑ NUM) = ↓4 NUM",
                         "(↑ CARDINAL_VALUE) = ↓4 CARDINAL_VALUE",
                         "(↑ APPROX) = ↓4 APPROX",
@@ -1189,6 +1195,7 @@ def register_rules(rules: list[Rule]) -> None:
                     "(↑) = ↓1",
                     "(↑ PRED) = ↓4 PRED",
                     "(↑ LEMMA) = ↓4 LEMMA",
+                    "(↑ GUESS) = ↓4 GUESS",
                     "(↑ ORDINAL_VALUE) = ↓2 ORDINAL_VALUE",
                     "¬ (↓4 ORDINAL_VALUE)",
                     # Constraining: enforce daughter is actually
@@ -1590,6 +1597,7 @@ def register_rules(rules: list[Rule]) -> None:
                     "(↑) = ↓1",
                     "(↑ PRED) = ↓4 PRED",
                     "(↑ LEMMA) = ↓4 LEMMA",
+                    "(↑ GUESS) = ↓4 GUESS",
                     "(↑ QUANT) = ↓2 QUANT",
                     "(↑ VAGUE) = true",
                     "¬ (↓4 VAGUE)",
@@ -1626,6 +1634,7 @@ def register_rules(rules: list[Rule]) -> None:
             [
                 "(↑ PRED) = ↓3 PRED",
                 "(↑ LEMMA) = ↓3 LEMMA",
+                "(↑ GUESS) = ↓3 GUESS",
                 "(↑ QUANT) = ↓1 QUANT",
                 "(↑ VAGUE) = true",
                 "¬ (↓3 VAGUE)",
@@ -1664,6 +1673,7 @@ def register_rules(rules: list[Rule]) -> None:
             [
                 "(↑ PRED) = ↓3 PRED",
                 "(↑ LEMMA) = ↓3 LEMMA",
+                "(↑ GUESS) = ↓3 GUESS",
                 "(↑ QUANT) = ↓1 QUANT",
                 "(↑ VAGUE) = true",
                 "(↑ WH) = true",
@@ -1721,6 +1731,7 @@ def register_rules(rules: list[Rule]) -> None:
             [
                 "(↑ PRED) = ↓3 PRED",
                 "(↑ LEMMA) = ↓3 LEMMA",
+                "(↑ GUESS) = ↓3 GUESS",
                 "(↑ WH) = true",
                 "(↑ WH_LEMMA) = ↓1 LEMMA",
                 "¬ (↓3 VAGUE)",
@@ -1761,6 +1772,7 @@ def register_rules(rules: list[Rule]) -> None:
                 "(↑) = ↓1",
                 "(↑ PRED) = ↓3 PRED",
                 "(↑ LEMMA) = ↓3 LEMMA",
+                "(↑ GUESS) = ↓3 GUESS",
                 "(↑ QUANT) = ↓2 QUANT",
                 "(↑ UNIV) = true",
                 "¬ (↓3 UNIV)",
@@ -1776,6 +1788,7 @@ def register_rules(rules: list[Rule]) -> None:
         [
             "(↑ PRED) = ↓2 PRED",
             "(↑ LEMMA) = ↓2 LEMMA",
+            "(↑ GUESS) = ↓2 GUESS",
             "(↑ QUANT) = ↓1 QUANT",
             "(↑ UNIV) = true",
             "(↑ CASE) = 'NOM'",
@@ -1888,6 +1901,7 @@ def register_rules(rules: list[Rule]) -> None:
                     "(↑) = ↓1",
                     "(↑ PRED) = ↓4 PRED",
                     "(↑ LEMMA) = ↓4 LEMMA",
+                    "(↑ GUESS) = ↓4 GUESS",
                     "(↑ QUANT) = ↓2 QUANT",
                     "(↑ DISTRIB_POSS) = true",
                     "¬ (↓4 DISTRIB_POSS)",
@@ -1906,6 +1920,7 @@ def register_rules(rules: list[Rule]) -> None:
             [
                 "(↑ PRED) = ↓3 PRED",
                 "(↑ LEMMA) = ↓3 LEMMA",
+                "(↑ GUESS) = ↓3 GUESS",
                 "(↑ QUANT) = ↓1 QUANT",
                 "(↑ DISTRIB_POSS) = true",
                 "(↑ CASE) = 'NOM'",
@@ -1951,6 +1966,7 @@ def register_rules(rules: list[Rule]) -> None:
                     "(↑) = ↓1",
                     "(↑ PRED) = ↓4 PRED",
                     "(↑ LEMMA) = ↓4 LEMMA",
+                    "(↑ GUESS) = ↓4 GUESS",
                     "(↑ POSS) = ↓2",
                     "¬ (↑ POSS-EXTRACTED)",
                 ],
@@ -1989,6 +2005,7 @@ def register_rules(rules: list[Rule]) -> None:
                     "(↑) = ↓1",
                     "(↑ PRED) = ↓4 PRED",
                     "(↑ LEMMA) = ↓4 LEMMA",
+                    "(↑ GUESS) = ↓4 GUESS",
                     "(↑ QUANT) = ↓2 QUANT",
                     "(↑ WHOLE) = true",
                     "¬ (↓4 WHOLE)",
@@ -2006,6 +2023,7 @@ def register_rules(rules: list[Rule]) -> None:
             [
                 "(↑ PRED) = ↓3 PRED",
                 "(↑ LEMMA) = ↓3 LEMMA",
+                "(↑ GUESS) = ↓3 GUESS",
                 "(↑ QUANT) = ↓1 QUANT",
                 "(↑ WHOLE) = true",
                 "(↑ CASE) = 'NOM'",
@@ -2067,6 +2085,7 @@ def register_rules(rules: list[Rule]) -> None:
             [
                 "(↑ PRED) = ↓3 PRED",
                 "(↑ LEMMA) = ↓3 LEMMA",
+                "(↑ GUESS) = ↓3 GUESS",
                 "(↑ MEASURE_HEAD) = ↓1 LEMMA",
                 "(↑ MEASURE) = true",
                 "(↓1 MEASURE) =c true",

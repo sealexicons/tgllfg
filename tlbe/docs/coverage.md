@@ -4567,6 +4567,45 @@ Song lyrics use poetic word order, dropped words and literary vocabulary, and
 most of the failures contain a word that the lexicon lacks. Wave 1 is therefore
 no longer at 100%; the `rg81` transcriptions still are.
 
+## Unknown names (#282)
+
+Since December 2026, a capitalized word that the lexicon lacks is guessed to be a name
+([ADR-0029](../../docs/adr/0029-guess-names-from-capitals.md)). The percentages in the
+sections above are from before that change.
+
+| Sentences | Before | After |
+| --- | --- | --- |
+| Wave 6 | 318 / 1,484 (21.4%) | 438 / 1,484 (29.5%) |
+| All | 2,316 / 7,659 (30.2%) | 2,621 / 7,659 (34.2%) |
+
+It closed 316 sentences and lost 11. The lost ones had parsed only because the unknown
+name was skipped, and they also fail with a name from the lexicon:
+
+| Lost sentence | What the grammar lacks |
+| --- | --- |
+| `Tumira ako sa kalye Merced.` | A common noun with a name after it |
+| `Bumili ka ng selyo Joaquin.`, `Ikaw Jamie, ano ang kukunin mo?` | A form of address without a comma before it |
+| `Maglakad ka papuntang Taft at may mga dyip doon.` | *papunta* (#286) |
+| `Sumakay ka ng dyip papuntang Dakota Harrison.` | *papunta* (#286) |
+| `Hindi sa Ala Moana bumili si David ng motorsiklo.` | A place before the verb without *ay* |
+| `Pinuntahan nina Jun at Rudy ang parkeng nasa ibabaw ng bundok.` (twice) | *pinuntahan* with an actor and a place |
+| `Naging mabuti ang relasyon nina Andrew at Faye.` | *relasyon* is not in the lexicon |
+| `Martha ang pangalan ng nanay ko at Greg naman ang pangalan ng tatay ko.` | *naman* after a noun predicate |
+| `Ayaw bani Claritang kumain ng marami si Bill?` | A misprint (*bani* for *ba ni*) |
+
+Of the 398 sentences with a name that parsed both before and after, 21 have a different top
+parse:
+
+- In 17, the name is now complete: *mary jane* instead of *mary*, *gng. santos* instead of
+  *santos*.
+- In 2, the subject is now right. `Naglinis ng bahay si Sally kahapon.` had *kahapon* as its
+  subject, and `Siya ang Iola nina Boy.` had *nina*.
+- In 2, a misprint is taken for a name (*Married* for *Marie*, *Parangsi* for *Parang si*).
+
+One long sentence without a parse (`Gusto kong magkuwento sa iyo ...`) takes about as long
+as the audit's 10-second limit with or without the change, and now counts as a timeout. The
+pinned forest sizes did not grow.
+
 ## How to regenerate
 
 ```sh

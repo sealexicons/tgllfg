@@ -9,13 +9,14 @@ from .clitics import (
     split_enclitics,
     split_linker_ng,
 )
-from .multiword import merge_hyphen_compounds, merge_multiword_compounds
+from .multiword import merge_hyphen_compounds, merge_multiword_compounds, merge_names
 from .quotes import normalize_quoted_spans
 from .tokenizer import normalize_parens, tokenize
 
 __all__ = [
     "merge_hyphen_compounds",
     "merge_multiword_compounds",
+    "merge_names",
     "normalize_parens",
     "normalize_quoted_spans",
     "split_apostrophe_t",

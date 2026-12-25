@@ -62,6 +62,8 @@ in [definitions.md](../../tlbe/docs/definitions.md).
 - [ADR-0021](0021-paradigms-are-opt-in.md): Roots opt in to each paradigm
 - [ADR-0022](0022-prefix-hyphenation-policy.md): Hyphens after *mag-*, *nag-* and *pag-*
   are significant
+- [ADR-0029](0029-guess-names-from-capitals.md): Unknown capitalized words are guessed
+  to be names
 
 ## Engineering
 

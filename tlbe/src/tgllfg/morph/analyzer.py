@@ -46,6 +46,7 @@ import re
 from dataclasses import dataclass, field
 
 from ..core.common import MorphAnalysis, Token
+from .names import find_names, is_unknown
 from .paradigms import (
     MorphData,
     Operation,
@@ -439,7 +440,24 @@ class Analyzer:
         return out
 
     def analyze(self, tokens: list[Token]) -> list[list[MorphAnalysis]]:
-        return [self.analyze_one(t) for t in tokens]
+        """Return the analyses of each token. An unknown word whose
+        capital marks a name is guessed to be one (ADR-0029); ``GUESS``
+        tells it from a lexicon entry."""
+        out = [self.analyze_one(t) for t in tokens]
+        for start, end in find_names(tokens, out):
+            if end - start == 1 and is_unknown(out[start]):
+                name = tokens[start].surface.lower()
+                out[start] = [MorphAnalysis(
+                    lemma=name,
+                    pos="NOUN",
+                    feats={"LEMMA": name, "GUESS": "NAME"},
+                )]
+        return out
+
+    def name_spans(self, tokens: list[Token]) -> list[tuple[int, int]]:
+        """The token ranges that are names, for
+        :func:`tgllfg.text.merge_names`."""
+        return find_names(tokens, [self.analyze_one(t) for t in tokens])
 
     def is_known_surface(self, norm: str) -> bool:
         """True iff a non-_UNK analysis exists for ``norm`` (lower-cased
