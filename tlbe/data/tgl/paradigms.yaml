@@ -2183,8 +2183,8 @@
 # ``kaninokanino``, etc. No prefix, no sandhi.
 #
 # Distinct from ``full_redup`` (Commit 2) — that op applies o→u
-# raising on the first copy, which is wrong for wh-PRONs ending
-# in /o/ (``ano`` would yield ``anuano`` ≠ ``anoano``).
+# raising on the first copy. The raised spellings ``anuano`` and
+# ``sinusino``, which S&O §7.7 give, are entries in pronouns.yaml.
 #
 # Cell.feats: ``NUM: PL`` (the plural reading marker; bare
 # wh-PRONs don't carry NUM). ``WH: YES`` already rides through

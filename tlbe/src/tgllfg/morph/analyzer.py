@@ -115,7 +115,7 @@ _PLACEHOLDER_LETTER_RE = re.compile(r"^[abcxyzABCXYZ]$")
 # bare citation indexed as ADJ (``pula`` / ``puti`` with ``[adj_redup]``);
 # ``[ma_adj, adj_redup]`` (e.g. ``ganda``) does not — its bare form is the
 # NOUN "beauty".
-_ADDITIVE_ADJ_AFFIX_CLASSES = frozenset({"adj_redup", "adj_cv2_redup"})
+_ADDITIVE_ADJ_AFFIX_CLASSES = frozenset({"adj_redup", "adj_cv2_redup", "bare_adj"})
 
 
 def generate_form(root: Root, cell: ParadigmCell) -> str:
@@ -625,8 +625,11 @@ class Analyzer:
                 # ``mag-aaral`` is looked up as ``magaaral``; without
                 # this dual-indexing the NOUN reading is unreachable
                 # for hyphenated citations.
+                # Except ``may-ari`` "owner" (#284): without its hyphen it
+                # is ``mayari`` "be finished".
+                first, hyphen, _ = r.citation.lower().partition("-")
                 citation_no_hyphen = r.citation.lower().replace("-", "")
-                if citation_no_hyphen != r.citation.lower():
+                if hyphen and first != "may":
                     self._index.nouns.setdefault(
                         citation_no_hyphen, []
                     ).append(noun_analysis)

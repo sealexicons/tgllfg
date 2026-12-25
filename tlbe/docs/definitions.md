@@ -202,7 +202,7 @@ links back here for glosses. Type column: `Binary` (`true` / absent),
 | APPROX | Binary | Approximator-wrap marker; lifts from inner NUM to NP via Phase 6.G cardinal-NP rule. |
 | CARDINAL | Binary | Marks cardinal-numeral surfaces (vs. ordinal). |
 | CARDINAL_VALUE | Numeric-string | The cardinal's numeric payload (e.g. `'2'` for `dalawa`). Lifts to matrix NP via Phase 5f cardinal-NP rule. |
-| COMP_DEGREE | Enum | `COMPARATIVE`, `SUPERLATIVE`, `EQUATIVE`, `INTENSIFIER`, `CONTRASTIVE`. Phase 5h comparison morphology. |
+| COMP_DEGREE | Enum | `COMPARATIVE`, `SUPERLATIVE`, `EQUATIVE`, `INTENSIVE`, `INTENSIFIER`, `CONTRASTIVE`. Phase 5h comparison morphology. |
 | COMP_TYPE | Enum | `INTERROG`, `YES_NO_INTERROG`, `DECL`. Phase 5i / 5n.B sentential-complement type. |
 | COUNTERFACTUAL | Binary | Phase 5l `sana` counterfactual lift. |
 | DEPICTIVE | Binary | Phase 5n.A depictive-secondary-predicate marker. |
@@ -260,6 +260,7 @@ links back here for glosses. Type column: `Binary` (`true` / absent),
 | EXTRACTED | Binary | NP-of-extraction marker. |
 | FOCUS_NEG | Binary | `ni`-focus-negation construction marker (Phase 8.V). |
 | GAPPING | Binary | Matrix carries a gapping coordination. |
+| GEN_SUBJ | Binary | *Napaka-* adjective, whose subject is a *ng* phrase when it follows the adjective (*Napakasariwa ng isda*; S&O §4.12). Set by the *napaka-* cells. |
 | GIVE_CLASS | Binary | Verb of giving or getting something (`bigay`, `abot`, `hiram`): a *ng* phrase after its *sa* phrase is the object (*Nagbigay siya sa bata ng libro*), not the owner. |
 | GUESS | Enum | `NAME` on a noun that is not in the lexicon and was guessed to be a name from its capital, or on a name of several words such as *Jose Rizal* (ADR-0029). Absent on lexicon entries. |
 | HAVE | Binary | Possessive-predicate marker. |
@@ -311,11 +312,12 @@ extends the same machinery to PART (via `Particle.affix_class`).
 | Label | Base | Notes |
 | -------------------- | ------ | ---------------------------------------------------------------------------------------------- |
 | adv_redup | ADV | Phase 6.I (§18.1.2 L105) — productive `pa-X-X` ADV-FREQUENCY reduplication. `[prefix pa, redup_root]`; LEMMA computed as pre-redup base + `-` + root citation. |
+| bare_adj | ADJ | #284, in `adj_paradigms.yaml` — `napaka-` and `pinaka-` on an adjective without `ma-` (`sariwa` → `napakasariwa`, `pinakasariwa`). Per-root opt-in. |
 | card_redup | NOUN | Phase 5n.C.3 — cardinal-NUM reduplication for `libulibo` (`libo` "1000" → "thousands"). |
 | kani_redup | PRON | Phase 5n.C.3 Commit 5 — distributive-possessive 3rd-DAT pronoun → Q (`kanya` → `kanyakanya`). |
 | kasing_redup_adj | ADJ | Phase 5n.C.3 Commit 8 (§18 L38) — CV-redup equative variant (`kasinggaganda`). |
 | redup_intens_adj | ADJ | Phase 5n.C.3 Commit 7 (§18 L37) — reduplicated intensive ADJ (`magandaganda` "rather beautiful"). |
-| redup_wh_plural | PRON | Phase 5n.C.3 Commit 9 (§18 L49) — wh-PRON plural redup (`anoano` / `sinosino`). |
+| redup_wh_plural | PRON | Phase 5n.C.3 Commit 9 (§18 L49) — wh-PRON plural redup (`anoano` / `sinosino`). The usual spellings `anuano` / `sinusino` are entries in `pronouns.yaml`. |
 | tag_season | NOUN | Phase 5f Commit 14 — season N from a root (`init` → `tag-init` with `SEM_CLASS=SEASON`). |
 | tig_distrib | NUM | Phase 5n.C.3 Commit 4 — distributive `tig-` cardinal (`tigisa` "one each"). |
 | paki | VERB | Phase 9.X.pre-4 — `paki-`-prefixed polite-request stem (`pakiabot` / `pakisara`). Per-root opt-in only on audit-attested roots (`abot`, `sara`, `putol`, `bura`). |
@@ -393,7 +395,7 @@ built on that stem: *kuha* has `kun`, giving *kunin*, *kukunin* and *kinunan*, b
 | WF | Well-Formedness | Refers to the LFG well-formedness checks (completeness, coherence, subject condition). |
 | XLE | Xerox Linguistic Environment | The reference LFG grammar-development + parsing platform (Maxwell & Kaplan, PARC); cited for comparison. |
 | YAML | YAML Ain't Markup Language | |
-| BINARY_FEATS | Binary-feat allowlist | Phase 5n.C.4 — `frozenset[str]` in `src/tgllfg/core/feats.py` enumerating the f-structure features whose values are strictly Boolean (`true` / `false`). 75 entries as of Phase 11.B.1 (SUBJ_GAP added; 52 pre-Phase-6.G baseline). Gates the compiler's `[FEAT]` shorthand and validates YAML / equation usage. Audit doc at `docs/feats-binary-audit.md`. |
+| BINARY_FEATS | Binary-feat allowlist | Phase 5n.C.4 — `frozenset[str]` in `src/tgllfg/core/feats.py` enumerating the f-structure features whose values are strictly Boolean (`true` / `false`). 77 entries as of #284; 75 as of Phase 11.B.1 (SUBJ_GAP added; 52 pre-Phase-6.G baseline). Gates the compiler's `[FEAT]` shorthand and validates YAML / equation usage. Audit doc at `docs/feats-binary-audit.md`. |
 | U-bucket | Engine-prototype cadence | Optional-kwarg-with-default-None engine extension pattern: a new keyword argument with `None` default is added to a `fstruct/` API, behavior unchanged when omitted, canonical fixture covers the new path. Five instances: 10.L (Kleene-on-alternation), 10.M (deferred defining-eq re-pass), 10.N (inside-out designators), 11.B.4.eng (set-valued `parents_via`), 11.B.5 (cyclic-endpoint pruning). All five shipped 0 audit-corpus regressions and 0 chart-level changes (no behavior change until consumer opts in) — canonical safe way to ship engine extensions ahead of chart consumers. |
 | PRO class 1/2/3 | PRO placeholder taxonomy | Phase 11.B.3 + audit doc Appendix C three-way classification of `(↑ GF PRED) = 'PRO'` equations in `cfg/*.py` (46 total instances): **Class 1 impersonal** (32 instances — genuinely absorbed agents / placeholder implicit-head referents with no real binder to point at; not actionable for inside-out promotion); **Class 2 anaphoric / discourse-bound** (10 instances — case-by-case binding to discourse antecedent; carries CASE-conflict avoidance commentary at e.g. `clause.py:5263-5265`); **Class 3 controlled** (4 instances — all purposive `para`/`upang` SUBJ slots; structural binder available, inside-out candidate). Phase 11.B.3 flipped the Class-3 subset to `(↑ SUBJ) = ((ADJUNCT ↑) SUBJ)` inside-out form; Classes 1 and 2 stayed as PRO placeholders. |
 | bool sentinel | YES/NO → Boolean migration | Phase 5n.C.4 Commits 2–8 — replaced the legacy `"YES"` / `"NO"` string sentinels for binary feats with Python `bool`. ~250 tests swept from `== "YES"` to `is True`. Legacy aliases rejected post-C8. |

@@ -175,19 +175,20 @@ class TestInventoryTotals:
         Phase 9.X.pre-1.30 adds 6 (asim / bagal / dulas / galing /
         hinog / layo) for 64 (audit-surfaced ma-ADJ predicates:
         maasim / mabagal / madulas / magaling / mahinog / malayo);
-        Phase 10.J.post-7.3 adds 1 (sungit) for 65; issue #272 adds 3 (damdamin / dilim / tindi) for 68.
+        Phase 10.J.post-7.3 adds 1 (sungit) for 65; issue #272 adds 3 (damdamin / dilim / tindi) for 68;
+        issue #284 adds 6 (galang / lambot / lapit / mantika / sakit / ulan) for 74.
         """
         data = load_morph_data()
         ma_adj_roots = [
             r for r in data.roots
             if r.pos == "ADJ" and "ma_adj" in r.affix_class
         ]
-        assert len(ma_adj_roots) == 68, (
-            f"expected 68 ma_adj-opting ADJ roots (30 Phase 5g "
+        assert len(ma_adj_roots) == 74, (
+            f"expected 74 ma_adj-opting ADJ roots (30 Phase 5g "
             f"+ 9 Phase 5n.A C1 + 1 Phase 5n.C.3 C8 + 1 Phase 8.C "
             f"+ 3 Phase 8.L + 4 Phase 9.F + 9 Phase 9.X.pre-1.8 "
             f"+ 1 Phase 9.X.pre-1.18 + 6 Phase 9.X.pre-1.30 "
-            f"+ 1 Phase 10.J.post-7.3 sungit + 3 issue #272); "
+            f"+ 1 Phase 10.J.post-7.3 sungit + 3 issue #272 + 6 issue #284); "
             f"got {len(ma_adj_roots)}"
         )
 

@@ -84,7 +84,7 @@ class TestLumaAdj:
         adj_roots = {r.citation: r for r in morph_data.roots if r.pos == "ADJ"}
         assert "luma" in adj_roots
         r = adj_roots["luma"]
-        assert r.affix_class == []  # bare-form ADJ
+        assert r.affix_class == ["bare_adj"]
         assert r.gloss == "old"
 
 

@@ -4653,6 +4653,35 @@ phrase no longer attaches to a pronoun or a name. In 37 sentences the single par
 company. Most have a noun with a *ng* phrase after it, which can be its owner (`Nabasag ang
 ulo ng babae.`), or a noun that is also a verb form (*magsasaka* "farmer", "will farm").
 
+## Everyday nouns and adjectives (#284)
+
+Since December 2026, the lexicon has the everyday nouns and adjectives that at least three
+failing wave 6 sentences needed.
+
+| Sentences | Before | After |
+| --- | --- | --- |
+| Wave 6 | 469 / 1,484 (31.6%) | 611 / 1,484 (41.2%) |
+| All | 2,769 / 7,659 (36.2%) | 2,961 / 7,659 (38.7%) |
+
+It closed 193 sentences and lost one, `Sa harap ba nino nakaupo si Rudy?` That one had
+parsed only because *harap* and *nino* "whose" were skipped. *Nino* is not in the lexicon.
+
+Besides the words:
+
+- *Init*, *lamig*, *asim*, *laki*, *bait*, *taas*, *sarap*, *tamis* and *alat* head an
+  exclamation: `Ang init nito!`
+- A *napaka-* adjective takes a *ng* phrase as its subject: `Napakasariwa ng isda.` (S&O
+  §4.12). An *ang* phrase there still parses, though S&O reject it.
+- Adjectives without *ma-* can opt in to *napaka-* and *pinaka-* (`affix_class: bare_adj`):
+  *napakasariwa*, *pinakaluma*. *Sira* doesn't: S&O exclude adjectives like it.
+- *Sira-sira* "completely broken" is a predicate too, and a pronoun can follow a doubled
+  adjective with a hyphen: `Bising-bisi sila.`
+- *Malapit sa* after a clause says where it happens: `Nadulas ako malapit sa pinto.`
+- *Anu-ano* and *sinu-sino* are the plurals of *ano* and *sino*, as are the spellings
+  *ano-ano* and *sino-sino*.
+- One OCR error in the wave 3 data is corrected (`Asin at sili ang kailangan ko.`).
+- *May-ari* "owner" needs its hyphen, because *mayari* is a verb form, "be finished".
+
 ## How to regenerate
 
 ```sh

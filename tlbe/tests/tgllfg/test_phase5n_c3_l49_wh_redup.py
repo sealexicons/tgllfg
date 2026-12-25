@@ -111,18 +111,10 @@ def test_hyphenated_input_merges() -> None:
 
 
 def test_redup_root_no_o_raising_on_wh() -> None:
-    """The redup_root op (unlike full_redup) preserves /o/ in the
-    first copy. Without this, ``ano`` would derive to ``anuano``
-    (wrong) instead of ``anoano`` (correct, attested)."""
+    """The cell keeps /o/ in the first copy (``anoano``). The raised
+    spelling ``anuano`` is an entry of its own (#284); see
+    ``test_everyday_words.py``."""
     a = Analyzer.from_default()
-    # ``anuano`` should NOT have an analysis (no rule produces it).
-    bad_token = Token(surface="anuano", norm="anuano", start=0, end=6)
-    bad_results = a.analyze_one(bad_token)
-    assert all(r.pos == "_UNK" for r in bad_results), (
-        f"unexpected analysis for 'anuano': {bad_results}; "
-        f"redup_root should NOT raise /o/→/u/"
-    )
-    # ``anoano`` SHOULD have a clean PRON analysis.
     good_token = Token(surface="anoano", norm="anoano", start=0, end=6)
     good_results = a.analyze_one(good_token)
     prons = [r for r in good_results if r.pos == "PRON"]

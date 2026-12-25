@@ -154,6 +154,12 @@
   gloss: three o'clock
   feats: {SEM_CLASS: TIME, TIME_VALUE: "3"}
 
+- citation: alat
+  pos: NOUN
+  gloss: saltiness
+  feats: {SEM_CLASS: QUALITY}
+  source: audit-corpus
+
 - citation: alauna
   pos: NOUN
   gloss: one o'clock
@@ -220,6 +226,11 @@
   subclass: [NATIONAL]
   source: audit-corpus
 
+- citation: ampalaya
+  pos: NOUN
+  gloss: bitter melon
+  source: audit-corpus
+
 - citation: amy
   pos: NOUN
   gloss: Amy
@@ -265,6 +276,18 @@
   source: audit-corpus
   loan: ENGLISH
 
+- citation: aparador
+  pos: NOUN
+  gloss: wardrobe, cabinet
+  source: audit-corpus
+  loan: SPANISH
+
+- citation: apartment
+  pos: NOUN
+  gloss: apartment
+  source: audit-corpus
+  loan: ENGLISH
+
 - citation: apo
   pos: NOUN
   gloss: grandchild
@@ -277,6 +300,12 @@
   pos: NOUN
   gloss: day, sun
   affix_class: [tag_season, time_redup_freq]
+
+- citation: arkitekto
+  pos: NOUN
+  gloss: architect
+  source: audit-corpus
+  loan: SPANISH
 
 - citation: armando
   pos: NOUN
@@ -303,6 +332,7 @@
 - citation: asim
   pos: NOUN
   gloss: sourness
+  feats: {SEM_CLASS: QUALITY}
   source: audit-corpus
 
 - citation: asin
@@ -374,6 +404,12 @@
   pos: NOUN
   gloss: house
   affix_class: [place_redup_distr]
+
+- citation: bait
+  pos: NOUN
+  gloss: kindness
+  feats: {SEM_CLASS: QUALITY}
+  source: audit-corpus
 
 - citation: baka
   pos: NOUN
@@ -461,6 +497,12 @@
   gloss: gun, firearm
   source: audit-corpus
 
+- citation: barko
+  pos: NOUN
+  gloss: ship
+  source: audit-corpus
+  loan: SPANISH
+
 - citation: basahan
   pos: NOUN
   gloss: rag, cleaning cloth
@@ -503,9 +545,19 @@
   pos: NOUN
   gloss: stone, rock
 
+- citation: bawang
+  pos: NOUN
+  gloss: garlic
+  source: audit-corpus
+
 - citation: bayabas
   pos: NOUN
   gloss: guava
+  source: audit-corpus
+
+- citation: bayad
+  pos: NOUN
+  gloss: payment
   source: audit-corpus
 
 - citation: bayan
@@ -540,6 +592,12 @@
   gloss: times (occurrences)
   feats: {SEM_CLASS: FREQUENCY}
   synonyms: [ulit]
+
+- citation: bestida
+  pos: NOUN
+  gloss: dress
+  source: audit-corpus
+  loan: SPANISH
 
 - citation: beth
   pos: NOUN
@@ -636,6 +694,12 @@
 - citation: bituin
   pos: NOUN
   gloss: star
+
+- citation: biyahe
+  pos: NOUN
+  gloss: trip, journey
+  source: audit-corpus
+  loan: SPANISH
 
 - citation: biyenan
   pos: NOUN
@@ -1009,6 +1073,12 @@
   pos: NOUN
   gloss: jeepney
 
+- citation: dyus
+  pos: NOUN
+  gloss: juice
+  source: audit-corpus
+  loan: ENGLISH
+
 - citation: ed
   pos: NOUN
   gloss: Ed
@@ -1082,11 +1152,24 @@
   gloss: school
   feats: {LEMMA: eskwela}
 
+- citation: eskuwelahan
+  pos: NOUN
+  gloss: school
+  feats: {LEMMA: eskwelahan}
+  source: audit-corpus
+  loan: SPANISH
+
 - citation: eskwela
   pos: NOUN
   gloss: school
   feats: {REGISTER: COLLOQUIAL}
   synonyms: [paaralan]
+
+- citation: eskwelahan
+  pos: NOUN
+  gloss: school
+  source: audit-corpus
+  loan: SPANISH
 
 - citation: esper
   pos: NOUN
@@ -1206,6 +1289,11 @@
   subclass: [PERSON, FEMALE]
   source: audit-corpus
 
+- citation: giliw
+  pos: NOUN
+  gloss: love, affection; darling
+  source: audit-corpus
+
 - citation: gina
   pos: NOUN
   gloss: Gina
@@ -1256,6 +1344,11 @@
   gloss: grade (academic)
   loan: SPANISH
 
+- citation: gulaman
+  pos: NOUN
+  gloss: agar jelly
+  source: audit-corpus
+
 - citation: gulang
   pos: NOUN
   gloss: age
@@ -1283,6 +1376,12 @@
   pos: NOUN
   gloss: hunger
   affix_class: [tag_season]
+
+- citation: gym
+  pos: NOUN
+  gloss: gym
+  source: audit-corpus
+  loan: ENGLISH
 
 - citation: haba
   pos: NOUN
@@ -1386,6 +1485,17 @@
 - citation: hapunan
   pos: NOUN
   gloss: dinner, supper
+
+- citation: harap
+  pos: NOUN
+  gloss: front
+  source: audit-corpus
+
+- citation: hardin
+  pos: NOUN
+  gloss: garden
+  source: audit-corpus
+  loan: SPANISH
 
 - citation: hatinggabi
   pos: NOUN
@@ -1528,6 +1638,7 @@
 - citation: init
   pos: NOUN
   gloss: heat
+  feats: {SEM_CLASS: QUALITY}
   affix_class: [tag_season]
 
 - citation: interview
@@ -1539,6 +1650,12 @@
 - citation: isda
   pos: NOUN
   gloss: fish
+
+- citation: isports
+  pos: NOUN
+  gloss: sports
+  source: audit-corpus
+  loan: ENGLISH
 
 - citation: istasyon
   pos: NOUN
@@ -1646,6 +1763,12 @@
   pos: NOUN
   gloss: horse
 
+- citation: kabinet
+  pos: NOUN
+  gloss: cabinet
+  source: audit-corpus
+  loan: ENGLISH
+
 - citation: kabute
   pos: NOUN
   gloss: mushroom
@@ -1722,6 +1845,11 @@
   feats: {SEM_CLASS: FRACTION}
   synonyms: [medya]
 
+- citation: kalamansi
+  pos: NOUN
+  gloss: calamansi (small citrus fruit)
+  source: audit-corpus
+
 - citation: kalamigan
   pos: NOUN
   gloss: coldness, coolness
@@ -1750,6 +1878,12 @@
   pos: NOUN
   gloss: left (side, direction)
   source: audit-corpus
+
+- citation: kalsada
+  pos: NOUN
+  gloss: street, road
+  source: audit-corpus
+  loan: SPANISH
 
 - citation: kalye
   pos: NOUN
@@ -1848,6 +1982,12 @@
   pos: NOUN
   gloss: coffee
 
+- citation: kapeterya
+  pos: NOUN
+  gloss: cafeteria
+  source: audit-corpus
+  loan: SPANISH
+
 - citation: kapilya
   pos: NOUN
   gloss: chapel
@@ -1868,6 +2008,13 @@
   source: audit-corpus
   loan: SPANISH
 
+- citation: kapiterya
+  pos: NOUN
+  gloss: cafeteria
+  feats: {LEMMA: kapeterya}
+  source: audit-corpus
+  loan: SPANISH
+
 - citation: karanasan
   pos: NOUN
   gloss: experience
@@ -1877,10 +2024,21 @@
   pos: NOUN
   gloss: needle (instrument)
 
+- citation: kare-kare
+  pos: NOUN
+  gloss: kare-kare (meat stew in peanut sauce)
+  source: audit-corpus
+
 - citation: karera
   pos: NOUN
   gloss: race; career
   loan: SPANISH
+
+- citation: kari-kari
+  pos: NOUN
+  gloss: kare-kare (meat stew in peanut sauce)
+  feats: {LEMMA: kare-kare}
+  source: audit-corpus
 
 - citation: karinderya
   pos: NOUN
@@ -2042,6 +2200,12 @@
   gloss: lightning, flash
   source: audit-corpus
 
+- citation: kilo
+  pos: NOUN
+  gloss: kilogram
+  source: audit-corpus
+  loan: SPANISH
+
 - citation: kinabukasan
   pos: NOUN
   gloss: future, next day
@@ -2059,6 +2223,18 @@
   gloss: clinic
   loan: SPANISH
 
+- citation: kobrekama
+  pos: NOUN
+  gloss: bedspread
+  source: audit-corpus
+  loan: SPANISH
+
+- citation: kompyuter
+  pos: NOUN
+  gloss: computer
+  source: audit-corpus
+  loan: ENGLISH
+
 - citation: kotse
   pos: NOUN
   gloss: car
@@ -2069,9 +2245,21 @@
   source: audit-corpus
   loan: SPANISH
 
+- citation: kubrekama
+  pos: NOUN
+  gloss: bedspread
+  feats: {LEMMA: kobrekama}
+  source: audit-corpus
+  loan: SPANISH
+
 - citation: kuko
   pos: NOUN
   gloss: nail (finger / toe)
+
+- citation: kulambo
+  pos: NOUN
+  gloss: mosquito net
+  source: audit-corpus
 
 - citation: kulay
   pos: NOUN
@@ -2088,6 +2276,11 @@
   gloss: cage, pen, enclosure
   source: audit-corpus
 
+- citation: kumot
+  pos: NOUN
+  gloss: blanket
+  source: audit-corpus
+
 - citation: kumusta
   pos: NOUN
   gloss: regards, greetings
@@ -2096,6 +2289,18 @@
 - citation: kuneho
   pos: NOUN
   gloss: rabbit
+
+- citation: kurso
+  pos: NOUN
+  gloss: course of study
+  source: audit-corpus
+  loan: SPANISH
+
+- citation: kurtina
+  pos: NOUN
+  gloss: curtain
+  source: audit-corpus
+  loan: SPANISH
 
 - citation: kutsilyo
   pos: NOUN
@@ -2170,6 +2375,11 @@
   source: audit-corpus
   loan: ENGLISH
 
+- citation: lagnat
+  pos: NOUN
+  gloss: fever
+  source: audit-corpus
+
 - citation: lakad
   pos: NOUN
   gloss: walk, errand
@@ -2188,6 +2398,7 @@
 - citation: laki
   pos: NOUN
   gloss: size, largeness
+  feats: {SEM_CLASS: QUALITY}
   source: audit-corpus
 
 - citation: lalaki
@@ -2238,9 +2449,15 @@
   gloss: race, lineage, ethnicity
   source: audit-corpus
 
+- citation: lalamunan
+  pos: NOUN
+  gloss: throat
+  source: audit-corpus
+
 - citation: lamig
   pos: NOUN
   gloss: cold
+  feats: {SEM_CLASS: QUALITY}
   affix_class: [tag_season]
 
 - citation: langaw
@@ -2270,6 +2487,13 @@
   gloss: library
   source: audit-corpus
   loan: ENGLISH
+
+- citation: lechon
+  pos: NOUN
+  gloss: roast pig
+  feats: {LEMMA: litson}
+  source: audit-corpus
+  loan: SPANISH
 
 - citation: libangan
   pos: NOUN
@@ -2311,6 +2535,8 @@
   pos: NOUN
   gloss: week, Sunday
   feats: {DAY_VALUE: "7", SEM_CLASS: DAY}
+  affix_class: [time_redup_freq]
+  sandhi_flags: [redup_o_raise]
 
 - citation: linis
   pos: NOUN
@@ -2322,6 +2548,12 @@
   gloss: Lisa
   subclass: [PERSON, FEMALE]
   source: R&G-Intermediate
+
+- citation: litrato
+  pos: NOUN
+  gloss: picture, photograph
+  source: audit-corpus
+  loan: SPANISH
 
 - citation: litson
   pos: NOUN
@@ -2416,6 +2648,16 @@
   gloss: mutual friends; pair or group of friends
   source: audit-corpus
 
+- citation: magkapatid
+  pos: NOUN
+  gloss: two siblings
+  source: audit-corpus
+
+- citation: magnanakaw
+  pos: NOUN
+  gloss: thief
+  source: audit-corpus
+
 # 9.X.c18: agent-N derivations. ``magsasaka`` and ``mag-aaral`` are
 # productive mag-CV-redup-N "doer of X" nominals (parallel to
 # magulang "parent"). The morph analyzer also produces V[VOICE=AV,
@@ -2444,6 +2686,12 @@
   gloss: bad luck, misfortune
   source: audit-corpus
 
+- citation: mall
+  pos: NOUN
+  gloss: shopping mall
+  source: audit-corpus
+  loan: ENGLISH
+
 - citation: malou
   pos: NOUN
   gloss: Malou
@@ -2457,6 +2705,11 @@
 - citation: mamamayan
   pos: NOUN
   gloss: citizen
+  source: audit-corpus
+
+- citation: manganganta
+  pos: NOUN
+  gloss: singer
   source: audit-corpus
 
 - citation: mangga
@@ -2564,6 +2817,12 @@
   pos: NOUN
   gloss: eye
 
+- citation: matematika
+  pos: NOUN
+  gloss: mathematics
+  source: audit-corpus
+  loan: SPANISH
+
 - citation: matitirhan
   pos: NOUN
   gloss: dwelling, place to live (deverbal-future of tira; ma-CV-redup-tirhan)
@@ -2573,6 +2832,11 @@
   pos: NOUN
   gloss: Max
   subclass: [PERSON, MALE]
+  source: audit-corpus
+
+- citation: may-ari
+  pos: NOUN
+  gloss: owner
   source: audit-corpus
 
 - citation: maynila
@@ -2786,6 +3050,12 @@
   subclass: [PERSON, FEMALE]
   source: R&C-1990
 
+- citation: negosyante
+  pos: NOUN
+  gloss: businessperson
+  source: audit-corpus
+  loan: SPANISH
+
 - citation: nene
   pos: NOUN
   gloss: Nene
@@ -2838,6 +3108,12 @@
   source: audit-corpus
   loan: SPANISH
 
+- citation: nobya
+  pos: NOUN
+  gloss: girlfriend, fiancee
+  source: audit-corpus
+  loan: SPANISH
+
 - citation: nobyembre
   pos: NOUN
   gloss: November
@@ -2875,6 +3151,11 @@
   pos: NOUN
   gloss: hour, time
   affix_class: [time_redup_freq]
+
+- citation: orasan
+  pos: NOUN
+  gloss: clock
+  source: audit-corpus
 
 - citation: oscar
   pos: NOUN
@@ -2997,6 +3278,11 @@
   gloss: benefit, profit
   source: audit-corpus
 
+- citation: pakiramdam
+  pos: NOUN
+  gloss: feeling, sensation
+  source: audit-corpus
+
 - citation: pakiusap
   pos: NOUN
   gloss: request, plea; (interj.) please
@@ -3056,6 +3342,11 @@
   pos: NOUN
   gloss: money for buying / shopping money
   feats: {PANG_DERIVED: true}
+
+- citation: pamilihan
+  pos: NOUN
+  gloss: market
+  source: audit-corpus
 
 - citation: pamilya
   pos: NOUN
@@ -3173,6 +3464,12 @@
   gloss: praise, commendation
   source: audit-corpus
 
+- citation: parada
+  pos: NOUN
+  gloss: parade
+  source: audit-corpus
+  loan: SPANISH
+
 - citation: pare
   pos: NOUN
   gloss: priest; informal address for older male
@@ -3207,6 +3504,11 @@
   gloss: gratitude, thanks, thanksgiving
   source: audit-corpus
 
+- citation: pasalubong
+  pos: NOUN
+  gloss: gift brought home by a traveler
+  source: audit-corpus
+
 - citation: pasaporte
   pos: NOUN
   gloss: passport
@@ -3216,6 +3518,12 @@
 - citation: pasensiya
   pos: NOUN
   gloss: patience
+  source: audit-corpus
+  loan: SPANISH
+
+- citation: pasko
+  pos: NOUN
+  gloss: Christmas
   source: audit-corpus
   loan: SPANISH
 
@@ -3373,6 +3681,12 @@
   source: audit-corpus
   loan: SPANISH
 
+- citation: piso
+  pos: NOUN
+  gloss: peso
+  source: audit-corpus
+  loan: SPANISH
+
 - citation: pista
   pos: NOUN
   gloss: feast, festival
@@ -3400,6 +3714,12 @@
 - citation: plasa
   pos: NOUN
   gloss: plaza, town square
+  loan: SPANISH
+
+- citation: plato
+  pos: NOUN
+  gloss: plate
+  source: audit-corpus
   loan: SPANISH
 
 - citation: pook
@@ -3433,6 +3753,12 @@
 - citation: probinsiya
   pos: NOUN
   gloss: province
+  source: audit-corpus
+  loan: SPANISH
+
+- citation: problema
+  pos: NOUN
+  gloss: problem
   source: audit-corpus
   loan: SPANISH
 
@@ -3549,11 +3875,23 @@
   loan: SPANISH
   source: S&O-1972
 
+- citation: rep
+  pos: NOUN
+  gloss: refrigerator
+  source: audit-corpus
+  loan: ENGLISH
+
 - citation: responsibilidad
   pos: NOUN
   gloss: responsibility
   source: audit-corpus
   loan: SPANISH
+
+- citation: restawran
+  pos: NOUN
+  gloss: restaurant
+  source: audit-corpus
+  loan: ENGLISH
 
 - citation: reyes
   pos: NOUN
@@ -3632,6 +3970,11 @@
 - citation: saging
   pos: NOUN
   gloss: banana
+
+- citation: sago
+  pos: NOUN
+  gloss: sago, tapioca pearls
+  source: audit-corpus
 
 - citation: sahig
   pos: NOUN
@@ -3734,6 +4077,12 @@
   pos: NOUN
   gloss: shoes
 
+- citation: sarap
+  pos: NOUN
+  gloss: deliciousness
+  feats: {SEM_CLASS: QUALITY}
+  source: audit-corpus
+
 - citation: sarili
   pos: NOUN
   gloss: self
@@ -3799,6 +4148,11 @@
   gloss: east
   source: audit-corpus
 
+- citation: sili
+  pos: NOUN
+  gloss: chili pepper
+  source: audit-corpus
+
 - citation: silid
   pos: NOUN
   gloss: room
@@ -3845,6 +4199,11 @@
   gloss: cold (illness, runny nose)
   source: audit-corpus
 
+- citation: sira
+  pos: NOUN
+  gloss: damage, break
+  source: audit-corpus
+
 - citation: sisig
   pos: NOUN
   gloss: sisig (sizzling chopped pork dish)
@@ -3872,6 +4231,18 @@
   gloss: Sol
   subclass: [PERSON, FEMALE]
   source: audit-corpus
+
+- citation: sopa
+  pos: NOUN
+  gloss: sofa, couch
+  source: audit-corpus
+  loan: SPANISH
+
+- citation: sopdrink
+  pos: NOUN
+  gloss: soft drink
+  source: audit-corpus
+  loan: ENGLISH
 
 - citation: sorbetes
   pos: NOUN
@@ -3934,6 +4305,12 @@
   gloss: luck, fortune
   source: audit-corpus
 
+- citation: taas
+  pos: NOUN
+  gloss: height; upper part
+  feats: {SEM_CLASS: QUALITY}
+  source: audit-corpus
+
 - citation: taba
   pos: NOUN
   gloss: fat, grease
@@ -3973,6 +4350,11 @@
   subclass: [LANGUAGE]
   source: audit-corpus
 
+- citation: takdang-aralin
+  pos: NOUN
+  gloss: homework
+  source: audit-corpus
+
 - citation: talong
   pos: NOUN
   gloss: eggplant
@@ -3980,6 +4362,12 @@
 - citation: tamad
   pos: NOUN
   gloss: laziness
+  source: audit-corpus
+
+- citation: tamis
+  pos: NOUN
+  gloss: sweetness
+  feats: {SEM_CLASS: QUALITY}
   source: audit-corpus
 
 - citation: tanghali
@@ -4085,9 +4473,19 @@
   gloss: dryness, dehydration
   source: audit-corpus
 
+- citation: tigdas
+  pos: NOUN
+  gloss: measles
+  source: audit-corpus
+
 - citation: timbang
   pos: NOUN
   gloss: weight; balance
+  source: audit-corpus
+
+- citation: timog
+  pos: NOUN
+  gloss: south
   source: audit-corpus
 
 - citation: tinapay
@@ -4187,6 +4585,12 @@
   gloss: tractor
   source: audit-corpus
   loan: ENGLISH
+
+- citation: trangkaso
+  pos: NOUN
+  gloss: flu
+  source: audit-corpus
+  loan: SPANISH
 
 - citation: trapik
   pos: NOUN
@@ -4295,6 +4699,11 @@
   source: audit-corpus
   loan: SPANISH
 
+- citation: ubo
+  pos: NOUN
+  gloss: cough
+  source: audit-corpus
+
 - citation: ubod
   pos: NOUN
   gloss: core, pith, innermost part, kernel
@@ -4346,6 +4755,11 @@
   gloss: morning
   feats: {SEM_CLASS: TIME}
 
+- citation: unan
+  pos: NOUN
+  gloss: pillow
+  source: audit-corpus
+
 - citation: uri
   pos: NOUN
   gloss: kind, sort, type
@@ -4380,6 +4794,12 @@
   pos: NOUN
   gloss: end, finish
   source: audit-corpus
+
+- citation: weyter
+  pos: NOUN
+  gloss: waiter
+  source: audit-corpus
+  loan: ENGLISH
 
 - citation: wika
   pos: NOUN

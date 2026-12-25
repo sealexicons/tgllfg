@@ -23,6 +23,10 @@ from `tlfe/`.
 | Markdown lint                      | `markdownlint <files>`     |              | Homebrew binary on PATH, not npx    |
 
 - **Docs-only diffs**: run `markdownlint` only; skip pytest and `check`.
+- **Never run the corpus audit and a test suite at the same time.** Both
+  `tgllfg audit baseline --run` and the `-n auto` pytest tasks use every core,
+  so together they slow each other down and can cause timeouts. Run one, then
+  the other.
 - **Run gates in the foreground**, and capture on the first run so you never
   re-run pytest just to grep failures:
   `uv run poe test-fast 2>&1 | tee ./tmp/pytest.log | tail -200` (tee, then

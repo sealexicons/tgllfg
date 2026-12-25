@@ -775,6 +775,12 @@
 - surface: maliban
   pos: PREP
   feats: {PREP_TYPE: EXCEPTIVE, LEMMA: maliban}
+# *Malapit sa* "near" after a clause: ``Nadulas ako malapit sa pinto``
+# "I slipped near the door" (#284). The adjective, from the root
+# ``lapit``, covers the predicate and the noun modifier.
+- surface: malapit
+  pos: PREP
+  feats: {PREP_TYPE: NEAR, LEMMA: malapit}
 
 # === Phase 5f Commit 1: native cardinals 1-10 ============================
 # Cardinals as NP-internal modifiers via the linker

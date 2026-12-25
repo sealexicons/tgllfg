@@ -42,7 +42,7 @@ Subsequent phases extended the inventory: 9.O.3 (+1), 9.O.4 (+1),
 9.O.5 (+1), 9.X.c11 (+1), 9.X.c19 (+1), 9.X.c22 (+1), 9.X.c49 (+1),
 9.X.post-2 (+1), 10.E.1 (+1), 10.G (+1), 10.J.post-8.5.2 (+1),
 10.J.post-8.5.5 (+1), 10.J.post-12.2 (+2), 10.K.2 (+1),
-10.J.post-12.6 (+2), 11.B.1 (+1), #283 (+1) → 76 total. Each extension is
+10.J.post-12.6 (+2), 11.B.1 (+1), #283 (+1), #284 (+1) → 77 total. Each extension is
 documented inline below.
 
 Every entry below is migrated from string-sentinel `YES`/`NO` to
@@ -90,6 +90,7 @@ negative.
 | `FRAGMENT_HOST` | clause licenses NP-fragment answers |
 | `FREE_REL` | NP is a free-relative kung-S head (Phase 6.E) |
 | `GAPPING` | matrix carries a gapping conjunction |
+| `GEN_SUBJ` | *napaka-* adjective; the subject after it is a *ng* phrase |
 | `GIVE_CLASS` | verb of giving or getting; its object may follow the *sa* phrase |
 | `HAVE` | possessive predicate marker |
 | `HUMAN` | NP/PRON is human-class |

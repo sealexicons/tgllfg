@@ -90,7 +90,7 @@
 - affix_class: ma_adj
   operations:
     - {op: prefix, value: "napaka"}
-  feats: {COMP_DEGREE: INTENSIVE, INTENSIFIER: true}
+  feats: {COMP_DEGREE: INTENSIVE, INTENSIFIER: true, GEN_SUBJ: true}
   notes: |
     Productive napaka- intensifier. Attaches to the bare ADJ
     root (no ``ma-``): ``napaka`` + ``ganda`` → ``napakaganda``
@@ -206,6 +206,25 @@
     downstream consumers branch on the magkasing- vs
     magkakasing- distinction; the lemma stays as the bare root.
 
+# === Degree prefixes on adjectives without ma- (#284) ===================
+#
+# ``sariwa`` "fresh" is an adjective as it stands, so the prefix goes
+# straight on it: ``napakasariwa`` "very fresh", ``pinakasariwa``
+# "freshest". Opt-in, because S&O §4.12 rules out *napaka-* for
+# adjectives that differ from a noun only in vowel length (*galit*,
+# *pagod*, *sira*) and a few others (*bukas*, *munti*).
+- affix_class: bare_adj
+  operations:
+    - {op: prefix, value: "napaka"}
+  feats: {COMP_DEGREE: INTENSIVE, INTENSIFIER: true, GEN_SUBJ: true}
+  notes: "bare_adj — sariwa → napakasariwa, bago → napakabago"
+
+- affix_class: bare_adj
+  operations:
+    - {op: prefix, value: "pinaka"}
+  feats: {COMP_DEGREE: SUPERLATIVE}
+  notes: "bare_adj — sariwa → pinakasariwa, luma → pinakaluma"
+
 # === Phase 5n.A Commit 6: naka- resultative ADJ (§18 L61) ================
 #
 # The ``naka-`` resultative reading is the stative-locative ADJ
@@ -297,6 +316,21 @@
     ``affix_class: [ma_X_in]``. V+V hiatus uses ``-h-`` epenthesis
     by default; vowel-final roots that should produce direct-
     concatenated forms opt into ``sandhi_flags: [no_h_epenthesis]``.
+
+# *Napaka-* goes before the whole ``ma-…-in`` form: *napakamalilimutin*
+# "very forgetful" (R&G 1981 Intermediate).
+- affix_class: ma_X_in
+  operations:
+    - {op: prefix, value: "ma"}
+    - {op: suffix, value: in}
+    - {op: prefix, value: "napaka"}
+  feats:
+    COMP_DEGREE: INTENSIVE
+    DISPOSITION: true
+    GEN_SUBJ: true
+    INTENSIFIER: true
+    PREDICATIVE: true
+  notes: "ma_X_in — tulong → napakamatulungin"
 
 # === Phase 10.J.post-8.5.5: adj_cv2_redup (ADJ first-2-syllable redup) ===
 #
