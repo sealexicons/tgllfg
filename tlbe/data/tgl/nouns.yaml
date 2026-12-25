@@ -833,6 +833,11 @@
   gloss: summary, gist, core, essence
   affix_class: [pinaka_n]
 
+- citation: bulutong-tubig
+  pos: NOUN
+  gloss: chicken pox
+  source: audit-corpus
+
 - citation: bus
   pos: NOUN
   gloss: bus

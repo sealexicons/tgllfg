@@ -4682,6 +4682,33 @@ Besides the words:
 - One OCR error in the wave 3 data is corrected (`Asin at sili ang kailangan ko.`).
 - *May-ari* "owner" needs its hyphen, because *mayari* is a verb form, "be finished".
 
+## Common verb forms (#285)
+
+Audit wave 6 uses many verbs built on everyday nouns and loans, and several irregular
+forms, that were unknown.
+
+| Corpus | Before | After |
+| ------ | ------ | ----- |
+| Wave 6 | 611 / 1,484 (41.2%) | 670 / 1,484 (45.1%) |
+| All | 2,961 / 7,659 (38.7%) | 3,069 / 7,659 (40.1%) |
+
+- *Magka-* with a noun means "have" or "get": `Nagkakasipon ang bata tuwing taglamig.` What
+  one comes to have with *magkaroon* is its object: `Nagkaroon ng pera si Ana.`
+- *Mag-* on a noun or loan: *magbus*, *maghapunan*, *magbakasyon*, *magpraktis*.
+- *Mag-* on an English verb, which repeats its first syllable by sound: `Nagha-hiking sila.`
+  *Nagdya-jogging* and *nagjo-jogging* are both accepted.
+- *Paki-* keeps the voice of the plain form: *pakikuha* like *kunin*, *pakibigay* like
+  *ibigay*. More roots opt in.
+- *Ipinagdiriwang* "being celebrated" and *ipinanganak* "was born" have the thing celebrated
+  and the child as subject.
+- `Nakagat ako ng aso.` says that I was bitten: *ako* is the subject and *ng aso* the actor.
+- *Puntahan*, *bilhin*, *dalhin*, *iprito*, *ilarawan*, *manood* and *panoorin* are
+  recognized, with the rest of their paradigms.
+
+Four sentences no longer parse, such as `Sa Sabado nag-iimbita si Myrna kay Celina.` They had
+parsed only because the unknown verb was skipped. With a known verb the same patterns already
+failed: a time phrase first with no comma, *anong oras*, and *saan at kailan*.
+
 ## How to regenerate
 
 ```sh

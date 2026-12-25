@@ -2384,16 +2384,14 @@
 #   * 2 PREP — bilang, tulad (essive / similative)
 #   * 3 ADV — muli, kailanman, nasaan (the last is a wh-ADV existential)
 #   * 1 VERB[PSYCH] — nais (desire; parallel to gusto / ibig)
-#   * 5 VERB discrete-surface — maging / naging (copula),
-#     makita (ma- aptative of kita), nabanggit (na- PFV of banggit),
-#     nagkaroon (mag-ka- PFV of karoon)
+#   * 4 VERB discrete-surface — maging / naging (copula),
+#     makita (ma- aptative of kita), nabanggit (na- PFV of banggit).
+#     (nagkaroon moved to the ``karoon`` root in verbs.yaml, #285.)
 #
 # Discrete-surface rationale: maging / naging are irregular copular
 # verbs without standard paradigm membership; makita / nabanggit
 # avoid cross-POS lex ambiguity with kita (PRON) and don't warrant
-# adding banggit / kita as VERB roots for this single surface each;
-# nagkaroon avoids spurious magka- paradigm generation on a single
-# irregular form.
+# adding banggit / kita as VERB roots for this single surface each.
 #
 # Bare `napaka` (stopword #103) is NOT added — the intensifier
 # `napaka-` only attaches productively to ADJ roots (adj_paradigms.yaml
@@ -2461,9 +2459,6 @@
 - surface: nabanggit
   pos: VERB
   feats: {VOICE: OV, ASPECT: PFV, LEMMA: banggit}
-- surface: nagkaroon
-  pos: VERB
-  feats: {VOICE: AV, ASPECT: PFV, LEMMA: magkaroon}
 
 # === Phase 9.X.post-3: ANG MANOK wave-1 closures ==========================
 #

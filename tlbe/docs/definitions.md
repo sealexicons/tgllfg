@@ -291,14 +291,20 @@ links back here for glosses. Type column: `Binary` (`true` / absent),
 
 | Label | Expansion |
 | ------------ | -------------------------------------------------------------------------------------------- |
+| an_dir | #285 — `-an` DV forms of an intransitive verb of motion (*puntahan*, *pinuntahan*). The cells add `TR`, so the root stays intransitive for *pumunta*. |
 | an_oblig | -an obligatory: takes the `-an` DV suffix. |
 | in_oblig | -in obligatory: takes the `-in` OV suffix and the realis `-in-` infix. |
 | i_oblig | i- obligatory: takes the `i-` IV prefix. |
 | in_exp | Experiencer -in-: AV forms with no agent, whose subject is the one affected (*minalat siya* "he got hoarse"; MOOD=NVOL, or SOC in the bare form *malatin*). Intransitive roots only. |
+| ipag_obj | #285 — `ipag-` IV forms whose subject is the plain object of a *mag-* verb (*ipagdiwang* "celebrate"; APPL=CONVEY). Contrast `ipag`, whose subject is the beneficiary. |
+| ipang_obj | #285 — `ipang-` IV forms whose subject is the plain object of a *mang-* verb (*ipanganak* "give birth to"; APPL=CONVEY). Contrast `ipang`, whose subject is the instrument. |
 | ma | ma- non-volitional / stative AV class (MOOD=NVOL). |
+| ma_obj | #285 — `ma-` OV forms for what happens by accident (*nakagat ako ng aso* "I was bitten by a dog"; MOOD=NVOL). |
 | mag | mag- AV class (e.g. *naglinis*). |
 | maka | maka- abilitative AV class (MOOD=ABIL). |
+| magka | `magka-` AV class: come to have or get what the root names (*magkasipon* "have a cold"; MOOD=NVOL). Always intransitive. *Magkaroon* "have", which has an object, is `mag-` on *karoon*. |
 | mang | mang- distributive AV class with nasal substitution. |
+| mang_inf | #285 — the bare `mang-` form (*manood*; MOOD=SOC). Opt-in apart from `mang`, because some of its roots keep their first consonant here (*manghuli*). |
 | magsi | Phase 7a.B — plural-actor AV pluralizer (S&O 1972 §5.15). 3 aspect cells (`nagsi-V`, `nagsisi-V`, `magsisi-V`); fires on `-um-` verbs. Emits `DISTRIB=true`. |
 | magpa_an | Phase 7a.B — reciprocal-distributive causative AV circumfix. 3 aspect cells (`nagpa-V-an`, `nagpapa-V-an`, `magpapa-V-an`). Emits `{MOOD: SOC, RECP: true, DISTRIB: true}`. Locative-distributive subtype dropped per GT-empirical evidence; reciprocal-distributive reading only. |
 | um | -um- AV class (e.g. *kumain*). |
@@ -320,7 +326,8 @@ extends the same machinery to PART (via `Particle.affix_class`).
 | redup_wh_plural | PRON | Phase 5n.C.3 Commit 9 (§18 L49) — wh-PRON plural redup (`anoano` / `sinosino`). The usual spellings `anuano` / `sinusino` are entries in `pronouns.yaml`. |
 | tag_season | NOUN | Phase 5f Commit 14 — season N from a root (`init` → `tag-init` with `SEM_CLASS=SEASON`). |
 | tig_distrib | NUM | Phase 5n.C.3 Commit 4 — distributive `tig-` cardinal (`tigisa` "one each"). |
-| paki | VERB | Phase 9.X.pre-4 — `paki-`-prefixed polite-request stem (`pakiabot` / `pakisara`). Per-root opt-in only on audit-attested roots (`abot`, `sara`, `putol`, `bura`). |
+| paki | VERB | Phase 9.X.pre-4 — `paki-` polite request in the voice of an `-in` form (`pakikuha`, `pakiputol`; VOICE=OV). Per-root opt-in, on roots attested in the audit corpus or a reference work. |
+| paki_i | VERB | #285 — `paki-` polite request in the voice of an `i-` form (`pakiabot`, `pakibigay`, `pakisara`; VOICE=IV, APPL=CONVEY). The `i-` can be dropped after `paki-` (S&O 1972, Chart 22). Per-root opt-in. |
 | ma_soc | VERB | Phase 9.X.pre-4 — `ma-` + SOC (`mauna`). Per-root opt-in; clean alternative to global `ma_adj` cross-POS ambiguity. |
 | pag_gerund | VERB→NOUN | Phase 9.X.pre-4 — `pag-` gerund nominalization with VERB→NOUN POS-flip routing (`pagdating` / `pag-aaral` / `pagtulong`). Per-root opt-in on 10 audit-attested verbs. |
 | pa_direct | ADJ→ADV | Phase 9.X.post-1 — `pa-`-prefixed directional ADV from a directional ADJ root (`pa + baba` → `pababa` "downward"). Per-root opt-in (`baba`, `taas`). |
@@ -346,10 +353,15 @@ extends the same machinery to PART (via `Particle.affix_class`).
 | ----------------------- | ------------------------------------------------------------------------------------------------------- |
 | d_to_r | Apply intervocalic /d/ → /r/ post-processor (e.g. *dadating* → *darating*). |
 | high_vowel_deletion | Delete a stem-final /i/ or /u/ before a vowel-initial suffix (e.g. *bili* + *-in* → *bilhin*). |
+| also_high_vowel_deletion | Accept the form with the vowel and the one without it (*bilihin*, *bilhin*). |
 | no_h_epenthesis | Join a vowel-final stem and a vowel-initial suffix without /h/ (e.g. *hiwa* + *-in* → *hiwain*). |
 
 When no flag derives the right stem, the root gives it in `suffix_stem:`. Every form with a suffix is
 built on that stem: *kuha* has `kun`, giving *kunin*, *kukunin* and *kinunan*, but *kinuha*.
+
+A loan that keeps its foreign spelling can repeat its first syllable by sound. The root lists the
+spellings in `redup_syllables:`: *hiking* has `[ha]`, giving *nagha-hiking*, and *jogging* has
+`[dya, jo]`, giving *nagdya-jogging* and *nagjo-jogging*.
 
 ### Engineering / project
 
