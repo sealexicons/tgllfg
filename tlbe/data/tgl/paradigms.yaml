@@ -205,6 +205,20 @@
     - {op: prefix, value: "ma"}
   notes: mamimili (← mang+CV-redup of post-subst base)
 
+# Bare mang- form, like the bare mag- form. Opt-in apart from ``mang``:
+# some of its roots keep their first consonant here (manghuli "catch",
+# not mahuli, "be late").
+- voice: AV
+  aspect: CTPL
+  mood: SOC
+  transitivity: ''
+  affix_class: mang_inf
+  feats: {MOOD: SOC}
+  operations:
+    - {op: nasal_substitute}
+    - {op: prefix, value: ma}
+  notes: manood, mamili (bare mang- form)
+
 # === AV — mang- retain pattern (Phase 5e Commit 14) =====================
 #
 # Schachter & Otanes 1972 §5.27 + Ramos 1971 paradigm tables note
@@ -387,8 +401,6 @@
 
 # Phase 9.X.pre-4.5: paki- polite-request cell. Productive across
 # TR VERB roots declaring ``affix_class: [paki]``. Surfaces:
-# ``paki + abot → pakiabot`` ("please reach/pass"),
-# ``paki + sara → pakisara`` ("please close"),
 # ``paki + putol → pakiputol`` ("please cut"),
 # ``paki + bura → pakibura`` ("please erase").
 # Voice OV / aspect CTPL / mood SOC follows the same shape as
@@ -405,7 +417,7 @@
   feats: {MOOD: SOC, POLITE_MARKER: true}
   operations:
     - {op: prefix, value: paki}
-  notes: pakiabot, pakisara, pakiputol, pakibura (paki- polite request)
+  notes: pakikuha, pakiputol, pakibura (paki- polite request)
 
 # === DV — Dative / Locative Voice ========================================
 
@@ -455,6 +467,53 @@
   operations:
     - {op: suffix, value: an}
   notes: hugasan, basahan, tulungan (bare DV + -an for hortative/imperative/modal-XCOMP)
+
+# -an on an intransitive verb of motion: the place is the subject
+# (*pinuntahan niya ang bahay*). The root stays INTR for *pumunta*; the
+# cell supplies TR, as in class ``ma_an``.
+- voice: DV
+  aspect: PFV
+  mood: IND
+  transitivity: ''
+  affix_class: an_dir
+  feats: {TR: TR}
+  operations:
+    - {op: infix, value: in}
+    - {op: suffix, value: an}
+  notes: pinuntahan
+
+- voice: DV
+  aspect: IPFV
+  mood: IND
+  transitivity: ''
+  affix_class: an_dir
+  feats: {TR: TR}
+  operations:
+    - {op: cv_redup}
+    - {op: infix, value: in}
+    - {op: suffix, value: an}
+  notes: pinupuntahan
+
+- voice: DV
+  aspect: CTPL
+  mood: IND
+  transitivity: ''
+  affix_class: an_dir
+  feats: {TR: TR}
+  operations:
+    - {op: cv_redup}
+    - {op: suffix, value: an}
+  notes: pupuntahan
+
+- voice: DV
+  aspect: CTPL
+  mood: SOC
+  transitivity: ''
+  affix_class: an_dir
+  feats: {TR: TR, MOOD: SOC}
+  operations:
+    - {op: suffix, value: an}
+  notes: puntahan
 
 # === IV — Instrumental / Benefactive Voice ===============================
 
@@ -511,6 +570,19 @@
   operations:
     - {op: prefix, value: "i"}
   notes: itapon, ituro, ibigay (bare IV i- for hortative/imperative/modal-XCOMP)
+
+# paki- on an i- verb. S&O 1972 (Chart 22): the i- or -in of the
+# plain form can be dropped after paki-, so *pakibigay mo ang libro* has the voice of *ibigay
+# mo ang libro*.
+- voice: IV
+  aspect: CTPL
+  mood: SOC
+  transitivity: TR
+  affix_class: paki_i
+  feats: {APPL: CONVEY, MOOD: SOC, POLITE_MARKER: true}
+  operations:
+    - {op: prefix, value: paki}
+  notes: pakiabot, pakibigay, pakilagay, pakisara
 
 # Phase 9.X.c6: ``i_oblig_ini`` variant for IV PFV/IPFV cells.
 # Some roots produce the "ini-" prefix variant (in- before the
@@ -686,6 +758,47 @@
   operations:
     - {op: prefix, value: "ma"}
   notes: matulog, maupo, matuto (bare ma- form)
+
+# Object-voice ma-: something happens to the subject by accident, and a
+# *ng* phrase names what did it (*Nakagat ako ng aso.* "I was bitten by a
+# dog"). Class ``ma`` is the actor-voice counterpart.
+- voice: OV
+  aspect: PFV
+  mood: NVOL
+  transitivity: TR
+  affix_class: ma_obj
+  operations:
+    - {op: prefix, value: na}
+  notes: nakagat
+
+- voice: OV
+  aspect: IPFV
+  mood: NVOL
+  transitivity: TR
+  affix_class: ma_obj
+  operations:
+    - {op: cv_redup}
+    - {op: prefix, value: na}
+  notes: nakakagat
+
+- voice: OV
+  aspect: CTPL
+  mood: NVOL
+  transitivity: TR
+  affix_class: ma_obj
+  operations:
+    - {op: cv_redup}
+    - {op: prefix, value: ma}
+  notes: makakagat
+
+- voice: OV
+  aspect: CTPL
+  mood: NVOL
+  transitivity: TR
+  affix_class: ma_obj
+  operations:
+    - {op: prefix, value: ma}
+  notes: makagat
 
 # Experiencer ``-in-`` (issue #272): ``Minalat siya.`` "He got hoarse."
 # The subject is the one affected, and there is no agent. S&O 1972
@@ -998,6 +1111,110 @@
     - {op: nasal_assim_prefix, value: "pang"}
     - {op: prefix, value: "i"}
   notes: ipambibili (CTPL — cv-redup + pang-assim + i-)
+
+# ipag- and ipang- as the object counterpart of a mag- or mang- verb
+# (S&O 1972: ipagbili "sell", ipanganak "give birth to"). The subject is
+# the plain object, not a beneficiary (class ``ipag``) or an instrument
+# (class ``ipang``).
+- voice: IV
+  aspect: PFV
+  mood: IND
+  transitivity: TR
+  affix_class: ipag_obj
+  feats: {APPL: CONVEY}
+  operations:
+    - {op: prefix, value: pag}
+    - {op: infix, value: in}
+    - {op: prefix, value: i}
+  notes: ipinagdiwang
+
+- voice: IV
+  aspect: IPFV
+  mood: IND
+  transitivity: TR
+  affix_class: ipag_obj
+  feats: {APPL: CONVEY}
+  operations:
+    - {op: cv_redup}
+    - {op: prefix, value: pag}
+    - {op: infix, value: in}
+    - {op: prefix, value: i}
+  notes: ipinagdiriwang
+
+- voice: IV
+  aspect: CTPL
+  mood: IND
+  transitivity: TR
+  affix_class: ipag_obj
+  feats: {APPL: CONVEY}
+  operations:
+    - {op: cv_redup}
+    - {op: prefix, value: pag}
+    - {op: prefix, value: i}
+  notes: ipagdiriwang
+
+- voice: IV
+  aspect: CTPL
+  mood: SOC
+  transitivity: TR
+  affix_class: ipag_obj
+  feats: {APPL: CONVEY, MOOD: SOC}
+  operations:
+    - {op: prefix, value: pag}
+    - {op: prefix, value: i}
+  notes: ipagdiwang
+
+- voice: IV
+  aspect: PFV
+  mood: IND
+  transitivity: TR
+  affix_class: ipang_obj
+  feats: {APPL: CONVEY}
+  operations:
+    - {op: nasal_substitute}
+    - {op: prefix, value: pa}
+    - {op: infix, value: in}
+    - {op: prefix, value: i}
+  notes: ipinanganak
+
+- voice: IV
+  aspect: IPFV
+  mood: IND
+  transitivity: TR
+  affix_class: ipang_obj
+  feats: {APPL: CONVEY}
+  operations:
+    - {op: nasal_substitute}
+    - {op: cv_redup}
+    - {op: prefix, value: pa}
+    - {op: infix, value: in}
+    - {op: prefix, value: i}
+  notes: ipinanganganak
+
+- voice: IV
+  aspect: CTPL
+  mood: IND
+  transitivity: TR
+  affix_class: ipang_obj
+  feats: {APPL: CONVEY}
+  operations:
+    - {op: nasal_substitute}
+    - {op: cv_redup}
+    - {op: prefix, value: pa}
+    - {op: prefix, value: i}
+  notes: ipanganganak
+
+- voice: IV
+  aspect: CTPL
+  mood: SOC
+  transitivity: TR
+  affix_class: ipang_obj
+  feats: {APPL: CONVEY, MOOD: SOC}
+  operations:
+    - {op: nasal_substitute}
+    - {op: prefix, value: pa}
+    - {op: prefix, value: i}
+  notes: ipanganak
 
 # --- ika- reason applicative (APPL=REASON) ------------------------------
 #
@@ -1491,7 +1708,6 @@
 #   magkamali  "make a mistake (accidentally / inadvertently)"  ← mali
 #   magkasakit "become sick / fall ill"                         ← sakit
 #   magkasala  "commit a sin / be at fault"                     ← sala
-#   magkaroon  "have / come to have / possess"                  ← roon
 #
 # Structure: ``mag-`` AV + ``ka-`` (occurrence/become) + ROOT.
 # The operation order parallels ``magpa-`` (mag- + pa- + ROOT):
@@ -1502,6 +1718,10 @@
 # ``magkasakit`` infinitive surface used in control complements
 # and other irrealis contexts where the matrix carries aspect.
 #
+# These forms are intransitive even when the root is not: the noun in
+# the verb is what one gets. ``magkaroon``, which has an object, is
+# ``mag-`` + ``karoon`` in verbs.yaml.
+#
 # MOOD=NVOL marks the non-volitional reading. ``magka-`` admits
 # productive lex opt-in via ``affix_class: [magka]``.
 
@@ -1510,6 +1730,7 @@
   mood: NVOL
   transitivity: ''
   affix_class: magka
+  feats: {TR: INTR}
   operations:
     - {op: prefix, value: "ka"}
     - {op: prefix, value: "nag"}
@@ -1520,6 +1741,7 @@
   mood: NVOL
   transitivity: ''
   affix_class: magka
+  feats: {TR: INTR}
   operations:
     - {op: prefix, value: "ka"}
     - {op: cv_redup}
@@ -1533,6 +1755,7 @@
   mood: NVOL
   transitivity: ''
   affix_class: magka
+  feats: {TR: INTR}
   operations:
     - {op: prefix, value: "ka"}
     - {op: cv_redup}
@@ -1544,6 +1767,7 @@
   mood: NVOL
   transitivity: ''
   affix_class: magka
+  feats: {TR: INTR}
   operations:
     - {op: prefix, value: "ka"}
     - {op: prefix, value: "mag"}

@@ -154,6 +154,9 @@ def _load_roots(path: Path) -> list[Root]:
         suffix_stem_raw = rec.get("suffix_stem", "")
         if not isinstance(suffix_stem_raw, str):
             raise ValueError(f"{where}: 'suffix_stem' must be a string")
+        redup_syllables_raw = rec.get("redup_syllables", [])
+        if not isinstance(redup_syllables_raw, list):
+            raise ValueError(f"{where}: 'redup_syllables' must be a list")
         feats_raw = rec.get("feats", {})
         if not isinstance(feats_raw, dict):
             raise ValueError(f"{where}: 'feats' must be a mapping")
@@ -217,6 +220,7 @@ def _load_roots(path: Path) -> list[Root]:
             affix_class=list(affix_class_raw),
             sandhi_flags=list(sandhi_flags_raw),
             suffix_stem=suffix_stem_raw,
+            redup_syllables=list(redup_syllables_raw),
             feats=dict(feats_raw),
             synonyms=list(synonyms_raw),
             subclass=list(subclass_raw),

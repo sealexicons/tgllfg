@@ -193,3 +193,19 @@ async def test_suffix_stem_round_trips_through_db(
         if c.voice == "OV" and c.mood == "SOC" and c.affix_class == "in_oblig"
     )
     assert generate_form(kuha, cell) == "kunin"
+
+
+async def test_redup_syllables_round_trip_through_db(
+    postgres_container: PostgresContainer, seeded_engine: AsyncEngine
+) -> None:
+    db_data = await aload_morph_data_from_url(postgres_container.get_connection_url())
+
+    jogging = next(r for r in db_data.roots if r.citation == "jogging")
+    assert jogging.redup_syllables == ["dya", "jo"]
+
+    cell = next(
+        c
+        for c in db_data.paradigm_cells
+        if c.voice == "AV" and c.aspect == "IPFV" and c.affix_class == "mag"
+    )
+    assert generate_form(jogging, cell) == "nagdyajogging"

@@ -15909,9 +15909,8 @@ The two genuinely "fused" cases in the Wave 3 audit —
 followed by `nag-`) — appear in 4 Wave 3 sentences total.
 Both depend on missing verb-paradigm cells:
 
-- `bibilhin` (OV-future of `bili`) isn't in the analyzer.
-  Adding it requires the OV-future paradigm cell with the
-  i-deletion sandhi (`bili` + `-in` → `bilhin`).
+- `bibilhin` (OV-future of `bili`) was missing until issue #285 added the
+  i-deletion variant (`bili` + `-in` → `bilhin`).
 - `siyangnag` is OCR noise (the `nag-` prefix should attach
   to whatever verb follows, but the surface drops whitespace
   AND has a stray paren `nag)akbay`).

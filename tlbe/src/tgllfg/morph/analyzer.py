@@ -143,9 +143,13 @@ def _has_suffix(cell: ParadigmCell) -> bool:
 
 
 def _generate_one(
-    root: Root, cell: ParadigmCell, flags: set[str],
+    root: Root, cell: ParadigmCell, flags: set[str], syllable: str = "",
 ) -> str:
     """Apply ``cell.operations`` under a given ``flags`` set.
+
+    ``cv_redup`` on the bare root of a loan with ``redup_syllables``
+    prepends ``syllable``, by default the first of them: ``hiking``
+    (``ha``) gives ``hahiking``, written ``ha-hiking``.
 
     A cell with a suffix starts from the root's ``suffix_stem``, if it
     has one, so the other operations apply to that stem too: ``kuha``
@@ -154,11 +158,25 @@ def _generate_one(
     base = root.citation
     if root.suffix_stem and _has_suffix(cell):
         base = root.suffix_stem
+    if root.redup_syllables and not syllable:
+        syllable = root.redup_syllables[0]
     for op in cell.operations:
-        base = _apply(op, base, flags, root.citation)
+        if op.op == "cv_redup" and syllable and base == root.citation:
+            base = syllable + base
+        else:
+            base = _apply(op, base, flags, root.citation)
     if "d_to_r" in flags:
         base = d_to_r_intervocalic(base)
     return base
+
+
+# Sandhi flags that add a variant in cells with a suffix, and the flag
+# that makes the variant.
+_SUFFIX_VARIANT_FLAGS = {
+    "also_n_epenthesis": "n_epenthesis",
+    "also_high_vowel_deletion": "high_vowel_deletion",
+    "also_medial_vowel_syncope": "medial_vowel_syncope",
+}
 
 
 def _generate_form_variants(root: Root, cell: ParadigmCell) -> list[str]:
@@ -181,6 +199,15 @@ def _generate_form_variants(root: Root, cell: ParadigmCell) -> list[str]:
     ``natutunan`` (Zamar 2023 §13.4 modern principal) are both
     listed in Handbok of Tagalog Verbs (Bayot 1973) §VIII.
 
+    ``also_medial_vowel_syncope`` (Phase 10.X.pre-1) does the same for
+    ``binigayan`` (formal) and ``binigyan`` (Zamar 2023 §13.4 modern
+    principal); syncope is a per-root choice (S&O 1972 §4.21).
+    ``also_high_vowel_deletion`` (#285) does it for ``bilihin`` and
+    ``bilhin``.
+
+    A loan with several ``redup_syllables`` (#285) gets one variant for
+    each in a ``cv_redup`` cell: ``nagdya-jogging``, ``nagjo-jogging``.
+
     For roots without these variant flags, or for cells whose
     operations don't activate the variant alternation, returns the
     single canonical variant.
@@ -189,6 +216,11 @@ def _generate_form_variants(root: Root, cell: ParadigmCell) -> list[str]:
     primary = _generate_one(root, cell, flags)
     variants: list[str] = [primary]
 
+    for syllable in root.redup_syllables[1:]:
+        alt = _generate_one(root, cell, flags, syllable)
+        if alt not in variants:
+            variants.append(alt)
+
     if "cluster_redup" in flags and any(
         op.op == "cv_redup" for op in cell.operations
     ):
@@ -196,33 +228,14 @@ def _generate_form_variants(root: Root, cell: ParadigmCell) -> list[str]:
         if alt != primary and alt not in variants:
             variants.append(alt)
 
-    if "also_n_epenthesis" in flags and _has_suffix(cell):
-        # The default form uses the engine's h-epenthesis (because
-        # ``n_epenthesis`` isn't a sandhi flag on this root path —
-        # ``also_n_epenthesis`` is the *variant-generation* flag,
-        # not the per-suffix-call override). Generate the -n- variant
-        # by toggling on the ``n_epenthesis`` per-call flag.
-        alt = _generate_one(root, cell, flags | {"n_epenthesis"})
-        if alt != primary and alt not in variants:
-            variants.append(alt)
-
-    # Phase 10.X.pre-1: when the root carries ``also_medial_vowel_
-    # syncope`` and the cell has a vowel-initial suffix operation,
-    # both the no-syncope variant AND the syncope variant are
-    # generated so the analyzer accepts either. ``bigay`` in the
-    # an-...-an / -in paradigm: ``binigayan`` (no syncope, formal)
-    # and ``binigyan`` (syncope, modern principal) are both attested.
-    # Same pattern as ``also_n_epenthesis`` above — the flag is the
-    # *variant-generation* flag, not the per-suffix-call override.
-    # See S&O 1972 §4.21 for medial-vowel-syncope as a per-root lex
-    # choice; Zamar 2023 §13.4 lists the syncope form as modern
-    # principal for several CVC-final roots.
-    if "also_medial_vowel_syncope" in flags and _has_suffix(cell):
-        alt = _generate_one(
-            root, cell, flags | {"medial_vowel_syncope"},
-        )
-        if alt != primary and alt not in variants:
-            variants.append(alt)
+    # Each ``also_`` flag adds the variant made with its per-call flag
+    # and keeps the default form.
+    if _has_suffix(cell):
+        for also_flag, call_flag in _SUFFIX_VARIANT_FLAGS.items():
+            if also_flag in flags:
+                alt = _generate_one(root, cell, flags | {call_flag})
+                if alt not in variants:
+                    variants.append(alt)
 
     return variants
 

@@ -229,23 +229,21 @@ class TestNonRegressions:
 # Class I: out-of-scope deferrals
 # -----------------------------------------------------------
 
+class TestPhase9sAuditSentence:
+    def test_audit_bibilhin(self) -> None:
+        """*Bibilhin* was unknown until #285."""
+        from tgllfg.core.pipeline import parse_text
+        [(_, f, _, _)] = parse_text(
+            "Ni si Juan ni si Ben ay hindi bibilhin iyan.", n_best=2,
+        )
+        assert f.feats["PRED"] == "BUY <SUBJ, OBJ-AGENT>"
+        assert f.feats["FOCUS_NEG"] is True
+
+
 class TestPhase9sOutOfScope:
     """Audit-attested variants not closed by 9.S — each blocked
     by an orthogonal lex / paradigm gap, not a grammar gap. Pin;
     flip when the relevant follow-on closes the lex."""
-
-    def test_audit_bibilhin(self) -> None:
-        """``Ni si Juan ni si Ben ay hindi bibilhin iyan.`` — the
-        construction parses post-9.S but ``bibilhin`` is OOV
-        (OV-CTPL of ``bili``; missing paradigm cell). Flip when
-        the relevant paradigm cell lands."""
-        from tgllfg.core.pipeline import parse_text
-        parses = parse_text(
-            "Ni si Juan ni si Ben ay hindi bibilhin iyan.", n_best=2,
-        )
-        assert len(parses) == 0, (
-            "bibilhin OOV closed — review and flip pin."
-        )
 
     def test_audit_paired_advs(self) -> None:
         """``Ni ngayon ni hulas ay hindi ako makakaalis.`` — ADV-

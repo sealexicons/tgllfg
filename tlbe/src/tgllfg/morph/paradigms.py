@@ -38,11 +38,17 @@ class Root:
     #   "high_vowel_deletion"  — colloquial high-vowel deletion variant
     #                            of suffix attachment (bili + -in →
     #                            bilhin instead of bilihin).
+    #   "also_high_vowel_deletion" — both variants (bilihin, bilhin).
     sandhi_flags: list[str] = field(default_factory=list)
     # The stem that suffixes attach to, when no sandhi rule derives it
     # from the citation: ``kun`` for ``kuha`` (``kunin``, ``kinunan``;
     # but ``kinuha``, with no suffix). Empty for regular roots.
     suffix_stem: str = ""
+    # The spellings of the repeated first syllable of a loan that keeps
+    # its foreign spelling but repeats its sound: ``ha`` for ``hiking``
+    # (``nagha-hiking``). The first is the usual one. Empty for roots
+    # that repeat their own first letters.
+    redup_syllables: list[str] = field(default_factory=list)
     # Per-root lex features that the analyzer copies into every
     # generated MorphAnalysis. Phase 4 §7.6 introduces ``CTRL_CLASS``
     # (PSYCH / INTRANS / TRANS) to discriminate control-verb classes
