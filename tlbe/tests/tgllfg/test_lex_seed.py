@@ -11,17 +11,23 @@ cleanly through the seed path.
 """
 
 import asyncio
-from collections.abc import AsyncIterator
+import shutil
+from collections.abc import AsyncIterator, Mapping
+from pathlib import Path
+from typing import Any
 
 import pytest
 import pytest_asyncio
+import yaml
 from alembic import command
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker, create_async_engine
 from testcontainers.community.postgres import PostgresContainer  # type: ignore[import-untyped]
 
-from tgllfg.lex import build_alembic_config
-from tgllfg.lex.seed import DATA_VERSION, seed_database
+from tgllfg.lex import aload_morph_data_from_url, build_alembic_config
+from tgllfg.lex.import_csv import import_lemmas_csv
+from tgllfg.lex.seed import _DEFAULT_DATA_DIR, DATA_VERSION, seed_database
+from tgllfg.morph.paradigms import Root
 
 pytestmark = pytest.mark.postgres
 
@@ -130,6 +136,120 @@ async def test_seed_refreshes_lemma_gloss(
             text("SELECT gloss FROM lemma WHERE citation_form = 'kain'")
         )
         assert result.scalar_one() != "CORRUPTED"
+
+
+def _yaml_with(tmp_path: Path, *verbs: str) -> Path:
+    """A copy of the lexicon with extra verbs, all alike."""
+    copy = tmp_path / "tgl"
+    shutil.copytree(_DEFAULT_DATA_DIR, copy, ignore=shutil.ignore_patterns("references", "exemplars"))
+    with (copy / "verbs.yaml").open("a", encoding="utf-8") as fh:
+        for verb in verbs:
+            fh.write(
+                f"\n- citation: {verb}\n  pos: VERB\n  gloss: from the YAML\n"
+                "  transitivity: TR\n  affix_class: [mag]\n  sandhi_flags: [d_to_r]\n"
+                "  suffix_stem: salit\n  feats: {OLD: YES}\n"
+            )
+    return copy
+
+
+async def _import_verbs(url: str, tmp_path: Path, *verbs: str) -> None:
+    csv_path = tmp_path / "lemmas.csv"
+    csv_path.write_text(
+        "citation_form,pos,gloss,transitivity,affix_class\n"
+        + "".join(f"{verb},VERB,imported,INTR,um\n" for verb in verbs)
+    )
+    await import_lemmas_csv(url, csv_path, source_short_name="S", source_full_citation="C")
+
+
+async def _test_verbs(url: str) -> dict[str, Root]:
+    data = await aload_morph_data_from_url(url)
+    return {r.citation: r for r in data.roots if r.citation.endswith("-salita")}
+
+
+def _imported(verb: str) -> Root:
+    return Root(verb, "VERB", "imported", "INTR", ["um"])
+
+
+async def test_seed_deletes_lemmas_removed_from_the_yaml(
+    postgres_container: PostgresContainer,
+    empty_migrated_engine: AsyncEngine,
+    tmp_path: Path,
+) -> None:
+    """A word that left the YAML goes, with its senses. A lemma added
+    with ``tgllfg lex import`` stays."""
+    url = postgres_container.get_connection_url()
+    await seed_database(url, _yaml_with(tmp_path, "dating-salita", "hiram-salita"))
+    await _import_verbs(url, tmp_path, "hiram-salita", "bagong-salita")
+
+    await seed_database(url)
+
+    assert await _test_verbs(url) == {
+        verb: _imported(verb) for verb in ("bagong-salita", "hiram-salita")
+    }
+    async with empty_migrated_engine.connect() as conn:
+        senses = await conn.scalar(
+            text("SELECT count(*) FROM lemma_sense WHERE feats ? 'OLD'")
+        )
+    assert senses == 0
+
+
+async def test_import_is_intact_after_the_yaml_had_the_word(
+    postgres_container: PostgresContainer,
+    empty_migrated_engine: AsyncEngine,
+    tmp_path: Path,
+) -> None:
+    url = postgres_container.get_connection_url()
+    await seed_database(url)
+    await _import_verbs(url, tmp_path, "hiram-salita")
+
+    await seed_database(url, _yaml_with(tmp_path, "hiram-salita"))
+    in_yaml = (await _test_verbs(url))["hiram-salita"]
+    assert (in_yaml.gloss, in_yaml.transitivity, in_yaml.affix_class, in_yaml.suffix_stem) == (
+        "from the YAML", "TR", ["mag"], "salit"
+    )
+
+    await seed_database(url)
+    assert await _test_verbs(url) == {"hiram-salita": _imported("hiram-salita")}
+
+
+async def test_seed_rejects_a_directory_without_a_lexicon(
+    postgres_container: PostgresContainer,
+    empty_migrated_engine: AsyncEngine,
+    tmp_path: Path,
+) -> None:
+    url = postgres_container.get_connection_url()
+    before = await seed_database(url)
+    with pytest.raises(ValueError, match="no roots found"):
+        await seed_database(url, tmp_path)
+    assert await seed_database(url) == before
+
+
+async def test_seeded_affixes_and_voice_aliases_equal_the_yaml(
+    postgres_container: PostgresContainer, empty_migrated_engine: AsyncEngine
+) -> None:
+    """The parser doesn't read these two tables, so the comparison in
+    ``test_lex_adapter.py`` doesn't cover them."""
+    await seed_database(postgres_container.get_connection_url())
+
+    affixes = yaml.safe_load((_DEFAULT_DATA_DIR / "affixes.yaml").read_text(encoding="utf-8"))
+    aliases = yaml.safe_load(
+        (_DEFAULT_DATA_DIR / "voice_aliases.yaml").read_text(encoding="utf-8")
+    )
+    async with empty_migrated_engine.connect() as conn:
+        affix_rows = (await conn.execute(
+            text("SELECT shape, type AS position, features, notes FROM affix ORDER BY affix.position")
+        )).mappings().all()
+        alias_rows = (await conn.execute(
+            text("SELECT label, voice, appl, caus, notes FROM voice_alias")
+        )).mappings().all()
+
+    def without_blanks(row: Mapping[Any, Any]) -> dict[Any, Any]:
+        return {k: v for k, v in row.items() if v not in (None, {})}
+
+    assert affixes and aliases
+    assert [without_blanks(r) for r in affix_rows] == [without_blanks(r) for r in affixes]
+    by_label = {r["label"]: without_blanks(r) for r in alias_rows}
+    assert by_label == {r["label"]: without_blanks(r) for r in aliases}
 
 
 async def test_seed_populates_lemma_morph_metadata(

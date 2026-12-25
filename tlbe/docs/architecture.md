@@ -148,10 +148,11 @@ term definitions live in [`definitions.md`](definitions.md).
   naturalistic corpus (`data/tgl/exemplars/`) and diff against a
   checked-in baseline; a CI matrix gates parse regressions (Phase 12.F).
   Coverage history is in [`coverage.md`](coverage.md).
-- **Tests** — `tests/tgllfg/`, run via `uv run poe test-both` (xdist).
+- **Tests** — `tests/tgllfg/`, run via `uv run poe test-gate` (xdist).
 - **Build / CI** — uv + poe (Phase 12.C); path-filtered GitHub Actions
   (Phase 12.E): the static job on every push (lint + `openapi --check` +
-  `bench --check-counts`), with `test-both` + audit on merge to `main`.
+  `bench --check-counts`), with `test-both`, `test-postgres` + audit on
+  merge to `main`.
 - **Perf** — `tgllfg bench` (`uv run poe bench`, Phase 13.J): fixed graded
   inputs, a committed baseline, and a deterministic forest-size regression
   gate (machine-independent — the CI gate) plus a soft wall-clock warning.

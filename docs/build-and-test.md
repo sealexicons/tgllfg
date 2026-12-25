@@ -12,16 +12,20 @@ from `tlfe/`.
 
 | Need                               | Command                    | Bash timeout | Notes                               |
 | ---------------------------------- | -------------------------- | ------------ | ----------------------------------- |
-| Pre-commit gate (lex / DB change)  | `uv run poe test-gate`     | 420000ms     | test-both + test-postgres; ~210s    |
-| Pre-commit gate (other Python)     | `uv run poe test-both`     | 300000ms     | fast + slow in parallel; ~190s      |
+| Final gate before a commit         | `uv run poe test-gate`     | 420000ms     | test-both + test-postgres; ~215s    |
+| All tests except the database ones | `uv run poe test-both`     | 300000ms     | fast + slow in parallel; ~195s      |
 | Iteration loop (most tests)        | `uv run poe test-fast`     | 180000ms     | ~125s                               |
 | Iteration loop (`slow` only)       | `uv run poe test-slow`     | 180000ms     | ~15s                                |
 | Before cutting a phase PR          | `uv run poe test-xslow`    | 600000ms     | tests > 60s each; in no other gate  |
-| Postgres-backed only               | `uv run poe test-postgres` | 180000ms     | needs Docker; serial                |
+| Postgres-backed only               | `uv run poe test-postgres` | 180000ms     | needs Docker; 4 workers; ~20s       |
 | Lint + type check                  | `uv run poe check`         | 180000ms     | ruff + mypy + pyright + yamllint    |
 | Perf regression gate               | `uv run poe bench`         |              | forest-size count gate              |
 | Markdown lint                      | `markdownlint <files>`     |              | Homebrew binary on PATH, not npx    |
 
+- **The final gate is always `test-gate`** for a change to Python or to the
+  lexicon data, because it also checks that the database lexicon equals the
+  YAML one. It needs Docker. If Docker isn't running, start it; `test-both`
+  alone is not the final gate.
 - **Docs-only diffs**: run `markdownlint` only; skip pytest and `check`.
 - **Never run the corpus audit and a test suite at the same time.** Both
   `tgllfg audit baseline --run` and the `-n auto` pytest tasks use every core,

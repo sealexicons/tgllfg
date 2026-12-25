@@ -51,33 +51,13 @@ class AsyncLexRepository:
         rows = (
             await self._session.scalars(select(m.Particle).where(m.Particle.surface == surface))
         ).all()
-        return [
-            c.ParticleEntry(
-                id=r.id,
-                language_id=r.language_id,
-                surface=r.surface,
-                pos=r.pos,
-                features=r.features,
-                is_clitic=r.is_clitic,
-                clitic_class=r.clitic_class,
-            )
-            for r in rows
-        ]
+        return [c.particle_entry(r) for r in rows]
 
     async def find_pronouns_by_surface(self, surface: str) -> list[c.PronounEntry]:
         rows = (
             await self._session.scalars(select(m.Pronoun).where(m.Pronoun.surface == surface))
         ).all()
-        return [
-            c.PronounEntry(
-                id=r.id,
-                language_id=r.language_id,
-                surface=r.surface,
-                features=r.features,
-                is_clitic=r.is_clitic,
-            )
-            for r in rows
-        ]
+        return [c.pronoun_entry(r) for r in rows]
 
     async def get_metadata(self, key: str) -> str | None:
         row = (

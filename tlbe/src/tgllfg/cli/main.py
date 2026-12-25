@@ -52,7 +52,7 @@ def _build_parser() -> argparse.ArgumentParser:
 
     lex_sub.add_parser("migrate", help="apply Alembic migrations to head")
 
-    seed = lex_sub.add_parser("seed", help="upsert the YAML seed into the database")
+    seed = lex_sub.add_parser("seed", help="make the database match the YAML seed (imported lemmas stay)")
     seed.add_argument(
         "--data-dir",
         default=None,

@@ -67,6 +67,8 @@ class LemmaSenseEntry:
     feats: Mapping[str, Any] = field(default_factory=dict)
     gloss: str | None = None
     source_ref: str | None = None
+    morph_overrides: Mapping[str, Any] = field(default_factory=dict)
+    ordering: int | None = None
 
 
 @dataclass(frozen=True)
@@ -117,6 +119,11 @@ class ParadigmCellEntry:
     operations: tuple[Mapping[str, Any], ...]
     ordering: int
     notes: str | None = None
+    kind: str = m.VERBAL_KIND
+    base_pos: str = "VERB"
+    pos: str = ""
+    feats: Mapping[str, Any] = field(default_factory=dict)
+    lemma_redup_hyphen: bool = False
 
 
 @dataclass(frozen=True)
@@ -138,6 +145,8 @@ class ParticleEntry:
     features: Mapping[str, Any]
     is_clitic: bool
     clitic_class: str | None = None
+    affix_class: tuple[str, ...] = ()
+    ordering: int = 0
 
 
 @dataclass(frozen=True)
@@ -147,6 +156,8 @@ class PronounEntry:
     surface: str
     features: Mapping[str, Any]
     is_clitic: bool
+    affix_class: tuple[str, ...] = ()
+    ordering: int = 0
 
 
 @dataclass(frozen=True)
@@ -190,6 +201,32 @@ def _group(items: list[Any], key: str) -> Mapping[str, tuple[Any, ...]]:
     return {k: tuple(v) for k, v in out.items()}
 
 
+def particle_entry(row: m.Particle) -> ParticleEntry:
+    return ParticleEntry(
+        id=row.id,
+        language_id=row.language_id,
+        surface=row.surface,
+        pos=row.pos,
+        features=row.features,
+        is_clitic=row.is_clitic,
+        clitic_class=row.clitic_class,
+        affix_class=tuple(row.affix_class),
+        ordering=row.ordering,
+    )
+
+
+def pronoun_entry(row: m.Pronoun) -> PronounEntry:
+    return PronounEntry(
+        id=row.id,
+        language_id=row.language_id,
+        surface=row.surface,
+        features=row.features,
+        is_clitic=row.is_clitic,
+        affix_class=tuple(row.affix_class),
+        ordering=row.ordering,
+    )
+
+
 async def build_cache(session: AsyncSession) -> LexCache:
     """Build a :class:`LexCache` from a live async session.
 
@@ -230,6 +267,8 @@ async def build_cache(session: AsyncSession) -> LexCache:
             feats=r.feats or {},
             gloss=r.gloss,
             source_ref=r.source_ref,
+            morph_overrides=r.morph_overrides,
+            ordering=r.ordering,
         )
         for r in (await session.scalars(select(m.LemmaSense))).all()
     ]
@@ -283,6 +322,11 @@ async def build_cache(session: AsyncSession) -> LexCache:
             operations=tuple(r.operations),
             ordering=r.ordering,
             notes=r.notes,
+            kind=r.kind,
+            base_pos=r.base_pos,
+            pos=r.pos,
+            feats=r.feats,
+            lemma_redup_hyphen=r.lemma_redup_hyphen,
         )
         for r in (await session.scalars(select(m.ParadigmCellRow))).all()
     ]
@@ -297,28 +341,8 @@ async def build_cache(session: AsyncSession) -> LexCache:
         )
         for r in (await session.scalars(select(m.SandhiRule))).all()
     ]
-    particles = [
-        ParticleEntry(
-            id=r.id,
-            language_id=r.language_id,
-            surface=r.surface,
-            pos=r.pos,
-            features=r.features,
-            is_clitic=r.is_clitic,
-            clitic_class=r.clitic_class,
-        )
-        for r in (await session.scalars(select(m.Particle))).all()
-    ]
-    pronouns = [
-        PronounEntry(
-            id=r.id,
-            language_id=r.language_id,
-            surface=r.surface,
-            features=r.features,
-            is_clitic=r.is_clitic,
-        )
-        for r in (await session.scalars(select(m.Pronoun))).all()
-    ]
+    particles = [particle_entry(r) for r in (await session.scalars(select(m.Particle))).all()]
+    pronouns = [pronoun_entry(r) for r in (await session.scalars(select(m.Pronoun))).all()]
     voice_aliases = [
         VoiceAliasEntry(
             id=r.id,
@@ -378,4 +402,6 @@ __all__ = [
     "SourceEntry",
     "VoiceAliasEntry",
     "build_cache",
+    "particle_entry",
+    "pronoun_entry",
 ]

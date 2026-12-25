@@ -4,7 +4,7 @@
 """Postgres testcontainer fixtures for the lexicon backend.
 
 The session-scoped ``postgres_container`` fixture lazily spins a single
-Postgres 17 container; tests that don't request it (or anything derived
+Postgres 17 container (one per xdist worker); tests that don't request it (or anything derived
 from it) pay no startup cost. ``pg_engine`` and ``pg_session`` are
 function-scoped — sharing the engine across pytest-asyncio's per-test
 event loops triggers asyncpg ``cannot perform operation: another

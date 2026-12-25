@@ -81,7 +81,8 @@ demo = "python -m tgllfg.examples.demo"
 test-fast = "pytest -m 'not postgres and not slow and not xslow' -n auto"
 test-slow = "pytest -m 'slow and not xslow' -n auto"
 test-xslow = "pytest -m 'xslow' -n auto"
-test-postgres = "pytest -m postgres"
+# Four workers, each with its own Postgres container.
+test-postgres = "pytest -m postgres -n 4"
 bench = "tgllfg bench --check"
 
 [tool.poe.tasks.check]
@@ -93,15 +94,15 @@ shell = "(pytest -m postgres || [ $? = 5 ]) && pytest -m 'not postgres and not x
 [tool.poe.tasks.test-both]
 shell = "pytest -m 'not postgres and not slow and not xslow' -n auto & p1=$!; pytest -m 'slow and not xslow' -n auto & p2=$!; wait $p1; r1=$?; wait $p2; r2=$?; [ $r1 -eq 0 ] && [ $r2 -eq 0 ]"
 
-# Full local pre-commit gate: parallel test-both (T1 + T2) then serial
-# test-postgres. Postgres can't fold into test-both — those tests run
-# serially (no -n auto, one shared container) and test-both already
-# saturates all cores, so a concurrent third run would starve it.
+# The final gate before every commit that changes Python or lexicon data:
+# test-both (T1 + T2), then test-postgres, which checks that the database
+# lexicon equals the YAML one (test_lex_adapter.py). The database leg runs
+# after test-both, not beside it, because test-both already uses all cores.
 # Fail-fast (poe's sequence default): a test-both failure stops the gate
 # before the postgres leg — don't pay container startup for a result you
 # won't act on. (CI runs the two legs as separate parallel jobs.)
 [tool.poe.tasks.test-gate]
-help = "Full pre-commit gate: test-both then test-postgres (serial; needs Docker)"
+help = "Final pre-commit gate: test-both then test-postgres (needs Docker)"
 sequence = ["test-both", "test-postgres"]
 default_item_type = "ref"
 

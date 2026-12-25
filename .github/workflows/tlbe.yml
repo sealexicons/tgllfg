@@ -46,7 +46,7 @@ jobs:
 
   test:
     name: test (pytest test-both)
-    # test-both runs only on merge to main; locally it's the pre-commit gate.
+    # test-both runs only on merge to main; locally it's part of the pre-commit gate (test-gate).
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
