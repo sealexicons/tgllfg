@@ -42,6 +42,7 @@ from ..parse import parse_with_annotations
 from ..text import (
     merge_hyphen_compounds,
     merge_multiword_compounds,
+    merge_names,
     normalize_parens,
     normalize_quoted_spans,
     split_apostrophe_t,
@@ -335,6 +336,9 @@ def parse_text_with_fragments(
     # passed to all downstream pre-parse stages.
     toks = merge_hyphen_compounds(toks)
     toks = split_enclitics(toks)
+    # ``Jose Rizal`` and ``Anna-Liza`` become one token each. Runs last,
+    # so that every word the lexicon knows has already been found.
+    toks = merge_names(toks)
     mlist = analyze_tokens(toks)
     # Phase 4 §7.3: pull Wackernagel clitics into their canonical
     # post-verbal cluster before lexicon lookup. Pronominal clitics
@@ -919,6 +923,7 @@ def _parse_segment_as(
     toks = split_linker_ng(toks)
     toks = merge_hyphen_compounds(toks)
     toks = split_enclitics(toks)
+    toks = merge_names(toks)
     mlist = analyze_tokens(toks)
     mlist = reorder_clitics(mlist)
     lex_items = lookup_lexicon(mlist)

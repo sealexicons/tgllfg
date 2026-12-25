@@ -81,6 +81,32 @@ def merge_multiword_compounds(tokens: list[Token]) -> list[Token]:
     return out
 
 
+def merge_names(tokens: list[Token]) -> list[Token]:
+    """Join the words of a name (``Jose Rizal``, ``Anna-Liza``) into one
+    token, so that the analyzer treats it as one noun (ADR-0029)."""
+    from ..morph.analyzer import _get_default
+    from ..morph.names import HYPHENS
+
+    out: list[Token] = []
+    done = 0
+    for start, end in _get_default().name_spans(tokens):
+        if end - start == 1:
+            continue
+        surface = tokens[start].surface
+        for left, right in zip(tokens[start:end], tokens[start + 1:end]):
+            surface += "" if left.end == right.start else " "
+            surface += "-" if right.surface in HYPHENS else right.surface
+        out.extend(tokens[done:start])
+        out.append(Token(
+            surface=surface,
+            norm=surface.lower(),
+            start=tokens[start].start,
+            end=tokens[end - 1].end,
+        ))
+        done = end
+    return out + tokens[done:]
+
+
 def _split_cc_prefix(text: str) -> tuple[str, str] | None:
     """Phase 10.Y helper. If ``text`` is a hyphenless CC-final-prefix +
     vowel-initial-stem form (``nagarte`` = ``nag`` + ``arte``;

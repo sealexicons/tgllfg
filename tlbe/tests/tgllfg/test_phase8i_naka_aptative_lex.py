@@ -229,14 +229,12 @@ class TestPhase8iOutOfScope:
         corrected ``data/tgl/references/901132785-Modern-Tagalog
         .txt`` to replace ``Bias`` → ``Blas``. Lex stays clean:
         no ``bias`` citation entry, no ``orth_variants: [bias]``
-        annotation on ``blas``. This pin asserts that the bare
-        OCR-noise string remains analyzability-blocked (defense
-        against accidentally re-introducing a non-word entry).
+        annotation on ``blas``. The sentence itself parses, since
+        any unknown capitalized word is a guessed name (ADR-0029).
         """
-        from tgllfg.core.pipeline import parse_text
-        parses = parse_text("Ano ang nakita ni Bias?", n_best=2)
-        assert len(parses) == 0, (
-            "OCR-variant Bias is non-Tagalog; should not parse. "
+        from tgllfg.morph.analyzer import _get_default
+        assert not _get_default().is_known_surface("bias"), (
+            "OCR-variant Bias is non-Tagalog. "
             "Audit corpus fix landed at-source instead of in lex."
         )
 

@@ -173,16 +173,17 @@ class TestPhase8oOutOfScope:
         """R&C 1990 sent-899 verbatim with ``CDs`` acronym —
         intentionally not registered. English acronyms are
         outside the project's lex-design scope (see Phase 8.A
-        / 8.N conventions). Substituted-form parses (see
-        ``test_sent_899_with_acronym_swap``)."""
+        / 8.N conventions). The sentence parses because the
+        capitals make ``CDs`` a guessed name (ADR-0029)."""
         from tgllfg.core.pipeline import parse_text
-        parses = parse_text(
-            "Nagpasabi si Emmanuel na magdala ka ng mga CDs sa party.",
-            n_best=2,
-        )
-        assert len(parses) == 0, (
+        from tgllfg.morph.analyzer import _get_default
+        assert not _get_default().is_known_surface("cds"), (
             "CDs registered — but English-acronym registration "
             "is intentionally out of scope."
+        )
+        assert parse_text(
+            "Nagpasabi si Emmanuel na magdala ka ng mga CDs sa party.",
+            n_best=2,
         )
 
 
