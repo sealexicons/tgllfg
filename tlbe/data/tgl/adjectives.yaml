@@ -103,7 +103,7 @@
 - citation: bago
   pos: ADJ
   gloss: new (homophonous with the temporal subordinator "before" in particles.yaml; the ADJ sense is the audit-cited usage in "Bagong ani ang palay")
-  affix_class: []
+  affix_class: [bare_adj]
 
 - citation: bagsik
   pos: ADJ
@@ -174,6 +174,13 @@
   gloss: deaf
   affix_class: [ma_adj]
 
+- citation: bisi
+  pos: ADJ
+  gloss: busy
+  affix_class: [bare_adj]
+  source: audit-corpus
+  loan: ENGLISH
+
 - citation: bobo
   pos: ADJ
   gloss: stupid, dim-witted
@@ -215,6 +222,12 @@
 - citation: dulas
   pos: ADJ
   gloss: slippery, smooth
+  affix_class: [ma_adj]
+  source: audit-corpus
+
+- citation: galang
+  pos: ADJ
+  gloss: respectful, polite
   affix_class: [ma_adj]
   source: audit-corpus
 
@@ -368,7 +381,8 @@
 - citation: init
   pos: ADJ
   gloss: hot
-  affix_class: [ma_adj, adj_redup]
+  # ``mainitin`` "hot-tempered" (*mainitin ang ulo*)
+  affix_class: [ma_adj, adj_redup, ma_X_in]
 
 - citation: kabila
   pos: ADJ
@@ -495,10 +509,22 @@
   gloss: cold
   affix_class: [ma_adj]
 
+- citation: lambot
+  pos: ADJ
+  gloss: soft, tender
+  affix_class: [ma_adj]
+  source: audit-corpus
+
 - citation: lapad
   pos: ADJ
   gloss: wide, broad
   affix_class: [ma_adj]
+
+- citation: lapit
+  pos: ADJ
+  gloss: near, close
+  affix_class: [ma_adj]
+  source: audit-corpus
 
 - citation: layo
   pos: ADJ
@@ -524,7 +550,7 @@
 - citation: luma
   pos: ADJ
   gloss: old
-  affix_class: []
+  affix_class: [bare_adj]
 
 - citation: lumanay
   pos: ADJ
@@ -559,8 +585,22 @@
 - citation: mahal
   pos: ADJ
   gloss: expensive; dear, beloved
-  affix_class: []
+  affix_class: [bare_adj]
   feats: {STATIVE_PRED: true}
+
+# ``ma-`` + ``kasaysayan`` "history", entered whole: *napaka-* goes
+# before the ``ma-`` here instead of replacing it.
+- citation: makasaysayan
+  pos: ADJ
+  gloss: historic, historical
+  affix_class: [bare_adj]
+  source: audit-corpus
+
+- citation: mantika
+  pos: ADJ
+  gloss: oily, greasy
+  affix_class: [ma_adj]
+  source: audit-corpus
 
 - citation: nipis
   pos: ADJ
@@ -603,7 +643,7 @@
 - citation: mura
   pos: ADJ
   gloss: cheap, inexpensive (antonym of mahal); young, tender, unripe, immature
-  affix_class: [adj_redup]
+  affix_class: [adj_redup, bare_adj]
 
 - citation: paborito
   pos: ADJ
@@ -634,6 +674,12 @@
   pos: ADJ
   gloss: together, all together (collective predicate; reduplicated form)
   affix_class: []
+  source: audit-corpus
+
+- citation: palakaibigan
+  pos: ADJ
+  gloss: friendly
+  affix_class: [bare_adj]
   source: audit-corpus
 
 - citation: panay
@@ -799,6 +845,12 @@
   gloss: abundant, plentiful
   affix_class: [ma_adj]
 
+- citation: sakit
+  pos: ADJ
+  gloss: painful, sore
+  affix_class: [ma_adj]
+  source: audit-corpus
+
 - citation: sama
   pos: ADJ
   gloss: bad
@@ -821,6 +873,12 @@
   gloss: assorted, various, sundry
   feats: {LEXICALIZED: true}
 
+- citation: sariwa
+  pos: ADJ
+  gloss: fresh
+  affix_class: [bare_adj]
+  source: audit-corpus
+
 - citation: saya
   pos: ADJ
   gloss: happy, joyful
@@ -830,6 +888,23 @@
   pos: ADJ
   gloss: diligent, industrious
   affix_class: [ma_adj]
+
+# No *napaka-* form: S&O §4.12 excludes adjectives that differ from a
+# noun only in vowel length (*sirà* / *sira* "damage").
+- citation: sira
+  pos: ADJ
+  gloss: broken, damaged
+  affix_class: []
+  source: audit-corpus
+
+# ``sira-sira`` is stronger than ``sira``, not weaker like ``pula-pula``
+# "reddish" (Zamar 2023 §4.1.1), so it isn't an ``adj_redup`` form.
+- citation: sirasira
+  pos: ADJ
+  gloss: completely broken
+  affix_class: []
+  feats: {LEMMA: sira, REDUP: FULL, REDUP_SEM: INTENS}
+  source: audit-corpus
 
 # Phase 9.X.c41: ``suwerte`` is polysemous. nouns.yaml carries the
 # NOUN sense ("luck, fortune"). This bare ADJ entry covers the
@@ -1006,6 +1081,12 @@
   affix_class: []
   source: audit-corpus
 
+- citation: tulong
+  pos: ADJ
+  gloss: helpful
+  affix_class: [ma_X_in]
+  source: audit-corpus
+
 - citation: tunay
   pos: ADJ
   gloss: real, true, genuine
@@ -1015,6 +1096,12 @@
   pos: ADJ
   gloss: dry
   affix_class: []
+
+- citation: ulan
+  pos: ADJ
+  gloss: rainy
+  affix_class: [ma_adj]
+  source: audit-corpus
 
 - citation: upo
   pos: ADJ

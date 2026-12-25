@@ -2227,11 +2227,12 @@ def register_rules(rules: list[Rule]) -> None:
     # ``PP[PREP_TYPE=X]`` LHS satisfies it.
     #
     # PREP_TYPE values: from particles.yaml (BENEFICIARY / TOPIC /
-    # SOURCE / REASON / GOAL / EXCEPTIVE / ROLE / SIMILATIVE).
+    # SOURCE / REASON / GOAL / EXCEPTIVE / ROLE / SIMILATIVE / NEAR).
     # The PP[PREP_TYPE=RANGE] variant is registered separately by
     # the Phase 10.J.post-1 range-PP rule in nominal.py.
     for prep_type in ("BENEFICIARY", "TOPIC", "SOURCE", "REASON",
-                       "GOAL", "EXCEPTIVE", "ROLE", "SIMILATIVE"):
+                       "GOAL", "EXCEPTIVE", "ROLE", "SIMILATIVE",
+                       "NEAR"):
         rules.append(Rule(
             f"PP[PREP_TYPE={prep_type}]",
             [f"PREP[PREP_TYPE={prep_type}]", "NP[CASE=DAT]"],

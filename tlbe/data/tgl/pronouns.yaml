@@ -190,6 +190,12 @@
 - surface: alin
   feats: {WH: true, CASE: NOM, LEMMA: alin}
   affix_class: [redup_wh_plural]
+# The usual spelling of the plurals raises the first /o/: *anu-ano*,
+# *sinu-sino* (S&O §7.7). The cell above gives *ano-ano*, *sino-sino*.
+- surface: anuano
+  feats: {WH: true, CASE: NOM, NUM: PL, LEMMA: ano}
+- surface: sinusino
+  feats: {WH: true, CASE: NOM, HUMAN: true, NUM: PL, LEMMA: sino}
 
 # === Phase 5m Commit 1: indefinite + answer-interjection PRONs =============
 #

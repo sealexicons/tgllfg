@@ -510,7 +510,7 @@ def _is_post_doubled_adj_pron(
     """True if ``analyses[i]`` is a pronominal clitic immediately
     following a ``ma-X na ma-X`` linked-intensive adjective complex
     (Phase 10.E.2 / PK91 §4.5 — ``Mabait na mabait ka.`` "you are very
-    kind", ``Magandang maganda ka.``).
+    kind", ``Magandang maganda ka.``, ``Magandang-maganda ka.``).
 
     PK91 (Kroeger 1991 §4.5) treats the linked-intensive as a complex
     zero-level adjective (A°): for Wackernagel purposes it is a single
@@ -532,7 +532,13 @@ def _is_post_doubled_adj_pron(
         return False
     if not _is_pron_clitic(analyses[i]):
         return False
-    adj1, link, adj2 = analyses[i - 3], analyses[i - 2], analyses[i - 1]
+    adj2 = analyses[i - 1]
+    # ``Bising-bisi siya.``: a hyphen may follow the linker
+    hyphen = any(ma.feats.get("PUNCT_CLASS") == "HYPHEN" for ma in analyses[i - 2])
+    first = i - 4 if hyphen else i - 3
+    if first < 0:
+        return False
+    adj1, link = analyses[first], analyses[first + 1]
     if not any(
         ma.pos == "PART" and ma.feats.get("LINK") in ("NA", "NG")
         for ma in link

@@ -1418,6 +1418,31 @@ def register_rules(rules: list[Rule]) -> None:
     ))
 
 
+    # --- Intensive adjective with a ng-phrase subject (#284) ---------------
+    #
+    # ``Napakasariwa ng isda.``    "The fish is very fresh."
+    # ``Napakabait mo sa akin.``   "You're very kind to me."
+    #
+    # A *napaka-* adjective before its subject takes the subject as a ng
+    # phrase; after *ay* the subject keeps *ang* (S&O §4.12). ``GEN_SUBJ``
+    # comes from the *napaka-* cells, so *masyadong maganda* and
+    # *pinakamaganda* still need an ang phrase.
+    _sa_phrase = (["NP[CASE=DAT]"], ["↓3 ∈ (↑ ADJUNCT)"])
+    for _extra_rhs, _extra_eqs in (([], []), _sa_phrase):
+        rules.append(Rule(
+            "S",
+            ["ADJ[PREDICATIVE, INTENSIFIER]", "NP[CASE=GEN]", *_extra_rhs],
+            [
+                "(↑ PRED) = 'ADJ <SUBJ>'",
+                "(↑ SUBJ) = ↓2",
+                "(↑ ADJ_LEMMA) = ↓1 LEMMA",
+                "(↑ PREDICATIVE) = true",
+                "(↓1 GEN_SUBJ) =c true",
+                *_extra_eqs,
+            ],
+        ))
+
+
     # --- Phase 10.E.1: ang-exclamative predication (Ang ganda mo!) -------
     #
     # ``Ang ganda-ganda mo naman!``  "You're so beautiful!"  (rg-int

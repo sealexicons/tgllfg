@@ -130,10 +130,23 @@ def _split_cc_prefix(text: str) -> tuple[str, str] | None:
     return None
 
 
+def _known_compound(left: str, right: str) -> str | None:
+    """The spelling of ``left-right`` that the analyzer knows: joined
+    (``daandaan``), or with its hyphen (``may-ari``)."""
+    from ..morph.analyzer import _get_default
+
+    analyzer = _get_default()
+    for spelling in (left + right, f"{left}-{right}"):
+        if analyzer.is_known_surface(spelling.lower()):
+            return spelling
+    return None
+
+
 def merge_hyphen_compounds(tokens: list[Token]) -> list[Token]:
     """Collapse ``X``, ``-``, ``Y`` token triples into a single
     ``XY`` token when both flanking tokens are alphabetic and the
-    joined form is a known surface in the analyzer index.
+    joined form is a known surface in the analyzer index. A noun known
+    only with its hyphen (``may-ari``) keeps it.
 
     When the right flanker carries the bound ``-ng`` linker
     (``kani-kaniyang``, ``daan-daang``, ``humigit-kumulang`` —
@@ -166,11 +179,11 @@ def merge_hyphen_compounds(tokens: list[Token]) -> list[Token]:
         ):
             x = tokens[i]
             y = tokens[i + 2]
-            joined = x.surface + y.surface
-            if analyzer.is_known_surface(joined.lower()):
+            whole = _known_compound(x.surface, y.surface)
+            if whole is not None:
                 out.append(Token(
-                    surface=joined,
-                    norm=joined.lower(),
+                    surface=whole,
+                    norm=whole.lower(),
                     start=x.start,
                     end=y.end,
                 ))
@@ -210,8 +223,8 @@ def merge_hyphen_compounds(tokens: list[Token]) -> list[Token]:
             # ``kanikaniya`` + synthetic ``-ng`` linker token.
             if y.surface.lower().endswith("ng") and len(y.surface) > 2:
                 y_stem = y.surface[:-2]
-                joined_stem = x.surface + y_stem
-                if analyzer.is_known_surface(joined_stem.lower()):
+                joined_stem = _known_compound(x.surface, y_stem)
+                if joined_stem is not None:
                     stem_end = x.start + len(x.surface) + 1 + len(y_stem)
                     out.append(Token(
                         surface=joined_stem,

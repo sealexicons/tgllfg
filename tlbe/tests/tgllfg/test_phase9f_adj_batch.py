@@ -71,8 +71,9 @@ class TestAdjRootsRegistered:
 
     @pytest.mark.parametrize("cit", BARE_ADJ_ROOTS)
     def test_bare_adj_class(self, adj_roots, cit: str) -> None:
-        assert adj_roots[cit].affix_class == [], (
-            f"{cit}: should have empty affix_class (bare-form ADJ)"
+        # ``bare_adj`` only adds degree prefixes (*napakamahal*, #284)
+        assert set(adj_roots[cit].affix_class) <= {"bare_adj"}, (
+            f"{cit}: should be a bare-form ADJ"
         )
 
     def test_runong_not_dunong_citation(self, adj_roots) -> None:

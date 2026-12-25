@@ -12,7 +12,7 @@ grouped by base non-terminal. The grammar is V-initial; see
 rationale and [`architecture.md`](architecture.md) for where
 c-structure sits in the pipeline.
 
-**981 rules across 87 labelled non-terminals (35 base categories).** Equations use `↑` (the mother
+**985 rules across 88 labelled non-terminals (35 base categories).** Equations use `↑` (the mother
 f-structure) and `↓i` (the *i*-th daughter, 1-based); `=c` is a
 constraining equation, `¬` negation / absence, `∈` set membership.
 A trailing `[budget=N]` is a Phase 10.I per-span CNode-emission cap.
@@ -36,11 +36,11 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `N_LONG_LIST` | 2 |
 | `N_LONG_LIST_3PLUS` | 2 |
 | `PART` | 8 |
-| `PP` | 24 |
+| `PP` | 25 |
 | `PRON` | 14 |
 | `Q` | 2 |
 | `QualityN` | 1 |
-| `S` | 436 |
+| `S` | 439 |
 | `S_AY_COMMENT` | 2 |
 | `S_DECL_COMP` | 1 |
 | `S_GAP` | 49 |
@@ -59,7 +59,7 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `S_XCOMP_BARE_COORD` | 4 |
 | `SubordClause` | 22 |
 | `TimeAdv` | 1 |
-| **Total** | **981** |
+| **Total** | **985** |
 
 ## ADJ
 
@@ -2666,6 +2666,10 @@ PP[PREP_TYPE=SIMILATIVE] → PREP[PREP_TYPE=SIMILATIVE] NP[CASE=DAT]
     (↑) = ↓1
     (↑ OBJ) = ↓2
 
+PP[PREP_TYPE=NEAR] → PREP[PREP_TYPE=NEAR] NP[CASE=DAT]
+    (↑) = ↓1
+    (↑ OBJ) = ↓2
+
 PP[PREP_TYPE=ROLE] → PREP[PREP_TYPE=ROLE] N
     (↑) = ↓1
     (↑ OBJ) = ↓2
@@ -3361,6 +3365,21 @@ S → ADJ[PREDICATIVE] NP[CASE=DAT] NP[CASE=NOM]
     (↑ DISTRIB) = ↓1 DISTRIB
     (↑ KASING_N) = ↓1 KASING_N
     (↑ REDUP_SEM) = ↓1 REDUP_SEM
+
+S → ADJ[PREDICATIVE, INTENSIFIER] NP[CASE=GEN]
+    (↑ PRED) = 'ADJ <SUBJ>'
+    (↑ SUBJ) = ↓2
+    (↑ ADJ_LEMMA) = ↓1 LEMMA
+    (↑ PREDICATIVE) = true
+    (↓1 GEN_SUBJ) =c true
+
+S → ADJ[PREDICATIVE, INTENSIFIER] NP[CASE=GEN] NP[CASE=DAT]
+    (↑ PRED) = 'ADJ <SUBJ>'
+    (↑ SUBJ) = ↓2
+    (↑ ADJ_LEMMA) = ↓1 LEMMA
+    (↑ PREDICATIVE) = true
+    (↓1 GEN_SUBJ) =c true
+    ↓3 ∈ (↑ ADJUNCT)
 
 S → DET[CASE=NOM] ADJ[REDUP=FULL] NP[CASE=GEN]
     (↑ PRED) = 'ADJ <SUBJ>'
@@ -6803,6 +6822,11 @@ S → S PP[PREP_TYPE=SOURCE]
     [budget=200]
 
 S → S PP[PREP_TYPE=ROLE]
+    (↑) = ↓1
+    ↓2 ∈ (↑ ADJUNCT)
+    [budget=200]
+
+S → S PP[PREP_TYPE=NEAR]
     (↑) = ↓1
     ↓2 ∈ (↑ ADJUNCT)
     [budget=200]

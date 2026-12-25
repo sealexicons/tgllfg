@@ -119,7 +119,7 @@ class TestChartNarrowing:
     def test_generic_pp_rule_per_prep_type(self) -> None:
         """The generic PP rule is parameterized per PREP_TYPE so
         the LHS advertises the feat for chart-side bracket gating.
-        Eight rules (one per PREP_TYPE value)."""
+        Nine rules (one per PREP_TYPE value)."""
         g = Grammar.load_default()
         per_type = [
             r for r in g.rules
@@ -128,8 +128,8 @@ class TestChartNarrowing:
                           + r.lhs[len("PP[PREP_TYPE="):-1] + "]",
                           "NP[CASE=DAT]"]
         ]
-        assert len(per_type) == 8, (
-            f"expected 8 per-PREP_TYPE PP rules, found {len(per_type)}"
+        assert len(per_type) == 9, (
+            f"expected 9 per-PREP_TYPE PP rules, found {len(per_type)}"
         )
 
     def test_c13_rule_chart_gated_on_reason(self) -> None:
