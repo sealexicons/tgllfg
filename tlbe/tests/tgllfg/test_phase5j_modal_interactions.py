@@ -172,20 +172,23 @@ class TestKailanganPolysemyDisambiguation:
         """``Maganda ang kailangan ko.`` — NOUN reading appears
         inside the subject NP (``ang kailangan ko`` "what I
         need"). The matrix is a predicative-ADJ clause (Phase 5g
-        Commit 3)."""
+        Commit 3). Since #287 the first parse is the one that
+        ``ang gusto ko`` has, and the NOUN reading is the second."""
         parses = parse_text("Maganda ang kailangan ko.")
         adj_parses = [
             p for p in parses
             if (p[1].feats.get("PRED") or "").startswith("ADJ")
         ]
-        assert len(adj_parses) >= 1
-        _ct, fs, _astr, _diags = adj_parses[0]
+        assert len(adj_parses) == 2
         # Matrix is predicative-adj
-        assert fs.feats.get("PRED") == "ADJ <SUBJ>"
-        # SUBJ is the NOUN-headed NP with kailangan inside
-        subj = fs.feats.get("SUBJ")
-        assert subj is not None
-        assert subj.feats.get("LEMMA") == "kailangan"
+        assert {p[1].feats.get("PRED") for p in adj_parses} == {"ADJ <SUBJ>"}
+        needed, noun = (p[1].feats["SUBJ"] for p in adj_parses)
+        # First, the headless relative "what is needed by me"
+        assert needed.feats.get("PRED") == "PRO"
+        [clause] = needed.feats["ADJ"]
+        assert clause.feats.get("ADJ_LEMMA") == "kailangan"
+        # Second, the NP headed by the noun kailangan
+        assert noun.feats.get("LEMMA") == "kailangan"
         # NOT a modal-headed parse
         modal_parses = [
             p for p in parses

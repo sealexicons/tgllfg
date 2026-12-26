@@ -37,7 +37,7 @@ from ..fstruct.checks import walk_fstructures
 
 type LexItems = Sequence[Sequence[tuple[MorphAnalysis, LexicalEntry | None]]]
 
-_PERSON_MARKERS = frozenset({"SI", "SINA", "NI", "NINA", "KAY", "KINA"})
+PERSON_MARKERS = frozenset({"SI", "SINA", "NI", "NINA", "KAY", "KINA"})
 
 
 def _without_object(f: FStructure, lex_items: LexItems) -> Iterator[FStructure]:
@@ -72,25 +72,25 @@ def _without_object(f: FStructure, lex_items: LexItems) -> Iterator[FStructure]:
             yield node
 
 
-def _members(f: FStructure, feat: str) -> list[FStructure]:
+def members(f: FStructure, feat: str) -> list[FStructure]:
     value = f.feats.get(feat)
     if not isinstance(value, frozenset):
         return []
     return [m for m in value if isinstance(m, FStructure)]
 
 
-def _can_own(owner: FStructure, owned: FStructure) -> bool:
+def can_own(owner: FStructure, owned: FStructure) -> bool:
     marker = owner.feats.get("MARKER")
-    if owned.feats.get("MARKER") in _PERSON_MARKERS:
+    if owned.feats.get("MARKER") in PERSON_MARKERS:
         # si Nanay ko, but not "si Ana ng basura"
         return marker != "NG"
     if "COORD" in owned.feats:
-        return any(_can_own(owner, m) for m in _members(owned, "CONJUNCTS"))
+        return any(can_own(owner, m) for m in members(owned, "CONJUNCTS"))
     if owned.feats.get("PRED") == "PRO":
         return False
     if "PRED" not in owned.feats and "CARDINAL_VALUE" not in owned.feats:
         # A pronoun: kami ni Maria "Maria and I"
-        return owned.feats.get("NUM") == "PL" and marker in _PERSON_MARKERS
+        return owned.feats.get("NUM") == "PL" and marker in PERSON_MARKERS
     return True
 
 
@@ -104,7 +104,7 @@ def check_unclaimed_object(
     diagnostics: list[Diagnostic] = []
     for node, path in walk_fstructures(f):
         owner = node.feats.get("POSS")
-        if not isinstance(owner, FStructure) or _can_own(owner, node):
+        if not isinstance(owner, FStructure) or can_own(owner, node):
             continue
         # A verb inside the owner has nothing to do with it:
         # Mag-uwi ka ng makakain "bring home something to eat".
@@ -130,9 +130,16 @@ def relatives_without_object(f: FStructure, lex_items: LexItems) -> int:
         for outer, _ in walk_fstructures(f)
         if "OBJ" in outer.feats or "OBJ-AGENT" in outer.feats
         for node, _ in walk_fstructures(outer)
-        for relative in _members(node, "ADJ")
+        for relative in members(node, "ADJ")
         if relative.id in clauses and "REL-PRO" in relative.feats
     })
 
 
-__all__ = ["check_unclaimed_object", "relatives_without_object"]
+__all__ = [
+    "PERSON_MARKERS",
+    "LexItems",
+    "can_own",
+    "check_unclaimed_object",
+    "members",
+    "relatives_without_object",
+]

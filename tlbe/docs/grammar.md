@@ -12,7 +12,7 @@ grouped by base non-terminal. The grammar is V-initial; see
 rationale and [`architecture.md`](architecture.md) for where
 c-structure sits in the pipeline.
 
-**1004 rules across 88 labelled non-terminals (35 base categories).** Equations use `↑` (the mother
+**1009 rules across 88 labelled non-terminals (35 base categories).** Equations use `↑` (the mother
 f-structure) and `↓i` (the *i*-th daughter, 1-based); `=c` is a
 constraining equation, `¬` negation / absence, `∈` set membership.
 A trailing `[budget=N]` is a Phase 10.I per-span CNode-emission cap.
@@ -27,7 +27,7 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `ADJ` | 23 |
 | `ADV` | 2 |
 | `AdvP` | 2 |
-| `N` | 64 |
+| `N` | 66 |
 | `NP` | 200 |
 | `NP_LONG_LIST_DAT` | 2 |
 | `NP_LONG_LIST_GEN` | 2 |
@@ -40,10 +40,10 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `PRON` | 14 |
 | `Q` | 2 |
 | `QualityN` | 1 |
-| `S` | 452 |
+| `S` | 454 |
 | `S_AY_COMMENT` | 2 |
 | `S_DECL_COMP` | 1 |
-| `S_GAP` | 49 |
+| `S_GAP` | 50 |
 | `S_GAP_EXIST_NEG` | 1 |
 | `S_GAP_NA` | 7 |
 | `S_GAP_OBJ` | 3 |
@@ -59,7 +59,7 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `S_XCOMP_BARE_COORD` | 4 |
 | `SubordClause` | 22 |
 | `TimeAdv` | 1 |
-| **Total** | **1004** |
+| **Total** | **1009** |
 
 ## ADJ
 
@@ -591,12 +591,30 @@ N → S_GAP PART[LINK=NA] N
     ↓1 ∈ (↑ ADJ)
     (↓1 REL-PRO PRED) = (↓3 PRED)
     (↓1 REL-PRO) =c (↓1 SUBJ)
+    ¬ (↓1 STATIVE_PRED)
+
+N → S_GAP PART[LINK=NA] N
+    (↑) = ↓3
+    ↓1 ∈ (↑ ADJ)
+    (↓1 REL-PRO PRED) = (↓3 PRED)
+    (↓1 REL-PRO) =c (↓1 SUBJ)
+    (↓1 STATIVE_PRED) =c true
+    ¬ (↓3 NUM)
 
 N → S_GAP PART[LINK=NG] N
     (↑) = ↓3
     ↓1 ∈ (↑ ADJ)
     (↓1 REL-PRO PRED) = (↓3 PRED)
     (↓1 REL-PRO) =c (↓1 SUBJ)
+    ¬ (↓1 STATIVE_PRED)
+
+N → S_GAP PART[LINK=NG] N
+    (↑) = ↓3
+    ↓1 ∈ (↑ ADJ)
+    (↓1 REL-PRO PRED) = (↓3 PRED)
+    (↓1 REL-PRO) =c (↓1 SUBJ)
+    (↓1 STATIVE_PRED) =c true
+    ¬ (↓3 NUM)
 
 N → S[CLAUSE_TYPE=EXISTENTIAL, POLARITY=NEG] PART[LINK=NA] N[N_CORE]
     (↑) = ↓3
@@ -6124,6 +6142,26 @@ S → V[CTRL_CLASS=PSYCH] NP[CASE=GEN] PART[LINK=NG] S_XCOMP
     (↑ XCOMP) = ↓4
     (↑ SUBJ) = (↑ XCOMP REL-PRO)
 
+S → V[CTRL_CLASS=PSYCH] NP[CASE=GEN] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ OBJ) = ↓3
+    (↓1 CTRL_CLASS) =c 'PSYCH'
+
+S → V[CTRL_CLASS=MODAL] NP[CASE=GEN] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ OBJ) = ↓3
+    (↓1 CTRL_CLASS) =c 'MODAL'
+
 S → V[CTRL_CLASS=MODAL]
     (↑ PRED) = ↓1 PRED
     (↑ VOICE) = ↓1 VOICE
@@ -7475,6 +7513,16 @@ S_GAP → V[VOICE=IV] NP[CASE=GEN] NP[CASE=DAT]
     (↑ OBJ-AGENT) = ↓2
     ↓3 ∈ (↑ ADJUNCT)
     (↑ SUBJ) = (↑ REL-PRO)
+
+S_GAP → ADJ[STATIVE_PRED] NP[CASE=GEN]
+    (↑ PRED) = 'ADJ <SUBJ, OBJ-AGENT>'
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↑ OBJ-AGENT) = ↓2
+    (↑ ADJ_LEMMA) = ↓1 LEMMA
+    (↑ PREDICATIVE) = true
+    (↑ STATIVE_PRED) = true
+    (↓1 STATIVE_PRED) =c true
+    (↓1 PREDICATIVE) =c true
 
 S_GAP → V[VOICE=AV] NP[CASE=DAT] NP[CASE=GEN]
     (↑ PRED) = ↓1 PRED

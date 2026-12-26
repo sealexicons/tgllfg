@@ -767,13 +767,19 @@ def _is_post_embedded_v_pron(
     where the PRON sits in the matrix V's post-V cluster: there
     the preceding VERB token IS the matrix verb. Only suppress the
     move when the preceding VERB is some other (embedded) V.
+
+    ``kilala`` and ``mahal`` count as verbs here (#287): in ``Kumain
+    ang batang kilala ko`` "the child I know ate", ``ko`` is the one
+    who knows.
     """
     if i == 0:
         return False
     if not _is_pron_clitic(analyses[i]):
         return False
-    prev_pos = {ma.pos for ma in analyses[i - 1]}
-    if "VERB" not in prev_pos:
+    if not any(
+        ma.pos == "VERB" or ma.feats.get("STATIVE_PRED") is True
+        for ma in analyses[i - 1]
+    ):
         return False
     return (i - 1) != matrix_v_idx
 

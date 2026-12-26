@@ -165,6 +165,7 @@ leading underscore):
 | `DV_CAUS_DIRECT_THREE_ARG` | same | 3-arg pa-DV causative. |
 | `AV_CAUS_INDIRECT` | `_AV_CAUS_INDIRECT` | magpa- indirect (biclausal) causative. |
 | `PSYCH_CONTROL` | `_PSYCH_CONTROL` | Psych predicate control verb. |
+| `PSYCH_OBJECT` | `_PSYCH_OBJECT` | Psych predicate with a *ng* object (*Gusto ko ng isda*). |
 | `INTRANS_CONTROL` | `_INTRANS_CONTROL` | Intransitive control verb. |
 | `OV_TRANS_CONTROL` | `_OV_TRANS_CONTROL` | Transitive control verb (OV). |
 | `DV_TRANS_CONTROL` | `_DV_TRANS_CONTROL` | Transitive control verb (DV). |

@@ -275,6 +275,11 @@ _PSYCH_CONTROL: dict[str, tuple[bool | None, bool | None]] = {
     "EXPERIENCER": (False, False),
     "COMPLEMENT": (None, None),
 }
+# *Gusto ko ng isda* (#287): the thing wanted is a plain object.
+_PSYCH_OBJECT: dict[str, tuple[bool | None, bool | None]] = {
+    "EXPERIENCER": (False, False),
+    "THEME": (False, True),
+}
 _INTRANS_CONTROL: dict[str, tuple[bool | None, bool | None]] = {
     "AGENT": (False, False),
     "COMPLEMENT": (None, None),

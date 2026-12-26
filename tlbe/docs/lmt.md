@@ -322,6 +322,9 @@ surface as `lmt-mismatch` diagnostics.
 | Engine emits `lmt-biuniqueness-violated` | `lmt-biuniqueness-violated` | **Blocking** |
 | Engine emits `subject-condition-failed` (lex-only) | dropped | Structural well-formedness catches the case where the f-structure also lacks SUBJ |
 | A *ng* phrase owns a phrase that can't have an owner, and the verb lacks its object (`unclaimed_object.py`) | `object-read-as-owner` | **Blocking** |
+| The same with *gusto*, *ayaw* or *kailangan*: the *ng* object owns the person (*Gusto ko ng isda ng bata*; `wanting.py`) | `object-read-as-owner` | **Blocking** |
+| What is wanted is a clause, but it is read as a relative clause (*Gusto kong kumain ng isda* as "I, who ate, want fish") | `wanted-clause-read-as-relative` | **Blocking** |
+| The *ng* object of *gusto*, *ayaw* or *kailangan* is a personal pronoun or is marked as a person's name (*ni*) | `person-as-ng-object` | **Blocking** |
 | GF-set differences (OBJ ⇄ OBJ-θ, OBL classification leftovers) | `lmt-mismatch` | Informational (in `NON_BLOCKING_KINDS`) |
 <!-- markdownlint-enable MD013 -->
 
