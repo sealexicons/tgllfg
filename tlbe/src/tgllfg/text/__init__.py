@@ -9,7 +9,12 @@ from .clitics import (
     split_enclitics,
     split_linker_ng,
 )
-from .multiword import merge_hyphen_compounds, merge_multiword_compounds, merge_names
+from .multiword import (
+    merge_hyphen_compounds,
+    merge_multiword_compounds,
+    merge_names,
+    split_taga_prefix,
+)
 from .quotes import normalize_quoted_spans
 from .tokenizer import normalize_parens, tokenize
 
@@ -23,5 +28,6 @@ __all__ = [
     "split_apostrophe_y",
     "split_enclitics",
     "split_linker_ng",
+    "split_taga_prefix",
     "tokenize",
 ]

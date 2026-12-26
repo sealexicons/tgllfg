@@ -2056,6 +2056,7 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑ SUBJ) = ↓2",
             "(↑ N_LEMMA) = ↓1 LEMMA",
             "(↑ N_GUESS) = ↓1 GUESS",
+            "(↑ N_ORIGIN) = ↓1 ORIGIN",
             "(↑ PREDICATIVE) = true",
             "¬ (↓1 WH)",
         ],
@@ -2108,6 +2109,7 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑ SUBJ) = ↓3",
             "(↑ N_LEMMA) = ↓2 LEMMA",
             "(↑ N_GUESS) = ↓2 GUESS",
+            "(↑ N_ORIGIN) = ↓2 ORIGIN",
             "(↑ PREDICATIVE) = true",
             "(↑ COPULA) = true",
             "(↑ ASPECT) = ↓1 ASPECT",
@@ -2220,6 +2222,7 @@ def register_rules(rules: list[Rule]) -> None:
                 "(↑ SUBJ) = ↓2",
                 "(↑ N_LEMMA) = ↓4 LEMMA",
                 "(↑ N_GUESS) = ↓4 GUESS",
+                "(↑ N_ORIGIN) = ↓4 ORIGIN",
                 "(↑ PREDICATIVE) = true",
                 "(↑ COPULA) = true",
                 "(↑ ASPECT) = ↓1 ASPECT",
@@ -2245,6 +2248,7 @@ def register_rules(rules: list[Rule]) -> None:
                 "(↑ SUBJ) = ↓2",
                 "(↑ N_LEMMA) = ↓4 LEMMA",
                 "(↑ N_GUESS) = ↓4 GUESS",
+                "(↑ N_ORIGIN) = ↓4 ORIGIN",
                 "↓5 ∈ (↑ ADJUNCT)",
                 "(↑ PREDICATIVE) = true",
                 "(↑ COPULA) = true",
@@ -2298,6 +2302,7 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑ SUBJ) = (↑ REL-PRO)",
             "(↑ N_LEMMA) = ↓1 LEMMA",
             "(↑ N_GUESS) = ↓1 GUESS",
+            "(↑ N_ORIGIN) = ↓1 ORIGIN",
             "(↑ POSS) = ↓2",
             "(↑ PREDICATIVE) = true",
             "(↓1 KA_PRED) =c true",
@@ -2354,6 +2359,7 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑ SUBJ) = ↓3",
             "(↑ N_LEMMA) = ↓1 LEMMA",
             "(↑ N_GUESS) = ↓1 GUESS",
+            "(↑ N_ORIGIN) = ↓1 ORIGIN",
             "(↑ POSS) = ↓2",
             "(↑ PREDICATIVE) = true",
             "¬ (↓1 WH)",
@@ -2407,6 +2413,7 @@ def register_rules(rules: list[Rule]) -> None:
                 "(↑ PRED) = 'BE-N <SUBJ, XCOMP>'",
                 "(↑ N_LEMMA) = ↓1 LEMMA",
                 "(↑ N_GUESS) = ↓1 GUESS",
+                "(↑ N_ORIGIN) = ↓1 ORIGIN",
                 "(↑ SUBJ) = ↓2",
                 "(↑ XCOMP) = ↓4",
                 "(↑ SUBJ) = (↑ XCOMP REL-PRO)",
@@ -2452,6 +2459,7 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑ SUBJ) = ↓3",
             "(↑ N_LEMMA) = ↓1 LEMMA",
             "(↑ N_GUESS) = ↓1 GUESS",
+            "(↑ N_ORIGIN) = ↓1 ORIGIN",
             "(↑ LOC) = ↓2",
             "(↑ PREDICATIVE) = true",
             "(↓1 KA_PRED) =c true",
@@ -2953,6 +2961,7 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑ TOPIC) = ↓1",
             "(↑ N_LEMMA) = ↓3 LEMMA",
             "(↑ N_GUESS) = ↓3 GUESS",
+            "(↑ N_ORIGIN) = ↓3 ORIGIN",
             "(↑ PREDICATIVE) = true",
             "¬ (↓3 WH)",
         ],
@@ -2988,6 +2997,7 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑ TOPIC) = ↓1",
             "(↑ N_LEMMA) = ↓3 LEMMA",
             "(↑ N_GUESS) = ↓3 GUESS",
+            "(↑ N_ORIGIN) = ↓3 ORIGIN",
             "(↑ PREDICATIVE) = true",
         ],
     ))
@@ -3072,6 +3082,7 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑ TOPIC) = ↓1",
             "(↑ N_LEMMA) = ↓3 LEMMA",
             "(↑ N_GUESS) = ↓3 GUESS",
+            "(↑ N_ORIGIN) = ↓3 ORIGIN",
             "(↑ PRED-NP-POSS) = ↓4",
             "(↑ PREDICATIVE) = true",
             "¬ (↓3 WH)",
@@ -4053,7 +4064,24 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑ SUBJ) = ↓2",
             "(↑ Q_TYPE) = 'WH'",
             "(↑ WH_LEMMA) = ↓1 WH_LEMMA",
+            "(↑ N_ORIGIN) = ↓1 ORIGIN",
             "(↓1 WH) =c true",
+        ],
+    ))
+
+    # ``Taga saan ka sa Amerika?`` "Where in America are you from?" (#286)
+    rules.append(Rule(
+        "S[Q_TYPE=WH]",
+        ["N[WH]", "NP[CASE=NOM]", "NP[CASE=DAT]"],
+        [
+            "(↑ PRED) = 'WH <SUBJ>'",
+            "(↑ SUBJ) = ↓2",
+            "(↑ Q_TYPE) = 'WH'",
+            "(↑ WH_LEMMA) = ↓1 WH_LEMMA",
+            "(↑ N_ORIGIN) = ↓1 ORIGIN",
+            "↓3 ∈ (↑ ADJUNCT)",
+            "(↓1 WH) =c true",
+            "(↓1 ORIGIN)",
         ],
     ))
 
@@ -4192,6 +4220,7 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑ SUBJ) = ↓3",
             "(↑ N_LEMMA) = ↓2 LEMMA",
             "(↑ N_GUESS) = ↓2 GUESS",
+            "(↑ N_ORIGIN) = ↓2 ORIGIN",
             "(↑ POSS) = ↓1",
             "(↑ Q_TYPE) = 'WH'",
             "(↑ WH_LEMMA) = ↓1 LEMMA",
@@ -5266,6 +5295,31 @@ def register_rules(rules: list[Rule]) -> None:
             "(↓1 DEIXIS)",
         ],
     ))
+
+    # The same with a *sa* phrase that says where "here" or "there" is
+    # (#286): ``Nandito ako sa labas.`` "I'm here, outside.", ``Narito
+    # sa Maynila si Juan.``
+    for first, second, subj, place in (
+        ("NOM", "DAT", 2, 3),
+        ("DAT", "NOM", 3, 2),
+    ):
+        rules.append(Rule(
+            "S",
+            [
+                "PART[LOC_EXISTENTIAL]",
+                f"NP[CASE={first}]",
+                f"NP[CASE={second}]",
+            ],
+            [
+                "(↑ PRED) = 'LOC <SUBJ>'",
+                f"(↑ SUBJ) = ↓{subj}",
+                "(↑ LOCATION) = ↓1",
+                f"↓{place} ∈ (↑ ADJUNCT)",
+                "(↑ CLAUSE_TYPE) = 'LOC_EXISTENTIAL'",
+                "(↓1 LOC_EXISTENTIAL) =c true",
+                "(↓1 DEIXIS)",
+            ],
+        ))
 
     # --- Phase 5j Commit 5: HAVE construction --------------------
     #

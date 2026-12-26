@@ -4709,6 +4709,30 @@ Four sentences no longer parse, such as `Sa Sabado nag-iimbita si Myrna kay Celi
 parsed only because the unknown verb was skipped. With a known verb the same patterns already
 failed: a time phrase first with no comma, *anong oras*, and *saan at kailan*.
 
+## Place words (#286)
+
+| Corpus | Before | After |
+| ------ | ------ | ----- |
+| Wave 6 | 670 / 1,484 (45.1%) | 701 / 1,484 (47.2%) |
+| All | 3,069 / 7,659 (40.1%) | 3,118 / 7,659 (40.7%) |
+
+- *Nandito*, *nandiyan* and *nandoon* are recognized, and are now the lemmas of their
+  variants *narito*, *nariyan* and *naroon*.
+  `Nandito ako sa labas.` adds the place as an adjunct, before or after the subject.
+- *Taga-* makes a noun, "person from X" (S&O §3.7), from any name, *saan*, or a word such
+  as *rito*. The place is its `ORIGIN`: `Taga-Maynila siya.`, `Taga saan siya?`, `Nagrereklamo
+  sa ginaw ang isang taga-Pilipinas.` The capital marks the name, so an occupation such as
+  *taga-luto* "cook" is not read this way.
+- *Papunta* and *patungo* head a phrase of direction, with *sa* or with the linker: `Sumakay
+  siya ng bus papunta sa Maynila.`, `papuntang Maynila`. Both words were skipped before, so
+  the result had only the *sa* phrase.
+
+No sentence was lost. Of the sentences that already parsed, 18 have a new top parse, because
+*papunta*, *patungo*, *nandoon* or *taga* is no longer skipped.
+
+`Taga-Europa at Hapon sila.` parses, but the result doesn't contain the places: that is so
+for any two predicate nouns joined by *at* (`Guro at doktor sila.`).
+
 ## How to regenerate
 
 ```sh

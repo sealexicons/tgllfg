@@ -2244,6 +2244,25 @@ def register_rules(rules: list[Rule]) -> None:
             ],
         ))
 
+    # ``papuntang Maynila``, ``patungong bahay ng guro`` (#286): with the
+    # linker instead of *sa*, the place is a noun without a marker.
+    # A *ng* or *sa* phrase after it belongs to the place.
+    for phrase, equations in (
+        ([], []),
+        (["NP[CASE=GEN]"], ["(↓3 POSS) = ↓4"]),
+        (["NP[CASE=DAT]"], ["↓4 ∈ (↓3 ADJUNCT)"]),
+    ):
+        rules.append(Rule(
+            "PP[PREP_TYPE=GOAL]",
+            ["PREP[PREP_TYPE=GOAL]", "PART[LINK=NG]", "N", *phrase],
+            [
+                "(↑) = ↓1",
+                "(↑ OBJ) = ↓3",
+                "(↓2 LINK) =c 'NG'",
+                *equations,
+            ],
+        ))
+
     # --- Phase 10.J.post-12.10: bilang N (bare-N role complement) -----
     #
     # ``Sa lahat ng oras ay pangunahin sa kanya ang kanyang tungkulin

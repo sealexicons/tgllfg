@@ -761,6 +761,19 @@
 - surface: tungo
   pos: PREP
   feats: {PREP_TYPE: GOAL}
+# ``Sumakay siya ng bus papunta sa Maynila.`` "She took a bus to
+# Manila." Both also take the linker: ``papuntang Maynila`` (#286).
+- surface: papunta
+  pos: PREP
+  feats: {PREP_TYPE: GOAL, LEMMA: papunta}
+- surface: patungo
+  pos: PREP
+  feats: {PREP_TYPE: GOAL, LEMMA: patungo}
+# *Taga-* "from" and a place, which ``split_taga_prefix`` separates:
+# ``Taga-Maynila siya.`` (#286). S&O 1972 §3.7.
+- surface: taga-
+  pos: PART
+  feats: {PFX: TAGA, LEMMA: taga}
 # Phase 5n.A Commit 18 (§18 L80): exceptive prepositions ``bukod sa``
 # "besides" and ``maliban sa`` "except". Both subcategorise for a
 # sa-NP complement and fire on the existing
@@ -2175,7 +2188,22 @@
 
 - surface: narito
   pos: PART
-  feats: {LOC_EXISTENTIAL: true, DEIXIS: PROX, LEMMA: narito}
+  feats: {LOC_EXISTENTIAL: true, DEIXIS: PROX, LEMMA: nandito}
+# *Narito*, *nariyan* and *naroon* (further below) are variants of
+# *nandito*, *nandiyan* and *nandoon*, the usual forms today (#286).
+# S&O 1972 §4.19 lets the two sets alternate freely.
+- surface: nariyan
+  pos: PART
+  feats: {LOC_EXISTENTIAL: true, DEIXIS: MED, LEMMA: nandiyan}
+- surface: nandito
+  pos: PART
+  feats: {LOC_EXISTENTIAL: true, DEIXIS: PROX, LEMMA: nandito}
+- surface: nandiyan
+  pos: PART
+  feats: {LOC_EXISTENTIAL: true, DEIXIS: MED, LEMMA: nandiyan}
+- surface: nandoon
+  pos: PART
+  feats: {LOC_EXISTENTIAL: true, DEIXIS: DIST, LEMMA: nandoon}
 
 - surface: rito
   pos: ADP
@@ -2325,7 +2353,7 @@
 
 - surface: naroon
   pos: PART
-  feats: {LOC_EXISTENTIAL: true, DEIXIS: DIST, LEMMA: naroon}
+  feats: {LOC_EXISTENTIAL: true, DEIXIS: DIST, LEMMA: nandoon}
 
 - surface: ganito
   pos: PART

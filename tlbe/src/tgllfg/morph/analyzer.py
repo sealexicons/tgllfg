@@ -472,6 +472,12 @@ class Analyzer:
         :func:`tgllfg.text.merge_names`."""
         return find_names(tokens, [self.analyze_one(t) for t in tokens])
 
+    def is_verb_root(self, norm: str) -> bool:
+        """True iff ``norm`` is the citation form of a verb root."""
+        return any(
+            r.pos == "VERB" and r.citation == norm for r in self._data.roots
+        )
+
     def is_known_surface(self, norm: str) -> bool:
         """True iff a non-_UNK analysis exists for ``norm`` (lower-cased
         surface)."""

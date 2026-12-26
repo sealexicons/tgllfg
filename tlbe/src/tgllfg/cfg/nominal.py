@@ -610,6 +610,7 @@ def register_rules(rules: list[Rule]) -> None:
                 "(↑ PRED) = ↓3 PRED",
                 "(↑ LEMMA) = ↓3 LEMMA",
                 "(↑ GUESS) = ↓3 GUESS",
+                "(↑ ORIGIN) = ↓3 ORIGIN",
             ],
         ))
         rules.append(Rule(
@@ -624,6 +625,7 @@ def register_rules(rules: list[Rule]) -> None:
                 "(↑ PRED) = ↓3 PRED",
                 "(↑ LEMMA) = ↓3 LEMMA",
                 "(↑ GUESS) = ↓3 GUESS",
+                "(↑ ORIGIN) = ↓3 ORIGIN",
             ],
         ))
         rules.append(Rule(
@@ -638,6 +640,7 @@ def register_rules(rules: list[Rule]) -> None:
                 "(↑ PRED) = ↓3 PRED",
                 "(↑ LEMMA) = ↓3 LEMMA",
                 "(↑ GUESS) = ↓3 GUESS",
+                "(↑ ORIGIN) = ↓3 ORIGIN",
             ],
         ))
 
@@ -1019,6 +1022,7 @@ def register_rules(rules: list[Rule]) -> None:
         "(↑ PRED) = ↓4 PRED",
         "(↑ LEMMA) = ↓4 LEMMA",
         "(↑ GUESS) = ↓4 GUESS",
+        "(↑ ORIGIN) = ↓4 ORIGIN",
         "(↑ NUM) = ↓2 NUM",
         "(↑ CARDINAL_VALUE) = ↓2 CARDINAL_VALUE",
         "(↑ APPROX) = ↓2 APPROX",
@@ -1087,6 +1091,7 @@ def register_rules(rules: list[Rule]) -> None:
                 "(↑ PRED) = ↓3 PRED",
                 "(↑ LEMMA) = ↓3 LEMMA",
                 "(↑ GUESS) = ↓3 GUESS",
+                "(↑ ORIGIN) = ↓3 ORIGIN",
                 "(↑ NUM) = ↓1 NUM",
                 "(↑ CARDINAL_VALUE) = ↓1 CARDINAL_VALUE",
                 "¬ (↓3 CARDINAL_VALUE)",
@@ -1148,6 +1153,7 @@ def register_rules(rules: list[Rule]) -> None:
                         "(↑ PRED) = ↓6 PRED",
                         "(↑ LEMMA) = ↓6 LEMMA",
                         "(↑ GUESS) = ↓6 GUESS",
+                        "(↑ ORIGIN) = ↓6 ORIGIN",
                         "(↑ NUM) = ↓4 NUM",
                         "(↑ CARDINAL_VALUE) = ↓4 CARDINAL_VALUE",
                         "(↑ APPROX) = ↓4 APPROX",
@@ -1196,6 +1202,7 @@ def register_rules(rules: list[Rule]) -> None:
                     "(↑ PRED) = ↓4 PRED",
                     "(↑ LEMMA) = ↓4 LEMMA",
                     "(↑ GUESS) = ↓4 GUESS",
+                    "(↑ ORIGIN) = ↓4 ORIGIN",
                     "(↑ ORDINAL_VALUE) = ↓2 ORDINAL_VALUE",
                     "¬ (↓4 ORDINAL_VALUE)",
                     # Constraining: enforce daughter is actually
@@ -1598,6 +1605,7 @@ def register_rules(rules: list[Rule]) -> None:
                     "(↑ PRED) = ↓4 PRED",
                     "(↑ LEMMA) = ↓4 LEMMA",
                     "(↑ GUESS) = ↓4 GUESS",
+                    "(↑ ORIGIN) = ↓4 ORIGIN",
                     "(↑ QUANT) = ↓2 QUANT",
                     "(↑ VAGUE) = true",
                     "¬ (↓4 VAGUE)",
@@ -1635,6 +1643,7 @@ def register_rules(rules: list[Rule]) -> None:
                 "(↑ PRED) = ↓3 PRED",
                 "(↑ LEMMA) = ↓3 LEMMA",
                 "(↑ GUESS) = ↓3 GUESS",
+                "(↑ ORIGIN) = ↓3 ORIGIN",
                 "(↑ QUANT) = ↓1 QUANT",
                 "(↑ VAGUE) = true",
                 "¬ (↓3 VAGUE)",
@@ -1674,6 +1683,7 @@ def register_rules(rules: list[Rule]) -> None:
                 "(↑ PRED) = ↓3 PRED",
                 "(↑ LEMMA) = ↓3 LEMMA",
                 "(↑ GUESS) = ↓3 GUESS",
+                "(↑ ORIGIN) = ↓3 ORIGIN",
                 "(↑ QUANT) = ↓1 QUANT",
                 "(↑ VAGUE) = true",
                 "(↑ WH) = true",
@@ -1732,6 +1742,7 @@ def register_rules(rules: list[Rule]) -> None:
                 "(↑ PRED) = ↓3 PRED",
                 "(↑ LEMMA) = ↓3 LEMMA",
                 "(↑ GUESS) = ↓3 GUESS",
+                "(↑ ORIGIN) = ↓3 ORIGIN",
                 "(↑ WH) = true",
                 "(↑ WH_LEMMA) = ↓1 LEMMA",
                 "¬ (↓3 VAGUE)",
@@ -1773,6 +1784,7 @@ def register_rules(rules: list[Rule]) -> None:
                 "(↑ PRED) = ↓3 PRED",
                 "(↑ LEMMA) = ↓3 LEMMA",
                 "(↑ GUESS) = ↓3 GUESS",
+                "(↑ ORIGIN) = ↓3 ORIGIN",
                 "(↑ QUANT) = ↓2 QUANT",
                 "(↑ UNIV) = true",
                 "¬ (↓3 UNIV)",
@@ -1789,6 +1801,7 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑ PRED) = ↓2 PRED",
             "(↑ LEMMA) = ↓2 LEMMA",
             "(↑ GUESS) = ↓2 GUESS",
+            "(↑ ORIGIN) = ↓2 ORIGIN",
             "(↑ QUANT) = ↓1 QUANT",
             "(↑ UNIV) = true",
             "(↑ CASE) = 'NOM'",
@@ -1902,6 +1915,7 @@ def register_rules(rules: list[Rule]) -> None:
                     "(↑ PRED) = ↓4 PRED",
                     "(↑ LEMMA) = ↓4 LEMMA",
                     "(↑ GUESS) = ↓4 GUESS",
+                    "(↑ ORIGIN) = ↓4 ORIGIN",
                     "(↑ QUANT) = ↓2 QUANT",
                     "(↑ DISTRIB_POSS) = true",
                     "¬ (↓4 DISTRIB_POSS)",
@@ -1921,6 +1935,7 @@ def register_rules(rules: list[Rule]) -> None:
                 "(↑ PRED) = ↓3 PRED",
                 "(↑ LEMMA) = ↓3 LEMMA",
                 "(↑ GUESS) = ↓3 GUESS",
+                "(↑ ORIGIN) = ↓3 ORIGIN",
                 "(↑ QUANT) = ↓1 QUANT",
                 "(↑ DISTRIB_POSS) = true",
                 "(↑ CASE) = 'NOM'",
@@ -1967,6 +1982,7 @@ def register_rules(rules: list[Rule]) -> None:
                     "(↑ PRED) = ↓4 PRED",
                     "(↑ LEMMA) = ↓4 LEMMA",
                     "(↑ GUESS) = ↓4 GUESS",
+                    "(↑ ORIGIN) = ↓4 ORIGIN",
                     "(↑ POSS) = ↓2",
                     "¬ (↑ POSS-EXTRACTED)",
                 ],
@@ -2006,6 +2022,7 @@ def register_rules(rules: list[Rule]) -> None:
                     "(↑ PRED) = ↓4 PRED",
                     "(↑ LEMMA) = ↓4 LEMMA",
                     "(↑ GUESS) = ↓4 GUESS",
+                    "(↑ ORIGIN) = ↓4 ORIGIN",
                     "(↑ QUANT) = ↓2 QUANT",
                     "(↑ WHOLE) = true",
                     "¬ (↓4 WHOLE)",
@@ -2024,6 +2041,7 @@ def register_rules(rules: list[Rule]) -> None:
                 "(↑ PRED) = ↓3 PRED",
                 "(↑ LEMMA) = ↓3 LEMMA",
                 "(↑ GUESS) = ↓3 GUESS",
+                "(↑ ORIGIN) = ↓3 ORIGIN",
                 "(↑ QUANT) = ↓1 QUANT",
                 "(↑ WHOLE) = true",
                 "(↑ CASE) = 'NOM'",
@@ -2086,6 +2104,7 @@ def register_rules(rules: list[Rule]) -> None:
                 "(↑ PRED) = ↓3 PRED",
                 "(↑ LEMMA) = ↓3 LEMMA",
                 "(↑ GUESS) = ↓3 GUESS",
+                "(↑ ORIGIN) = ↓3 ORIGIN",
                 "(↑ MEASURE_HEAD) = ↓1 LEMMA",
                 "(↑ MEASURE) = true",
                 "(↓1 MEASURE) =c true",
@@ -2120,6 +2139,45 @@ def register_rules(rules: list[Rule]) -> None:
         [
             "(↑) = ↓1",
             "(↑ PRED) = 'NOUN(↑ FORM)'",
+        ],
+    ))
+
+
+    # --- *Taga-* and a place (#286) -----------------------------
+    #
+    # ``Taga-Maynila siya.``          "She's from Manila."
+    # ``Kumain ang mga taga-rito.``   "The people from here ate."
+    # ``Taga saan siya?``             "Where is she from?"
+    #
+    # The word is a noun, "person from X" (S&O 1972 §3.7), whose
+    # ``ORIGIN`` is the place, so it goes wherever a noun goes.
+    # ``split_taga_prefix`` separates the prefix, and only before a
+    # capitalized word or one such as *saan*: *tagaluto* "cook" is
+    # another formation. The place is one noun, because in
+    # ``taga-Maynila na guro`` the linker follows the whole word.
+    for place in ("N[N_CORE]", "ADP[CASE=DAT, DEM]"):
+        rules.append(Rule(
+            "N",
+            ["PART[PFX=TAGA]", place],
+            [
+                "(↑ PRED) = 'NOUN(↑ FORM)'",
+                "(↑ LEMMA) = ↓1 LEMMA",
+                "(↑ ORIGIN) = ↓2",
+                "(↓1 PFX) =c 'TAGA'",
+            ],
+        ))
+    rules.append(Rule(
+        "N[WH=true]",
+        ["PART[PFX=TAGA]", "ADV[WH, ADV_TYPE=LOCATION]"],
+        [
+            "(↑ PRED) = 'NOUN(↑ FORM)'",
+            "(↑ LEMMA) = ↓1 LEMMA",
+            "(↑ ORIGIN) = ↓2",
+            "(↑ WH) = true",
+            "(↑ WH_LEMMA) = ↓2 LEMMA",
+            "(↓1 PFX) =c 'TAGA'",
+            "(↓2 WH) =c true",
+            "(↓2 ADV_TYPE) =c 'LOCATION'",
         ],
     ))
 

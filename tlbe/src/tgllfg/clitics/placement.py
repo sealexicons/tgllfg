@@ -138,8 +138,8 @@ def _find_verbless_anchor(
     and hoisting the PRON to a wrong cluster slot
     (``Mas matalino siya`` reordered to ``Mas siya matalino``,
     breaking the predicative-comparative grammar). Skipping all
-    PART tokens (they're never predicate heads in Tagalog)
-    generalises the heuristic correctly.
+    PART tokens (they aren't predicate heads in Tagalog, except for
+    *nandito* and its set) generalises the heuristic correctly.
 
     Returns ``None`` if no anchor is found (input is empty, all
     clitics, or only punctuation / PART). Caller falls back to
@@ -151,6 +151,14 @@ def _find_verbless_anchor(
             continue
         if _is_punct_token(cands):
             continue
+        # *Nandito* "is here" and its set are the only PARTs that are
+        # predicates by themselves:
+        # ``Nandito ba siya?`` (#286).
+        if any(
+            ma.feats.get("LOC_EXISTENTIAL") is True and "DEIXIS" in ma.feats
+            for ma in cands
+        ):
+            return i
         # Skip PART-only tokens — they're modifiers (negation,
         # comparative ``mas``, intensifier ``lubos`` /
         # ``masyado``, linkers ``-ng`` / ``na``, ``ay`` fronter,
