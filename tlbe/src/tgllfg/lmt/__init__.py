@@ -20,6 +20,8 @@ voice-aware heuristic. The package layers, in dependency order:
   ``OBL-θ`` slots based on the mapping the engine produces.
 * :mod:`.unclaimed_object` — rejects a parse that hides a verb's
   object as the owner of a pronoun or a person.
+* :mod:`.wanting` — rejects a parse that confuses who wants what with
+  *gusto*, *ayaw* and *kailangan*.
 * :mod:`.check` — the pipeline-facing :func:`lmt_check` /
   :func:`apply_lmt_with_check` that locate the matrix lex entry,
   run the engine + classifier, and surface diagnostics.

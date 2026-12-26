@@ -6,10 +6,13 @@
 # Five sub-classes by ``CTRL_CLASS``:
 #   * PSYCH    — gusto / ayaw / kaya. GEN experiencer is matrix
 #                SUBJ; pseudo-verbs (no morphological voice).
+#                gusto / ayaw also take a ng object (their second
+#                entry; #287).
 #   * KNOW     — alam / akala / isip / naririnig / naaalala.
 #                COMP complement (vs XCOMP); same SUBJ binding.
 #   * MODAL    — dapat / puwede / maaari / kailangan. AGENT-pivot
-#                modal pseudo-verbs.
+#                modal pseudo-verbs. kailangan also takes a ng
+#                object (#287).
 #   * INTRANS  — payag (AV-inflected). AGENT pivot, XCOMP.
 #   * TRANS    — pilit (OV) / utos (DV). 3-arg control with
 #                a syntactic argument controlling the XCOMP SUBJ.
@@ -32,6 +35,16 @@
     CTRL_CLASS: PSYCH
   intrinsic: PSYCH_CONTROL
 
+- lemma: gusto
+  pred: "WANT <SUBJ, OBJ>"
+  a_structure: [EXPERIENCER, THEME]
+  gf_defaults:
+    EXPERIENCER: SUBJ
+    THEME: OBJ
+  morph_constraints:
+    CTRL_CLASS: PSYCH
+  intrinsic: PSYCH_OBJECT
+
 - lemma: ayaw
   pred: "DISLIKE <SUBJ, XCOMP>"
   a_structure: [EXPERIENCER, COMPLEMENT]
@@ -41,6 +54,16 @@
   morph_constraints:
     CTRL_CLASS: PSYCH
   intrinsic: PSYCH_CONTROL
+
+- lemma: ayaw
+  pred: "DISLIKE <SUBJ, OBJ>"
+  a_structure: [EXPERIENCER, THEME]
+  gf_defaults:
+    EXPERIENCER: SUBJ
+    THEME: OBJ
+  morph_constraints:
+    CTRL_CLASS: PSYCH
+  intrinsic: PSYCH_OBJECT
 
 - lemma: kaya
   pred: "ABLE <SUBJ, XCOMP>"
@@ -143,6 +166,16 @@
   morph_constraints:
     CTRL_CLASS: MODAL
   intrinsic: INTRANS_CONTROL
+
+- lemma: kailangan
+  pred: "KAILANGAN <SUBJ, OBJ>"
+  a_structure: [AGENT, THEME]
+  gf_defaults:
+    AGENT: SUBJ
+    THEME: OBJ
+  morph_constraints:
+    CTRL_CLASS: MODAL
+  intrinsic: AV_TR_AGENT_THEME
 
 # === Inflected intransitive control: payag (AV) ===
 - lemma: payag

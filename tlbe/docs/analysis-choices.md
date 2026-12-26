@@ -696,6 +696,30 @@ The deviation is one verb class wide and gated by the
 ``CTRL_CLASS=PSYCH`` lex feature — non-psych predicates retain
 the uniform NOM→SUBJ mapping.
 
+### What is wanted: clause, *ng* phrase or *ang* phrase
+
+*Gusto*, *ayaw* and *kailangan* have three analyses (#287):
+
+| Sentence | PRED | The person | What is wanted |
+| --- | --- | --- | --- |
+| *Gusto kong kumain.* | ``WANT <SUBJ, XCOMP>`` | SUBJ | XCOMP |
+| *Gusto ko ng isda.* | ``WANT <SUBJ, OBJ>`` | SUBJ | OBJ |
+| *Gusto ko ang isda.* | ``ADJ <SUBJ, OBJ-AGENT>`` | OBJ-AGENT | SUBJ |
+
+With a *ng* object there is no *ang* phrase, and every clause needs
+a SUBJ, so the person is SUBJ, as before a clause. With an *ang*
+object the *ang* phrase is SUBJ, as everywhere else. Only what is SUBJ
+can be asked about or relativized, so *Ano ang gusto mo?* and *ang
+batang gusto ko* use the third analysis.
+
+The *ng* object is indefinite and is never a phrase with *ni* or a
+personal pronoun (Schachter & Otanes 1972 §4.21). *Kaya*, *dapat*,
+*puwede* and *maaari* don't take one: they have no ``<SUBJ, OBJ>``
+entry in ``data/tgl/lexicon/control.yaml``.
+
+*Ang kailangan ko* has a second, lower-ranked parse, in which
+*kailangan* is the noun "need".
+
 ### S_XCOMP: AV-restricted SUBJ-gapped clause
 
 The control complement is parsed by a new non-terminal

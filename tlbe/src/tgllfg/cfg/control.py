@@ -454,6 +454,35 @@ def register_rules(rules: list[Rule]) -> None:
             ),
         ))
 
+    # --- #287: gusto / ayaw / kailangan with a *ng* object -----------
+    #
+    # ``Gusto ko ng isda.`` "I want some fish.", ``Kailangan ni Maria
+    # ng libro.`` The person is SUBJ, as before a clause (``Gusto kong
+    # kumain.``), and the *ng* phrase is OBJ. The object is indefinite;
+    # a definite one is marked with *ang* and is the pivot
+    # (``Gusto ko ang isda.``, the STATIVE_PRED rule in clause.py).
+    #
+    # Only a word with an ``<SUBJ, OBJ>`` entry in lexicon/control.yaml
+    # can use the rule, so *kaya* and *dapat* can't.
+    # ``lmt/wanting.py`` rejects *ng isda* as the owner of the
+    # person, and a person as the object.
+    #
+    # Reference: Schachter & Otanes 1972 §4.21, construction type 2.
+    for ctrl_class in ("PSYCH", "MODAL"):
+        rules.append(Rule(
+            "S",
+            [
+                f"V[CTRL_CLASS={ctrl_class}]",
+                "NP[CASE=GEN]",
+                "NP[CASE=GEN]",
+            ],
+            _eqs(
+                "(↑ SUBJ) = ↓2",
+                "(↑ OBJ) = ↓3",
+                f"(↓1 CTRL_CLASS) =c '{ctrl_class}'",
+            ),
+        ))
+
     # --- Phase 5j Commit 7: modal control wrap -----------------------
     #
     # Closed-class modal predicates (Phase 5j Commit 6: dapat /

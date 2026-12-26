@@ -4779,6 +4779,63 @@ These 22 sentences (23 rows) now parse:
 - `Ano ka ba!`
 - `Ano ba ang binili mo sa pamilihan?`
 
+## *Ng* objects and questions with *gusto*, *ayaw* and *kailangan* (#287)
+
+| Corpus | Before | After |
+| ------ | ------ | ----- |
+| Wave 6 | 703 / 1,484 (47.4%) | 716 / 1,484 (48.2%) |
+| All | 3,141 / 7,659 (41.0%) | 3,176 / 7,659 (41.5%) |
+
+- `Gusto ko ng isda.`, `Ayaw niya ng pansit.` and `Kailangan ni Maria ng libro.` parse, with
+  the person as SUBJ and the *ng* phrase as OBJ.
+- `Ano ang gusto mo?`, `Sino ang gusto ni Maria?` and `Ano ang gusto mong laro?` parse, and so
+  do relative clauses such as *ang batang gusto ko*. *Kilala* and *mahal* work the same way.
+
+No sentence was lost. Of the sentences that already parsed, 7 have a new top parse and one a
+second parse, all with *ang kailangan ko* (`Ano ang kailangan nila?`, `Gaano ba ang kailangan
+mo?`). It now has the analysis of *ang gusto ko*. The reading with the noun *kailangan* "need"
+is kept.
+
+Two kinds of sentence have an ambiguity that depends on what the words mean:
+
+- `Sino ang ayaw ng isda?` is read only as "whom does the fish dislike".
+- `Gusto ng bata ng libro ng guro.` has two parses, and the first is "the book's child wants a
+  teacher".
+
+These 31 sentences (35 rows) now parse:
+
+- `Ituro mo ang gusto mo.`
+- `Ano ang gusto mo?`
+- `Alin ang ayaw mo?`
+- `Gusto ko nga ng mainit na panahon.`
+- `Anong pagkaing Filipino ang kilala ng Amerikano?`
+- `'Yon ang gusto ko.`
+- `Kailangan ko ng kasama.`
+- `Ano ang gusto mo: kape o tsaa?`
+- `Anu-anong aning-dagat ang gusto ng Filipino?`
+- `Ano ang gusto ni Ben?`
+- `Ano ang gusto ni Andoy?`
+- `Gusto ko ng Porsche.`
+- `Ayaw niya ng dinuguan at balut.`
+- `Sinong tao ang gusto mo?`
+- `Anong laro ang ayaw mo?`
+- `Gusto ni Ben ng alak.`
+- `Ano pa ang gusto ni Bill?`
+- `Gusto ko ng litson.`
+- `Gusto ko ng musika at ayaw ko ng basketbol.`
+- `Gusto ko ng mga libro at ayaw ko ng musika.`
+- `Gusto ko ng musika at ayaw ko ng mga isports.`
+- `Ayaw niya ng mga maikling damit.`
+- `Kailangan ko rin po ng manok.`
+- `Gusto ni Brian ng mansanas.`
+- `Ayaw niya ng pansit.`
+- `Ayaw ni Mike ng balut.`
+- `Gusto ko ng ibang bag.`
+- `Ano ang gusto mong laro?`
+- `Ayaw ni Karl ng Pilipinong pagkain.`
+- `Ayaw niya ng mga isports.`
+- `Gusto po nila ng mga isports.`
+
 ## How to regenerate
 
 ```sh

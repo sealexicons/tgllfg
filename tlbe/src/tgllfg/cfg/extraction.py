@@ -388,6 +388,25 @@ def register_rules(rules: list[Rule]) -> None:
             ),
         ))
 
+    # ``ang gusto mo`` "what you want", ``ang batang kilala ko`` "the
+    # child I know" (#287): the gapped form of the STATIVE_PRED rule in
+    # clause.py (``Gusto ko ang isda.``). What is wanted or known is the
+    # gap, as in ``ang kinain mo``.
+    rules.append(Rule(
+        "S_GAP",
+        ["ADJ[STATIVE_PRED]", "NP[CASE=GEN]"],
+        [
+            "(↑ PRED) = 'ADJ <SUBJ, OBJ-AGENT>'",
+            "(↑ SUBJ) = (↑ REL-PRO)",
+            "(↑ OBJ-AGENT) = ↓2",
+            "(↑ ADJ_LEMMA) = ↓1 LEMMA",
+            "(↑ PREDICATIVE) = true",
+            "(↑ STATIVE_PRED) = true",
+            "(↓1 STATIVE_PRED) =c true",
+            "(↓1 PREDICATIVE) =c true",
+        ],
+    ))
+
     # The *sa* phrase before the object (#283): ``ang nagbigay sa
     # kaniya ng mga bulaklak``.
     for gate in _object_after_dat("↓2"):
@@ -540,17 +559,27 @@ def register_rules(rules: list[Rule]) -> None:
     #
     # Reference: R&G 1981 §6.6 (NP modification: both pre-N and
     # post-N orders); R&G 1981 PANAHON essay.
+    #
+    # With gusto, mahal and kilala (#287), a noun with *mga* is excluded:
+    # ``Mahal ninyong mga Pilipino ang bayan ninyo`` is about "you
+    # Filipinos", not "Filipinos you love".
+    prenominal_gates = (
+        ["¬ (↓1 STATIVE_PRED)"],
+        ["(↓1 STATIVE_PRED) =c true", "¬ (↓3 NUM)"],
+    )
     for link in ("NA", "NG"):
-        rules.append(Rule(
-            "N",
-            ["S_GAP", f"PART[LINK={link}]", "N"],
-            [
-                "(↑) = ↓3",
-                "↓1 ∈ (↑ ADJ)",
-                "(↓1 REL-PRO PRED) = (↓3 PRED)",
-                "(↓1 REL-PRO) =c (↓1 SUBJ)",
-            ],
-        ))
+        for gate in prenominal_gates:
+            rules.append(Rule(
+                "N",
+                ["S_GAP", f"PART[LINK={link}]", "N"],
+                [
+                    "(↑) = ↓3",
+                    "↓1 ∈ (↑ ADJ)",
+                    "(↓1 REL-PRO PRED) = (↓3 PRED)",
+                    "(↓1 REL-PRO) =c (↓1 SUBJ)",
+                    *gate,
+                ],
+            ))
 
 
     # === Phase 10.J.post-12.2: negative-existential pre-N modifier RC ===

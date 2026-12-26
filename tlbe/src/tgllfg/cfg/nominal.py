@@ -2678,8 +2678,9 @@ def register_rules(rules: list[Rule]) -> None:
         # (Phase 6 LDD test ``test_psych_av_inner``); excluding
         # STATIVE_PRED ADJs from the modifier role resolves the
         # ambiguity without breaking the bare-predicate STATIVE_PRED
-        # rule. ``STATIVE_PRED-flagged`` ADJs only fire in
-        # predicate position (S-level), not modifier position.
+        # rule. ``STATIVE_PRED-flagged`` ADJs modify a noun only
+        # as a relative clause with its own person (``ang gusto mong
+        # laro``, the S_GAP rule in extraction.py, #287).
         rules.append(Rule(
             "N",
             ["ADJ", f"PART[LINK={link}]", "N"],

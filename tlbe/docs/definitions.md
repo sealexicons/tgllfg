@@ -286,7 +286,7 @@ links back here for glosses. Type column: `Binary` (`true` / absent),
 | POLITE_MARKER | Binary | Clause-level marker on the polite-register lift (Phase 9.O.5). |
 | QUOTED | Binary | Element surfaces inside balanced quote brackets (orthographic; pairs with `MENTION`) — Phase 10.J.post-12.6. |
 | SEQUENCE | Binary | Clause is in a temporal sequence (`at saka` / `at nang`). |
-| STATIVE_PRED | Binary | Predicate is stative / non-actor-changing (Phase 9.O.3). |
+| STATIVE_PRED | Binary | Predicate is stative / non-actor-changing (Phase 9.O.3): *kilala*, *mahal*, *gusto*, *ayaw*, *kailangan* with an *ang* object, or in *ang gusto mo* (#287). |
 | SYMBOLIC | Binary | Particle is symbolic (a mathematical operator). |
 | UNCERTAIN | Binary | Particle carries uncertainty (`siguro`, `marahil`). |
 
