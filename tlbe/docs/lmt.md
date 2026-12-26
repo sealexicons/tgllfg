@@ -36,7 +36,9 @@ parsed f-structure, and surfaces typed diagnostics.
 | `tgllfg/lmt/common.py` | Data types (`Role`, `IntrinsicFeatures`, `IntrinsicClassification`, `MappingResult`); typed-GF helpers (`obj_theta`, `obl_theta`); the canonical-intrinsic table (`default_intrinsics`); lex-entry bridges (`intrinsics_for`, `stipulated_gfs_for`). |
 | `tgllfg/lmt/principles.py` | The seven BK 1989 principles as named pure functions, plus the orchestrator `compute_mapping` and the `ROLE_HIERARCHY` ordering. |
 | `tgllfg/lmt/oblique_classifier.py` | Post-solve mutation that reclassifies `ADJUNCT` members with `CASE=DAT` into typed `OBL-θ` slots based on the engine's mapping. |
-| `tgllfg/lmt/unclaimed_object.py` | Rejects a parse that hides a verb's object as the owner of a pronoun or a person, and gives the ranker a tie-break between two verbs that could take the object. |
+| `tgllfg/lmt/unclaimed_object.py` | Rejects a parse that hides a verb's object as the owner of a pronoun or a person, or a place that is left as the owner of the one who leaves it. Gives the ranker two tie-breaks: unlikely owners, and two verbs that could take the object. |
+| `tgllfg/lmt/wanting.py` | Rejects a parse that confuses who wants what (*gusto*, *ayaw*, *kailangan*). |
+| `tgllfg/lmt/commands.py` | Rejects a *huwag* command that joins a bare and a future verb form. |
 | `tgllfg/lmt/check.py` | Pipeline-facing `lmt_check` / `apply_lmt_with_check`. Locates the matrix lex entry, runs engine + classifier, surfaces diagnostics. |
 | `tgllfg/lmt/legacy.py` | Phase 4 voice-aware heuristic. Used only when `find_matrix_lex_entry` returns `None` (defensive fallback). |
 <!-- markdownlint-enable MD013 -->
@@ -323,6 +325,8 @@ surface as `lmt-mismatch` diagnostics.
 | Engine emits `subject-condition-failed` (lex-only) | dropped | Structural well-formedness catches the case where the f-structure also lacks SUBJ |
 | A *ng* phrase owns a phrase that can't have an owner, and the verb lacks its object (`unclaimed_object.py`) | `object-read-as-owner` | **Blocking** |
 | The same with *gusto*, *ayaw* or *kailangan*: the *ng* object owns the person (*Gusto ko ng isda ng bata*; `wanting.py`) | `object-read-as-owner` | **Blocking** |
+| With *umalis* or *lumabas*, the *ng* phrase owns the one who leaves (*Lumabas ka ng bahay*; `unclaimed_object.py`) | `object-read-as-owner` | **Blocking** |
+| *Huwag* with a bare and a future verb form (*Huwag kayong kumain ng kendi at matatamis* as "don't eat candy and will be sweet"; `commands.py`) | `mixed-command` | **Blocking** |
 | What is wanted is a clause, but it is read as a relative clause (*Gusto kong kumain ng isda* as "I, who ate, want fish") | `wanted-clause-read-as-relative` | **Blocking** |
 | The *ng* object of *gusto*, *ayaw* or *kailangan* is a personal pronoun or is marked as a person's name (*ni*) | `person-as-ng-object` | **Blocking** |
 | GF-set differences (OBJ ⇄ OBJ-θ, OBL classification leftovers) | `lmt-mismatch` | Informational (in `NON_BLOCKING_KINDS`) |

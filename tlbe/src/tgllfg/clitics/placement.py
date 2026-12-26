@@ -30,7 +30,10 @@ Algorithm
    Clitics not in the priority table sort after the listed ones
    (priority = ``DEFAULT_PRIORITY``).
 
-Tokens that are not clitics keep their original relative order.
+Before step 1, the pronouns between *huwag* and its linker go behind the
+predicate, with *ito* or *iyan* (``Huwag mo itong kainin.``, #288).
+
+Other tokens that are not clitics keep their original relative order.
 Words preceding the anchor (e.g. the negation particle ``hindi``)
 are unaffected — they remain ahead of the anchor. Any non-possessor
 clitic appearing before the anchor is hoisted out and lands in the
@@ -621,12 +624,7 @@ def _is_pre_linker_pron(
         return False
     if i + 1 >= len(analyses):
         return False
-    next_cands = analyses[i + 1]
-    next_is_link = any(
-        ma.pos == "PART" and ma.feats.get("LINK") == "NG"
-        for ma in next_cands
-    )
-    if not next_is_link:
+    if not _is_ng_linker(analyses[i + 1]):
         return False
     # Phase 10.J.post-7.1: exclude the *ADJ-preceded* case — that's
     # the clitic-absorbed-linker pattern (``ADJ + PRON + -ng + V``)
@@ -1406,6 +1404,105 @@ def _na_right_context_is_linker_target(
     return False
 
 
+def _is_huwag(cands: list[MorphAnalysis]) -> bool:
+    return any(
+        ma.pos == "PART"
+        and ma.feats.get("POLARITY") == "NEG"
+        and ma.feats.get("MOOD") == "IMP"
+        for ma in cands
+    )
+
+
+def _is_ng_linker(cands: list[MorphAnalysis]) -> bool:
+    return any(
+        ma.pos == "PART" and ma.feats.get("LINK") == "NG" for ma in cands
+    )
+
+
+def _is_nominative_dem(cands: list[MorphAnalysis]) -> bool:
+    return any(
+        ma.feats.get("DEM") is True and ma.feats.get("CASE") == "NOM"
+        for ma in cands
+    )
+
+
+def _predicate_end(
+    analyses: list[list[MorphAnalysis]], i: int
+) -> int | None:
+    """Where the predicate that starts at `i` ends, or None if no verb or
+    adjective is there. It includes a modifier with its linker
+    (*mabilis na tumakbo*, *masyadong maingay*) and joined adjectives
+    (*malungkot at masama*)."""
+
+    def is_a(j: int, *pos: str) -> bool:
+        return j < len(analyses) and any(ma.pos in pos for ma in analyses[j])
+
+    def is_link(j: int) -> bool:
+        return j < len(analyses) and any(
+            ma.pos == "PART" and ma.feats.get("LINK") in ("NA", "NG")
+            for ma in analyses[j]
+        )
+
+    while is_link(i + 1) and not is_a(i, "VERB"):
+        i += 2
+    if is_a(i, "VERB"):
+        return i + 1
+    if not is_a(i, "ADJ"):
+        return None
+    while (
+        i + 1 < len(analyses)
+        and any("COORD" in ma.feats for ma in analyses[i + 1])
+        and is_a(i + 2, "ADJ")
+    ):
+        i += 2
+    return i + 1
+
+
+def _place_after_huwag(
+    analyses: list[list[MorphAnalysis]],
+) -> tuple[list[list[MorphAnalysis]], set[int]]:
+    """Move the pronouns after *huwag* behind the predicate that they
+    belong to (#288), and return their new positions as well::
+
+        huwag ka -ng kumain ng isda     huwag -ng kumain ka ng isda
+        huwag mo ito -ng kainin         huwag -ng kainin mo ito
+
+    What follows the linker is then an ordinary clause, as after
+    *bawal*. *Ito* and *iyan* aren't clitics, but move along: before the
+    linker and a predicate, they are its argument. Adverbial clitics
+    stay, and are placed later with the others.
+
+    If no predicate follows the linker, nothing moves.
+    """
+    result: list[list[MorphAnalysis]] = []
+    placed: set[int] = set()
+    i = 0
+    while i < len(analyses):
+        result.append(analyses[i])
+        i += 1
+        if not _is_huwag(analyses[i - 1]):
+            continue
+        link = i
+        while link < len(analyses) and (
+            _is_clitic_token(analyses[link])
+            or _is_nominative_dem(analyses[link])
+        ):
+            link += 1
+        if link + 1 >= len(analyses) or not _is_ng_linker(analyses[link]):
+            continue
+        end = _predicate_end(analyses, link + 1)
+        if end is None:
+            continue
+        cluster = analyses[i:link]
+        moved = [c for c in cluster if not _is_adv_clitic(c)]
+        result += [c for c in cluster if _is_adv_clitic(c)]
+        result += analyses[link:end]
+        placed |= set(range(len(result), len(result) + len(moved)))
+        result += moved
+        i = end
+    return result, placed
+
+
 def reorder_clitics(
     analyses: list[list[MorphAnalysis]],
     order: CliticOrder | None = None,
@@ -1429,7 +1526,10 @@ def reorder_clitics(
     loaded from ``data/tgl/clitics.yaml``. Clitics not in the
     table sort after listed ones (priority = ``DEFAULT_PRIORITY``).
 
-    Tokens that are not clitics keep their relative order. The
+    After *huwag*, the pronouns go behind the predicate instead, with
+    *ito* or *iyan* (:func:`_place_after_huwag`).
+
+    Other tokens that are not clitics keep their relative order. The
     leading host (e.g. the negation particle ``hindi``) keeps its
     sentence-initial position. If the input has no verb token, the
     input is returned unchanged; if there are no clitics, the input
@@ -1439,6 +1539,7 @@ def reorder_clitics(
         return analyses
 
     analyses = disambiguate_homophone_clitics(analyses)
+    analyses, after_huwag = _place_after_huwag(analyses)
 
     # Phase 5e Commit 22: anchor selection. The first VERB takes
     # precedence (verbed clauses). If no VERB exists, fall back to
@@ -1459,6 +1560,7 @@ def reorder_clitics(
     pron_indices = [
         i for i, cands in enumerate(analyses)
         if i != anchor_idx
+        and i not in after_huwag
         and _is_pron_clitic(cands)
         and not _is_post_noun_pron(analyses, i)
         and not _is_post_ang_quality_pron(analyses, i)

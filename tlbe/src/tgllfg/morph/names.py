@@ -66,9 +66,16 @@ def _is_capitalized(token: Token) -> bool:
 
 def _has_special_noun(analyses: list[MorphAnalysis]) -> bool:
     """True for days, months, units and other nouns with features of
-    their own."""
+    their own. A noun for a person isn't special: ``Kuya Felix`` (#288).
+    """
     return any(
-        a.pos == "NOUN" and not set(a.feats) <= {"LEMMA"} for a in analyses
+        a.pos == "NOUN"
+        and not a.feats.keys() <= {"LEMMA"}
+        and not (
+            a.feats.keys() <= {"LEMMA", "SEM_CLASS"}
+            and a.feats["SEM_CLASS"] == "PERSON"
+        )
+        for a in analyses
     )
 
 

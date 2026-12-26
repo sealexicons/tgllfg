@@ -67,6 +67,7 @@ BINARY_FEATS: frozenset[str] = frozenset(
         "KA_PRED",
         "KASING_N",
         "KITA",
+        "LEAVE_CLASS",
         "LEXICALIZED",
         "LOC_EXISTENTIAL",
         "MAGISA",
@@ -105,4 +106,12 @@ BINARY_FEATS: frozenset[str] = frozenset(
 )
 
 
-__all__ = ["BINARY_FEATS"]
+# A *ng* phrase with one of these isn't the place that *umalis* leaves
+# (#288): a time or a person, an amount, or a phrase that doesn't say
+# which nouns it contains.
+NOT_A_PLACE: tuple[str, ...] = (
+    "SEM_CLASS", "CARDINAL_VALUE", "COORD", "QUANT",
+)
+
+
+__all__ = ["BINARY_FEATS", "NOT_A_PLACE"]

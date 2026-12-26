@@ -37,6 +37,11 @@ A *naka-* word that also names a state keeps the verb reading only with an objec
 - After a *sa* phrase with a common noun, a *ng* phrase is read as the noun's owner, even
   in *Nagturo siya sa mga bata ng Ingles*. Verbs of giving and getting are marked
   `GIVE_CLASS`, so that *Nagbigay siya sa bata ng libro* comes out right.
+- Where the verb has its object, an impossible owner isn't rejected, but it puts a parse
+  after others that are ranked equal (#288): in *Kumain ka ng balat ng lechon* the skin
+  belongs to the roast pig, not to *ka*.
+- A plural pronoun can be joined by a *ng* phrase for a person: *kami ng asawa ko* "my spouse
+  and I". Nouns for people have `SEM_CLASS: PERSON` (#288).
 - `AV_ABSOL` no longer affects ordinary actor-voice clauses. It still allows object voice
   without an actor, and a *ng* actor on its own (*Naalala ko*).
 

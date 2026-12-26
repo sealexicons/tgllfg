@@ -236,7 +236,7 @@ links back here for glosses. Type column: `Binary` (`true` / absent),
 | REDUP | Enum | `FULL` (whole-base reduplication; Phase 10.A–10.E). Marks the output of full-redup paradigm cells (`adj_redup`, `card_redup`, etc.); cross-cuts with `REDUP_SEM` for productive-vs-lexicalized analysis. |
 | REDUP_SEM | Enum | `DISTR` (10.B place-redup), `FREQ` (10.A time-redup), `QUANT` (10.D card-redup), `ITER` (10.E.3 v-stem productive iter), `ATTEN` (10.E.4 atten-form), `INTENS` (10.E.1 ang-exclamative), `CASUAL` (10.E.3.post-1). Lifts to matrix f-structure via the redup cell's POS-flip path; disambiguates surface-collision cases (e.g. ADJ `mura-mura` "rather cheap" REDUP_SEM=None vs. VERB-iter `mura-mura` "cursing" REDUP_SEM=ITER post-11.Y). |
 | RESULTATIVE | Binary | Phase 5n.A `naka-` resultative stative-locative marker. |
-| SEM_CLASS | Enum | `REFLEXIVE` (`sarili`), `SEASON` (`tag-`-prefixed), `TIME` (clock), etc. Lifts to NP via Phase 6.G SHARE+SHARE. |
+| SEM_CLASS | Enum | `REFLEXIVE` (`sarili`), `SEASON` (`tag-`-prefixed), `TIME` (clock), `PERSON` (`asawa`, `kaibigan`; #288), etc. Lifts to NP via Phase 6.G SHARE+SHARE. |
 | SUBJ_GAP | Binary | Phase 11.B.1 — c-structure-level gap-category restriction on S_XCOMP. Tagged on the 15 SUBJ-gap S_XCOMP rules in `cfg/control.py` (4 AV plain + 8 nested PSYCH/INTRANS/MODAL/TRANS + 3 raising); the L47 LDD RC wrap narrows its S_XCOMP daughter to `S_XCOMP[SUBJ_GAP=true]`. Encodes the Kroeger 1993 SUBJ-only relativization restriction at the c-structure level, making the L47 wrap's defining `=` form (post-10.M) safe by construction. |
 | UNIV | Binary | Phase 5m universal-quantifier marker (`kahit-X` family). |
 | VAGUE | Binary | Phase 5h vague-Q marker (`marami` / `konti` / `kakaunti`); gates predicative-Q clause rule. |
@@ -274,6 +274,7 @@ links back here for glosses. Type column: `Binary` (`true` / absent),
 | INTERJ | Binary | Element is an interjection. |
 | KA_PRED | Binary | N is a `ka-`N companion-predicate (`kasama` / `kasabay`); gates the ka-N S_GAP rule (Phase 9.X.c19). |
 | KASING_N | Binary | ADJ surface derived from a NOUN via `kasing-` (Phase 8.L). |
+| LEAVE_CLASS | Binary | Verb of leaving a place (`alis`, `labas` "go out"): a *ng* phrase is the place left, and joins `ADJUNCT` (*Lumabas ka ng bahay*) (#288). |
 | LEXICALIZED | Binary | Surface is a frozen / lexicalized reduplication, not productively derived (Phase 10.G). |
 | LOC_EXISTENTIAL | Binary | Locative-existential reading. |
 | MENTION | Binary | Quoted span is a metalinguistic mention (mention-vs-use; pairs with `QUOTED`) — Phase 10.J.post-12.6. |

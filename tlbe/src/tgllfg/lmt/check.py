@@ -20,8 +20,9 @@ Diagnostic policy:
   blocking by absence from
   :data:`tgllfg.fstruct.NON_BLOCKING_KINDS`. So is
   ``object-read-as-owner``, from
-  :func:`tgllfg.lmt.unclaimed_object.check_unclaimed_object`, and so
-  are the kinds from :func:`tgllfg.lmt.wanting.check_wanting`.
+  :mod:`tgllfg.lmt.unclaimed_object`, and so are the kinds from
+  :func:`tgllfg.lmt.wanting.check_wanting` and
+  :func:`tgllfg.lmt.commands.check_commands`.
 
 * **Informational** — non-SUBJ GF set differences (e.g., the
   Phase 4 grammar emits bare ``OBJ`` while the engine predicts
@@ -46,11 +47,12 @@ from collections.abc import Iterator, Sequence
 from ..core.common import AStructure, FStructure, LexicalEntry, MorphAnalysis
 from ..fstruct import Diagnostic
 from ..fstruct.checks import is_governable_gf, parse_pred_template
+from .commands import check_commands
 from .common import intrinsics_for, stipulated_gfs_for
 from .legacy import apply_lmt
 from .oblique_classifier import classify_oblique_slots
 from .principles import compute_mapping
-from .unclaimed_object import check_unclaimed_object
+from .unclaimed_object import check_unclaimed_object, check_unclaimed_place
 from .wanting import check_wanting
 
 
@@ -291,12 +293,16 @@ def apply_lmt_with_check(
     heuristic and the engine agree by construction.
 
     Either way, :func:`check_unclaimed_object` rejects a parse that
-    hides a verb's object as the owner of a pronoun or a person, and
-    :func:`check_wanting` one that confuses who wants what.
+    hides a verb's object as the owner of a pronoun or a person,
+    :func:`check_unclaimed_place` does the same for a place that is
+    left, :func:`check_wanting` rejects one that confuses who wants
+    what, and :func:`check_commands` one that joins unlike commands.
     """
     misreadings = [
         *check_unclaimed_object(f, lex_items),
+        *check_unclaimed_place(f, lex_items),
         *check_wanting(f, lex_items),
+        *check_commands(f),
     ]
     le = find_matrix_lex_entry(f, lex_items)
     if le is None:

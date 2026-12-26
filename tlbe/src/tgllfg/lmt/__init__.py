@@ -51,7 +51,11 @@ from .common import (
 )
 from .legacy import apply_lmt
 from .oblique_classifier import classify_oblique_slots
-from .unclaimed_object import relatives_without_object
+from .unclaimed_object import (
+    LexItems,
+    relatives_without_object,
+    unlikely_owners,
+)
 from .principles import (
     ROLE_HIERARCHY,
     apply_voice_constraints,
@@ -67,12 +71,14 @@ __all__ = [
     # Data types
     "IntrinsicClassification",
     "IntrinsicFeatures",
+    "LexItems",
     "MappingResult",
     "Role",
     "obj_theta",
     "obl_theta",
     # Hidden objects
     "relatives_without_object",
+    "unlikely_owners",
     # Principles
     "ROLE_HIERARCHY",
     "apply_voice_constraints",

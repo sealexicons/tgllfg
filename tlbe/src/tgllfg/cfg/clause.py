@@ -35,7 +35,8 @@ clitic / negation / extraction / control / discourse registrars —
 see the plan's "Migration strategy" §H.
 """
 
-from ._helpers import _eqs
+from ..core.feats import NOT_A_PLACE
+from ._helpers import _cannot_be_owned, _eqs
 from .grammar import Rule
 
 
@@ -6450,5 +6451,73 @@ def register_rules(rules: list[Rule]) -> None:
                 "(↑) = ↓2",
                 "(↑ QUOTED) = true",
                 f"(↑ QUOT_TYPE) = '{quot_type}'",
+            ],
+        ))
+
+
+    # --- #288: the place left as a *ng* phrase -----------------------
+    #
+    # ``Lumabas ka ng bahay.``  "Leave the house."
+    # ``Hindi makaalis ng bahay si A.``  "A can't leave the house."
+    #
+    # *Umalis* and *lumabas* (``LEAVE_CLASS``) mark the place with *ng*
+    # or with *sa*. Either way it joins ``ADJUNCT``; a *ng* phrase is
+    # recognized there by its ``CASE``. A time, a person or an amount is
+    # not a place (``NOT_A_PLACE``): ``Umalis ako ng Linggo.``, ``Umalis kami ng asawa
+    # ko.`` "my spouse and I left", ``Umalis siya ng tatlong araw.``
+    #
+    # After a noun the phrase may be its owner (``Umalis ang anak ng
+    # kapitbahay.``), so there the rule needs a subject that no *ng*
+    # phrase can own. ``lmt/unclaimed_object.py`` rejects *ng bahay* as
+    # the owner of *ka*.
+    leave = "V[VOICE=AV, LEAVE_CLASS]"
+
+    def place_left(daughter: str) -> list[str]:
+        return [
+            f"{daughter} ∈ (↑ ADJUNCT)",
+            f"({daughter} MARKER) =c 'NG'",
+            *(f"¬ ({daughter} {feat})" for feat in NOT_A_PLACE),
+        ]
+
+    # ``Umalis siya ng bahay sa umaga.``: *sa umaga* is about leaving
+    for tail in ([], ["NP[CASE=DAT]"]):
+        def also(position: int) -> list[str]:
+            return [f"↓{position} ∈ (↑ ADJUNCT)"] if tail else []
+
+        for gate in _cannot_be_owned("↓2"):
+            rules.append(Rule(
+                "S",
+                [leave, "NP[CASE=NOM]", "NP[CASE=GEN]", *tail],
+                _eqs("(↑ SUBJ) = ↓2", *place_left("↓3"), *also(4), *gate),
+            ))
+        rules.append(Rule(
+            "S",
+            [leave, "NP[CASE=GEN]", "NP[CASE=NOM]", *tail],
+            _eqs("(↑ SUBJ) = ↓3", *place_left("↓2"), *also(4)),
+        ))
+        # ``Gusto kong umalis ng bahay.``, ``ang batang umalis ng bahay``
+        for clause in ("S_XCOMP[SUBJ_GAP=true]", "S_GAP"):
+            rules.append(Rule(
+                clause,
+                [leave, "NP[CASE=GEN]", *tail],
+                _eqs("(↑ SUBJ) = (↑ REL-PRO)", *place_left("↓2"), *also(3)),
+            ))
+        # ``Huwag lumabas ng bahay.``, like ``Huwag kumain ng aso.`` in
+        # cfg/negation.py
+        rules.append(Rule(
+            "S",
+            [
+                "PART[MOOD=IMP, POLARITY=NEG]",
+                leave,
+                "NP[CASE=GEN]",
+                *tail,
+            ],
+            [
+                "(↑) = ↓2",
+                "(↑ POLARITY) = 'NEG'",
+                "(↑ CLAUSE-MOOD) = 'IMP'",
+                "(↑ SUBJ PRED) = 'PRO'",
+                *place_left("↓3"),
+                *also(4),
             ],
         ))

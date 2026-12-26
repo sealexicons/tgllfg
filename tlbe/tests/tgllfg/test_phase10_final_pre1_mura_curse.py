@@ -229,7 +229,7 @@ class TestMuraHomophoneSeparation:
 
 
 class TestHuwagAddresseeAdjPred:
-    """Phase 10.final.pre-1 Variant A — huwag-imperative with
+    """Phase 10.final.pre-1 — huwag-imperative with
     explicit addressee NOM-PRON + linker + predicative ADJ.
     Closes the surface variant ``Huwag kang ADJ.`` that surfaced
     while testing the curse-`mura` paradigm (``Huwag kang
@@ -248,7 +248,7 @@ class TestHuwagAddresseeAdjPred:
 
 
 class TestHuwagOvImperative:
-    """Phase 10.final.pre-1 Variant B — huwag-imperative with
+    """Phase 10.final.pre-1 — huwag-imperative with
     GEN-actor + linker + inner S (OV/DV/IV head). Closes the
     negated-OV-imperative shape ``Huwag mong murahin si X.``
     that surfaces as the negation of the positive OV imperative
@@ -268,7 +268,7 @@ class TestHuwagOvImperative:
         assert len(parses) >= 1, f"no parse for: {sentence!r} ({note})"
 
     def test_positive_ov_imperative_still_parses(self) -> None:
-        """Regression sentry — the new huwag-wrap rule does NOT
+        """Regression sentry — the huwag rule does NOT
         displace the existing positive OV imperative shape
         ``Murahin mo siya.``."""
         parses = parse_text("Murahin mo siya.")

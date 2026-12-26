@@ -12,7 +12,7 @@ grouped by base non-terminal. The grammar is V-initial; see
 rationale and [`architecture.md`](architecture.md) for where
 c-structure sits in the pipeline.
 
-**1009 rules across 88 labelled non-terminals (35 base categories).** Equations use `↑` (the mother
+**1019 rules across 88 labelled non-terminals (35 base categories).** Equations use `↑` (the mother
 f-structure) and `↓i` (the *i*-th daughter, 1-based); `=c` is a
 constraining equation, `¬` negation / absence, `∈` set membership.
 A trailing `[budget=N]` is a Phase 10.I per-span CNode-emission cap.
@@ -40,10 +40,10 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `PRON` | 14 |
 | `Q` | 2 |
 | `QualityN` | 1 |
-| `S` | 454 |
+| `S` | 460 |
 | `S_AY_COMMENT` | 2 |
 | `S_DECL_COMP` | 1 |
-| `S_GAP` | 50 |
+| `S_GAP` | 52 |
 | `S_GAP_EXIST_NEG` | 1 |
 | `S_GAP_NA` | 7 |
 | `S_GAP_OBJ` | 3 |
@@ -54,12 +54,12 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `S_GAP_PREDADJ` | 7 |
 | `S_INTERROG_COMP` | 3 |
 | `S_WEATHER` | 6 |
-| `S_XCOMP` | 42 |
+| `S_XCOMP` | 44 |
 | `S_XCOMP_BARE` | 6 |
 | `S_XCOMP_BARE_COORD` | 4 |
 | `SubordClause` | 22 |
 | `TimeAdv` | 1 |
-| **Total** | **1009** |
+| **Total** | **1019** |
 
 ## ADJ
 
@@ -1729,6 +1729,7 @@ NP[CASE=NOM] → DET[CASE=NOM] PRON[CASE=DAT] PART[LINK=NA] N
     (↑ LEMMA) = ↓4 LEMMA
     (↑ GUESS) = ↓4 GUESS
     (↑ ORIGIN) = ↓4 ORIGIN
+    (↑ SEM_CLASS) = ↓4 SEM_CLASS
     (↑ POSS) = ↓2
     ¬ (↑ POSS-EXTRACTED)
 
@@ -1738,6 +1739,7 @@ NP[CASE=NOM] → DET[CASE=NOM] PRON[CASE=DAT] PART[LINK=NG] N
     (↑ LEMMA) = ↓4 LEMMA
     (↑ GUESS) = ↓4 GUESS
     (↑ ORIGIN) = ↓4 ORIGIN
+    (↑ SEM_CLASS) = ↓4 SEM_CLASS
     (↑ POSS) = ↓2
     ¬ (↑ POSS-EXTRACTED)
 
@@ -1747,6 +1749,7 @@ NP[CASE=GEN] → ADP[CASE=GEN] PRON[CASE=DAT] PART[LINK=NA] N
     (↑ LEMMA) = ↓4 LEMMA
     (↑ GUESS) = ↓4 GUESS
     (↑ ORIGIN) = ↓4 ORIGIN
+    (↑ SEM_CLASS) = ↓4 SEM_CLASS
     (↑ POSS) = ↓2
     ¬ (↑ POSS-EXTRACTED)
 
@@ -1756,6 +1759,7 @@ NP[CASE=GEN] → ADP[CASE=GEN] PRON[CASE=DAT] PART[LINK=NG] N
     (↑ LEMMA) = ↓4 LEMMA
     (↑ GUESS) = ↓4 GUESS
     (↑ ORIGIN) = ↓4 ORIGIN
+    (↑ SEM_CLASS) = ↓4 SEM_CLASS
     (↑ POSS) = ↓2
     ¬ (↑ POSS-EXTRACTED)
 
@@ -1765,6 +1769,7 @@ NP[CASE=DAT] → ADP[CASE=DAT] PRON[CASE=DAT] PART[LINK=NA] N
     (↑ LEMMA) = ↓4 LEMMA
     (↑ GUESS) = ↓4 GUESS
     (↑ ORIGIN) = ↓4 ORIGIN
+    (↑ SEM_CLASS) = ↓4 SEM_CLASS
     (↑ POSS) = ↓2
     ¬ (↑ POSS-EXTRACTED)
 
@@ -1774,6 +1779,7 @@ NP[CASE=DAT] → ADP[CASE=DAT] PRON[CASE=DAT] PART[LINK=NG] N
     (↑ LEMMA) = ↓4 LEMMA
     (↑ GUESS) = ↓4 GUESS
     (↑ ORIGIN) = ↓4 ORIGIN
+    (↑ SEM_CLASS) = ↓4 SEM_CLASS
     (↑ POSS) = ↓2
     ¬ (↑ POSS-EXTRACTED)
 
@@ -5512,6 +5518,161 @@ S → PART[QUOT_ROLE=OPEN, QUOT_TYPE=DOUBLE] S PART[QUOT_ROLE=CLOSE, QUOT_TYPE=D
     (↑ QUOTED) = true
     (↑ QUOT_TYPE) = 'DOUBLE'
 
+S → V[VOICE=AV, LEAVE_CLASS] NP[CASE=NOM] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    ↓3 ∈ (↑ ADJUNCT)
+    (↓3 MARKER) =c 'NG'
+    ¬ (↓3 SEM_CLASS)
+    ¬ (↓3 CARDINAL_VALUE)
+    ¬ (↓3 COORD)
+    ¬ (↓3 QUANT)
+    ¬ (↓2 PRED)
+    ¬ (↓2 COORD)
+    ¬ (↓2 HUMAN)
+    ¬ (↓2 DEIXIS)
+
+S → V[VOICE=AV, LEAVE_CLASS] NP[CASE=NOM] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    ↓3 ∈ (↑ ADJUNCT)
+    (↓3 MARKER) =c 'NG'
+    ¬ (↓3 SEM_CLASS)
+    ¬ (↓3 CARDINAL_VALUE)
+    ¬ (↓3 COORD)
+    ¬ (↓3 QUANT)
+    (↓2 DEIXIS)
+    ¬ (↓2 HUMAN)
+
+S → V[VOICE=AV, LEAVE_CLASS] NP[CASE=NOM] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    ↓3 ∈ (↑ ADJUNCT)
+    (↓3 MARKER) =c 'NG'
+    ¬ (↓3 SEM_CLASS)
+    ¬ (↓3 CARDINAL_VALUE)
+    ¬ (↓3 COORD)
+    ¬ (↓3 QUANT)
+    (↓2 HUMAN) =c true
+
+S → V[VOICE=AV, LEAVE_CLASS] NP[CASE=GEN] NP[CASE=NOM]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓3
+    ↓2 ∈ (↑ ADJUNCT)
+    (↓2 MARKER) =c 'NG'
+    ¬ (↓2 SEM_CLASS)
+    ¬ (↓2 CARDINAL_VALUE)
+    ¬ (↓2 COORD)
+    ¬ (↓2 QUANT)
+
+S → PART[MOOD=IMP, POLARITY=NEG] V[VOICE=AV, LEAVE_CLASS] NP[CASE=GEN]
+    (↑) = ↓2
+    (↑ POLARITY) = 'NEG'
+    (↑ CLAUSE-MOOD) = 'IMP'
+    (↑ SUBJ PRED) = 'PRO'
+    ↓3 ∈ (↑ ADJUNCT)
+    (↓3 MARKER) =c 'NG'
+    ¬ (↓3 SEM_CLASS)
+    ¬ (↓3 CARDINAL_VALUE)
+    ¬ (↓3 COORD)
+    ¬ (↓3 QUANT)
+
+S → V[VOICE=AV, LEAVE_CLASS] NP[CASE=NOM] NP[CASE=GEN] NP[CASE=DAT]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    ↓3 ∈ (↑ ADJUNCT)
+    (↓3 MARKER) =c 'NG'
+    ¬ (↓3 SEM_CLASS)
+    ¬ (↓3 CARDINAL_VALUE)
+    ¬ (↓3 COORD)
+    ¬ (↓3 QUANT)
+    ↓4 ∈ (↑ ADJUNCT)
+    ¬ (↓2 PRED)
+    ¬ (↓2 COORD)
+    ¬ (↓2 HUMAN)
+    ¬ (↓2 DEIXIS)
+
+S → V[VOICE=AV, LEAVE_CLASS] NP[CASE=NOM] NP[CASE=GEN] NP[CASE=DAT]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    ↓3 ∈ (↑ ADJUNCT)
+    (↓3 MARKER) =c 'NG'
+    ¬ (↓3 SEM_CLASS)
+    ¬ (↓3 CARDINAL_VALUE)
+    ¬ (↓3 COORD)
+    ¬ (↓3 QUANT)
+    ↓4 ∈ (↑ ADJUNCT)
+    (↓2 DEIXIS)
+    ¬ (↓2 HUMAN)
+
+S → V[VOICE=AV, LEAVE_CLASS] NP[CASE=NOM] NP[CASE=GEN] NP[CASE=DAT]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    ↓3 ∈ (↑ ADJUNCT)
+    (↓3 MARKER) =c 'NG'
+    ¬ (↓3 SEM_CLASS)
+    ¬ (↓3 CARDINAL_VALUE)
+    ¬ (↓3 COORD)
+    ¬ (↓3 QUANT)
+    ↓4 ∈ (↑ ADJUNCT)
+    (↓2 HUMAN) =c true
+
+S → V[VOICE=AV, LEAVE_CLASS] NP[CASE=GEN] NP[CASE=NOM] NP[CASE=DAT]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓3
+    ↓2 ∈ (↑ ADJUNCT)
+    (↓2 MARKER) =c 'NG'
+    ¬ (↓2 SEM_CLASS)
+    ¬ (↓2 CARDINAL_VALUE)
+    ¬ (↓2 COORD)
+    ¬ (↓2 QUANT)
+    ↓4 ∈ (↑ ADJUNCT)
+
+S → PART[MOOD=IMP, POLARITY=NEG] V[VOICE=AV, LEAVE_CLASS] NP[CASE=GEN] NP[CASE=DAT]
+    (↑) = ↓2
+    (↑ POLARITY) = 'NEG'
+    (↑ CLAUSE-MOOD) = 'IMP'
+    (↑ SUBJ PRED) = 'PRO'
+    ↓3 ∈ (↑ ADJUNCT)
+    (↓3 MARKER) =c 'NG'
+    ¬ (↓3 SEM_CLASS)
+    ¬ (↓3 CARDINAL_VALUE)
+    ¬ (↓3 COORD)
+    ¬ (↓3 QUANT)
+    ↓4 ∈ (↑ ADJUNCT)
+
 S → S Q
     (↑) = ↓1
     ↓2 ∈ (↑ ADJ)
@@ -5885,21 +6046,11 @@ S → PART[MOOD=IMP, POLARITY=NEG] S
     (↑ CLAUSE-MOOD) = 'IMP'
     (↓1 MOOD) =c 'IMP'
 
-S → PART[MOOD=IMP, POLARITY=NEG] PRON[CASE=NOM] PART[LINK=NG] V[VOICE=AV]
-    (↑) = ↓4
+S → PART[MOOD=IMP, POLARITY=NEG] PART[LINK=NG] S
+    (↑) = ↓3
     (↑ POLARITY) = 'NEG'
     (↑ CLAUSE-MOOD) = 'IMP'
-    (↑ SUBJ) = ↓2
-    (↓1 MOOD) =c 'IMP'
-    (↓3 LINK) =c 'NG'
-
-S → PART[MOOD=IMP, POLARITY=NEG] PRON[CASE=NOM] PART[LINK=NG] ADJ[PREDICATIVE]
-    (↑) = ↓4
-    (↑ POLARITY) = 'NEG'
-    (↑ CLAUSE-MOOD) = 'IMP'
-    (↑ SUBJ) = ↓2
-    (↓1 MOOD) =c 'IMP'
-    (↓3 LINK) =c 'NG'
+    (↓3 SUBJ)
 
 S → PART[MOOD=IMP, POLARITY=NEG] V[VOICE=AV]
     (↑) = ↓2
@@ -5915,33 +6066,6 @@ S → PART[MOOD=IMP, POLARITY=NEG] V[VOICE=AV] NP[CASE=GEN]
     (↑ SUBJ PRED) = 'PRO'
     (↑ OBJ) = ↓3
     (↓1 MOOD) =c 'IMP'
-
-S → PART[MOOD=IMP, POLARITY=NEG] PRON[CASE=GEN] PART[LINK=NG] S
-    (↑) = ↓4
-    (↑ OBJ-AGENT) = ↓2
-    (↑ POLARITY) = 'NEG'
-    (↑ CLAUSE-MOOD) = 'IMP'
-    (↓1 MOOD) =c 'IMP'
-    (↓3 LINK) =c 'NG'
-    (↓4 VOICE) =c 'OV'
-
-S → PART[MOOD=IMP, POLARITY=NEG] PRON[CASE=GEN] PART[LINK=NG] S
-    (↑) = ↓4
-    (↑ OBJ-AGENT) = ↓2
-    (↑ POLARITY) = 'NEG'
-    (↑ CLAUSE-MOOD) = 'IMP'
-    (↓1 MOOD) =c 'IMP'
-    (↓3 LINK) =c 'NG'
-    (↓4 VOICE) =c 'DV'
-
-S → PART[MOOD=IMP, POLARITY=NEG] PRON[CASE=GEN] PART[LINK=NG] S
-    (↑) = ↓4
-    (↑ OBJ-AGENT) = ↓2
-    (↑ POLARITY) = 'NEG'
-    (↑ CLAUSE-MOOD) = 'IMP'
-    (↓1 MOOD) =c 'IMP'
-    (↓3 LINK) =c 'NG'
-    (↓4 VOICE) =c 'IV'
 
 S → PART[POLARITY=NEG] NP[CASE=NOM, COORD=AND] V[VOICE=AV]
     (↑ PRED) = ↓3 PRED
@@ -7320,6 +7444,35 @@ S_GAP → S_GAP PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE]
     (↓2 LEMMA) =c 'nang'
     (↓3 PREDICATIVE) =c true
 
+S_GAP → V[VOICE=AV, LEAVE_CLASS] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = (↑ REL-PRO)
+    ↓2 ∈ (↑ ADJUNCT)
+    (↓2 MARKER) =c 'NG'
+    ¬ (↓2 SEM_CLASS)
+    ¬ (↓2 CARDINAL_VALUE)
+    ¬ (↓2 COORD)
+    ¬ (↓2 QUANT)
+
+S_GAP → V[VOICE=AV, LEAVE_CLASS] NP[CASE=GEN] NP[CASE=DAT]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = (↑ REL-PRO)
+    ↓2 ∈ (↑ ADJUNCT)
+    (↓2 MARKER) =c 'NG'
+    ¬ (↓2 SEM_CLASS)
+    ¬ (↓2 CARDINAL_VALUE)
+    ¬ (↓2 COORD)
+    ¬ (↓2 QUANT)
+    ↓3 ∈ (↑ ADJUNCT)
+
 S_GAP → V[VOICE=AV]
     (↑ PRED) = ↓1 PRED
     (↑ VOICE) = ↓1 VOICE
@@ -8246,6 +8399,35 @@ S_XCOMP → S_XCOMP PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE]
     ¬ (↓1 XCOMP)
     (↓2 LEMMA) =c 'nang'
     (↓3 PREDICATIVE) =c true
+
+S_XCOMP[SUBJ_GAP=true] → V[VOICE=AV, LEAVE_CLASS] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = (↑ REL-PRO)
+    ↓2 ∈ (↑ ADJUNCT)
+    (↓2 MARKER) =c 'NG'
+    ¬ (↓2 SEM_CLASS)
+    ¬ (↓2 CARDINAL_VALUE)
+    ¬ (↓2 COORD)
+    ¬ (↓2 QUANT)
+
+S_XCOMP[SUBJ_GAP=true] → V[VOICE=AV, LEAVE_CLASS] NP[CASE=GEN] NP[CASE=DAT]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = (↑ REL-PRO)
+    ↓2 ∈ (↑ ADJUNCT)
+    (↓2 MARKER) =c 'NG'
+    ¬ (↓2 SEM_CLASS)
+    ¬ (↓2 CARDINAL_VALUE)
+    ¬ (↓2 COORD)
+    ¬ (↓2 QUANT)
+    ↓3 ∈ (↑ ADJUNCT)
 
 S_XCOMP[SUBJ_GAP=true] → V[VOICE=AV]
     (↑ PRED) = ↓1 PRED
