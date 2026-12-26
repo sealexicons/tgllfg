@@ -80,8 +80,30 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑ POLARITY) = 'NEG'",
             "(↓1 POLARITY) =c 'NEG'",
             "¬ (↓1 MOOD)",
+            "¬ (↓1 EXISTENTIAL)",
         ],
     ))
+
+    # --- #289: *wala* negates only a place ---
+    #
+    # ``Wala sa bahay ang bata.``   "The child isn't at home."
+    # ``Wala sa akin ang libro.``   "I don't have the book."
+    #
+    # Any other clause needs *hindi*: ``Hindi maganda ang bata.``
+    for place in (
+        "(↓2 CLAUSE_TYPE) =c 'LOCATIVE_CLEFT'",
+        "(↓2 PRED) =c 'BE-DAT <SUBJ>'",
+    ):
+        rules.append(Rule(
+            "S",
+            ["PART[EXISTENTIAL, POLARITY=NEG]", "S"],
+            [
+                "(↑) = ↓2",
+                "(↑ POLARITY) = 'NEG'",
+                "(↓1 POLARITY) =c 'NEG'",
+                place,
+            ],
+        ))
 
 
     # --- Phase 5e Commit 25: huwag MOOD=IMP lifted to matrix ---

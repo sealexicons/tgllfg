@@ -39,8 +39,12 @@ are unaffected — they remain ahead of the anchor. Any non-possessor
 clitic appearing before the anchor is hoisted out and lands in the
 post-anchor cluster, which is the desired Wackernagel surface form.
 
+A pronoun that is the subject of *wala* "not at" stays behind it
+(``Wala siya sa bahay.``, #289).
+
 If the input sentence has neither a verb nor any other anchor
-candidate (e.g., the input is empty, all clitics, or only
+candidate, *wala* with such a subject is the anchor (``Wala pa siya.``).
+Without that (e.g., the input is empty, all clitics, or only
 punctuation), no reordering is performed.
 """
 
@@ -638,6 +642,43 @@ def _is_pre_linker_pron(
     if prev and all(ma.pos == "ADJ" for ma in prev):
         return False
     return True
+
+
+def _wala_of_subject_pron(
+    analyses: list[list[MorphAnalysis]], i: int
+) -> int | None:
+    """The position of *wala* "not at" if ``analyses[i]`` is its
+    subject: ``Wala siya sa bahay.``, ``Wala pa siya.`` (#289).
+
+    It already stands in second place, behind *wala* and any adverbial
+    clitics. Moving it to the anchor would split the place
+    (``wala sa siya bahay``) or take it to the verb of another clause
+    (``Umalis ako dahil wala siya.``).
+
+    A linker after the pronoun or its clitics means not having something
+    (``Wala siyang aklat.``, ``Wala ka bang aklat?``).
+    """
+    if not any(
+        ma.pos == "PRON"
+        and ma.feats.get("is_clitic") is True
+        and ma.feats.get("CASE") == "NOM"
+        for ma in analyses[i]
+    ):
+        return None
+    before = i - 1
+    while before >= 0 and _is_adv_clitic(analyses[before]):
+        before -= 1
+    if before < 0 or not (
+        _is_existential_head(analyses[before])
+        and _is_neg_part(analyses[before])
+    ):
+        return None
+    after = i + 1
+    while after < len(analyses) and _is_adv_clitic(analyses[after]):
+        after += 1
+    if after < len(analyses) and _is_ng_linker(analyses[after]):
+        return None
+    return before
 
 
 def _is_pre_ay_pron(
@@ -1527,7 +1568,8 @@ def reorder_clitics(
     table sort after listed ones (priority = ``DEFAULT_PRIORITY``).
 
     After *huwag*, the pronouns go behind the predicate instead, with
-    *ito* or *iyan* (:func:`_place_after_huwag`).
+    *ito* or *iyan* (:func:`_place_after_huwag`). After *wala* "not at",
+    its subject stays where it is (:func:`_wala_of_subject_pron`).
 
     Other tokens that are not clitics keep their relative order. The
     leading host (e.g. the negation particle ``hindi``) keeps its
@@ -1544,8 +1586,8 @@ def reorder_clitics(
     # Phase 5e Commit 22: anchor selection. The first VERB takes
     # precedence (verbed clauses). If no VERB exists, fall back to
     # the first non-clitic, non-NEG-PART, non-punct token (verbless
-    # predicate constructions like ``Maganda na ka``). If neither
-    # exists, no reordering.
+    # predicate constructions like ``Maganda na ka``), and then to
+    # *wala* (#289). If none exists, no reordering.
     verb_idx: int | None = None
     for i, cands in enumerate(analyses):
         if _is_verb_token(cands):
@@ -1554,6 +1596,15 @@ def reorder_clitics(
     anchor_idx: int | None = (
         verb_idx if verb_idx is not None else _find_verbless_anchor(analyses)
     )
+    if anchor_idx is None:
+        # ``Wala pa siya.``: nothing but *wala* to attach *pa* to
+        anchor_idx = next(
+            (
+                wala for i in range(len(analyses))
+                if (wala := _wala_of_subject_pron(analyses, i)) is not None
+            ),
+            None,
+        )
     if anchor_idx is None:
         return analyses
 
@@ -1566,6 +1617,7 @@ def reorder_clitics(
         and not _is_post_ang_quality_pron(analyses, i)
         and not _is_post_doubled_adj_pron(analyses, i)
         and not _is_pre_linker_pron(analyses, i)
+        and _wala_of_subject_pron(analyses, i) is None
         and not _is_post_embedded_v_pron(analyses, i, anchor_idx)
         and not _is_pre_ay_pron(analyses, i)
         and not _is_pre_ang_pred_pron(analyses, i)

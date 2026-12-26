@@ -276,6 +276,7 @@ links back here for glosses. Type column: `Binary` (`true` / absent),
 | KASING_N | Binary | ADJ surface derived from a NOUN via `kasing-` (Phase 8.L). |
 | LEAVE_CLASS | Binary | Verb of leaving a place (`alis`, `labas` "go out"): a *ng* phrase is the place left, and joins `ADJUNCT` (*Lumabas ka ng bahay*) (#288). |
 | LEXICALIZED | Binary | Surface is a frozen / lexicalized reduplication, not productively derived (Phase 10.G). |
+| LOC | F-structure | Where something is, mostly in a clause with `CLAUSE_TYPE=LOCATIVE_CLEFT` (`Sa bahay ang lapis.`, `Wala siya sa bahay.`). Also the day in `Sa Sabado ang parada.` and the *sa* phrase of *kasama*. With only `PRED: PRO` it is an understood place: `Wala siya.` "she isn't here" (#289). |
 | LOC_EXISTENTIAL | Binary | Locative-existential reading. |
 | MENTION | Binary | Quoted span is a metalinguistic mention (mention-vs-use; pairs with `QUOTED`) — Phase 10.J.post-12.6. |
 | MGA_INTERNAL | Binary | N is marked by `mga` via the N-level rule; simple-NP-rule disambiguation tag (Phase 9.X.c11). |

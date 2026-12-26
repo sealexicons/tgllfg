@@ -989,6 +989,8 @@ def register_rules(rules: list[Rule]) -> None:
                 f"(↑ CASE) = '{case}'",
                 "(↑ NUM) = ↓1 NUM",
                 "(↓3 POLARITY) =c 'NEG'",
+                # ``Kumain ako, wala siya.`` is two clauses (#289)
+                "¬ (↓3 EXISTENTIAL)",
                 "(↓4 POLARITY) = 'NEG'",
             ],
         ))

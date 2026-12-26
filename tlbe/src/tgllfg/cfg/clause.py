@@ -35,7 +35,9 @@ clitic / negation / extraction / control / discourse registrars —
 see the plan's "Migration strategy" §H.
 """
 
-from ..core.feats import NOT_A_PLACE
+from itertools import product
+
+from ..core.feats import NOT_A_PLACE, TIME_CLASSES
 from ._helpers import _cannot_be_owned, _eqs
 from .grammar import Rule
 
@@ -6521,3 +6523,76 @@ def register_rules(rules: list[Rule]) -> None:
                 *also(4),
             ],
         ))
+
+
+    # --- #289: *wala* "not at", with the subject before the place ----
+    #
+    # ``Wala siya sa bahay.``     "She isn't at home."
+    # ``Wala ang bata dito.``     "The child isn't here."
+    #
+    # The same analysis as ``Wala sa bahay ang bata.``, which is the
+    # rule for *wala* in cfg/negation.py over the locative cleft above.
+    # Two place-first sentences differ: ``Wala sa akin ang libro.`` has a
+    # POSSESSOR, and ``Wala sa Sabado ang parada.`` has the day as LOC.
+    #
+    # A pronoun has to come second, so ``clitics/placement.py`` leaves it
+    # behind *wala*. It must stand alone: ``Wala akong nakita.`` is "I saw
+    # nothing", not "I, who saw, am not here".
+    #
+    # A time isn't the place: ``Wala ka sa Sabado.`` "you won't be here on
+    # Saturday", ``Wala siya sa bahay sa Sabado.`` It is a daughter here
+    # because a general ``S → S NP[CASE=DAT]`` makes the chart of long
+    # sentences without *wala* too large.
+    not_at = [
+        "(↑ PRED) = 'BE-LOC <SUBJ>'",
+        "(↑ SUBJ) = ↓2",
+        "(↑ PREDICATIVE) = true",
+        "(↑ CLAUSE_TYPE) = 'LOCATIVE_CLEFT'",
+        "(↑ POLARITY) = 'NEG'",
+        "(↓1 EXISTENTIAL) =c true",
+        "(↓1 POLARITY) =c 'NEG'",
+    ]
+    places: tuple[tuple[list[str], list[str]], ...] = (
+        # ``Wala siya.``: not here, or not at the place that is being
+        # talked about. ``LOC`` is an understood place.
+        ([], ["(↑ LOC PRED) = 'PRO'"]),
+        # sa bahay, dito, sa akin
+        (
+            ["NP[CASE=DAT]"],
+            ["(↑ LOC) = ↓3", "¬ (↓3 WH)", "¬ (↓3 SEM_CLASS)"],
+        ),
+        # sa doktor: ``≠`` needs a class to compare
+        (
+            ["NP[CASE=DAT]"],
+            [
+                "(↑ LOC) = ↓3",
+                "¬ (↓3 WH)",
+                "(↓3 SEM_CLASS)",
+                *(f"(↓3 SEM_CLASS) ≠ '{c}'" for c in TIME_CLASSES),
+            ],
+        ),
+    )
+    subjects: tuple[tuple[str, list[str]], ...] = (
+        ("PRON[CASE=NOM]", []),
+        ("NP[CASE=NOM]", ["(↓2 PRED)"]),  # ang bata, si Juan, ito
+        ("NP[CASE=NOM]", ["(↓2 COORD)"]),  # si Juan at si Maria
+    )
+    for (subject, subject_eqs), (place_np, place_eqs) in product(
+        subjects, places
+    ):
+        head = ["PART[EXISTENTIAL, POLARITY=NEG]", subject, *place_np]
+        eqs = [*not_at, *subject_eqs, *place_eqs]
+        rules.append(Rule("S", head, eqs))
+        time_ref = f"↓{len(head) + 1}"
+        for sem_class in TIME_CLASSES:
+            rules.append(Rule(
+                "S",
+                [*head, "NP[CASE=DAT]"],
+                [
+                    *eqs,
+                    f"{time_ref} ∈ (↑ ADJUNCT)",
+                    f"({time_ref} SEM_CLASS) =c '{sem_class}'",
+                    # not ``sa Sabado sa bahay``, where the place follows
+                    f"¬ ({time_ref} ADJUNCT)",
+                ],
+            ))
