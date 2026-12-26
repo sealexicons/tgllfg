@@ -4886,6 +4886,44 @@ These 14 sentences now parse:
 - `Huwag kang maglaro sa labas.`
 - `Huwag kang uminom ng sopdrink.`
 
+## Places after the subject with *wala* (#289)
+
+| Corpus | Before | After |
+| ------ | ------ | ----- |
+| Wave 6 | 725 / 1,484 (48.9%) | 727 / 1,484 (49.0%) |
+| All | 3,190 / 7,659 (41.7%) | 3,192 / 7,659 (41.7%) |
+
+- `Wala siya sa bahay.`, `Wala ba siya sa bahay?` and `Wala ang bata sa bahay.` have the
+  analysis of `Wala sa bahay ang bata.`: `BE-LOC` with the place as LOC.
+- `Wala siya.` and `Wala ang bata.` mean "is not here". LOC is an understood place, with
+  only `PRED: PRO`.
+- A time is not the place: in `Wala ka sa Sabado.` it is in ADJUNCT, and the place is
+  understood.
+- `Wala akong isda sa bahay.` still means not having something.
+- *Wala* no longer negates a clause that isn't about a place, and no longer contrasts two
+  subjects. `Wala kahapon ang bata.` was read as "the child is not yesterday", and
+  `Dumating si Juan, wala si Maria.` as "Juan, not Maria, arrived". Both have no parse now.
+
+After a noun, a second reading has the *sa* phrase inside the noun phrase: "the child at home
+is not here". It ranks after the first one.
+
+These 5 sentences now parse:
+
+- `Wala ako sa aklatan.`
+- `Wala siya sa opisina.`
+- `Wala pa siya.`
+- `Siguro tinatawagan ka pero wala ka sa bahay.`
+- `Ano ang gagawin ko kung wala ka?`
+
+Two sentences (three rows) no longer parse. Both had only wrong parses:
+
+- `Hindi kumpleto kung wala ka.` was read as "you are not complete if there is none". Now
+  *ka* belongs to *wala*, and the main clause needs an adjective without a subject (#292).
+- `(6) B: Bakit wala ka sa bahay noong Sabado?` was read as "you are B". Without the speaker
+  label it now parses correctly.
+
+No sentence that parsed before and still parses has a new top parse.
+
 ## How to regenerate
 
 ```sh

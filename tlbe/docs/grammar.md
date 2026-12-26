@@ -12,7 +12,7 @@ grouped by base non-terminal. The grammar is V-initial; see
 rationale and [`architecture.md`](architecture.md) for where
 c-structure sits in the pipeline.
 
-**1019 rules across 88 labelled non-terminals (35 base categories).** Equations use `↑` (the mother
+**1066 rules across 88 labelled non-terminals (35 base categories).** Equations use `↑` (the mother
 f-structure) and `↓i` (the *i*-th daughter, 1-based); `=c` is a
 constraining equation, `¬` negation / absence, `∈` set membership.
 A trailing `[budget=N]` is a Phase 10.I per-span CNode-emission cap.
@@ -40,7 +40,7 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `PRON` | 14 |
 | `Q` | 2 |
 | `QualityN` | 1 |
-| `S` | 460 |
+| `S` | 507 |
 | `S_AY_COMMENT` | 2 |
 | `S_DECL_COMP` | 1 |
 | `S_GAP` | 52 |
@@ -59,7 +59,7 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `S_XCOMP_BARE_COORD` | 4 |
 | `SubordClause` | 22 |
 | `TimeAdv` | 1 |
-| **Total** | **1019** |
+| **Total** | **1066** |
 
 ## ADJ
 
@@ -2501,6 +2501,7 @@ NP[CASE=NOM, COORD=BUT_NOT] → NP[CASE=NOM] PUNCT[PUNCT_CLASS=COMMA] PART[POLAR
     (↑ CASE) = 'NOM'
     (↑ NUM) = ↓1 NUM
     (↓3 POLARITY) =c 'NEG'
+    ¬ (↓3 EXISTENTIAL)
     (↓4 POLARITY) = 'NEG'
 
 NP[CASE=GEN, COORD=BUT_NOT] → NP[CASE=GEN] PUNCT[PUNCT_CLASS=COMMA] PART[POLARITY=NEG] NP[CASE=GEN]
@@ -2510,6 +2511,7 @@ NP[CASE=GEN, COORD=BUT_NOT] → NP[CASE=GEN] PUNCT[PUNCT_CLASS=COMMA] PART[POLAR
     (↑ CASE) = 'GEN'
     (↑ NUM) = ↓1 NUM
     (↓3 POLARITY) =c 'NEG'
+    ¬ (↓3 EXISTENTIAL)
     (↓4 POLARITY) = 'NEG'
 
 NP[CASE=DAT, COORD=BUT_NOT] → NP[CASE=DAT] PUNCT[PUNCT_CLASS=COMMA] PART[POLARITY=NEG] NP[CASE=DAT]
@@ -2519,6 +2521,7 @@ NP[CASE=DAT, COORD=BUT_NOT] → NP[CASE=DAT] PUNCT[PUNCT_CLASS=COMMA] PART[POLAR
     (↑ CASE) = 'DAT'
     (↑ NUM) = ↓1 NUM
     (↓3 POLARITY) =c 'NEG'
+    ¬ (↓3 EXISTENTIAL)
     (↓4 POLARITY) = 'NEG'
 
 NP[CASE=GEN] → NP[CASE=GEN] PART[INTENSIFIER] PART[LINK=NA] NP[CASE=GEN]
@@ -5673,6 +5676,714 @@ S → PART[MOOD=IMP, POLARITY=NEG] V[VOICE=AV, LEAVE_CLASS] NP[CASE=GEN] NP[CASE
     ¬ (↓3 QUANT)
     ↓4 ∈ (↑ ADJUNCT)
 
+S → PART[EXISTENTIAL, POLARITY=NEG] PRON[CASE=NOM]
+    (↑ PRED) = 'BE-LOC <SUBJ>'
+    (↑ SUBJ) = ↓2
+    (↑ PREDICATIVE) = true
+    (↑ CLAUSE_TYPE) = 'LOCATIVE_CLEFT'
+    (↑ POLARITY) = 'NEG'
+    (↓1 EXISTENTIAL) =c true
+    (↓1 POLARITY) =c 'NEG'
+    (↑ LOC PRED) = 'PRO'
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PRON[CASE=NOM] NP[CASE=DAT]
+    (↑ PRED) = 'BE-LOC <SUBJ>'
+    (↑ SUBJ) = ↓2
+    (↑ PREDICATIVE) = true
+    (↑ CLAUSE_TYPE) = 'LOCATIVE_CLEFT'
+    (↑ POLARITY) = 'NEG'
+    (↓1 EXISTENTIAL) =c true
+    (↓1 POLARITY) =c 'NEG'
+    (↑ LOC PRED) = 'PRO'
+    ↓3 ∈ (↑ ADJUNCT)
+    (↓3 SEM_CLASS) =c 'DAY'
+    ¬ (↓3 ADJUNCT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PRON[CASE=NOM] NP[CASE=DAT]
+    (↑ PRED) = 'BE-LOC <SUBJ>'
+    (↑ SUBJ) = ↓2
+    (↑ PREDICATIVE) = true
+    (↑ CLAUSE_TYPE) = 'LOCATIVE_CLEFT'
+    (↑ POLARITY) = 'NEG'
+    (↓1 EXISTENTIAL) =c true
+    (↓1 POLARITY) =c 'NEG'
+    (↑ LOC PRED) = 'PRO'
+    ↓3 ∈ (↑ ADJUNCT)
+    (↓3 SEM_CLASS) =c 'TIME'
+    ¬ (↓3 ADJUNCT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PRON[CASE=NOM] NP[CASE=DAT]
+    (↑ PRED) = 'BE-LOC <SUBJ>'
+    (↑ SUBJ) = ↓2
+    (↑ PREDICATIVE) = true
+    (↑ CLAUSE_TYPE) = 'LOCATIVE_CLEFT'
+    (↑ POLARITY) = 'NEG'
+    (↓1 EXISTENTIAL) =c true
+    (↓1 POLARITY) =c 'NEG'
+    (↑ LOC PRED) = 'PRO'
+    ↓3 ∈ (↑ ADJUNCT)
+    (↓3 SEM_CLASS) =c 'MONTH'
+    ¬ (↓3 ADJUNCT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PRON[CASE=NOM] NP[CASE=DAT]
+    (↑ PRED) = 'BE-LOC <SUBJ>'
+    (↑ SUBJ) = ↓2
+    (↑ PREDICATIVE) = true
+    (↑ CLAUSE_TYPE) = 'LOCATIVE_CLEFT'
+    (↑ POLARITY) = 'NEG'
+    (↓1 EXISTENTIAL) =c true
+    (↓1 POLARITY) =c 'NEG'
+    (↑ LOC PRED) = 'PRO'
+    ↓3 ∈ (↑ ADJUNCT)
+    (↓3 SEM_CLASS) =c 'SEASON'
+    ¬ (↓3 ADJUNCT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PRON[CASE=NOM] NP[CASE=DAT]
+    (↑ PRED) = 'BE-LOC <SUBJ>'
+    (↑ SUBJ) = ↓2
+    (↑ PREDICATIVE) = true
+    (↑ CLAUSE_TYPE) = 'LOCATIVE_CLEFT'
+    (↑ POLARITY) = 'NEG'
+    (↓1 EXISTENTIAL) =c true
+    (↓1 POLARITY) =c 'NEG'
+    (↑ LOC) = ↓3
+    ¬ (↓3 WH)
+    ¬ (↓3 SEM_CLASS)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PRON[CASE=NOM] NP[CASE=DAT] NP[CASE=DAT]
+    (↑ PRED) = 'BE-LOC <SUBJ>'
+    (↑ SUBJ) = ↓2
+    (↑ PREDICATIVE) = true
+    (↑ CLAUSE_TYPE) = 'LOCATIVE_CLEFT'
+    (↑ POLARITY) = 'NEG'
+    (↓1 EXISTENTIAL) =c true
+    (↓1 POLARITY) =c 'NEG'
+    (↑ LOC) = ↓3
+    ¬ (↓3 WH)
+    ¬ (↓3 SEM_CLASS)
+    ↓4 ∈ (↑ ADJUNCT)
+    (↓4 SEM_CLASS) =c 'DAY'
+    ¬ (↓4 ADJUNCT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PRON[CASE=NOM] NP[CASE=DAT] NP[CASE=DAT]
+    (↑ PRED) = 'BE-LOC <SUBJ>'
+    (↑ SUBJ) = ↓2
+    (↑ PREDICATIVE) = true
+    (↑ CLAUSE_TYPE) = 'LOCATIVE_CLEFT'
+    (↑ POLARITY) = 'NEG'
+    (↓1 EXISTENTIAL) =c true
+    (↓1 POLARITY) =c 'NEG'
+    (↑ LOC) = ↓3
+    ¬ (↓3 WH)
+    ¬ (↓3 SEM_CLASS)
+    ↓4 ∈ (↑ ADJUNCT)
+    (↓4 SEM_CLASS) =c 'TIME'
+    ¬ (↓4 ADJUNCT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PRON[CASE=NOM] NP[CASE=DAT] NP[CASE=DAT]
+    (↑ PRED) = 'BE-LOC <SUBJ>'
+    (↑ SUBJ) = ↓2
+    (↑ PREDICATIVE) = true
+    (↑ CLAUSE_TYPE) = 'LOCATIVE_CLEFT'
+    (↑ POLARITY) = 'NEG'
+    (↓1 EXISTENTIAL) =c true
+    (↓1 POLARITY) =c 'NEG'
+    (↑ LOC) = ↓3
+    ¬ (↓3 WH)
+    ¬ (↓3 SEM_CLASS)
+    ↓4 ∈ (↑ ADJUNCT)
+    (↓4 SEM_CLASS) =c 'MONTH'
+    ¬ (↓4 ADJUNCT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PRON[CASE=NOM] NP[CASE=DAT] NP[CASE=DAT]
+    (↑ PRED) = 'BE-LOC <SUBJ>'
+    (↑ SUBJ) = ↓2
+    (↑ PREDICATIVE) = true
+    (↑ CLAUSE_TYPE) = 'LOCATIVE_CLEFT'
+    (↑ POLARITY) = 'NEG'
+    (↓1 EXISTENTIAL) =c true
+    (↓1 POLARITY) =c 'NEG'
+    (↑ LOC) = ↓3
+    ¬ (↓3 WH)
+    ¬ (↓3 SEM_CLASS)
+    ↓4 ∈ (↑ ADJUNCT)
+    (↓4 SEM_CLASS) =c 'SEASON'
+    ¬ (↓4 ADJUNCT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PRON[CASE=NOM] NP[CASE=DAT]
+    (↑ PRED) = 'BE-LOC <SUBJ>'
+    (↑ SUBJ) = ↓2
+    (↑ PREDICATIVE) = true
+    (↑ CLAUSE_TYPE) = 'LOCATIVE_CLEFT'
+    (↑ POLARITY) = 'NEG'
+    (↓1 EXISTENTIAL) =c true
+    (↓1 POLARITY) =c 'NEG'
+    (↑ LOC) = ↓3
+    ¬ (↓3 WH)
+    (↓3 SEM_CLASS)
+    (↓3 SEM_CLASS) ≠ 'DAY'
+    (↓3 SEM_CLASS) ≠ 'TIME'
+    (↓3 SEM_CLASS) ≠ 'MONTH'
+    (↓3 SEM_CLASS) ≠ 'SEASON'
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PRON[CASE=NOM] NP[CASE=DAT] NP[CASE=DAT]
+    (↑ PRED) = 'BE-LOC <SUBJ>'
+    (↑ SUBJ) = ↓2
+    (↑ PREDICATIVE) = true
+    (↑ CLAUSE_TYPE) = 'LOCATIVE_CLEFT'
+    (↑ POLARITY) = 'NEG'
+    (↓1 EXISTENTIAL) =c true
+    (↓1 POLARITY) =c 'NEG'
+    (↑ LOC) = ↓3
+    ¬ (↓3 WH)
+    (↓3 SEM_CLASS)
+    (↓3 SEM_CLASS) ≠ 'DAY'
+    (↓3 SEM_CLASS) ≠ 'TIME'
+    (↓3 SEM_CLASS) ≠ 'MONTH'
+    (↓3 SEM_CLASS) ≠ 'SEASON'
+    ↓4 ∈ (↑ ADJUNCT)
+    (↓4 SEM_CLASS) =c 'DAY'
+    ¬ (↓4 ADJUNCT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PRON[CASE=NOM] NP[CASE=DAT] NP[CASE=DAT]
+    (↑ PRED) = 'BE-LOC <SUBJ>'
+    (↑ SUBJ) = ↓2
+    (↑ PREDICATIVE) = true
+    (↑ CLAUSE_TYPE) = 'LOCATIVE_CLEFT'
+    (↑ POLARITY) = 'NEG'
+    (↓1 EXISTENTIAL) =c true
+    (↓1 POLARITY) =c 'NEG'
+    (↑ LOC) = ↓3
+    ¬ (↓3 WH)
+    (↓3 SEM_CLASS)
+    (↓3 SEM_CLASS) ≠ 'DAY'
+    (↓3 SEM_CLASS) ≠ 'TIME'
+    (↓3 SEM_CLASS) ≠ 'MONTH'
+    (↓3 SEM_CLASS) ≠ 'SEASON'
+    ↓4 ∈ (↑ ADJUNCT)
+    (↓4 SEM_CLASS) =c 'TIME'
+    ¬ (↓4 ADJUNCT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PRON[CASE=NOM] NP[CASE=DAT] NP[CASE=DAT]
+    (↑ PRED) = 'BE-LOC <SUBJ>'
+    (↑ SUBJ) = ↓2
+    (↑ PREDICATIVE) = true
+    (↑ CLAUSE_TYPE) = 'LOCATIVE_CLEFT'
+    (↑ POLARITY) = 'NEG'
+    (↓1 EXISTENTIAL) =c true
+    (↓1 POLARITY) =c 'NEG'
+    (↑ LOC) = ↓3
+    ¬ (↓3 WH)
+    (↓3 SEM_CLASS)
+    (↓3 SEM_CLASS) ≠ 'DAY'
+    (↓3 SEM_CLASS) ≠ 'TIME'
+    (↓3 SEM_CLASS) ≠ 'MONTH'
+    (↓3 SEM_CLASS) ≠ 'SEASON'
+    ↓4 ∈ (↑ ADJUNCT)
+    (↓4 SEM_CLASS) =c 'MONTH'
+    ¬ (↓4 ADJUNCT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PRON[CASE=NOM] NP[CASE=DAT] NP[CASE=DAT]
+    (↑ PRED) = 'BE-LOC <SUBJ>'
+    (↑ SUBJ) = ↓2
+    (↑ PREDICATIVE) = true
+    (↑ CLAUSE_TYPE) = 'LOCATIVE_CLEFT'
+    (↑ POLARITY) = 'NEG'
+    (↓1 EXISTENTIAL) =c true
+    (↓1 POLARITY) =c 'NEG'
+    (↑ LOC) = ↓3
+    ¬ (↓3 WH)
+    (↓3 SEM_CLASS)
+    (↓3 SEM_CLASS) ≠ 'DAY'
+    (↓3 SEM_CLASS) ≠ 'TIME'
+    (↓3 SEM_CLASS) ≠ 'MONTH'
+    (↓3 SEM_CLASS) ≠ 'SEASON'
+    ↓4 ∈ (↑ ADJUNCT)
+    (↓4 SEM_CLASS) =c 'SEASON'
+    ¬ (↓4 ADJUNCT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] NP[CASE=NOM]
+    (↑ PRED) = 'BE-LOC <SUBJ>'
+    (↑ SUBJ) = ↓2
+    (↑ PREDICATIVE) = true
+    (↑ CLAUSE_TYPE) = 'LOCATIVE_CLEFT'
+    (↑ POLARITY) = 'NEG'
+    (↓1 EXISTENTIAL) =c true
+    (↓1 POLARITY) =c 'NEG'
+    (↓2 PRED)
+    (↑ LOC PRED) = 'PRO'
+
+S → PART[EXISTENTIAL, POLARITY=NEG] NP[CASE=NOM] NP[CASE=DAT]
+    (↑ PRED) = 'BE-LOC <SUBJ>'
+    (↑ SUBJ) = ↓2
+    (↑ PREDICATIVE) = true
+    (↑ CLAUSE_TYPE) = 'LOCATIVE_CLEFT'
+    (↑ POLARITY) = 'NEG'
+    (↓1 EXISTENTIAL) =c true
+    (↓1 POLARITY) =c 'NEG'
+    (↓2 PRED)
+    (↑ LOC PRED) = 'PRO'
+    ↓3 ∈ (↑ ADJUNCT)
+    (↓3 SEM_CLASS) =c 'DAY'
+    ¬ (↓3 ADJUNCT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] NP[CASE=NOM] NP[CASE=DAT]
+    (↑ PRED) = 'BE-LOC <SUBJ>'
+    (↑ SUBJ) = ↓2
+    (↑ PREDICATIVE) = true
+    (↑ CLAUSE_TYPE) = 'LOCATIVE_CLEFT'
+    (↑ POLARITY) = 'NEG'
+    (↓1 EXISTENTIAL) =c true
+    (↓1 POLARITY) =c 'NEG'
+    (↓2 PRED)
+    (↑ LOC PRED) = 'PRO'
+    ↓3 ∈ (↑ ADJUNCT)
+    (↓3 SEM_CLASS) =c 'TIME'
+    ¬ (↓3 ADJUNCT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] NP[CASE=NOM] NP[CASE=DAT]
+    (↑ PRED) = 'BE-LOC <SUBJ>'
+    (↑ SUBJ) = ↓2
+    (↑ PREDICATIVE) = true
+    (↑ CLAUSE_TYPE) = 'LOCATIVE_CLEFT'
+    (↑ POLARITY) = 'NEG'
+    (↓1 EXISTENTIAL) =c true
+    (↓1 POLARITY) =c 'NEG'
+    (↓2 PRED)
+    (↑ LOC PRED) = 'PRO'
+    ↓3 ∈ (↑ ADJUNCT)
+    (↓3 SEM_CLASS) =c 'MONTH'
+    ¬ (↓3 ADJUNCT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] NP[CASE=NOM] NP[CASE=DAT]
+    (↑ PRED) = 'BE-LOC <SUBJ>'
+    (↑ SUBJ) = ↓2
+    (↑ PREDICATIVE) = true
+    (↑ CLAUSE_TYPE) = 'LOCATIVE_CLEFT'
+    (↑ POLARITY) = 'NEG'
+    (↓1 EXISTENTIAL) =c true
+    (↓1 POLARITY) =c 'NEG'
+    (↓2 PRED)
+    (↑ LOC PRED) = 'PRO'
+    ↓3 ∈ (↑ ADJUNCT)
+    (↓3 SEM_CLASS) =c 'SEASON'
+    ¬ (↓3 ADJUNCT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] NP[CASE=NOM] NP[CASE=DAT]
+    (↑ PRED) = 'BE-LOC <SUBJ>'
+    (↑ SUBJ) = ↓2
+    (↑ PREDICATIVE) = true
+    (↑ CLAUSE_TYPE) = 'LOCATIVE_CLEFT'
+    (↑ POLARITY) = 'NEG'
+    (↓1 EXISTENTIAL) =c true
+    (↓1 POLARITY) =c 'NEG'
+    (↓2 PRED)
+    (↑ LOC) = ↓3
+    ¬ (↓3 WH)
+    ¬ (↓3 SEM_CLASS)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] NP[CASE=NOM] NP[CASE=DAT] NP[CASE=DAT]
+    (↑ PRED) = 'BE-LOC <SUBJ>'
+    (↑ SUBJ) = ↓2
+    (↑ PREDICATIVE) = true
+    (↑ CLAUSE_TYPE) = 'LOCATIVE_CLEFT'
+    (↑ POLARITY) = 'NEG'
+    (↓1 EXISTENTIAL) =c true
+    (↓1 POLARITY) =c 'NEG'
+    (↓2 PRED)
+    (↑ LOC) = ↓3
+    ¬ (↓3 WH)
+    ¬ (↓3 SEM_CLASS)
+    ↓4 ∈ (↑ ADJUNCT)
+    (↓4 SEM_CLASS) =c 'DAY'
+    ¬ (↓4 ADJUNCT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] NP[CASE=NOM] NP[CASE=DAT] NP[CASE=DAT]
+    (↑ PRED) = 'BE-LOC <SUBJ>'
+    (↑ SUBJ) = ↓2
+    (↑ PREDICATIVE) = true
+    (↑ CLAUSE_TYPE) = 'LOCATIVE_CLEFT'
+    (↑ POLARITY) = 'NEG'
+    (↓1 EXISTENTIAL) =c true
+    (↓1 POLARITY) =c 'NEG'
+    (↓2 PRED)
+    (↑ LOC) = ↓3
+    ¬ (↓3 WH)
+    ¬ (↓3 SEM_CLASS)
+    ↓4 ∈ (↑ ADJUNCT)
+    (↓4 SEM_CLASS) =c 'TIME'
+    ¬ (↓4 ADJUNCT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] NP[CASE=NOM] NP[CASE=DAT] NP[CASE=DAT]
+    (↑ PRED) = 'BE-LOC <SUBJ>'
+    (↑ SUBJ) = ↓2
+    (↑ PREDICATIVE) = true
+    (↑ CLAUSE_TYPE) = 'LOCATIVE_CLEFT'
+    (↑ POLARITY) = 'NEG'
+    (↓1 EXISTENTIAL) =c true
+    (↓1 POLARITY) =c 'NEG'
+    (↓2 PRED)
+    (↑ LOC) = ↓3
+    ¬ (↓3 WH)
+    ¬ (↓3 SEM_CLASS)
+    ↓4 ∈ (↑ ADJUNCT)
+    (↓4 SEM_CLASS) =c 'MONTH'
+    ¬ (↓4 ADJUNCT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] NP[CASE=NOM] NP[CASE=DAT] NP[CASE=DAT]
+    (↑ PRED) = 'BE-LOC <SUBJ>'
+    (↑ SUBJ) = ↓2
+    (↑ PREDICATIVE) = true
+    (↑ CLAUSE_TYPE) = 'LOCATIVE_CLEFT'
+    (↑ POLARITY) = 'NEG'
+    (↓1 EXISTENTIAL) =c true
+    (↓1 POLARITY) =c 'NEG'
+    (↓2 PRED)
+    (↑ LOC) = ↓3
+    ¬ (↓3 WH)
+    ¬ (↓3 SEM_CLASS)
+    ↓4 ∈ (↑ ADJUNCT)
+    (↓4 SEM_CLASS) =c 'SEASON'
+    ¬ (↓4 ADJUNCT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] NP[CASE=NOM] NP[CASE=DAT]
+    (↑ PRED) = 'BE-LOC <SUBJ>'
+    (↑ SUBJ) = ↓2
+    (↑ PREDICATIVE) = true
+    (↑ CLAUSE_TYPE) = 'LOCATIVE_CLEFT'
+    (↑ POLARITY) = 'NEG'
+    (↓1 EXISTENTIAL) =c true
+    (↓1 POLARITY) =c 'NEG'
+    (↓2 PRED)
+    (↑ LOC) = ↓3
+    ¬ (↓3 WH)
+    (↓3 SEM_CLASS)
+    (↓3 SEM_CLASS) ≠ 'DAY'
+    (↓3 SEM_CLASS) ≠ 'TIME'
+    (↓3 SEM_CLASS) ≠ 'MONTH'
+    (↓3 SEM_CLASS) ≠ 'SEASON'
+
+S → PART[EXISTENTIAL, POLARITY=NEG] NP[CASE=NOM] NP[CASE=DAT] NP[CASE=DAT]
+    (↑ PRED) = 'BE-LOC <SUBJ>'
+    (↑ SUBJ) = ↓2
+    (↑ PREDICATIVE) = true
+    (↑ CLAUSE_TYPE) = 'LOCATIVE_CLEFT'
+    (↑ POLARITY) = 'NEG'
+    (↓1 EXISTENTIAL) =c true
+    (↓1 POLARITY) =c 'NEG'
+    (↓2 PRED)
+    (↑ LOC) = ↓3
+    ¬ (↓3 WH)
+    (↓3 SEM_CLASS)
+    (↓3 SEM_CLASS) ≠ 'DAY'
+    (↓3 SEM_CLASS) ≠ 'TIME'
+    (↓3 SEM_CLASS) ≠ 'MONTH'
+    (↓3 SEM_CLASS) ≠ 'SEASON'
+    ↓4 ∈ (↑ ADJUNCT)
+    (↓4 SEM_CLASS) =c 'DAY'
+    ¬ (↓4 ADJUNCT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] NP[CASE=NOM] NP[CASE=DAT] NP[CASE=DAT]
+    (↑ PRED) = 'BE-LOC <SUBJ>'
+    (↑ SUBJ) = ↓2
+    (↑ PREDICATIVE) = true
+    (↑ CLAUSE_TYPE) = 'LOCATIVE_CLEFT'
+    (↑ POLARITY) = 'NEG'
+    (↓1 EXISTENTIAL) =c true
+    (↓1 POLARITY) =c 'NEG'
+    (↓2 PRED)
+    (↑ LOC) = ↓3
+    ¬ (↓3 WH)
+    (↓3 SEM_CLASS)
+    (↓3 SEM_CLASS) ≠ 'DAY'
+    (↓3 SEM_CLASS) ≠ 'TIME'
+    (↓3 SEM_CLASS) ≠ 'MONTH'
+    (↓3 SEM_CLASS) ≠ 'SEASON'
+    ↓4 ∈ (↑ ADJUNCT)
+    (↓4 SEM_CLASS) =c 'TIME'
+    ¬ (↓4 ADJUNCT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] NP[CASE=NOM] NP[CASE=DAT] NP[CASE=DAT]
+    (↑ PRED) = 'BE-LOC <SUBJ>'
+    (↑ SUBJ) = ↓2
+    (↑ PREDICATIVE) = true
+    (↑ CLAUSE_TYPE) = 'LOCATIVE_CLEFT'
+    (↑ POLARITY) = 'NEG'
+    (↓1 EXISTENTIAL) =c true
+    (↓1 POLARITY) =c 'NEG'
+    (↓2 PRED)
+    (↑ LOC) = ↓3
+    ¬ (↓3 WH)
+    (↓3 SEM_CLASS)
+    (↓3 SEM_CLASS) ≠ 'DAY'
+    (↓3 SEM_CLASS) ≠ 'TIME'
+    (↓3 SEM_CLASS) ≠ 'MONTH'
+    (↓3 SEM_CLASS) ≠ 'SEASON'
+    ↓4 ∈ (↑ ADJUNCT)
+    (↓4 SEM_CLASS) =c 'MONTH'
+    ¬ (↓4 ADJUNCT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] NP[CASE=NOM] NP[CASE=DAT] NP[CASE=DAT]
+    (↑ PRED) = 'BE-LOC <SUBJ>'
+    (↑ SUBJ) = ↓2
+    (↑ PREDICATIVE) = true
+    (↑ CLAUSE_TYPE) = 'LOCATIVE_CLEFT'
+    (↑ POLARITY) = 'NEG'
+    (↓1 EXISTENTIAL) =c true
+    (↓1 POLARITY) =c 'NEG'
+    (↓2 PRED)
+    (↑ LOC) = ↓3
+    ¬ (↓3 WH)
+    (↓3 SEM_CLASS)
+    (↓3 SEM_CLASS) ≠ 'DAY'
+    (↓3 SEM_CLASS) ≠ 'TIME'
+    (↓3 SEM_CLASS) ≠ 'MONTH'
+    (↓3 SEM_CLASS) ≠ 'SEASON'
+    ↓4 ∈ (↑ ADJUNCT)
+    (↓4 SEM_CLASS) =c 'SEASON'
+    ¬ (↓4 ADJUNCT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] NP[CASE=NOM]
+    (↑ PRED) = 'BE-LOC <SUBJ>'
+    (↑ SUBJ) = ↓2
+    (↑ PREDICATIVE) = true
+    (↑ CLAUSE_TYPE) = 'LOCATIVE_CLEFT'
+    (↑ POLARITY) = 'NEG'
+    (↓1 EXISTENTIAL) =c true
+    (↓1 POLARITY) =c 'NEG'
+    (↓2 COORD)
+    (↑ LOC PRED) = 'PRO'
+
+S → PART[EXISTENTIAL, POLARITY=NEG] NP[CASE=NOM] NP[CASE=DAT]
+    (↑ PRED) = 'BE-LOC <SUBJ>'
+    (↑ SUBJ) = ↓2
+    (↑ PREDICATIVE) = true
+    (↑ CLAUSE_TYPE) = 'LOCATIVE_CLEFT'
+    (↑ POLARITY) = 'NEG'
+    (↓1 EXISTENTIAL) =c true
+    (↓1 POLARITY) =c 'NEG'
+    (↓2 COORD)
+    (↑ LOC PRED) = 'PRO'
+    ↓3 ∈ (↑ ADJUNCT)
+    (↓3 SEM_CLASS) =c 'DAY'
+    ¬ (↓3 ADJUNCT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] NP[CASE=NOM] NP[CASE=DAT]
+    (↑ PRED) = 'BE-LOC <SUBJ>'
+    (↑ SUBJ) = ↓2
+    (↑ PREDICATIVE) = true
+    (↑ CLAUSE_TYPE) = 'LOCATIVE_CLEFT'
+    (↑ POLARITY) = 'NEG'
+    (↓1 EXISTENTIAL) =c true
+    (↓1 POLARITY) =c 'NEG'
+    (↓2 COORD)
+    (↑ LOC PRED) = 'PRO'
+    ↓3 ∈ (↑ ADJUNCT)
+    (↓3 SEM_CLASS) =c 'TIME'
+    ¬ (↓3 ADJUNCT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] NP[CASE=NOM] NP[CASE=DAT]
+    (↑ PRED) = 'BE-LOC <SUBJ>'
+    (↑ SUBJ) = ↓2
+    (↑ PREDICATIVE) = true
+    (↑ CLAUSE_TYPE) = 'LOCATIVE_CLEFT'
+    (↑ POLARITY) = 'NEG'
+    (↓1 EXISTENTIAL) =c true
+    (↓1 POLARITY) =c 'NEG'
+    (↓2 COORD)
+    (↑ LOC PRED) = 'PRO'
+    ↓3 ∈ (↑ ADJUNCT)
+    (↓3 SEM_CLASS) =c 'MONTH'
+    ¬ (↓3 ADJUNCT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] NP[CASE=NOM] NP[CASE=DAT]
+    (↑ PRED) = 'BE-LOC <SUBJ>'
+    (↑ SUBJ) = ↓2
+    (↑ PREDICATIVE) = true
+    (↑ CLAUSE_TYPE) = 'LOCATIVE_CLEFT'
+    (↑ POLARITY) = 'NEG'
+    (↓1 EXISTENTIAL) =c true
+    (↓1 POLARITY) =c 'NEG'
+    (↓2 COORD)
+    (↑ LOC PRED) = 'PRO'
+    ↓3 ∈ (↑ ADJUNCT)
+    (↓3 SEM_CLASS) =c 'SEASON'
+    ¬ (↓3 ADJUNCT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] NP[CASE=NOM] NP[CASE=DAT]
+    (↑ PRED) = 'BE-LOC <SUBJ>'
+    (↑ SUBJ) = ↓2
+    (↑ PREDICATIVE) = true
+    (↑ CLAUSE_TYPE) = 'LOCATIVE_CLEFT'
+    (↑ POLARITY) = 'NEG'
+    (↓1 EXISTENTIAL) =c true
+    (↓1 POLARITY) =c 'NEG'
+    (↓2 COORD)
+    (↑ LOC) = ↓3
+    ¬ (↓3 WH)
+    ¬ (↓3 SEM_CLASS)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] NP[CASE=NOM] NP[CASE=DAT] NP[CASE=DAT]
+    (↑ PRED) = 'BE-LOC <SUBJ>'
+    (↑ SUBJ) = ↓2
+    (↑ PREDICATIVE) = true
+    (↑ CLAUSE_TYPE) = 'LOCATIVE_CLEFT'
+    (↑ POLARITY) = 'NEG'
+    (↓1 EXISTENTIAL) =c true
+    (↓1 POLARITY) =c 'NEG'
+    (↓2 COORD)
+    (↑ LOC) = ↓3
+    ¬ (↓3 WH)
+    ¬ (↓3 SEM_CLASS)
+    ↓4 ∈ (↑ ADJUNCT)
+    (↓4 SEM_CLASS) =c 'DAY'
+    ¬ (↓4 ADJUNCT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] NP[CASE=NOM] NP[CASE=DAT] NP[CASE=DAT]
+    (↑ PRED) = 'BE-LOC <SUBJ>'
+    (↑ SUBJ) = ↓2
+    (↑ PREDICATIVE) = true
+    (↑ CLAUSE_TYPE) = 'LOCATIVE_CLEFT'
+    (↑ POLARITY) = 'NEG'
+    (↓1 EXISTENTIAL) =c true
+    (↓1 POLARITY) =c 'NEG'
+    (↓2 COORD)
+    (↑ LOC) = ↓3
+    ¬ (↓3 WH)
+    ¬ (↓3 SEM_CLASS)
+    ↓4 ∈ (↑ ADJUNCT)
+    (↓4 SEM_CLASS) =c 'TIME'
+    ¬ (↓4 ADJUNCT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] NP[CASE=NOM] NP[CASE=DAT] NP[CASE=DAT]
+    (↑ PRED) = 'BE-LOC <SUBJ>'
+    (↑ SUBJ) = ↓2
+    (↑ PREDICATIVE) = true
+    (↑ CLAUSE_TYPE) = 'LOCATIVE_CLEFT'
+    (↑ POLARITY) = 'NEG'
+    (↓1 EXISTENTIAL) =c true
+    (↓1 POLARITY) =c 'NEG'
+    (↓2 COORD)
+    (↑ LOC) = ↓3
+    ¬ (↓3 WH)
+    ¬ (↓3 SEM_CLASS)
+    ↓4 ∈ (↑ ADJUNCT)
+    (↓4 SEM_CLASS) =c 'MONTH'
+    ¬ (↓4 ADJUNCT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] NP[CASE=NOM] NP[CASE=DAT] NP[CASE=DAT]
+    (↑ PRED) = 'BE-LOC <SUBJ>'
+    (↑ SUBJ) = ↓2
+    (↑ PREDICATIVE) = true
+    (↑ CLAUSE_TYPE) = 'LOCATIVE_CLEFT'
+    (↑ POLARITY) = 'NEG'
+    (↓1 EXISTENTIAL) =c true
+    (↓1 POLARITY) =c 'NEG'
+    (↓2 COORD)
+    (↑ LOC) = ↓3
+    ¬ (↓3 WH)
+    ¬ (↓3 SEM_CLASS)
+    ↓4 ∈ (↑ ADJUNCT)
+    (↓4 SEM_CLASS) =c 'SEASON'
+    ¬ (↓4 ADJUNCT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] NP[CASE=NOM] NP[CASE=DAT]
+    (↑ PRED) = 'BE-LOC <SUBJ>'
+    (↑ SUBJ) = ↓2
+    (↑ PREDICATIVE) = true
+    (↑ CLAUSE_TYPE) = 'LOCATIVE_CLEFT'
+    (↑ POLARITY) = 'NEG'
+    (↓1 EXISTENTIAL) =c true
+    (↓1 POLARITY) =c 'NEG'
+    (↓2 COORD)
+    (↑ LOC) = ↓3
+    ¬ (↓3 WH)
+    (↓3 SEM_CLASS)
+    (↓3 SEM_CLASS) ≠ 'DAY'
+    (↓3 SEM_CLASS) ≠ 'TIME'
+    (↓3 SEM_CLASS) ≠ 'MONTH'
+    (↓3 SEM_CLASS) ≠ 'SEASON'
+
+S → PART[EXISTENTIAL, POLARITY=NEG] NP[CASE=NOM] NP[CASE=DAT] NP[CASE=DAT]
+    (↑ PRED) = 'BE-LOC <SUBJ>'
+    (↑ SUBJ) = ↓2
+    (↑ PREDICATIVE) = true
+    (↑ CLAUSE_TYPE) = 'LOCATIVE_CLEFT'
+    (↑ POLARITY) = 'NEG'
+    (↓1 EXISTENTIAL) =c true
+    (↓1 POLARITY) =c 'NEG'
+    (↓2 COORD)
+    (↑ LOC) = ↓3
+    ¬ (↓3 WH)
+    (↓3 SEM_CLASS)
+    (↓3 SEM_CLASS) ≠ 'DAY'
+    (↓3 SEM_CLASS) ≠ 'TIME'
+    (↓3 SEM_CLASS) ≠ 'MONTH'
+    (↓3 SEM_CLASS) ≠ 'SEASON'
+    ↓4 ∈ (↑ ADJUNCT)
+    (↓4 SEM_CLASS) =c 'DAY'
+    ¬ (↓4 ADJUNCT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] NP[CASE=NOM] NP[CASE=DAT] NP[CASE=DAT]
+    (↑ PRED) = 'BE-LOC <SUBJ>'
+    (↑ SUBJ) = ↓2
+    (↑ PREDICATIVE) = true
+    (↑ CLAUSE_TYPE) = 'LOCATIVE_CLEFT'
+    (↑ POLARITY) = 'NEG'
+    (↓1 EXISTENTIAL) =c true
+    (↓1 POLARITY) =c 'NEG'
+    (↓2 COORD)
+    (↑ LOC) = ↓3
+    ¬ (↓3 WH)
+    (↓3 SEM_CLASS)
+    (↓3 SEM_CLASS) ≠ 'DAY'
+    (↓3 SEM_CLASS) ≠ 'TIME'
+    (↓3 SEM_CLASS) ≠ 'MONTH'
+    (↓3 SEM_CLASS) ≠ 'SEASON'
+    ↓4 ∈ (↑ ADJUNCT)
+    (↓4 SEM_CLASS) =c 'TIME'
+    ¬ (↓4 ADJUNCT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] NP[CASE=NOM] NP[CASE=DAT] NP[CASE=DAT]
+    (↑ PRED) = 'BE-LOC <SUBJ>'
+    (↑ SUBJ) = ↓2
+    (↑ PREDICATIVE) = true
+    (↑ CLAUSE_TYPE) = 'LOCATIVE_CLEFT'
+    (↑ POLARITY) = 'NEG'
+    (↓1 EXISTENTIAL) =c true
+    (↓1 POLARITY) =c 'NEG'
+    (↓2 COORD)
+    (↑ LOC) = ↓3
+    ¬ (↓3 WH)
+    (↓3 SEM_CLASS)
+    (↓3 SEM_CLASS) ≠ 'DAY'
+    (↓3 SEM_CLASS) ≠ 'TIME'
+    (↓3 SEM_CLASS) ≠ 'MONTH'
+    (↓3 SEM_CLASS) ≠ 'SEASON'
+    ↓4 ∈ (↑ ADJUNCT)
+    (↓4 SEM_CLASS) =c 'MONTH'
+    ¬ (↓4 ADJUNCT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] NP[CASE=NOM] NP[CASE=DAT] NP[CASE=DAT]
+    (↑ PRED) = 'BE-LOC <SUBJ>'
+    (↑ SUBJ) = ↓2
+    (↑ PREDICATIVE) = true
+    (↑ CLAUSE_TYPE) = 'LOCATIVE_CLEFT'
+    (↑ POLARITY) = 'NEG'
+    (↓1 EXISTENTIAL) =c true
+    (↓1 POLARITY) =c 'NEG'
+    (↓2 COORD)
+    (↑ LOC) = ↓3
+    ¬ (↓3 WH)
+    (↓3 SEM_CLASS)
+    (↓3 SEM_CLASS) ≠ 'DAY'
+    (↓3 SEM_CLASS) ≠ 'TIME'
+    (↓3 SEM_CLASS) ≠ 'MONTH'
+    (↓3 SEM_CLASS) ≠ 'SEASON'
+    ↓4 ∈ (↑ ADJUNCT)
+    (↓4 SEM_CLASS) =c 'SEASON'
+    ¬ (↓4 ADJUNCT)
+
 S → S Q
     (↑) = ↓1
     ↓2 ∈ (↑ ADJ)
@@ -6039,6 +6750,19 @@ S → PART[POLARITY=NEG] S
     (↑ POLARITY) = 'NEG'
     (↓1 POLARITY) =c 'NEG'
     ¬ (↓1 MOOD)
+    ¬ (↓1 EXISTENTIAL)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] S
+    (↑) = ↓2
+    (↑ POLARITY) = 'NEG'
+    (↓1 POLARITY) =c 'NEG'
+    (↓2 CLAUSE_TYPE) =c 'LOCATIVE_CLEFT'
+
+S → PART[EXISTENTIAL, POLARITY=NEG] S
+    (↑) = ↓2
+    (↑ POLARITY) = 'NEG'
+    (↓1 POLARITY) =c 'NEG'
+    (↓2 PRED) =c 'BE-DAT <SUBJ>'
 
 S → PART[MOOD=IMP, POLARITY=NEG] S
     (↑) = ↓2

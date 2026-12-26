@@ -25,6 +25,7 @@ the natural home for future clause-final ADJUNCT constructions
 (modal particles, vocatives, etc.).
 """
 
+from ..core.feats import TIME_CLASSES
 from .grammar import Rule
 
 
@@ -91,7 +92,7 @@ def register_rules(rules: list[Rule]) -> None:
     # for DAY / MONTH / SEASON which don't yet exist — deferred to
     # a follow-on commit if forest density still needs trimming).
     for tf_val in ("PERIODIC", "PAST"):
-        for sem_class in ("DAY", "TIME", "MONTH", "SEASON"):
+        for sem_class in TIME_CLASSES:
             rules.append(Rule(
                 f"PP[TIME_FRAME={tf_val}]",
                 [f"PART[TIME_FRAME={tf_val}]", "N"],

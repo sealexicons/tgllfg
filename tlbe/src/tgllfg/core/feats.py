@@ -114,4 +114,8 @@ NOT_A_PLACE: tuple[str, ...] = (
 )
 
 
-__all__ = ["BINARY_FEATS", "NOT_A_PLACE"]
+# ``SEM_CLASS`` of the nouns that say when: *Sabado*, *umaga*, *Hunyo*.
+TIME_CLASSES: tuple[str, ...] = ("DAY", "TIME", "MONTH", "SEASON")
+
+
+__all__ = ["BINARY_FEATS", "NOT_A_PLACE", "TIME_CLASSES"]
