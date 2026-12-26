@@ -34,9 +34,10 @@ hyphen so the analyzer's surface index (which keys on
 
 Apostrophe-clitic contractions (``Maria't`` → ``Maria at``,
 ``rito'y`` → ``rito ay``, ``Kahi't`` → ``Kahit``, ``hangga't`` →
-``hanggang``, ``Kadalasa'y`` → ``Kadalasan`` + ``ay``) are
-handled by the dedicated pre-passes :func:`split_apostrophe_t`
-and :func:`split_apostrophe_y` in :mod:`tgllfg.text.clitics`
+``hanggang``, ``Kadalasa'y`` → ``Kadalasan`` + ``ay``,
+``Sino'ng`` → ``Sino`` + ``-ng``) are handled by the dedicated
+pre-passes :func:`split_apostrophe_t`, :func:`split_apostrophe_y`
+and :func:`split_apostrophe_ng` in :mod:`tgllfg.text.clitics`
 (running after :func:`tokenize` in the pipeline).
 """
 

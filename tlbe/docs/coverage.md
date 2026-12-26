@@ -4924,6 +4924,42 @@ Two sentences (three rows) no longer parse. Both had only wrong parses:
 
 No sentence that parsed before and still parses has a new top parse.
 
+## Contracted questions with *sinong* and *anong* (#290)
+
+| Corpus | Before | After |
+| ------ | ------ | ----- |
+| Wave 6 | 727 / 1,484 (49.0%) | 737 / 1,484 (49.7%) |
+| All | 3,192 / 7,659 (41.7%) | 3,203 / 7,659 (41.8%) |
+
+- `Sinong kumain?` and `Sino'ng kumain?` have the analysis of `Sino ang kumain?`. The same
+  goes for *ano*, for *sinu-sino* and *anu-ano*, and after a particle (`Sino bang kumain?`).
+- No grammar rule changed. The words around the `-ng` decide if it is *ang* or the linker,
+  and where they leave it open the parser tries both.
+- Before a verb or a word like *hindi* and *nasa* it is *ang*.
+- Before a noun it is the linker if the clause has an *ang* phrase later: in
+  `Sinong bata ang kumain?` it means "which child". Otherwise it is *ang*: `Anong pangalan
+  mo?` is "What is your name?", and `Sinong bata?` is "Who is the child?".
+- It is only the linker after a preposition (`Sa anong paraan?`), in *kahit anong isda* "any
+  fish", and in an exclamation (`Anong ganda ng bahay!`). None of these have a parse yet.
+
+These 11 sentences now parse, the last one from wave 2:
+
+- `Anong nangyayari?`
+- `Anong bibilhin ko para kay Jared?`
+- `Ano'ng gusto nila?`
+- `E ikaw, anong balita sa iyo?`
+- `Sino'ng gusto mo?`
+- `Sino'ng humiram ng relo ko?`
+- `Sinong bibisitahin nila bukas?`
+- `Sinong bumili ng damit para sa iyo?`
+- `Sinong magdadala ng pagkain?`
+- `Sinong magtuturo sa kanya ng Tagalog?`
+- `At kung hindi ako umalis (, ano'ng gagawin mo)?`
+
+The other contracted questions of this kind have no parse in their full form either, mostly
+because of unknown words. No sentence was lost, no top parse changed, and no forest in the
+benchmark grew.
+
 ## How to regenerate
 
 ```sh

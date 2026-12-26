@@ -51,6 +51,7 @@ from ..text import (
     split_taga_prefix,
     normalize_parens,
     normalize_quoted_spans,
+    split_apostrophe_ng,
     split_apostrophe_t,
     split_apostrophe_y,
     split_enclitics,
@@ -316,6 +317,8 @@ def parse_text_with_fragments(
     # simultaneously) and before linker-ng / hyphen-compound merges
     # so downstream consumers see the canonical ``ay``.
     toks = split_apostrophe_y(toks)
+    # ``Sino'ng`` becomes ``Sino`` and ``-ng``, as ``Sinong`` does (#290).
+    toks = split_apostrophe_ng(toks)
     # Phase 4 §7.5: detach the bound linker ``-ng`` from vowel-final
     # hosts (``batang`` → ``bata`` + ``-ng``) so the relativization
     # rules see a uniform ``PART[LINK=NA|NG]`` between the head NP
@@ -929,6 +932,7 @@ def _parse_segment_as(
     toks = tokenize(text)
     toks = split_apostrophe_t(toks)
     toks = split_apostrophe_y(toks)
+    toks = split_apostrophe_ng(toks)
     toks = split_linker_ng(toks)
     toks = merge_hyphen_compounds(toks)
     toks = split_enclitics(toks)

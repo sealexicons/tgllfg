@@ -4,6 +4,7 @@
 # tgllfg/text/__init__.py
 
 from .clitics import (
+    split_apostrophe_ng,
     split_apostrophe_t,
     split_apostrophe_y,
     split_enclitics,
@@ -24,6 +25,7 @@ __all__ = [
     "merge_names",
     "normalize_parens",
     "normalize_quoted_spans",
+    "split_apostrophe_ng",
     "split_apostrophe_t",
     "split_apostrophe_y",
     "split_enclitics",

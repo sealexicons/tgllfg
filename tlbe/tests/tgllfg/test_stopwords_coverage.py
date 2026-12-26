@@ -36,6 +36,7 @@ import pytest
 
 from tgllfg.morph.analyzer import _get_default
 from tgllfg.text import (
+    split_apostrophe_ng,
     split_apostrophe_t,
     split_apostrophe_y,
     split_enclitics,
@@ -64,6 +65,7 @@ def _pipeline_splits(form: str):
     toks = tokenize(form)
     toks = split_apostrophe_t(toks)
     toks = split_apostrophe_y(toks)
+    toks = split_apostrophe_ng(toks)
     toks = split_enclitics(toks)
     toks = split_linker_ng(toks)
     return toks
