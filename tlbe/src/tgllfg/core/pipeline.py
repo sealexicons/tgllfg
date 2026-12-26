@@ -43,6 +43,7 @@ from ..text import (
     merge_hyphen_compounds,
     merge_multiword_compounds,
     merge_names,
+    split_taga_prefix,
     normalize_parens,
     normalize_quoted_spans,
     split_apostrophe_t,
@@ -336,6 +337,9 @@ def parse_text_with_fragments(
     # passed to all downstream pre-parse stages.
     toks = merge_hyphen_compounds(toks)
     toks = split_enclitics(toks)
+    # ``Taga-Cebu`` becomes ``Taga-`` and ``Cebu``, so that ``merge_names``
+    # sees the name.
+    toks = split_taga_prefix(toks)
     # ``Jose Rizal`` and ``Anna-Liza`` become one token each. Runs last,
     # so that every word the lexicon knows has already been found.
     toks = merge_names(toks)
@@ -925,6 +929,7 @@ def _parse_segment_as(
     toks = split_linker_ng(toks)
     toks = merge_hyphen_compounds(toks)
     toks = split_enclitics(toks)
+    toks = split_taga_prefix(toks)
     toks = merge_names(toks)
     mlist = analyze_tokens(toks)
     mlist = reorder_clitics(mlist)
@@ -1501,6 +1506,8 @@ _FRONTED_PP_LEMMA_TYPES: dict[str, str] = {
     "dahilan": "REASON",
     "mula": "SOURCE",
     "tungo": "GOAL",
+    "papunta": "GOAL",
+    "patungo": "GOAL",
     "tungkol": "TOPIC",
 }
 

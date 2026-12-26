@@ -26,6 +26,9 @@ possessive). All five constructions are unlocked by the same
 single-pass merge — no productive paradigm-engine work needed at
 this layer (productive ``tag-`` / ``tig-`` / ``card_redup`` /
 ``kani-`` paradigms are a separate deferral).
+
+:func:`split_taga_prefix` goes the other way: it separates *taga-* from
+the place after it.
 """
 
 from ..core.common import Token
@@ -78,6 +81,85 @@ def merge_multiword_compounds(tokens: list[Token]) -> list[Token]:
         if not merged:
             out.append(tokens[i])
             i += 1
+    return out
+
+
+_TAGA = "taga"
+# Words that ask for or point at the place after *taga-*.
+_TAGA_PLACES = frozenset({
+    "saan", "dito", "rito", "diyan", "riyan", "doon", "roon",
+})
+
+
+def split_taga_prefix(tokens: list[Token]) -> list[Token]:
+    """Give *taga-* "from" the norm ``taga-`` and drop its hyphen:
+    ``Taga-Cebu`` becomes ``Taga-`` and ``Cebu``. The place is a name,
+    known by its capital, or a word such as *saan*, and may be written
+    apart (``Taga saan``) or together (``Tagasaan``). An occupation such as
+    ``taga-luto`` "cook" stays as it is. In a text all in capitals, which
+    say nothing there (ADR-0029), the place must be a known noun that isn't
+    also the root of a verb.
+
+    A name with *ng* between two capitals, ``taga-Lungsod ng Quezon``, becomes
+    one token, so that *ng Quezon* isn't read as an owner or an object."""
+    from ..morph.analyzer import _get_default
+    from ..morph.names import HYPHENS
+
+    analyzer = _get_default()
+    all_capitals = not any(c.islower() for t in tokens for c in t.surface)
+
+    def is_place(token: Token) -> bool:
+        if token.norm in _TAGA_PLACES:
+            return True
+        if all_capitals:
+            return (
+                any(a.pos == "NOUN" for a in analyzer.analyze_one(token))
+                and not analyzer.is_verb_root(token.norm)
+            )
+        return token.surface[0].isupper()
+
+    out: list[Token] = []
+    i = 0
+    while i < len(tokens):
+        token = tokens[i]
+        i += 1
+        n = len(_TAGA)
+        if token.norm[:n] == _TAGA and token.norm[n:] in _TAGA_PLACES:
+            middle = token.start + n
+            prefix, place = token.surface[:n], token.surface[n:]
+            out.append(Token(prefix, "taga-", token.start, middle))
+            out.append(Token(place, place.lower(), middle, token.end))
+            continue
+        if token.norm == _TAGA:
+            rest = tokens[i:i + 2]
+            if (
+                len(rest) == 2
+                and rest[0].surface in HYPHENS
+                and token.end == rest[0].start
+                and rest[0].end == rest[1].start
+                and is_place(rest[1])
+            ):
+                surface = token.surface + rest[0].surface
+                token = Token(surface, "taga-", token.start, rest[0].end)
+                i += 1
+            elif rest and is_place(rest[0]):
+                token = Token(token.surface, "taga-", token.start, token.end)
+            name = tokens[i:i + 3]
+            if (
+                token.norm == "taga-"
+                and not all_capitals
+                and len(name) == 3
+                and name[1].surface == "ng"
+                and name[0].surface[0].isupper()
+                and name[2].surface[0].isupper()
+            ):
+                surface = " ".join(t.surface for t in name)
+                out.append(token)
+                token = Token(
+                    surface, surface.lower(), name[0].start, name[2].end
+                )
+                i += 3
+        out.append(token)
     return out
 
 

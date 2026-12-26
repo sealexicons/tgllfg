@@ -219,10 +219,13 @@ links back here for glosses. Type column: `Binary` (`true` / absent),
 | MIRATIVE | Binary | Phase 5m mirative discourse marker. |
 | MODAL | Binary | Phase 5j modal-Q marker (e.g. `puwede` / `maaari`). |
 | N_GUESS | Enum | The `GUESS` of a predicate noun (`Ang pangalan ko ay Patrick.`), beside its `N_LEMMA`. |
+| N_ORIGIN | F-structure | The `ORIGIN` of a *taga-* noun used as a predicate (`Taga-Maynila siya.`, beside its `N_LEMMA`) or asked about (`Taga saan siya?`, beside `WH_LEMMA`) (#286). |
 | N_RC | Binary | Phase 6.G tag-feat on N-level RC output; blocks N→NP RC double-firing under SHARE+SHARE. |
 | ORDINAL | Binary | Marks ordinal numerals (`ika-` series). |
 | ORDINAL_VALUE | Numeric-string | The ordinal's numeric payload (e.g. `'1'` for `una`). Lifts via Phase 5f ordinal-NP rule. |
+| ORIGIN | F-structure | The place in a *taga-* noun, "person from X" (`taga-Maynila`, `taga-rito`, `taga saan`); the noun's `LEMMA` is `taga` (#286). |
 | PANG_DERIVED | Binary | Phase 5c `pang-` purpose-nominal marker. |
+| PFX | Enum | `TAGA` on the prefix *taga-*, which `split_taga_prefix` separates from the place (#286). |
 | PLURAL_MARKER | Binary | Phase 5f `mga` PART marker; gates time-NP / cardinal-NP approximation rules. |
 | PREDICATIVE | Binary | Phase 5g / 5n.B predicative ADJ / Q clause marker (e.g. `Marami ang aklat`). |
 | Q_LEMMA | String | Phase 5n.B predicative-Q lemma lifted from the Q daughter (parallel to ADJ_LEMMA). |
