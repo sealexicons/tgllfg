@@ -36,7 +36,12 @@ from ..clitics import reorder_clitics
 from .common import AStructure, CNode, FStructure
 from ..fstruct import Diagnostic, lfg_well_formed, solve
 from .lexicon import lookup_lexicon
-from ..lmt import apply_lmt_with_check, relatives_without_object
+from ..lmt import (
+    LexItems,
+    apply_lmt_with_check,
+    relatives_without_object,
+    unlikely_owners,
+)
 from ..morph import analyze_tokens
 from ..parse import parse_with_annotations
 from ..text import (
@@ -619,9 +624,7 @@ def parse_text_with_fragments(
         )
         if max_candidates is not None and len(candidates) >= max_candidates:
             break
-    candidates.sort(key=lambda r: (
-        _rank_key(r[0]), relatives_without_object(r[1], lex_items)
-    ))
+    candidates.sort(key=lambda r: _parse_rank(r[0], r[1], lex_items))
     # Phase 14.final.post-12: collapse spurious *c-structure* ambiguity that
     # neutralizes in the f-structure — e.g. a SEM_CLASS=TIME noun projects via
     # both ``N[N_CORE] → NOUN`` and ``N[SEM_CLASS=TIME] → NOUN`` and a general
@@ -961,9 +964,7 @@ def _parse_segment_as(
         )
         if max_candidates is not None and len(candidates) >= max_candidates:
             break
-    candidates.sort(key=lambda r: (
-        _rank_key(r[0]), relatives_without_object(r[1], lex_items)
-    ))
+    candidates.sort(key=lambda r: _parse_rank(r[0], r[1], lex_items))
     if candidates:
         return candidates[:n_best]
 
@@ -2381,6 +2382,18 @@ def _has_in_situ_wh(
 
 
 # === Heuristic ranker (Phase 4 §7.9) ======================================
+
+def _parse_rank(
+    ctree: CNode, f: FStructure, lex_items: LexItems
+) -> tuple[tuple[int, int], int, int]:
+    """Smaller is better: first the tree (:func:`_rank_key`), then the
+    f-structure."""
+    return (
+        _rank_key(ctree),
+        unlikely_owners(f),
+        relatives_without_object(f, lex_items),
+    )
+
 
 def _rank_key(ctree: CNode) -> tuple[int, int]:
     """Heuristic ranking key: smaller is better.

@@ -55,6 +55,25 @@ def _eqs(*extras: str) -> list[str]:
     return [*_VERB_PERCOLATION, *extras]
 
 
+def _cannot_be_owned(daughter: str) -> tuple[list[str], ...]:
+    """Constraints on a noun phrase that no *ng* phrase can own: a
+    pronoun, a demonstrative or a person. Make one rule for each list.
+    """
+    return (
+        # ako, sa akin
+        [
+            f"¬ ({daughter} PRED)",
+            f"¬ ({daughter} COORD)",
+            f"¬ ({daughter} HUMAN)",
+            f"¬ ({daughter} DEIXIS)",
+        ],
+        # ito, dito
+        [f"({daughter} DEIXIS)", f"¬ ({daughter} HUMAN)"],
+        # si Ben, kina Ana
+        [f"({daughter} HUMAN) =c true"],
+    )
+
+
 def _object_after_dat(daughter: str) -> tuple[list[str], ...]:
     """Constraints for a rule in which the object follows a *sa* phrase
     (#283). `daughter` is the *sa* phrase, and ``↓1`` the verb.
@@ -69,15 +88,5 @@ def _object_after_dat(daughter: str) -> tuple[list[str], ...]:
     return (
         # nagbigay sa bata
         ["(↓1 GIVE_CLASS) =c true"],
-        # sa akin, sa kanya
-        [
-            f"¬ ({daughter} PRED)",
-            f"¬ ({daughter} COORD)",
-            f"¬ ({daughter} HUMAN)",
-            f"¬ ({daughter} DEIXIS)",
-        ],
-        # dito, doon
-        [f"({daughter} DEIXIS)", f"¬ ({daughter} HUMAN)"],
-        # kay Ben, kina Ana
-        [f"({daughter} HUMAN) =c true"],
+        *_cannot_be_owned(daughter),
     )

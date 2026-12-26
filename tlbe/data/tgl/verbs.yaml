@@ -118,6 +118,7 @@
   gloss: depart, leave
   transitivity: INTR
   affix_class: [um, maka]
+  feats: {LEAVE_CLASS: true}
 
 # Phase 10.Y C6: ``alit`` "quarrel, dispute" — reciprocal/symmetric
 # mag- AV (``mag-alit`` "to quarrel with", PFV ``nag-alit``). The
@@ -1698,7 +1699,14 @@
   pos: VERB
   gloss: go out, exit
   transitivity: INTR
-  affix_class: [um, mag, i_oblig, maka, mag_an]
+  affix_class: [um, maka, mag_an]
+  feats: {LEAVE_CLASS: true}
+
+- citation: labas
+  pos: VERB
+  gloss: take out
+  transitivity: TR
+  affix_class: [mag, i_oblig]
 
 - citation: ladlad
   pos: VERB

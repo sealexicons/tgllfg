@@ -956,7 +956,7 @@
 # predicative usage in canonical Tagalog (``Huwag kang takot.``
 # "Don't be scared.", ``Takot ang bata.`` "The child is
 # scared."). Closes the lex gap surfaced while probing the
-# Phase 10.final.pre-1 Huwag-kang-ADJ rule (Variant A). No
+# Phase 10.final.pre-1 ``Huwag kang ADJ`` commands. No
 # ``ma_adj`` class — bare-root index path applies, parallel to
 # the Phase 10.J.post-8.5.1 ``baluktot`` and the new ``bawal``
 # above (modal/state predicates whose bare form IS the canonical

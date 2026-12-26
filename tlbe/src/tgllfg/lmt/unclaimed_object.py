@@ -3,7 +3,8 @@
 
 # tgllfg/lmt/unclaimed_object.py
 
-"""Keep a verb's object from being read as something else (#283).
+"""Keep a verb's object from being read as something else (#283), and
+the place that somebody leaves (#288).
 
 A transitive verb in actor voice may go without an object
 (*Naglinis siya.* "she cleaned"). The possessive rule attaches a *ng*
@@ -16,13 +17,24 @@ which a *ng* phrase owns something that can't have an owner:
 * a person's name, if the owner is a common noun;
 * a coordination of these.
 
-Two owners are fine. *Kumain kami ni Maria* means "Maria and I ate",
+Two owners are fine. *Kumain kami ni Maria* means "Maria and I ate"
+(likewise *kami ng asawa ko* "my spouse and I", ``SEM_CLASS=PERSON``),
 and a noun can have an owner: *Naglinis ang anak ng kapitbahay* "the
 neighbor's child cleaned".
 
 *Kumain ang naglinis ng bahay* is ambiguous in another way: either verb
 could take the house. :func:`relatives_without_object` lets the ranker
 put the nearer verb first.
+
+With *umalis* and *lumabas*, the *ng* phrase is the place left instead
+of an object. :func:`check_unclaimed_place` rejects it as the owner of
+the one who leaves: *Lumabas ka ng bahay*. A time or an amount stays,
+since *Umalis ako ng alas otso* has no other parse yet.
+
+Elsewhere such an owner only puts a parse after others that are ranked
+equal (:func:`unlikely_owners`): in *Kumain ka ng balat ng lechon* the skin
+belongs to the roast pig, not to *ka*. Rejecting it everywhere would
+leave dozens of sentences without a parse (ADR-0030).
 
 The equation language can't state any of this: it has no way to negate
 two conditions together, and a verb's transitivity isn't in the
@@ -32,6 +44,7 @@ f-structure.
 from collections.abc import Iterator, Sequence
 
 from ..core.common import FStructure, LexicalEntry, MorphAnalysis
+from ..core.feats import NOT_A_PLACE
 from ..fstruct import Diagnostic
 from ..fstruct.checks import walk_fstructures
 
@@ -89,8 +102,11 @@ def can_own(owner: FStructure, owned: FStructure) -> bool:
     if owned.feats.get("PRED") == "PRO":
         return False
     if "PRED" not in owned.feats and "CARDINAL_VALUE" not in owned.feats:
-        # A pronoun: kami ni Maria "Maria and I"
-        return owned.feats.get("NUM") == "PL" and marker in PERSON_MARKERS
+        # A pronoun: kami ni Maria "Maria and I", kami ng asawa ko
+        return owned.feats.get("NUM") == "PL" and (
+            marker in PERSON_MARKERS
+            or owner.feats.get("SEM_CLASS") == "PERSON"
+        )
     return True
 
 
@@ -119,6 +135,70 @@ def check_unclaimed_object(
     return diagnostics
 
 
+def check_unclaimed_place(
+    f: FStructure, lex_items: LexItems
+) -> list[Diagnostic]:
+    """Return a blocking diagnostic for each place left that is read as
+    the owner of the one who leaves."""
+    preds = {
+        entry.pred
+        for candidates in lex_items
+        for ma, entry in candidates
+        if entry is not None and ma.feats.get("LEAVE_CLASS") is True
+    }
+    if not preds:
+        return []
+    diagnostics: list[Diagnostic] = []
+    for node, path in walk_fstructures(f):
+        subj = node.feats.get("SUBJ")
+        if (
+            node.feats.get("PRED") not in preds
+            or node.feats.get("VOICE") != "AV"
+            or not isinstance(subj, FStructure)
+        ):
+            continue
+        owner = subj.feats.get("POSS")
+        if (
+            isinstance(owner, FStructure)
+            and owner.feats.keys().isdisjoint(NOT_A_PLACE)
+            and not can_own(owner, subj)
+        ):
+            diagnostics.append(Diagnostic(
+                kind="object-read-as-owner",
+                message="the place left owns the one who leaves it",
+                path=(*path, "SUBJ", "POSS"),
+            ))
+    return diagnostics
+
+
+def unlikely_owners(f: FStructure) -> int:
+    """How unlikely the owners in `f` are, to choose between parses that
+    are ranked equal:
+
+    * 2 for one that is impossible, or a thing that owns a person:
+      *Nagluto kami ng nanay ko ng isda* isn't about the fish's mother;
+    * 1 for a *ng* phrase that joins a plural pronoun. *Kayo ng magulang*
+      can be "you and the parent", but in *Inaasahan kayo ng mga magulang
+      ko*, the parents are the ones who expect.
+    """
+    costs: dict[object, int] = {}
+    for node, _ in walk_fstructures(f):
+        owner = node.feats.get("POSS")
+        if not isinstance(owner, FStructure):
+            continue
+        by_common_noun = owner.feats.get("MARKER") == "NG"
+        by_person = owner.feats.get("SEM_CLASS") == "PERSON"
+        if not can_own(owner, node) or (
+            node.feats.get("SEM_CLASS") == "PERSON"
+            and by_common_noun
+            and not by_person
+        ):
+            costs[node.id] = 2
+        elif "PRED" not in node.feats and by_common_noun and by_person:
+            costs[node.id] = 1
+    return sum(costs.values())
+
+
 def relatives_without_object(f: FStructure, lex_items: LexItems) -> int:
     """How many relative clauses in `f` have a verb without its object,
     while the verb of the clause around them has one."""
@@ -140,6 +220,8 @@ __all__ = [
     "LexItems",
     "can_own",
     "check_unclaimed_object",
+    "check_unclaimed_place",
+    "unlikely_owners",
     "members",
     "relatives_without_object",
 ]

@@ -5361,9 +5361,8 @@ the morph level and the construction works canonically with
 ### Out-of-scope
 
 - **SOC negation with ``huwag``** (``Huwag tayong magkape``
-  "Let's not have coffee"). The interaction between ``huwag``'s
-  IMP particle and the SOC mood requires the Group G item 3
-  huwag-MOOD lift to be in place first. Tracked as a TBD.
+  "Let's not have coffee"). Closed by #288: see "``Huwag`` with a
+  pronoun" below.
 - **IMP variant** (``Magkape ka`` "Have coffee!"). Same surface
   form, but PRON SUBJ is 2nd-person. Needs PERS-aware grammar
   rules; see the PERS-filtering note in Commit 20's docs.
@@ -5789,14 +5788,7 @@ Kumain ang bata.              → MOOD=IND, no POLARITY/CLAUSE-MOOD (unchanged)
 ### Out-of-scope (deferred)
 
 - **The control-style imperative** ``Huwag kang kumain.`` (with
-  addressee + linker + verb). This is the canonical surface
-  for direct imperatives ("Don't (you sg) eat") but requires
-  a different wrap rule shape — analogous to a control verb
-  taking SUBJ + linker + S_XCOMP. Phase 5e Commit 25 only
-  covers the matrix-NEG style ``Huwag kumain ang bata.``;
-  the PRON-LINK form is deferred to a separate commit (or
-  Phase 5g+ when adjective predication and verbless clause
-  shapes mature).
+  addressee + linker + verb). Closed by #288, next section.
 - **Lifting hindi to CLAUSE-MOOD=DECL.** We intentionally
   leave CLAUSE-MOOD unset for declaratives. Adding
   CLAUSE-MOOD=DECL to every clause would be ceremony with no
@@ -5804,11 +5796,43 @@ Kumain ang bata.              → MOOD=IND, no POLARITY/CLAUSE-MOOD (unchanged)
   declarative from interrogative or other speech-act moods,
   this is a one-line addition.
 - **The huwag clitic interaction with SOC** (``Huwag tayong
-  kumain.`` "Let's not eat" — combines NEG-IMP with SOC). The
-  IMP / SOC interaction is a paradigm and clausal-mood
-  composition question that's separate from the lift here.
-  Tracked in plan §10.1 Group F (already lifted at the SOC
-  end via Commit 21; the huwag side is distinct).
+  kumain.`` "Let's not eat"). Closed by #288, next section.
+
+### ``Huwag`` with a pronoun (#288)
+
+``Huwag kang kumain ng isda.`` and ``Huwag mo itong kainin.`` are
+ordinary clauses after *huwag*. Clitic placement moves the pronouns, and
+*ito*, *iyan* or *iyon* with them, behind the verb or adjective that
+follows the linker:
+
+```text
+huwag mo ito -ng kainin  →  huwag -ng kainin mo ito
+```
+
+One rule, ``S → huwag -ng S``, then covers every voice, with any objects
+and places. It replaces three rules that each spelled out one kind of
+clause.
+
+- **Same structure as *bawal*.** ``Bawal kang kumain ng isda.`` has the
+  same clause: the pronoun is SUBJ, or OBJ-AGENT in object voice. The only
+  difference is the word itself. *Huwag* adds ``POLARITY=NEG`` and
+  ``CLAUSE-MOOD=IMP``; *bawal* is an adjective in ``ADJ``. With two
+  pronouns the match ends: ``Bawal mo itong kainin.`` has only a wrong
+  parse, "this that you eat is forbidden", because nothing moves *mo ito*.
+- **One subject.** Joined verbs share the pronoun (``Huwag kang kumain at
+  uminom.``). In ``Huwag kang kumain pero uminom ka ng tubig.`` only the
+  first clause is forbidden, so the rule needs a subject for the whole
+  complement.
+- **Why not a complement, as with *dapat*?** *Huwag* is a particle without
+  a PRED, so it can't take one.
+- **The place left.** *Umalis* and *lumabas* mark it with *ng* or *sa*
+  (``Lumabas ka ng bahay.``). Either way it is a member of ``ADJUNCT``, not
+  an OBJ: the verbs are intransitive, and the grammar treats ``sa bahay``
+  that way. The verbs are marked ``LEAVE_CLASS``. *Maglabas* "take out"
+  isn't: it is a separate, transitive entry. A time (``ng Linggo``), an
+  amount (``ng tatlong araw``) or a person (``Umalis kami ng asawa ko.``
+  "my spouse and I left") isn't a place. Nouns for people are marked
+  ``SEM_CLASS: PERSON`` for this.
 
 ## Phase 5e Commit 26: comparative ``parang``
 

@@ -4836,6 +4836,56 @@ These 31 sentences (35 rows) now parse:
 - `Ayaw niya ng mga isports.`
 - `Gusto po nila ng mga isports.`
 
+## Objects and places after *huwag* with a pronoun (#288)
+
+| Corpus | Before | After |
+| ------ | ------ | ----- |
+| Wave 6 | 716 / 1,484 (48.2%) | 725 / 1,484 (48.9%) |
+| All | 3,176 / 7,659 (41.5%) | 3,190 / 7,659 (41.7%) |
+
+- `Huwag kang kumain ng isda.`, `Huwag kang kumain sa bahay.` and `Huwag mo itong kainin.`
+  parse, with the pronoun as SUBJ, or as OBJ-AGENT in object voice.
+- `Lumabas ka ng bahay.` and `Hindi makaalis ng bahay si Maria.` have the *ng* phrase as the
+  place left. It used to be the owner of *ka*.
+- *Maglabas* and *ilabas* "take out" are now transitive (`Naglabas siya ng pera.`).
+
+No sentence was lost. Of the sentences that already parsed, 34 have a new top parse:
+
+- In 28, a pronoun, a demonstrative, a name or a headless relative no longer has an
+  impossible owner, because such parses now come after others that are ranked equal. In
+  `Hindi ka nakita ng kaibigan mo.` the friend no longer owns *ka*. `Magpupunta si Stephen
+  sa bahay ng kaibigan niya sa Linggo.` still has a wrong one: *niya* owns *Stephen* instead
+  of *kaibigan*.
+- In `Lumabas ka ng bahay.`, *bahay* is the place left.
+- In `Huwag mong itapon ang basura sa basurahan.` the bin is where to throw, not where the
+  trash is. The other reading is kept.
+- In 4, only internal verb features changed (`Kahit malayo, huwag kang matakot.`).
+
+64 nouns for people (*asawa*, *kaibigan*, *nanay*) are now marked `SEM_CLASS: PERSON`, so that
+`Umalis kami ng asawa ko.` stays "my spouse and I left". The mark shows in the f-structure of
+every sentence with such a noun. It also corrects `Kumain ang bata ng isda ng nanay.`, where
+the fish used to own the child.
+
+`Huwag kayong kumain ng kendi at matatamis.` still has no parse. The grammar has only a wrong
+reading for it, "don't eat candy and will be sweet", which is rejected.
+
+These 14 sentences now parse:
+
+- `Ilabas mo ang piano.`
+- `Bakit hindi makaalis ng bahay si A?`
+- `Huwag na ninyo kaming isama.`
+- `Huwag nga kayong magsayaw ng pandanggo.`
+- `Huwag na tayong lumakad sa parke.`
+- `Huwag kayong kumain ng balat ng lechon.`
+- `Huwag po kayong uminom ng malamig na tubig.`
+- `Huwag kang lumabas ng bahay.`
+- `Huwag kang maglaro ng isports.`
+- `Huwag kang kumain ng taba ng baboy at baka.`
+- `Huwag kang uminom ng alak.`
+- `Huwag kang kumain ng matatamis na pagkain.`
+- `Huwag kang maglaro sa labas.`
+- `Huwag kang uminom ng sopdrink.`
+
 ## How to regenerate
 
 ```sh

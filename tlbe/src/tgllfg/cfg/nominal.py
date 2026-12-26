@@ -1983,6 +1983,7 @@ def register_rules(rules: list[Rule]) -> None:
                     "(↑ LEMMA) = ↓4 LEMMA",
                     "(↑ GUESS) = ↓4 GUESS",
                     "(↑ ORIGIN) = ↓4 ORIGIN",
+                    "(↑ SEM_CLASS) = ↓4 SEM_CLASS",
                     "(↑ POSS) = ↓2",
                     "¬ (↑ POSS-EXTRACTED)",
                 ],

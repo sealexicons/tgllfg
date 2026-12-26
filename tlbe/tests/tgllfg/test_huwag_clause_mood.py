@@ -228,7 +228,7 @@ class TestHuwagBareVScopePreserved:
     over-generation, no addressee-bleed."""
 
     def test_addressee_explicit_form_unchanged(self) -> None:
-        # ``Huwag kang kumain.`` (Phase 10.final.pre-1 Variant A) —
+        # ``Huwag kang kumain.`` (cfg/negation.py, #288) —
         # SUBJ binds to overt PRON addressee, NOT PRO. Verifies
         # the bare-V rule doesn't shadow the addressee-explicit
         # rule when a PRON daughter is present.

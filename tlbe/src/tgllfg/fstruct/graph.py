@@ -140,11 +140,14 @@ DiagKind = Literal[
     "lmt-mismatch",
     "lmt-biuniqueness-violated",
     # #283: a transitive verb lacks its object while a ng phrase owns
-    # something that can't have an owner, such as a pronoun. Blocking.
+    # something that can't have an owner, such as a pronoun. #288: the
+    # same with a place that is left. Blocking.
     "object-read-as-owner",
     # #287: gusto, ayaw and kailangan. Both blocking.
     "wanted-clause-read-as-relative",
     "person-as-ng-object",
+    # #288: huwag with a bare and a future verb form. Blocking.
+    "mixed-command",
     # Informational only — do not block a parse from being returned.
     "deferred",
     "unsupported",
