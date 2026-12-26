@@ -1920,9 +1920,9 @@ def _glue_ay_fronted(
 # When a wh-marked element (WH=YES) sits in-situ inside a non-pivot
 # GF — OBJ / OBJ-AGENT / OBL / ADJUNCT / XCOMP / COMP — the matrix
 # clause is a wh-question even though no grammar rule fired on the
-# wh-PRON / wh-N as the matrix predicate (the wh-cleft and wh-fronting
-# rules in cfg/clause.py + cfg/extraction.py write Q_TYPE=WH directly
-# on their matrix outputs; in-situ wh has no such grammar-rule path).
+# wh-PRON / wh-N as the matrix predicate (the rules in cfg/clause.py
+# whose LHS is ``S[Q_TYPE=WH]`` write it directly on their matrix
+# outputs; in-situ wh has no such grammar-rule path).
 #
 # This post-pass walks the matrix f-structure recursively and writes
 # Q_TYPE=WH onto the matrix when any embedded GF carries WH=YES.

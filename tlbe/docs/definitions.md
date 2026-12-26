@@ -230,7 +230,7 @@ links back here for glosses. Type column: `Binary` (`true` / absent),
 | PREDICATIVE | Binary | Phase 5g / 5n.B predicative ADJ / Q clause marker (e.g. `Marami ang aklat`). |
 | Q_LEMMA | String | Phase 5n.B predicative-Q lemma lifted from the Q daughter (parallel to ADJ_LEMMA). |
 | Q_TYPE | Enum | `WH`, `YES_NO`, `TAG`. Phase 5i clausal-question-type marker. |
-| QUESTION | Binary | Phase 5i question-marker on `ba`; lifts to matrix `Q_TYPE=YES_NO`. |
+| QUESTION | Binary | Phase 5i question-marker on `ba`; lifts to matrix `Q_TYPE=YES_NO`, except in a clause that is already `Q_TYPE=WH` (`Sino ba siya?`), where `ba` only adds emphasis (#302). |
 | RECP | Binary | Reciprocal-construction marker. |
 | REGISTER | Enum | `POLITE`, `COLLOQUIAL_POLITE`, `LITERARY` (Phase 5m politeness register), `COLLOQUIAL` (Phase 7a.E §3.6 no-linker modal + Phase 7a.F kahit-X no-ay — colloquial-register matrix marker that downstream consumers can filter on). |
 | REDUP | Enum | `FULL` (whole-base reduplication; Phase 10.A–10.E). Marks the output of full-redup paradigm cells (`adj_redup`, `card_redup`, etc.); cross-cuts with `REDUP_SEM` for productive-vs-lexicalized analysis. |
@@ -242,7 +242,7 @@ links back here for glosses. Type column: `Binary` (`true` / absent),
 | VAGUE | Binary | Phase 5h vague-Q marker (`marami` / `konti` / `kakaunti`); gates predicative-Q clause rule. |
 | WH | Binary | wh-Q / wh-PRON marker. Phase 5i. |
 | WHOLE | Binary | Phase 5l `buong` / `lahat ng N` whole-NP marker; lifts via dedicated whole-NP rule. |
-| WH_LEMMA | String | Phase 6.E free-relative head wh-lemma lifted from the kung-S daughter. |
+| WH_LEMMA | String | The lemma of the question word, on a clause with `Q_TYPE=WH` (`Sino siya?`, `Saan ang mesa?`) and on a free-relative head, which takes it from its kung-clause (Phase 6.E). |
 | AV_ABSOL | Binary | Root allows a clause that leaves an argument of object voice unsaid (*ang inaani* "what is harvested") or has only a *ng* actor (*Naalala ko.*, *Malimutan ko.*). Actor voice without an object needs no mark (ADR-0030). |
 | CF | Binary | Clause is counterfactual (`sakali` / `kahit pa`). Distinct from the S&O voice abbrev CF = Causative Focus in the voice table above. |
 | CLOCK_MARKER | Binary | PART is the clock-time hour marker (`alas-`). |

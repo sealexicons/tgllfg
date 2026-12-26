@@ -26,6 +26,8 @@ SPDX-License-Identifier: MIT OR Apache-2.0
 - **Terse feature names.** `NEG_SCOPE`, not `POLARITY-WIDE-SCOPE`:
   underscore-separated, ≤ 2 segments, terse values.
 - **Orthographic variants point at a canonical lemma** via the `LEMMA`
-  feature — don't duplicate `LexicalEntries`.
+  feature — don't duplicate `LexicalEntries`. The more modern
+  form is the lemma (*nandito*, with *narito* as its variant), unless there is
+  a principled reason against it.
 - **No half-finished implementations**, abstractions for hypothetical future
   requirements, or backwards-compatibility shims for unshipped code.

@@ -227,7 +227,7 @@ def register_rules(rules: list[Rule]) -> None:
     # latent looseness via the new ``.`` PART.)
     # Phase 5i Commit 5: yes/no Q_TYPE lift for ``ba``.
     #
-    # Two parallel absorption rules with disjoint pre-conditions:
+    # Three parallel absorption rules with disjoint pre-conditions:
     #
     # * Rule A (the original Phase 4 §7.3): generic 2P clitics
     #   without QUESTION (na ALREADY, pa STILL, daw REPORT, rin ALSO,
@@ -236,6 +236,8 @@ def register_rules(rules: list[Rule]) -> None:
     # * Rule B (Phase 5i Commit 5): ``ba`` (PART[QUESTION=true,
     #   Q_TYPE=YES_NO]) — same shape as Rule A plus a literal
     #   ``(↑ Q_TYPE) = 'YES_NO'`` lift onto the matrix S.
+    # * Rule B-WH (issue #302): ``ba`` in a clause that is already a
+    #   wh-question. No lift.
     #
     # The rule was split because a single ``(↑ Q_TYPE) = ↓2 Q_TYPE``
     # used to leave an empty Q_TYPE on the matrix when ↓2 lacked it.
@@ -267,6 +269,23 @@ def register_rules(rules: list[Rule]) -> None:
             "(↓2 CLITIC_CLASS) =c '2P'",
             "(↓2 QUESTION) =c true",
             "(↑ Q_TYPE) = 'YES_NO'",
+        ],
+    ))
+    # Rule B-WH. In a question that already has a question word, ``ba``
+    # only adds emphasis (``Sino ba siya?``, ``Bakit ba siya umuwi?``): the clause
+    # stays a wh-question (#302). Rule B can't apply there, because
+    # ``YES_NO`` clashes with ``WH``, so each clause has one analysis.
+    # The LHS names ``Q_TYPE=WH`` for rules that ask for a wh-clause,
+    # such as the one for ``kung sino ba ang kumain``.
+    rules.append(Rule(
+        "S[Q_TYPE=WH]",
+        ["S", "PART[CLITIC_CLASS=2P, QUESTION]"],
+        [
+            "(↑) = ↓1",
+            "↓2 ∈ (↑ ADJ)",
+            "(↓2 CLITIC_CLASS) =c '2P'",
+            "(↓2 QUESTION) =c true",
+            "(↑ Q_TYPE) =c 'WH'",
         ],
     ))
     # Phase 5l Commit 5: Rule C — counterfactual ``sana`` lift.

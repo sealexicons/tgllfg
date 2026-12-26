@@ -19,8 +19,9 @@ matching one **before** acting (paths are from the repo root):
   bench: `uv run poe` gates, Bash timeouts, docs-only rule.
 - `docs/coding-conventions.md` — before creating or editing any tracked file:
   SPDX headers, `__init__.py`, feature names, `BINARY_FEATS`, `LEMMA` variants.
-- `docs/pr-workflow.md` — before branching, writing a commit message, opening
-  or merging a PR, or scheduling a construction sub-PR.
+- `docs/pr-workflow.md` — before starting an issue, branching, writing a commit
+  message, turning the PR crank (which includes Docker and the local database),
+  or scheduling a construction sub-PR.
 - `docs/source-tree.md` — when locating code: abridged directory map.
 - `docs/plans-and-references.md` — when looking for a phase plan, Tagalog
   reference work, audit corpus, or architecture / linguistic-analysis doc.

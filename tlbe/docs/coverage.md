@@ -4733,6 +4733,52 @@ No sentence was lost. Of the sentences that already parsed, 18 have a new top pa
 `Taga-Europa at Hapon sila.` parses, but the result doesn't contain the places: that is so
 for any two predicate nouns joined by *at* (`Guro at doktor sila.`).
 
+## *Ba* in questions with a question word (#302)
+
+| Corpus | Before | After |
+| ------ | ------ | ----- |
+| Wave 6 | 701 / 1,484 (47.2%) | 703 / 1,484 (47.4%) |
+| All | 3,118 / 7,659 (40.7%) | 3,141 / 7,659 (41.0%) |
+
+- `Sino ba siya?` has the analysis of `Sino siya?` plus the clitic, and stays a
+  wh-question.
+- `Saan ang mesa?`, `Nasaan siya?` and `Kailan ang miting?` are now marked as wh-questions
+  (`Q_TYPE=WH`, `WH_LEMMA`), with or without *ba*. So `Hindi alam ng bata kung nasaan ang
+  nanay niya.` no longer has an embedded yes/no question.
+- `Bakit, kilala mo ba si Kuya Felix?` "Why, do you know Kuya Felix?" is a yes/no question.
+
+No sentence was lost. Of the sentences that already parsed, 104 have a new top parse: 101
+only gain or correct the question marking, 2 have an embedded *nasaan* question, and `Gaano
+ba ang kailangan mo?` now has the top parse it has without *ba*.
+
+A sentence with *kung* and *ba* can gain an analysis, because the parser doesn't know which
+clause *ba* was said in: `Alam mo ba kung sino ang kumain?` has two.
+
+These 22 sentences (23 rows) now parse:
+
+- `Ano ba ang petsa kahapon?`
+- `Bakit, kilala mo ba si Kuya Felix?`
+- `Bakit ho, taga-Batangas rin ba kayo?`
+- `Sino ba siya?`
+- `Saan ka ba pupunta?`
+- `Ano ba ang ispesyal ngayon?`
+- `Bakit ba laging nasa telepono ka?`
+- `Bakit ka nga ba nagalit?`
+- `Ano ba ang isinusuot ng tao sa Amerika?`
+- `Anong araw ba iyon?`
+- `Alin ba ang bus natin?`
+- `Kanino ba ito?`
+- `Ano ba ang 1.aman nito?`
+- `Ano po ba ang kailangan ninyo?`
+- `Sino ka ba?`
+- `Ano ba siya?Duktor?`
+- `Parasa ano ba ito?`
+- `Ano ba ang panahon ngayon?`
+- `Bakit ba siya umuwi?`
+- `Karla, saan ba tayo pupunta sa bakasyon?`
+- `Ano ka ba!`
+- `Ano ba ang binili mo sa pamilihan?`
+
 ## How to regenerate
 
 ```sh

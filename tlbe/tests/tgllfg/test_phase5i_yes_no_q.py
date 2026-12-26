@@ -151,25 +151,15 @@ class TestWhFrontingQTypeUnchanged:
 
 
 class TestWhWithBa:
-    """``Sino ba ang kumain?`` "Who is it that ate?" — wh-cleft
-    with the ba clitic. The ba lift adds Q_TYPE=YES_NO; the
-    cleft sets Q_TYPE=WH. Both equations write to the matrix's
-    Q_TYPE — unification clash means at least one of the parses
-    fails. The construction's status in modern Tagalog is
-    contested (some sources accept; others prefer separate
-    sentences or `ba` outside the wh-cleft). For Phase 5i, accept
-    that one or both parses fire; assert that any successful parse
-    has a coherent Q_TYPE."""
+    """``Sino ba ang kumain?`` "Who is it that ate?" stays a
+    wh-question: Rule B-WH adds ``ba`` without the YES_NO lift
+    (#302). See ``test_ba_wh_questions.py``."""
 
     def test_sino_ba_ang_kumain(self) -> None:
-        # No specific assertion on parse count — the construction
-        # may parse with one Q_TYPE winning, or fail entirely on
-        # unification clash. Just verify any parse that does fire
-        # has a single coherent Q_TYPE.
         parses = parse_text("Sino ba ang kumain?")
+        assert parses
         for _ct, fs, _astr, _diags in parses:
-            qt = fs.feats.get("Q_TYPE")
-            assert qt in (None, "WH", "YES_NO")
+            assert fs.feats.get("Q_TYPE") == "WH"
 
 
 # === Phase 4 / 5g / 5h baseline preservation =========================
