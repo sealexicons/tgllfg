@@ -39,6 +39,9 @@ are unaffected — they remain ahead of the anchor. Any non-possessor
 clitic appearing before the anchor is hoisted out and lands in the
 post-anchor cluster, which is the desired Wackernagel surface form.
 
+The ``-ng`` of *sinong* and *anong* is the linker or *ang*
+(``Sinong kumain?``, #290). That is decided first, from the words around it.
+
 A pronoun that is the subject of *wala* "not at" stays behind it
 (``Wala siya sa bahay.``, #289).
 
@@ -54,7 +57,7 @@ from pathlib import Path
 
 import yaml
 
-from tgllfg.core.common import MorphAnalysis
+from tgllfg.core.common import MorphAnalysis, Token
 
 DEFAULT_PRIORITY: int = 999
 
@@ -1460,6 +1463,134 @@ def _is_ng_linker(cands: list[MorphAnalysis]) -> bool:
     )
 
 
+def ends_with_question_word(analyses: list[list[MorphAnalysis]]) -> bool:
+    """True if `analyses` ends with *sino* or *ano*, or with one and the
+    particles behind it (*sino ba*)."""
+    for cands in reversed(analyses):
+        if any(
+            ma.pos == "PRON"
+            and ma.feats.get("WH") is True
+            and ma.feats.get("LEMMA") in ("sino", "ano")
+            for ma in cands
+        ):
+            return True
+        if not _is_adv_clitic(cands):
+            return False
+    return False
+
+
+def _read_contracted_ang(
+    analyses: list[list[MorphAnalysis]],
+) -> list[list[MorphAnalysis]]:
+    """Decide if the ``-ng`` of a question word is the linker or *ang*
+    (#290).
+
+    ``Sinong kumain?`` is short for ``Sino ang kumain?``, while in
+    ``Sinong bata ang kumain?`` the ``-ng`` is the linker ("which child").
+    Offering both to the parser each time gives wrong parses, such as "who
+    is the one who ate and who left" for ``Sinong kumain at sinong
+    umalis?``. So the words around it choose, and the parser gets both only
+    where they leave it open.
+    """
+    out = list(analyses)
+    for i, cands in enumerate(analyses):
+        if not _is_ng_linker(cands) or not ends_with_question_word(analyses[:i]):
+            continue
+        before, after = analyses[:i], analyses[i + 1:]
+        if not after or _is_inside_phrase(before):
+            continue
+        any_one = _follows_kahit(before)  # *kahit sino* "anyone"
+        if not _starts_like_noun(after[0]):
+            out[i] = [*cands, *_ang()] if any_one else _ang()
+        elif _is_verb_token(after[0]):
+            out[i] = [*cands, *_ang()]
+        elif not (
+            any_one or _has_nominative(after) or _is_exclamation(before, after)
+        ):
+            # ``Sinong guro at sinong bata?``: the second is a new question
+            joined = any(
+                "COORD" in ma.feats for ma in _before_question_word(before)
+            )
+            out[i] = _ang() if joined else [*cands, *_ang()]
+    return out
+
+
+def _before_question_word(
+    before: list[list[MorphAnalysis]],
+) -> list[MorphAnalysis]:
+    """The word in front of the question word that ends `before`."""
+    k = len(before) - 1
+    while _is_adv_clitic(before[k]):
+        k -= 1
+    return before[k - 1] if k else []
+
+
+def _is_inside_phrase(before: list[list[MorphAnalysis]]) -> bool:
+    """True after a case marker (``Sa anong paraan?``), and for *sino man*
+    "anyone", where the ``-ng`` starts a relative clause."""
+    return any(
+        ma.pos in ("ADP", "DET") for ma in _before_question_word(before)
+    ) or any(ma.lemma == "man" for ma in before[-1])
+
+
+def _follows_kahit(before: list[list[MorphAnalysis]]) -> bool:
+    return any(ma.lemma == "kahit" for ma in _before_question_word(before))
+
+
+def _starts_like_noun(cands: list[MorphAnalysis]) -> bool:
+    """True if a noun phrase without its marker can start with this word.
+    *Gusto* and its kind are also adjectives, but take *ang* here."""
+    return any(
+        ma.pos in ("NOUN", "NUM", "Q")
+        or ma.lemma == "mga"
+        or (ma.pos == "ADJ" and not _is_verb_token(cands))
+        for ma in cands
+    )
+
+
+def _has_nominative(after: list[list[MorphAnalysis]]) -> bool:
+    """True if the clause has its *ang* phrase in `after`, so that the
+    ``-ng`` can't be another *ang*."""
+    for cands in after:
+        if _is_comma_token(cands) or any("COMP_TYPE" in ma.feats for ma in cands):
+            return False
+        if any(
+            ma.pos in ("DET", "PRON")
+            and ma.feats.get("CASE") == "NOM"
+            and ma.feats.get("WH") is not True
+            for ma in cands
+        ):
+            return True
+    return False
+
+
+def _is_exclamation(
+    before: list[list[MorphAnalysis]], after: list[list[MorphAnalysis]]
+) -> bool:
+    """True for ``Anong ganda ng bahay!`` "How beautiful the house is!".
+
+    A full stop counts as well, except after *kung* (``Alam ko kung anong
+    pangalan mo.``). Without a mark at the end, a quality such as *ganda*
+    "beauty" decides.
+    """
+    end = {ma.lemma for ma in after[-1]}
+    if "?" in end:
+        return False
+    if "!" in end:
+        return True
+    if any("COMP_TYPE" in ma.feats for ma in _before_question_word(before)):
+        return False
+    return "." in end or any(
+        ma.feats.get("SEM_CLASS") == "QUALITY" for ma in after[0]
+    )
+
+
+def _ang() -> list[MorphAnalysis]:
+    from ..morph.analyzer import _get_default
+
+    return _get_default().analyze_one(Token("ang", "ang", 0, 0))
+
+
 def _is_nominative_dem(cands: list[MorphAnalysis]) -> bool:
     return any(
         ma.feats.get("DEM") is True and ma.feats.get("CASE") == "NOM"
@@ -1567,6 +1698,9 @@ def reorder_clitics(
     loaded from ``data/tgl/clitics.yaml``. Clitics not in the
     table sort after listed ones (priority = ``DEFAULT_PRIORITY``).
 
+    Before the move, the ``-ng`` of *sinong* and *anong* is read as the
+    linker or as *ang* (:func:`_read_contracted_ang`).
+
     After *huwag*, the pronouns go behind the predicate instead, with
     *ito* or *iyan* (:func:`_place_after_huwag`). After *wala* "not at",
     its subject stays where it is (:func:`_wala_of_subject_pron`).
@@ -1581,6 +1715,7 @@ def reorder_clitics(
         return analyses
 
     analyses = disambiguate_homophone_clitics(analyses)
+    analyses = _read_contracted_ang(analyses)
     analyses, after_huwag = _place_after_huwag(analyses)
 
     # Phase 5e Commit 22: anchor selection. The first VERB takes

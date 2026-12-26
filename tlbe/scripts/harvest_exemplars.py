@@ -2106,6 +2106,7 @@ def oov_probe(text: str) -> list[str]:
     """
     from tgllfg.text.tokenizer import tokenize
     from tgllfg.text.clitics import (
+        split_apostrophe_ng,
         split_apostrophe_t,
         split_apostrophe_y,
         split_linker_ng,
@@ -2132,6 +2133,7 @@ def oov_probe(text: str) -> list[str]:
         # ``src/tgllfg/core/pipeline.py``.
         toks = split_apostrophe_t(toks)
         toks = split_apostrophe_y(toks)
+        toks = split_apostrophe_ng(toks)
         toks = split_linker_ng(toks)
         toks = merge_hyphen_compounds(toks)
         toks = split_taga_prefix(toks)

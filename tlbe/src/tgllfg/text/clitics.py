@@ -22,10 +22,13 @@
   pre-pass collapses the apostrophe + ``t`` pair into one ``at``
   token routing to the standalone Phase 5k Commit 1 ``at``
   PART[COORD=AND] lex entry.
+* :func:`split_apostrophe_ng` turns the ``'ng`` of ``Sino'ng`` into the
+  same ``-ng`` token as in ``Sinong`` (#290).
 """
 
 import re
 
+from ..clitics import ends_with_question_word
 from ..core.common import Token
 
 ENCLITICS = {"na", "pa", "ba", "din", "rin", "yata", "man", "daw", "raw", "lang"}
@@ -255,6 +258,42 @@ def split_apostrophe_y(tokens: list[Token]) -> list[Token]:
             out.append(host)
             i += 1
     return out
+
+
+def split_apostrophe_ng(tokens: list[Token]) -> list[Token]:
+    """Merge the ``'`` and ``ng`` of ``Sino'ng`` into one ``-ng`` token.
+
+    ``Sino'ng`` and ``Sinong`` are two spellings of the same word (#290),
+    so both give ``sino`` and ``-ng``. Other words are left alone: the
+    apostrophe is only usual in a question, after the question word or a
+    particle (``Ano'ng kinain mo?``, ``Ano ba'ng kinain mo?``).
+    """
+    out: list[Token] = []
+    for t in tokens:
+        if (
+            t.norm == "ng"
+            and len(out) >= 2
+            # Phones and word processors type the curly one.
+            and out[-1].surface in (*_APOSTROPHE_LIKE, "’")
+            and out[-1].start == out[-2].end
+            and out[-1].end == t.start
+            and out[-2].surface[-1] in _VOWELS
+            and _follows_question_word(out[:-1])
+        ):
+            apostrophe = out.pop()
+            out.append(Token("-ng", "-ng", apostrophe.start, t.end))
+        else:
+            out.append(t)
+    return out
+
+
+def _follows_question_word(tokens: list[Token]) -> bool:
+    """True if `tokens` ends with a question pronoun, or with one and
+    the particles behind it."""
+    from ..morph.analyzer import _get_default
+
+    analyzer = _get_default()
+    return ends_with_question_word([analyzer.analyze_one(t) for t in tokens])
 
 
 def split_linker_ng(tokens: list[Token]) -> list[Token]:

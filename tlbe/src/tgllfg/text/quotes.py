@@ -21,9 +21,11 @@ the same character opens AND closes. Additionally, ASCII ``'``
 collides with:
 
 * **Clitic contractions** (``Maria't`` = ``Maria at``, ``rito'y`` =
-  ``rito ay``, ``Kahi't`` = ``Kahit``) — handled by the dedicated
-  pre-passes :func:`tgllfg.text.clitics.split_apostrophe_t` and
-  :func:`split_apostrophe_y` running after :func:`tokenize`.
+  ``rito ay``, ``Kahi't`` = ``Kahit``, ``Sino'ng`` = ``Sino ang``) —
+  handled by the dedicated pre-passes
+  :func:`tgllfg.text.clitics.split_apostrophe_t`,
+  :func:`split_apostrophe_y` and :func:`split_apostrophe_ng` running
+  after :func:`tokenize`.
 * **Abbreviation prefixes** (``'yon`` = ``iyon``, ``'kako`` =
   ``wika ko``, ``'kamo`` = ``wika mo``) — these are stray
   apostrophes attached to the front of an abbreviated form.
@@ -36,10 +38,10 @@ balanced and the inner content is well-formed for a quotation
 context**:
 
 1. **Clitic-protect**: identify ASCII ``'`` positions matching the
-   pre-tokenize shapes for ``Xt`` and ``Xy`` clitic contractions
-   (preceded by a vowel-final character, followed by ``t`` or ``y``
-   then word-end). Mark these apostrophes as "off-limits" before
-   pairing.
+   pre-tokenize shapes for ``Xt``, ``Xy`` and ``Xng`` clitic
+   contractions (preceded by a vowel-final character, followed by
+   ``t``, ``y`` or, after *sino*, *ano* or *ba*, ``ng`` then word-end). Mark these apostrophes as
+   "off-limits" before pairing.
 2. **Sequential pairing**: walk the remaining (non-clitic) ASCII
    ``'`` and ``"`` characters in left-to-right order, pairing
    alternately as open / close.
@@ -92,6 +94,12 @@ _ASCII_DOUBLE_PAIR = re.compile(r'"([^"\n]{1,200})"')
 # will reject ungrammatical inners.
 _TERMINATORS = re.compile(r"[.?!]")
 
+# The clitics that follow an apostrophe, up to the end of the word.
+_CLITIC_AFTER_APOSTROPHE = re.compile(r"(t|y|ng)(?![^\W_]|-)", re.IGNORECASE)
+# The words that take ``'ng`` for *ang*. After others, as in ``'bata'ng
+# salita``, the apostrophe closes a quotation.
+_BEFORE_CONTRACTED_ANG = re.compile(r"\b(?:sino|ano|ba)$", re.IGNORECASE)
+
 
 def _classify_inner(inner: str) -> str:
     """Decide whether a balanced inner content should be curlified.
@@ -118,26 +126,23 @@ def _classify_inner(inner: str) -> str:
 
 def _is_clitic_apostrophe(text: str, idx: int) -> bool:
     """Detect ``'`` at position ``idx`` that's part of a clitic
-    contraction (``Xt`` or ``Xy`` where X ends in a vowel).
+    contraction (``Xt``, ``Xy`` or ``Xng`` where X ends in a vowel).
 
     Matches the surface patterns consumed by
-    :func:`tgllfg.text.clitics.split_apostrophe_t` and
-    :func:`split_apostrophe_y` AFTER tokenization. Done here at
-    the text level to protect these positions from pairing.
+    :func:`tgllfg.text.clitics.split_apostrophe_t`,
+    :func:`split_apostrophe_y` and :func:`split_apostrophe_ng` AFTER
+    tokenization. Done here at the text level to protect these
+    positions from pairing.
     """
     if idx <= 0 or idx + 1 >= len(text):
         return False
-    prev = text[idx - 1]
-    nxt = text[idx + 1]
-    if prev not in _VOWELS:
+    if text[idx - 1] not in _VOWELS:
         return False
-    if nxt not in ("t", "T", "y", "Y"):
+    clitic = _CLITIC_AFTER_APOSTROPHE.match(text, idx + 1)
+    if clitic is None:
         return False
-    # Confirm the t/y is at a word boundary (followed by space,
-    # punct, or end-of-string).
-    after = text[idx + 2] if idx + 2 < len(text) else ""
-    if after and (after.isalnum() or after == "-"):
-        return False
+    if clitic.group(1).lower() == "ng":
+        return _BEFORE_CONTRACTED_ANG.search(text[:idx]) is not None
     return True
 
 
