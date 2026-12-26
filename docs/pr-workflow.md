@@ -47,6 +47,29 @@ rest, one issue at a time, and stops at each **Pause**.
 7. **Pause on `main`** until the next "Proceed" or "Continue", even when the
    next issue is already agreed.
 
+## Batches
+
+A batch is one PR that closes several related backlog items, with one commit
+for each item or for a few that share a rule. The backlog
+(`.claude/plans/tgllfg-backlog.md`) lists the batches. The steps above apply,
+with these differences:
+
+1. Save the top parses of the audit sentences once, before the first commit.
+2. For each commit, work test-first, run `uv run poe check` and `test-fast`,
+   and **pause** with the files to stage. On `/commit-message`, write the
+   message. Start the next commit when the user says that this one is
+   committed; pushing can wait until the last one.
+3. Leave the shared generated files out of these commits: the audit baseline,
+   the pinned parses, `tlbe/docs/grammar.md` and the entry in
+   `tlbe/docs/coverage.md`. If `test-fast` fails only because one of them is
+   out of date, say so in the summary and the commit message.
+4. The last commit covers the batch as a whole: compare the audit parses with
+   the saved ones, review the full diff against `main` twice, fix the findings,
+   refresh the generated files, and run the final gate. Its message has the
+   counts, and a `Closes #<n>` line for each issue that the batch closes.
+5. Then go on from step 5 above: **pause** until the user has pushed and asks
+   for the PR crank.
+
 ## Changes to the grammar, lexicon or morphology
 
 1. **Before the first edit**, save the top parses of every audit sentence to
