@@ -119,6 +119,30 @@ def _is_punct_token(cands: list[MorphAnalysis]) -> bool:
     return any(ma.pos == "PUNCT" for ma in cands)
 
 
+def _is_comma_token(cands: list[MorphAnalysis]) -> bool:
+    return any(
+        ma.pos == "PUNCT" and ma.feats.get("PUNCT_CLASS") == "COMMA"
+        for ma in cands
+    )
+
+
+def _is_question_word_before_comma(
+    analyses: list[list[MorphAnalysis]], i: int
+) -> bool:
+    """True for ``bakit`` in ``Bakit, kilala mo ba si Felix?`` "Why, do
+    you know Felix?" (#302), also with particles before the comma
+    (``Bakit po, ...``). It is outside the clause that follows, so it
+    isn't the predicate. In ``Sino ba siya, Juan?`` it is: the pronoun
+    is its subject."""
+    if not any(ma.feats.get("WH") is True for ma in analyses[i]):
+        return False
+    after = next(
+        (cands for cands in analyses[i + 1:] if not _is_adv_clitic(cands)),
+        [],
+    )
+    return _is_comma_token(after)
+
+
 def _find_verbless_anchor(
     analyses: list[list[MorphAnalysis]],
 ) -> int | None:
@@ -150,6 +174,8 @@ def _find_verbless_anchor(
         if _is_clitic_token(cands):
             continue
         if _is_punct_token(cands):
+            continue
+        if _is_question_word_before_comma(analyses, i):
             continue
         # *Nandito* "is here" and its set are the only PARTs that are
         # predicates by themselves:
@@ -869,11 +895,7 @@ def _enclosing_anchor_for_clitic(
         # anchor (or whatever the post-comma context resolves to via
         # subsequent re-opens), where it is correctly placed at
         # clause-final via the ``S → S PART[CLITIC_CLASS=2P]`` rule.
-        is_comma = any(
-            ma.pos == "PUNCT" and ma.feats.get("PUNCT_CLASS") == "COMMA"
-            for ma in cands
-        )
-        if is_comma and last_boundary != -1:
+        if _is_comma_token(cands) and last_boundary != -1:
             last_boundary = -1
             continue
         if is_confirmed_linker or is_complementizer:

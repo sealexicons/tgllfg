@@ -16,7 +16,75 @@ SPDX-License-Identifier: MIT OR Apache-2.0
   current phase.
 - **Anti-deferral**: close pinned variants in-PR or as a named in-Phase
   follow-on. Anything left out of scope needs a written successor item.
-- **Post-PR cleanup is routine** — after a PR merges, switch to `main`, pull,
-  and delete the local + remote branches without asking.
 - **Commit messages**: long-body by default, including the pre-commit gate's
   "N passed in Xs" as evidence it ran clean.
+
+## From issue to merge
+
+The user stages, commits, pushes the commits and checks CI. The agent does the
+rest, one issue at a time, and stops at each **Pause**.
+
+1. **When the user says to start an issue** ("Proceed" or "Continue" after the
+   last pause below), create its branch from `main` and push the empty branch
+   (`git push -u`) before the first edit.
+2. **Implement test-first**, then review the diff twice: against the repo's
+   standards and against the issue. Fix what the reviews find, and run the
+   gates (`docs/build-and-test.md`) on the final state of the files. A change
+   to the grammar, lexicon or morphology also needs the steps below.
+3. **Pause** with a summary and the files to stage, one per line. If a file
+   changes after it was staged, say which ones to stage again.
+4. **On `/commit-message`**, write the message from what is staged, ending
+   with `Closes #<n>`.
+5. **Pause after the user has pushed**, until they ask for the PR crank.
+   "Pushed" alone is not that request: they check CI first.
+6. **On "Turn PR crank"**, do all of this in one go:
+   1. Create the PR, wait for its checks, and merge it. If a check fails, stop
+      and report it.
+   2. Switch to `main`, pull, and delete the local and remote branches.
+   3. Update the plans in `.claude/plans/`.
+   4. Update the Docker images and the local database if the merged change
+      calls for it (last section).
+7. **Pause on `main`** until the next "Proceed" or "Continue", even when the
+   next issue is already agreed.
+
+## Changes to the grammar, lexicon or morphology
+
+1. **Before the first edit**, save the top parses of every audit sentence to
+   `tlbe/tmp/`. Save them again after the last edit and compare: explain each
+   lost sentence and each changed top parse, and check that newly parsed
+   sentences have the right analysis. A wrong parse is worse than none.
+2. Check the pinned parses (`uv run python scripts/check_parses_unchanged.py
+   --check`) and the forest sizes (`uv run tgllfg bench --check-counts`).
+3. Regenerate `tlbe/docs/grammar.md` (`uv run tgllfg docs grammar`) if a rule
+   changed, and refresh the audit baseline (`uv run tgllfg audit baseline
+   --run --workers 10`).
+4. Add an entry to `tlbe/docs/coverage.md` with the counts before and after,
+   the closed sentences and the changed parses.
+5. Give every gap that is found but not fixed a row in
+   `.claude/plans/tgllfg-backlog.md` §18.1.3.
+
+## Docker images and the local database
+
+Part of every PR crank, decided from the merged diff without asking:
+
+| Merged change                                         | Rebuild | Database changes |
+| ----------------------------------------------------- | ------- | ---------------- |
+| Backend code or dependencies, `Dockerfile.tlbe`       | `tlbe`  | no               |
+| Lexicon YAML, seeding, database models or a migration | `tlbe`  | yes              |
+| Frontend code or dependencies, `Dockerfile.tlfe`      | `tlfe`  | no               |
+| Only docs, tests or plans                             | none    | no               |
+
+If nothing needs a rebuild, stop here. Otherwise, from the updated `main`:
+
+1. `docker compose build <service>`.
+2. If the database changes, prepare for it:
+   1. `docker compose up -d --wait postgres`, and back up with `pg_dump` into
+      `tlbe/tmp/`.
+   2. Seeding deletes words that are no longer in the YAML, and has no preview.
+      Compare the `lemma` table with the roots in the YAML first. If a word
+      would be deleted that nobody removed on purpose, stop and ask.
+3. `docker compose up -d --wait tlbe tlfe`. This always migrates and seeds. If
+   the database changed, check that its lexicon equals the YAML one.
+4. Try a sentence the PR fixed, and a lexicon search, on ports 8000 (`tlbe`)
+   and 8080 (`tlfe`).
+5. `docker compose down`, without `-v`, so that the database volume is kept.

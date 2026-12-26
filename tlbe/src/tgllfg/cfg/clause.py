@@ -1797,17 +1797,34 @@ def register_rules(rules: list[Rule]) -> None:
     # No VOICE / ASPECT / MOOD: an adverbial predicate is verbless
     # and stative-like, parallel to the ADJ-predicate analytical
     # commitment.
-    rules.append(Rule(
-        "S",
-        ["ADV", "NP[CASE=NOM]"],
-        [
-            "(↑ PRED) = 'ADV <SUBJ>'",
-            "(↑ SUBJ) = ↓2",
-            "(↑ ADV_LEMMA) = ↓1 LEMMA",
-            "(↑ ADV_TYPE) = ↓1 ADV_TYPE",
-            "(↑ PREDICATIVE) = true",
-        ],
-    ))
+    #
+    # A question word as the predicate (``Saan ang mesa?``, ``Nasaan
+    # siya?``, ``Kailan ang miting?``) makes the clause a wh-question,
+    # like the wh-clefts below (#302). ``kahit saan`` "anywhere" also
+    # has ``WH`` in its f-structure, but ``INDEF`` makes it an ordinary
+    # adverb.
+    adv_predicates: list[tuple[str, str, list[str]]] = [
+        ("S", "ADV", ["¬ (↓1 WH)"]),
+        ("S", "ADV[INDEF=YES]", []),
+        (
+            "S[Q_TYPE=WH]",
+            "ADV[WH]",
+            ["(↑ Q_TYPE) = 'WH'", "(↑ WH_LEMMA) = ↓1 LEMMA"],
+        ),
+    ]
+    for clause, adverb, adverb_eqs in adv_predicates:
+        rules.append(Rule(
+            clause,
+            [adverb, "NP[CASE=NOM]"],
+            [
+                "(↑ PRED) = 'ADV <SUBJ>'",
+                "(↑ SUBJ) = ↓2",
+                "(↑ ADV_LEMMA) = ↓1 LEMMA",
+                "(↑ ADV_TYPE) = ↓1 ADV_TYPE",
+                "(↑ PREDICATIVE) = true",
+                *adverb_eqs,
+            ],
+        ))
 
     # --- Phase 10.J.post-11: ADV-pred + NOM-SUBJ + DAT-NP adjunct ---------
     #
@@ -1821,18 +1838,20 @@ def register_rules(rules: list[Rule]) -> None:
     # ``v_collab_redup`` cell — ``tulungtulong`` is POS=ADV, not
     # ADJ, so the ADJ-pred + DAT rule doesn't admit it; needs a
     # parallel ADV-pred + DAT companion).
-    rules.append(Rule(
-        "S",
-        ["ADV", "NP[CASE=NOM]", "NP[CASE=DAT]"],
-        [
-            "(↑ PRED) = 'ADV <SUBJ>'",
-            "(↑ SUBJ) = ↓2",
-            "↓3 ∈ (↑ ADJUNCT)",
-            "(↑ ADV_LEMMA) = ↓1 LEMMA",
-            "(↑ ADV_TYPE) = ↓1 ADV_TYPE",
-            "(↑ PREDICATIVE) = true",
-        ],
-    ))
+    for clause, adverb, adverb_eqs in adv_predicates:
+        rules.append(Rule(
+            clause,
+            [adverb, "NP[CASE=NOM]", "NP[CASE=DAT]"],
+            [
+                "(↑ PRED) = 'ADV <SUBJ>'",
+                "(↑ SUBJ) = ↓2",
+                "↓3 ∈ (↑ ADJUNCT)",
+                "(↑ ADV_LEMMA) = ↓1 LEMMA",
+                "(↑ ADV_TYPE) = ↓1 ADV_TYPE",
+                "(↑ PREDICATIVE) = true",
+                *adverb_eqs,
+            ],
+        ))
 
     # --- Phase 10.J.post-12.5: ADV-pred + DAT-adjunct + NOM-SUBJ ----
     #
@@ -1847,18 +1866,20 @@ def register_rules(rules: list[Rule]) -> None:
     # Audit reach: collaborative-manner ADV-as-predicate
     # (``tulungtulong``, ``sama-sama``-style ADVs) with pre-SUBJ
     # locative / beneficiary DAT-adjuncts.
-    rules.append(Rule(
-        "S",
-        ["ADV", "NP[CASE=DAT]", "NP[CASE=NOM]"],
-        [
-            "(↑ PRED) = 'ADV <SUBJ>'",
-            "(↑ SUBJ) = ↓3",
-            "↓2 ∈ (↑ ADJUNCT)",
-            "(↑ ADV_LEMMA) = ↓1 LEMMA",
-            "(↑ ADV_TYPE) = ↓1 ADV_TYPE",
-            "(↑ PREDICATIVE) = true",
-        ],
-    ))
+    for clause, adverb, adverb_eqs in adv_predicates:
+        rules.append(Rule(
+            clause,
+            [adverb, "NP[CASE=DAT]", "NP[CASE=NOM]"],
+            [
+                "(↑ PRED) = 'ADV <SUBJ>'",
+                "(↑ SUBJ) = ↓3",
+                "↓2 ∈ (↑ ADJUNCT)",
+                "(↑ ADV_LEMMA) = ↓1 LEMMA",
+                "(↑ ADV_TYPE) = ↓1 ADV_TYPE",
+                "(↑ PREDICATIVE) = true",
+                *adverb_eqs,
+            ],
+        ))
 
     # --- Phase 9.O.3: stative-passive ADJ with GEN-actor ----------------
     #
@@ -3126,8 +3147,7 @@ def register_rules(rules: list[Rule]) -> None:
     #   PREDICATIVE  = true
     #
     # **WH gate** on ↓1 (the topic): wh-fronting through equational
-    # ay isn't a canonical Tagalog construction (wh predicates take
-    # the wh-cleft path; wh subjects take the in-situ Q_TYPE lift).
+    # ay isn't a canonical Tagalog construction.
     # The bare 2-NP equational rule's WH gate is on ↓1 (the pivot);
     # this rule's gate is also on ↓1 (now the topic-SUBJ) — keeping
     # the gate in the same syntactic position.
@@ -3136,20 +3156,41 @@ def register_rules(rules: list[Rule]) -> None:
     # predicative-N's ↓3 is a bare ``N`` (not ``NP``); this rule's
     # ↓3 is a full ``NP[CASE=NOM]``. The two rules don't share a
     # parse-set fingerprint — when ↓3 has a determiner / case marker
-    # (``ang X``, ``si X``), only this rule fires; when ↓3 is a
+    # (``ang X``, ``si X``), only these rules fire; when ↓3 is a
     # bare N, only the predicative-N rule fires.
-    rules.append(Rule(
-        "S",
-        ["NP[CASE=NOM]", "PART[LINK=AY]", "NP[CASE=NOM]"],
-        [
-            "(↑ PRED) = 'BE-NP <SUBJ>'",
-            "(↑ SUBJ) = ↓1",
-            "(↑ TOPIC) = ↓1",
-            "(↑ PRED-NP) = ↓3",
-            "(↑ PREDICATIVE) = true",
-            "¬ (↓1 WH)",
-        ],
-    ))
+    #
+    # A question word as the predicate (``Ang abogado mo ay sino?``)
+    # makes the clause a wh-question here, so that ``ba`` doesn't make
+    # it a yes/no question (#302). ``kahit sino`` "anyone" has ``WH``
+    # and ``INDEF``, as does ``ano man``.
+    ay_predicates: list[tuple[str, list[str]]] = [
+        ("S", ["¬ (↓3 WH)"]),
+        ("S", ["(↓3 WH) =c true", "(↓3 INDEF) =c 'YES'"]),
+        ("S", ["(↓3 WH) =c true", "(↓3 INDEF) =c 'NEG_INDEF'"]),
+        (
+            "S[Q_TYPE=WH]",
+            [
+                "(↓3 WH) =c true",
+                "¬ (↓3 INDEF)",
+                "(↑ Q_TYPE) = 'WH'",
+                "(↑ WH_LEMMA) = ↓3 LEMMA",
+            ],
+        ),
+    ]
+    for clause, predicate_eqs in ay_predicates:
+        rules.append(Rule(
+            clause,
+            ["NP[CASE=NOM]", "PART[LINK=AY]", "NP[CASE=NOM]"],
+            [
+                "(↑ PRED) = 'BE-NP <SUBJ>'",
+                "(↑ SUBJ) = ↓1",
+                "(↑ TOPIC) = ↓1",
+                "(↑ PRED-NP) = ↓3",
+                "(↑ PREDICATIVE) = true",
+                "¬ (↓1 WH)",
+                *predicate_eqs,
+            ],
+        ))
 
 
     # --- Phase 8.Y Commit 2 / Phase 8.Z: NP-pivot two-NP equational -----

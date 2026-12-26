@@ -668,8 +668,8 @@ def register_rules(rules: list[Rule]) -> None:
     #
     # The S_INTERROG_COMP non-terminal lifts its inner S
     # f-structure (``(↑) = ↓2``) and adds ``COMP_TYPE=INTERROG``;
-    # the inner S must already carry ``Q_TYPE=WH`` (from a Phase
-    # 5i Commit 2 / 4 / 6 wh-fronting / wh-N-cleft rule).
+    # the inner S must already carry ``Q_TYPE=WH`` (from one of the
+    # ``S[Q_TYPE=WH]`` rules in cfg/clause.py or cfg/clitic.py).
     #
     # Phase 6.H Commit 4 (§18.1.2 cleanup): the previously-present
     # belt-and-braces ``(↓1 COMP_TYPE) =c 'INTERROG'`` and

@@ -9501,6 +9501,43 @@ defining-equation pollution that a single-rule lift would
 create. ``Kumain ka ba ng kanin?`` parses with
 Q_TYPE=YES_NO.
 
+### Ba in a question with a question word
+
+**Date:** 2026-12-26. **Status:** active. Issue #302.
+
+*Ba* is optional in questions with a question word too, and it
+doesn't turn them into yes/no questions: ``Sino ba siya?``,
+``Bakit ba siya umuwi?`` (S&O 1972 §§7.9–7.10). Rule 2 can't
+apply there, because ``YES_NO`` clashes with ``WH``. A third rule,
+B-WH in ``cfg/clitic.py``, covers them:
+
+```text
+S[Q_TYPE=WH] → S PART[CLITIC_CLASS=2P, QUESTION]
+    (↑ Q_TYPE) =c 'WH'
+```
+
+The clause keeps the analysis it has without *ba*, and *ba* joins
+its ``ADJ`` set.
+
+The rule depends on every question word marking its clause. Two
+kinds of clause didn't: an adverb as the predicate, so ``Saan ba
+ang mesa?`` came out as a yes/no question and ``Alam ko kung
+nasaan ang mesa.`` got the complement type of "whether", and a
+question word after *ay* (``Ang abogado mo ba ay sino?``). Both now
+set ``Q_TYPE=WH`` and ``WH_LEMMA``, but not for ``kahit saan``
+"anywhere" (``INDEF=YES``).
+
+*Ilan* means both "how many" and "a few", so ``Ilan ba ang anak
+mo?`` keeps two analyses, as it has without *ba*: a wh-question and
+a yes/no question.
+
+``Bakit, kilala mo ba si Felix?`` "Why, do you know Felix?" is a
+yes/no question. Clitic placement treats a question word before a
+comma as outside the clause, so ``mo`` stays with ``kilala``.
+
+A question word in the place of an ordinary object, as in
+``Kumain ka ba ng ano?``, still gives ``YES_NO``.
+
 ## Phase 5i Commit 6: aling pre-N selector + wh-N cleft
 
 **Date:** 2026-05-06. **Status:** active. Three pieces: lex

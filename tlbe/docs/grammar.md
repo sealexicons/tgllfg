@@ -12,7 +12,7 @@ grouped by base non-terminal. The grammar is V-initial; see
 rationale and [`architecture.md`](architecture.md) for where
 c-structure sits in the pipeline.
 
-**994 rules across 88 labelled non-terminals (35 base categories).** Equations use `↑` (the mother
+**1004 rules across 88 labelled non-terminals (35 base categories).** Equations use `↑` (the mother
 f-structure) and `↓i` (the *i*-th daughter, 1-based); `=c` is a
 constraining equation, `¬` negation / absence, `∈` set membership.
 A trailing `[budget=N]` is a Phase 10.I per-span CNode-emission cap.
@@ -40,7 +40,7 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `PRON` | 14 |
 | `Q` | 2 |
 | `QualityN` | 1 |
-| `S` | 442 |
+| `S` | 452 |
 | `S_AY_COMMENT` | 2 |
 | `S_DECL_COMP` | 1 |
 | `S_GAP` | 49 |
@@ -59,7 +59,7 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `S_XCOMP_BARE_COORD` | 4 |
 | `SubordClause` | 22 |
 | `TimeAdv` | 1 |
-| **Total** | **994** |
+| **Total** | **1004** |
 
 ## ADJ
 
@@ -3622,6 +3622,23 @@ S → ADV NP[CASE=NOM]
     (↑ ADV_LEMMA) = ↓1 LEMMA
     (↑ ADV_TYPE) = ↓1 ADV_TYPE
     (↑ PREDICATIVE) = true
+    ¬ (↓1 WH)
+
+S → ADV[INDEF=YES] NP[CASE=NOM]
+    (↑ PRED) = 'ADV <SUBJ>'
+    (↑ SUBJ) = ↓2
+    (↑ ADV_LEMMA) = ↓1 LEMMA
+    (↑ ADV_TYPE) = ↓1 ADV_TYPE
+    (↑ PREDICATIVE) = true
+
+S[Q_TYPE=WH] → ADV[WH] NP[CASE=NOM]
+    (↑ PRED) = 'ADV <SUBJ>'
+    (↑ SUBJ) = ↓2
+    (↑ ADV_LEMMA) = ↓1 LEMMA
+    (↑ ADV_TYPE) = ↓1 ADV_TYPE
+    (↑ PREDICATIVE) = true
+    (↑ Q_TYPE) = 'WH'
+    (↑ WH_LEMMA) = ↓1 LEMMA
 
 S → ADV NP[CASE=NOM] NP[CASE=DAT]
     (↑ PRED) = 'ADV <SUBJ>'
@@ -3630,6 +3647,25 @@ S → ADV NP[CASE=NOM] NP[CASE=DAT]
     (↑ ADV_LEMMA) = ↓1 LEMMA
     (↑ ADV_TYPE) = ↓1 ADV_TYPE
     (↑ PREDICATIVE) = true
+    ¬ (↓1 WH)
+
+S → ADV[INDEF=YES] NP[CASE=NOM] NP[CASE=DAT]
+    (↑ PRED) = 'ADV <SUBJ>'
+    (↑ SUBJ) = ↓2
+    ↓3 ∈ (↑ ADJUNCT)
+    (↑ ADV_LEMMA) = ↓1 LEMMA
+    (↑ ADV_TYPE) = ↓1 ADV_TYPE
+    (↑ PREDICATIVE) = true
+
+S[Q_TYPE=WH] → ADV[WH] NP[CASE=NOM] NP[CASE=DAT]
+    (↑ PRED) = 'ADV <SUBJ>'
+    (↑ SUBJ) = ↓2
+    ↓3 ∈ (↑ ADJUNCT)
+    (↑ ADV_LEMMA) = ↓1 LEMMA
+    (↑ ADV_TYPE) = ↓1 ADV_TYPE
+    (↑ PREDICATIVE) = true
+    (↑ Q_TYPE) = 'WH'
+    (↑ WH_LEMMA) = ↓1 LEMMA
 
 S → ADV NP[CASE=DAT] NP[CASE=NOM]
     (↑ PRED) = 'ADV <SUBJ>'
@@ -3638,6 +3674,25 @@ S → ADV NP[CASE=DAT] NP[CASE=NOM]
     (↑ ADV_LEMMA) = ↓1 LEMMA
     (↑ ADV_TYPE) = ↓1 ADV_TYPE
     (↑ PREDICATIVE) = true
+    ¬ (↓1 WH)
+
+S → ADV[INDEF=YES] NP[CASE=DAT] NP[CASE=NOM]
+    (↑ PRED) = 'ADV <SUBJ>'
+    (↑ SUBJ) = ↓3
+    ↓2 ∈ (↑ ADJUNCT)
+    (↑ ADV_LEMMA) = ↓1 LEMMA
+    (↑ ADV_TYPE) = ↓1 ADV_TYPE
+    (↑ PREDICATIVE) = true
+
+S[Q_TYPE=WH] → ADV[WH] NP[CASE=DAT] NP[CASE=NOM]
+    (↑ PRED) = 'ADV <SUBJ>'
+    (↑ SUBJ) = ↓3
+    ↓2 ∈ (↑ ADJUNCT)
+    (↑ ADV_LEMMA) = ↓1 LEMMA
+    (↑ ADV_TYPE) = ↓1 ADV_TYPE
+    (↑ PREDICATIVE) = true
+    (↑ Q_TYPE) = 'WH'
+    (↑ WH_LEMMA) = ↓1 LEMMA
 
 S → ADJ[STATIVE_PRED] NP[CASE=GEN] NP[CASE=NOM]
     (↑ PRED) = 'ADJ <SUBJ, OBJ-AGENT>'
@@ -3934,6 +3989,39 @@ S → NP[CASE=NOM] PART[LINK=AY] NP[CASE=NOM]
     (↑ PRED-NP) = ↓3
     (↑ PREDICATIVE) = true
     ¬ (↓1 WH)
+    ¬ (↓3 WH)
+
+S → NP[CASE=NOM] PART[LINK=AY] NP[CASE=NOM]
+    (↑ PRED) = 'BE-NP <SUBJ>'
+    (↑ SUBJ) = ↓1
+    (↑ TOPIC) = ↓1
+    (↑ PRED-NP) = ↓3
+    (↑ PREDICATIVE) = true
+    ¬ (↓1 WH)
+    (↓3 WH) =c true
+    (↓3 INDEF) =c 'YES'
+
+S → NP[CASE=NOM] PART[LINK=AY] NP[CASE=NOM]
+    (↑ PRED) = 'BE-NP <SUBJ>'
+    (↑ SUBJ) = ↓1
+    (↑ TOPIC) = ↓1
+    (↑ PRED-NP) = ↓3
+    (↑ PREDICATIVE) = true
+    ¬ (↓1 WH)
+    (↓3 WH) =c true
+    (↓3 INDEF) =c 'NEG_INDEF'
+
+S[Q_TYPE=WH] → NP[CASE=NOM] PART[LINK=AY] NP[CASE=NOM]
+    (↑ PRED) = 'BE-NP <SUBJ>'
+    (↑ SUBJ) = ↓1
+    (↑ TOPIC) = ↓1
+    (↑ PRED-NP) = ↓3
+    (↑ PREDICATIVE) = true
+    ¬ (↓1 WH)
+    (↓3 WH) =c true
+    ¬ (↓3 INDEF)
+    (↑ Q_TYPE) = 'WH'
+    (↑ WH_LEMMA) = ↓3 LEMMA
 
 S → NP[CASE=NOM] NP[CASE=NOM]
     (↑ PRED) = 'BE-NP <SUBJ>'
@@ -5518,6 +5606,13 @@ S → S PART[CLITIC_CLASS=2P, QUESTION]
     (↓2 CLITIC_CLASS) =c '2P'
     (↓2 QUESTION) =c true
     (↑ Q_TYPE) = 'YES_NO'
+
+S[Q_TYPE=WH] → S PART[CLITIC_CLASS=2P, QUESTION]
+    (↑) = ↓1
+    ↓2 ∈ (↑ ADJ)
+    (↓2 CLITIC_CLASS) =c '2P'
+    (↓2 QUESTION) =c true
+    (↑ Q_TYPE) =c 'WH'
 
 S → S PART[CLITIC_CLASS=2P, COUNTERFACTUAL]
     (↑) = ↓1
