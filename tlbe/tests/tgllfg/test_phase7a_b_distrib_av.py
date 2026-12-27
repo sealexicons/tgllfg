@@ -106,9 +106,9 @@ class TestMagpaAnMorphology:
             ("nagpahiraman", "hiram", "PFV"),
             ("nagpapahiraman", "hiram", "IPFV"),
             ("magpapahiraman", "hiram", "CTPL"),
-            ("nagpaupuhan", "upo", "PFV"),
-            ("nagpapaupuhan", "upo", "IPFV"),
-            ("magpapaupuhan", "upo", "CTPL"),
+            ("nagpaupuan", "upo", "PFV"),
+            ("nagpapaupuan", "upo", "IPFV"),
+            ("magpapaupuan", "upo", "CTPL"),
         ],
     )
     def test_magpa_an_surface(

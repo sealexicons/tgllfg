@@ -102,9 +102,8 @@ STALE_VERBAL_SURFACES = [
     ("naginaw",   "ginaw"),
     ("nagiginaw", "ginaw"),
     ("magiginaw", "ginaw"),
-    ("nagulat",   "gulat"),
-    ("nagugulat", "gulat"),
-    ("magugulat", "gulat"),
+    # ``gulat`` too has its verb back (#318): *Nagulat siya* "he was
+    # startled".
     ("nagutom",   "gutom"),
     ("nagugutom", "gutom"),
     ("magugutom", "gutom"),

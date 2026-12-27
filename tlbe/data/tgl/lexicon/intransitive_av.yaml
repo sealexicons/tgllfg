@@ -74,6 +74,11 @@
   gf_defaults:
     AGENT: SUBJ
   transitive: false
+  # Not *basa* "get wet" (*nabasa siya*), which is INTR.
+  morph_constraints:
+    CAUS: NONE
+    APPL: NONE
+    TR: TR
   intrinsic: AV_INTR_AGENT
 
 # sulat — write. AV-intransitive ("Sumulat siya").

@@ -55,7 +55,9 @@ from .legacy import apply_lmt
 from .oblique_classifier import classify_oblique_slots
 from .surroundings import check_surroundings
 from .unclaimed_object import (
+    PERSON_MARKERS,
     LexItems,
+    members,
     relatives_without_object,
     unlikely_owners,
 )
@@ -80,7 +82,9 @@ __all__ = [
     "obj_theta",
     "obl_theta",
     # Misreadings that the pipeline looks for itself
+    "PERSON_MARKERS",
     "check_surroundings",
+    "members",
     "relatives_without_object",
     "unlikely_owners",
     # Principles

@@ -1094,64 +1094,6 @@ def register_rules(rules: list[Rule]) -> None:
         ),
     ))
 
-    # --- Phase 5n.A Commit 27: OV-with-finite-S complement (§18 L89.2) ---
-    #
-    # SAY-class verbs in OV admit a finite-S complement bound to
-    # SUBJ. The said-thing is a full clause rather than a NOM-NP;
-    # the actor is a clitic GEN-PRON and the complementizer is
-    # ``na``. Per LFG completeness/coherence, the OV a-structure
-    # of ``sabi`` is ``<AGENT, THEME>`` with THEME mapped to SUBJ
-    # (Phase 4 LMT); the finite-S fills the THEME-as-SUBJ slot.
-    #
-    #   ``Sinabi niya na pumunta si Maria.`` "She said that Maria
-    #                                         went."
-    #   ``Sasabihin nila na bumili kami ng aklat.``
-    #                                  "They will say that we'll
-    #                                   buy a book."
-    #   + 10 more in tests/tgllfg/data/coverage_corpus.yaml
-    #     under the Phase 5n.A Commit 26 banner.
-    #
-    # Gating choices (per plan-of-record §3.5 Commit 27 drill-down):
-    #
-    # * **SAY_CLASS=YES** on ↓1 — narrow gate that preserves Phase 4
-    #   SUBJ-as-NOM-NP default for non-SAY-class OV verbs. Only
-    #   ``sabi`` carries SAY_CLASS=YES in the seed lex (Phase 5l
-    #   Commit 10); other OV verbs continue to require NOM-NP SUBJ.
-    #
-    # * **PRON[CASE=GEN]** actor (not full NP) — sidesteps the
-    #   existing N-headed RC-linker ``na`` path which misanalyzes
-    #   ``Sinabi ng lalaki na pumunta si Maria.`` as
-    #   ``[ng lalaki] [na pumunta]`` (RC-modified GEN-NP, with
-    #   Maria as the matrix SUBJ via the regular OV-2NP frame).
-    #   PRONs don't take RC linkers, so the new rule fires
-    #   unambiguously when the actor is a clitic-PRON. Full-NP
-    #   actor support is deferred (would require a tighter
-    #   constraint on the RC path).
-    #
-    # * **PART[LINK=NA]** for the complementizer — the standalone
-    #   ``na`` particle (which also has an ALREADY-clitic reading
-    #   that is rejected by the LINK=NA constraint, and a
-    #   bound-linker LINK=NG variant from ``-ng`` that doesn't
-    #   apply here). The non-conflict matcher accepts the
-    #   clitic-``na`` analysis too (since CLITIC_CLASS doesn't
-    #   conflict with LINK=NA's absence of CLITIC_CLASS), but
-    #   the constraining ``(↓3 LINK) =c 'NA'`` rejects it.
-    rules.append(Rule(
-        "S",
-        [
-            "V[VOICE=OV, SAY_CLASS]",
-            "PRON[CASE=GEN]",
-            "PART[LINK=NA]",
-            "S",
-        ],
-        _eqs(
-            "(↑ OBJ-AGENT) = ↓2",
-            "(↑ SUBJ) = ↓4",
-            "(↓1 SAY_CLASS) =c true",
-            "(↓3 LINK) =c 'NA'",
-        ),
-    ))
-
     # --- Phase 8.O: AV-CAUS-INDIRECT SAY-class reported clause -----
     #
     # ``Nagpasabi si Maria na kumain si Juan.``
@@ -1164,22 +1106,20 @@ def register_rules(rules: list[Rule]) -> None:
     #     (R&C 1990 sent-909 — verbatim with proper-name lex add)
     #
     # Phase 5n.A Commit 26 closed the OV reported-clause variant
-    # (``Sinabi niya na pumunta si Maria.`` — OV-SAY rule above).
+    # (``Sinabi niya na pumunta si Maria.``; now in ``cfg/control.py``).
     # The audit-named target for 8.O is the AV-CAUS-INDIRECT form
     # ``nagpasabi`` — "sent word that / had told". The morph cell
     # produces V[VOICE=AV, CAUS=INDIRECT, CTRL_CLASS=INTRANS,
-    # SAY_CLASS=true] with PRED template ``SABI <SUBJ, OBJ>`` (the
-    # TR-class [AGENT, THEME] mapping with THEME → OBJ in AV).
+    # SAY_CLASS=true] with PRED template ``CAUSE-SABI <SUBJ, OBJ>``.
     #
     # The biclausal control wrap (Phase 4 §7.6
     # ``V[CTRL_CLASS=INTRANS] NP[CASE=NOM] PART[LINK] S_XCOMP``)
     # binds the reported clause to XCOMP, but the lex template
     # expects OBJ — so LMT coherence-fails on the XCOMP / OBJ
     # mismatch. This rule consumes the reported clause as a bare
-    # S (not S_XCOMP) and binds it to OBJ directly. Mirrors the
-    # Phase 5n.A C26 OV-SAY rule with daughter-index shift (NOM-
-    # NP at ↓2 here vs. GEN-PRON at ↓2 there) and an added
-    # CAUS=INDIRECT gate to keep the rule narrowly applied to the
+    # S (not S_XCOMP) and binds it to OBJ directly, like the rules
+    # for plain verbs in ``cfg/control.py`` (``_clause_taking_rules``),
+    # with a CAUS=INDIRECT gate to keep it narrowly applied to the
     # SAY-class indirect-causative subset.
     rules.append(Rule(
         "S",
@@ -1198,39 +1138,6 @@ def register_rules(rules: list[Rule]) -> None:
         ),
     ))
 
-
-    # --- Phase 9.W: plain AV SAY-class reported clause -----
-    #
-    # ``Nagsabi si Maria na kumain si Juan.``
-    #     "Maria said that Juan ate."
-    # ``Nagsabi siya na hindi siya papasok.``
-    #     "He said he wouldn't come in."
-    #
-    # The Phase 8.O AV-CAUS-INDIRECT-SAY rule above closes the
-    # ``nagpasabi`` "sent word that" sub-case. The audit pile also
-    # has bare ``nagsabi`` "said that" forms whose morph cell
-    # produces V[VOICE=AV, SAY_CLASS=true] with no CAUS feature
-    # (CAUS=NONE per the morph probe). The plain AV-SAY rule
-    # mirrors the 8.O shape minus the CAUS=INDIRECT constraint,
-    # binding the ``na``-introduced reported clause to OBJ.
-    rules.append(Rule(
-        "S",
-        [
-            "V[VOICE=AV, SAY_CLASS]",
-            "NP[CASE=NOM]",
-            "PART[LINK=NA]",
-            "S",
-        ],
-        _eqs(
-            "(↑ SUBJ) = ↓2",
-            "(↑ OBJ) = ↓4",
-            "(↓1 SAY_CLASS) =c true",
-            "(↓1 CAUS) =c 'NONE'",
-            "(↓3 LINK) =c 'NA'",
-        ),
-    ))
-
-
     # --- Phase 9.X.c41: impersonal-modal SAY (NVOL + bound -ng) ----
     #
     # ``Masasabing may dalang malas at suwerte ang panahong ito.``
@@ -1248,17 +1155,16 @@ def register_rules(rules: list[Rule]) -> None:
     # template ``SABI <SUBJ, OBJ>`` from morph synth); the embedded
     # clause binds to OBJ; SUBJ is filled with a generic / impersonal
     # PRO placeholder (an open f-node with PRED bound to a sentinel).
-    # The 9.W explicit-SUBJ rule above can't fire here because
-    # there's no overt NOM-NP to bind SUBJ. This rule mirrors 9.W
-    # minus the NOM-NP daughter and with the SUBJ filled by PRO
-    # internally.
+    # The rules with an overt SUBJ (``_clause_taking_rules`` in
+    # ``cfg/control.py``) can't fire here because there's no NOM-NP
+    # to bind it. This rule fills the SUBJ by PRO instead.
     #
     # Gating:
-    #   * ``V[VOICE=AV, SAY_CLASS]`` — SAY-class only.
+    #   * the PRED, for *sabi* only. With *nakita* and other verbs of
+    #     perceiving, the clause is the SUBJ (#318).
     #   * ``(↓1 MOOD) =c 'NVOL'`` — non-volitional mood (maka-prefix)
     #     is what licenses the impersonal reading; volitional
-    #     ``magsabi`` / ``sasabihin`` require an overt SUBJ via
-    #     the 9.W / 5n.A C26 rules above.
+    #     ``magsabi`` / ``sasabihin`` require an overt SUBJ.
     for link in ("NA", "NG"):
         rules.append(Rule(
             "S",
@@ -1271,7 +1177,7 @@ def register_rules(rules: list[Rule]) -> None:
                 "(↑) = ↓1",
                 "(↑ OBJ) = ↓3",
                 "(↑ SUBJ PRED) = 'PRO'",
-                "(↓1 SAY_CLASS) =c true",
+                "(↓1 PRED) =c 'SABI <SUBJ, OBJ>'",
                 "(↓1 MOOD) =c 'NVOL'",
             ),
         ))
@@ -1586,17 +1492,19 @@ def register_rules(rules: list[Rule]) -> None:
         ("ADJ[SEM_CLASS=AMBIENT]", ["¬ (↓2 REDUP)"]),
         ("QualityN", []),
     ):
-        rules.append(Rule(
-            "S",
-            ["DET[CASE=NOM]", _excl_head, "NP[CASE=GEN]"],
-            [
-                "(↑ PRED) = 'ADJ <SUBJ>'",
-                "(↑ SUBJ) = ↓3",
-                "(↑ ADJ_LEMMA) = ↓2 LEMMA",
-                "(↑ EXCLAM) = true",
-                *_excl_extra,
-            ],
-        ))
+        # *Kay ganda ng panahon!* means the same (S&O §4.12, #318).
+        for _excl_opener in ("DET[CASE=NOM]", "PART[LEMMA=kay]"):
+            rules.append(Rule(
+                "S",
+                [_excl_opener, _excl_head, "NP[CASE=GEN]"],
+                [
+                    "(↑ PRED) = 'ADJ <SUBJ>'",
+                    "(↑ SUBJ) = ↓3",
+                    "(↑ ADJ_LEMMA) = ↓2 LEMMA",
+                    "(↑ EXCLAM) = true",
+                    *_excl_extra,
+                ],
+            ))
 
 
     # --- Phase 9.X.post-3: predicative ADJ + temporal ADV (impersonal) ---
@@ -2952,6 +2860,34 @@ def register_rules(rules: list[Rule]) -> None:
             "¬ (↓1 WH)",
         ],
     ))
+
+
+    # --- Issue #318: a prepositional phrase as the predicate ---
+    #
+    # ``Buhat sa Maynila siya.``   "He is from Manila." (Kroeger 1991)
+    # ``Para sa bata ang libro.``  "The book is for the child."
+    #
+    # ``Para kanino ang regalo?``  "Who is the present for?"
+    #
+    # ``Hinggil sa negosyo ang usapan nila.``  "Their talk is about business."
+    #
+    # The other prepositions wait for examples.
+    for prep_type in ("SOURCE", "BENEFICIARY", "TOPIC"):
+        for lhs, question in (
+            ("S", ["¬ (↓1 OBJ WH)"]),
+            ("S[Q_TYPE=WH]", ["(↓1 OBJ WH) =c true", "(↑ Q_TYPE) = 'WH'"]),
+        ):
+            rules.append(Rule(
+                lhs,
+                [f"PP[PREP_TYPE={prep_type}]", "NP[CASE=NOM]"],
+                [
+                    "(↑ PRED) = 'BE-PP <SUBJ>'",
+                    "(↑ SUBJ) = ↓2",
+                    "(↑ PRED-PP) = ↓1",
+                    "(↑ PREDICATIVE) = true",
+                    *question,
+                ],
+            ))
 
 
     # --- Phase 9.Q: NEG'd locative cleft + sentence-medial kundi-PP correction ---

@@ -120,9 +120,11 @@ class TestHiddenObject:
         assert all("POSS" not in _sub(f, "SUBJ").feats for f in parses)
 
     def test_embedded_clause(self) -> None:
-        """The grammar lacks this clause type. No parse is better than
-        one about "she of the house"."""
-        assert _parses("Sinabi ni Ben na naglinis siya ng bahay.") == []
+        """The house was cleaned (#318). It isn't "she of the house"."""
+        parses = _parses("Sinabi ni Ben na naglinis siya ng bahay.")
+        assert [_sub(_sub(f, "SUBJ"), "OBJ").feats["LEMMA"] for f in parses] == [
+            "bahay"
+        ]
 
     def test_plural_pronoun_with_a_person(self) -> None:
         """*kami ni Maria* "Maria and I"."""

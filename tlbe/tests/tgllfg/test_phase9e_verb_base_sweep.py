@@ -76,13 +76,18 @@ class TestNewVerbRoots:
             "um", "mag", "in_oblig", "an_oblig", "maka"
         }
 
-    def test_yari_uses_mang_retain(self, verb_roots) -> None:
+    def test_yari_uses_mang_retain(self, morph_data) -> None:
         # ``mang_retain`` is required because ``y`` is sonorant —
         # the ``mang`` drop pattern would yield unattested
         # ``nayari``; ``mang_retain`` yields the audit-attested
         # ``nangyari`` (PFV).
-        assert "mang_retain" in verb_roots["yari"].affix_class
-        assert "mang" not in verb_roots["yari"].affix_class
+        # *Yari* "make" is a second root.
+        [yari] = [
+            r for r in morph_data.roots
+            if (r.citation, r.pos, r.transitivity) == ("yari", "VERB", "INTR")
+        ]
+        assert "mang_retain" in yari.affix_class
+        assert "mang" not in yari.affix_class
 
 
 # ---- Affix-class extensions --------------------------------------

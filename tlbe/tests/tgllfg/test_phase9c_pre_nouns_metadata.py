@@ -152,6 +152,10 @@ class TestRealEntryFields:
             idx.setdefault(r.citation, []).append(r)
         return idx
 
+    def test_chinese_loan(self, roots_by_cit) -> None:
+        """Ramos 1971 marks *madyong* as Chinese (#318)."""
+        assert {r.loan for r in roots_by_cit["madyong"]} == {"CHINESE"}
+
     def test_relos_loan(self, roots_by_cit) -> None:
         r = roots_by_cit["relos"][0]
         assert r.loan == "SPANISH"

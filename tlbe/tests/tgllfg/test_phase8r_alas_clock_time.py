@@ -212,17 +212,11 @@ class TestPhase8rOutOfScope:
         assert len(parses) >= 1, "Phase 9.B Santos addition unblocked"
 
     def test_nang_alas_colloquial_time_marker(self) -> None:
-        """`Nagsimba si Marfa nang alas otso.` — S&O 1972 uses
-        colloquial `nang` as case-marker for time NPs (rather
-        than `ng`). Also blocked by `Marfa` OCR-misspelling of
-        `Maria` and the Phase 8.M `nang` TEMPORAL gating.
-        Orthogonal."""
+        """`Nagsimba si Marfa nang alas otso.` "Maria went to church at
+        eight." S&O 1972 has *nang* before the time. The verb *simba* was
+        missing until #318."""
         from tgllfg.core.pipeline import parse_text
         parses = parse_text(
             "Nagsimba si Marfa nang alas otso.", n_best=3
         )
-        assert len(parses) == 0, (
-            "S&O 1972 nang-colloquial audit target unexpectedly "
-            "parses — flip if the lex/colloquial-nang sub-PR added "
-            "the missing path."
-        )
+        assert parses[0][1].feats["PRED"] == "SIMBA <SUBJ>"

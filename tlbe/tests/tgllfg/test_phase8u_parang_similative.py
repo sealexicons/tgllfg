@@ -105,20 +105,15 @@ class TestPhase8uEvidentialUnchanged:
 
 
 class TestPhase8uOutOfScope:
-    """Corpus candidates that remain zero-parse after 8.U — all
-    have orthogonal blockers (OOV lemmas, evidential parang + S
-    with negation/wh-Q, etc.), NOT 8.U scope. Pin one
-    representative to show the gap class."""
+    """8.U left some corpus candidates without a parse, because of
+    missing words or evidential parang + S with negation/wh-Q. This
+    one was missing words."""
 
-    def test_oov_blocked_corpus_target(self) -> None:
-        """``Parang makopa ang pisngi mo.`` — `makopa` "rose-apple"
-        and `pisngi` "cheek" are OOV; would close via a separate
-        lex pass, not an 8.U rule extension."""
+    def test_corpus_target_that_waited_for_words(self) -> None:
+        """``Parang makopa ang pisngi mo.`` parses since #318 added
+        `makopa` "rose-apple" and `pisngi` "cheek"."""
         from tgllfg.core.pipeline import parse_text
         parses = parse_text(
             "Parang makopa ang pisngi mo.", n_best=3
         )
-        assert len(parses) == 0, (
-            "OOV-blocked parang case unexpectedly parses — "
-            "flip if a lex sub-PR added the missing nouns."
-        )
+        assert "LIKE" in str(parses[0][1].feats["PRED"])

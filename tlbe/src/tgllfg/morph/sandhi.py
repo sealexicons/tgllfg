@@ -26,7 +26,8 @@ five rules that were previously documented as deferred:
 * **Sonorant-initial -in- → ni-** prefix variant. Automatic: when
   the realis ``-in-`` infix targets a base beginning with a
   sonorant (m, n, ng, l, r, w, y, h), it surfaces as the ``ni-``
-  prefix. ``linis + -in- → nilinis`` rather than ``linilis``.
+  prefix. ``linis + -in- → nilinis``. The analyzer also accepts the
+  infix (``lininis``): see ``_generate_form_variants``.
 * **ma- non-volitional / stative** (``MOOD: NVOL``) is added at the
   paradigm level — see ``data/tgl/paradigms.yaml`` for the new
   ``ma`` affix-class cells.
@@ -112,7 +113,9 @@ def first_cv(s: str, *, cluster_redup: bool = False) -> str:
     return s  # all consonants — degenerate
 
 
-def infix_after_first_consonant(base: str, infix: str) -> str:
+def infix_after_first_consonant(
+    base: str, infix: str, *, always_infix: bool = False,
+) -> str:
     """Insert ``infix`` after the first consonant of ``base``.
 
     Four structural exceptions:
@@ -135,6 +138,9 @@ def infix_after_first_consonant(base: str, infix: str) -> str:
       attested across the four m-initial in_oblig/an_oblig VERB
       roots in the lex. /l/, /n/, /r/, /w/, /y/ still take the
       ni- prefix variant.
+
+    With ``always_infix``, ``-in-`` is an infix in a sonorant-initial base
+    too: ``laktawan`` → ``linaktawan``, ``ngitian`` → ``nginitian`` (#318).
     """
     if not base:
         return infix
@@ -142,6 +148,7 @@ def infix_after_first_consonant(base: str, infix: str) -> str:
         return infix + base
     if (
         infix == "in"
+        and not always_infix
         and is_sonorant_initial(base)
         and base[0].lower() != "m"
     ):
@@ -365,6 +372,20 @@ def cv2_reduplicate(base: str) -> str:
     stems.
     """
     return first_cvcv(base) + base
+
+
+def foot_reduplicate(base: str, *, raise_o: bool = False) -> str:
+    """Prepend a two-syllable copy of ``base`` to itself (S&O 1972 §4.16).
+
+    A base of two syllables is copied whole (``linis`` → ``linislinis``),
+    a longer one only up to its second vowel (``paniwala`` →
+    ``panipaniwala``). With ``raise_o``, the whole copy has /u/ for its
+    last /o/.
+    """
+    copy = first_cvcv(base)
+    if not any(is_vowel(ch) for ch in base[len(copy):]):
+        copy = raise_final_o(base) if raise_o else base
+    return copy + base
 
 
 def kani_reduplicate(base: str) -> str:

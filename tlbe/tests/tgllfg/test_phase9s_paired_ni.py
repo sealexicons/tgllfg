@@ -261,16 +261,13 @@ class TestPhase9sOutOfScope:
 
     def test_audit_bare_n_paired(self) -> None:
         """``Ni damit ni sapatos ay hindi nakakabili ang taong iyon.``
-        — bare-N paired-Ni. Blocked by ``nakakabili`` (OOV; ABIL
-        CTPL of ``bili``) + ``taong iyon`` (linker form not parsed
-        as standalone NP fragment). Also requires bare-N Ni-focus
-        rule variant (current 9.S uses NP[CASE=NOM], not bare N).
-        Defer to a follow-on bundling lex + bare-N variant."""
+        "That person can buy neither clothes nor shoes." #318 added the
+        ability form *nakakabili*."""
         from tgllfg.core.pipeline import parse_text
-        parses = parse_text(
+        [(_, f, _, _)] = parse_text(
             "Ni damit ni sapatos ay hindi nakakabili ang taong iyon.",
             n_best=2,
         )
-        assert len(parses) == 0, (
-            "bare-N paired-Ni audit hit closed — review and flip pin."
-        )
+        assert f.feats["PRED"] == "BUY <SUBJ, OBJ>"
+        assert f.feats["SUBJ"].feats["LEMMA"] == "tao"
+        assert f.feats["OBJ"].feats["LEMMA"] == "damit"

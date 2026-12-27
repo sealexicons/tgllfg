@@ -43,7 +43,7 @@ Subsequent phases extended the inventory: 9.O.3 (+1), 9.O.4 (+1),
 9.X.post-2 (+1), 10.E.1 (+1), 10.G (+1), 10.J.post-8.5.2 (+1),
 10.J.post-8.5.5 (+1), 10.J.post-12.2 (+2), 10.K.2 (+1),
 10.J.post-12.6 (+2), 11.B.1 (+1), #283 (+1), #284 (+1), #288
-(+1) → 78 total. Each extension is documented inline below.
+(+1), #318 (+1) → 79 total. Each extension is documented inline below.
 
 Every entry below is migrated from string-sentinel `YES`/`NO` to
 Python `True`/`False`. Grammar rule patterns use the `[X]` shorthand
@@ -96,6 +96,7 @@ negative.
 | `HUMAN` | NP/PRON is human-class |
 | `IDIOM_NEG_INDEF` | NP is the ``wh + pa + man`` idiomatic NEG_INDEF surface (``ano pa man`` "whatever"; ``sino pa man`` "whoever"); marker stays on the matrix NP (no INDEF binding, so NP-coord composes cleanly) — Phase 10.J.post-12.16 |
 | `IMPERSONAL` | predicate licenses bare-S with synth PRO SUBJ (weather `umulan`; atmospheric ADJs `mainit`; 9.X.c49) |
+| `INCIPIENT` | adjective says that something is about to be done (*pauwi*) |
 | `INTENSIFIER` | particle is an intensifier (`talagang`) |
 | `INTERACTION` | verb is a `makipag-` social/participation derivation (S&O 1972 §5.27; "engage in / interact with"; *distinct* from `RECP` true reciprocal `mag-...-an` "do X to each other" — Phase 10.J.post-12.12) |
 | `INTERJ` | element is an interjection |
@@ -126,7 +127,7 @@ negative.
 | `QUOTED` | element surfaces inside balanced quote brackets (single or double, ASCII or curly) — orthographic; pairs with `MENTION` for semantic mention-vs-use (Phase 10.J.post-12.6) |
 | `RECP` | verb is true reciprocal `mag-...-an` voice ("do X to each other"; *distinct* from `INTERACTION` `makipag-` "engage in / interact with") |
 | `RESULTATIVE` | ADJ is resultative |
-| `SAY_CLASS` | verb is in the "say"-class |
+| `SAY_CLASS` | verb of saying, thinking or perceiving: takes a clause |
 | `SEQUENCE` | clause is in a temporal sequence |
 | `STATIVE_PRED` | predicate is stative / non-actor-changing (Phase 9.O.3) |
 | `SUBJ_GAP` | category-level marker: SUBJ-gap variant of `S_XCOMP` (Phase 11.B.1 — gap-category split; L47 RC wrap consumes `S_XCOMP[SUBJ_GAP=true]`) |

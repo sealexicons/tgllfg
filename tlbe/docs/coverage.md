@@ -5334,6 +5334,132 @@ The other 12 need grammar that is missing:
 | *Nasa may* | `Nasa may gitna ng silid ang mesa.` |
 | Doubled *tig-* | `Tigi-tigisang kendi ang mga bata.` |
 
+## Words that audit waves 2 and 3 lacked (#318)
+
+Proofreading (#314) had left 1,185 word forms that the books use and the lexicon lacked, and
+about 470 more that begin a sentence. Now 1,171 of the 1,185 are analyzed, and 429 words that
+begin a sentence. The lexicon has 1,253 new entries for that (420 verbs, 589 nouns, 171
+adjectives and 73 plain words), 34 new verb affix classes, and rules for doubled words and
+contractions.
+
+| Source | Before | After |
+| ------ | ------ | ----- |
+| Wave 1 | 127 / 211 (60.2%) | 132 / 211 (62.6%) |
+| Ramos 1971 | 107 / 206 (51.9%) | 194 / 206 (94.2%) |
+| Ramos & Cena 1990 | 397 / 981 (40.5%) | 662 / 981 (67.5%) |
+| Ramos & Goulet, *Intermediate* | 697 / 1,902 (36.6%) | 1,201 / 1,902 (63.1%) |
+| Ramos & Goulet, *Conversational* | 444 / 648 (68.5%) | 527 / 648 (81.3%) |
+| Schachter & Otanes 1972 | 384 / 902 (42.6%) | 615 / 902 (68.2%) |
+| Kroeger 1991 | 80 / 215 (37.2%) | 86 / 215 (40.0%) |
+| Zamar 2023 | 232 / 500 (46.4%) | 285 / 500 (57.0%) |
+| Domigpe & Domingo 2012 | 818 / 1,484 (55.1%) | 904 / 1,484 (60.9%) |
+| Unattributed | 168 / 168 | 168 / 168 |
+| All | 3,454 / 7,217 (47.9%) | 4,774 / 7,217 (66.1%) |
+
+### Verbs with a clause
+
+*Nalasahan ni Marcial na maasim ang sinigang* "Marcial tasted that the *sinigang* was sour" was
+read as "Marcial, who is sour, tasted the *sinigang*". Only *sabi* and words like *alam* took such
+a clause, *sinabi* only after a pronoun. Now 36 verb entries do (`SAY_CLASS`): verbs of perceiving
+and reporting (R&C 1990, pp. 158-159), and verbs of knowing, hoping and promising from the audit
+sentences.
+
+- **Function:** the clause has the function of the thing said or perceived. That is the subject
+  outside the actor voice, and the object in it. A verb without an object, such as *naniwala*
+  "believed", has it as its `COMP`.
+- **Form:** *na*, *-ng* (*Napansin mong huli ka na naman*), or *kung* with a question. A *sa*
+  phrase for the person who is told may stand on either side of the speaker.
+- **Ranking:** the clause comes before "Marcial, who is sour". After a common noun it does so only
+  if it has a verb, or after *sabi*: *Nakita ng anak na babae ang pusa* is about a daughter. After
+  *-ng* on a noun it never does: *Nakita ng batang umalis si Maria* is about the child who left.
+- ***Na* and pronouns:** they stay in the clause, also if it has no verb or begins with its
+  subject: *Sinabi niya na maganda siya*, *Sinabi niya na siya ang umalis*. *Na* before a pronoun
+  is "already" after verbs such as *gusto* and *alam* as well: *Gusto na niyang umuwi*.
+
+*Malao't madali* "sooner or later" is a fixed phrase (R&C 1990, p. 144).
+
+### Nouns that are also verbs
+
+*Ang laruan mo* is "your toy", but also "what you will play with". After *ang*, *ng* and *sa* the noun
+now comes first if the lexicon has one: *Maganda ang usapan nila*, *Umakyat ka sa itaas ng bahay*.
+
+### Changed parses
+
+1,317 more sentences parse (each text counted once), 36 no longer do, and 136 have another top parse.
+Those 136 are now about a word that was skipped or misread before, or have one of the new clauses,
+or a noun where there was a verb.
+
+34 of the lost sentences had parsed only because the parser skips a word that it doesn't know, or
+takes it for a name or something else. They need grammar that is missing, and each gap is in the
+backlog:
+
+- ***Malimit*, *matagal*, *magdamag* before a verb:**
+  `Malimit bumili ng sili si Igmidio sa palengke.`, `Malimit linisin ang bahay ni Martha.`,
+  `Matagal ibili si Mario ng sapatos.`, `Magdamag kumanta ang mga bata, kaya minamalat sila.`
+- ***Kasi* after a clause:** `Napangiti si Ramon, kasi naalala niya si Nancy.`,
+  `Nanlaki ang mga mata ni Nancy, kasi hindi siya makapaniwala.`
+- **Particle and pronoun after *baka*, *gaano*, *lagi*:** `Baka magkahiyaan pa kayo.`,
+  `Baka maniwala na ako.`, `Gaano katagal ka na sa Amerika?`, `Lagi ka raw napapanaginipan.`
+- **A place before the verb or predicate:** `Sa maliit na bahay sa probinsya siya pupunta.`,
+  `Bakit sa Pilipinas nanggaling ang mga damit ni B?`,
+  `Sa opisina siya amo, pero sa bahay siya alipin.`
+- ***Balak* or *aabangan* before a verb after *ano ang*:** `Ano ang balak gawin ni Belen?`,
+  `Ano ang aabangang panoorin ni A at ni B?`
+- ***Kahit na hindi* with a pronoun:**
+  `Maputi na ang buhok ni Gloria kahit na hindi pa siya katandaan.`
+- **Two or three joined predicates:** `Galante at laging may dalang pasalubong.`,
+  `Mahaba ito, matulis at dilaw ang kulay.`
+- **Predicate noun with a *sa* phrase, or without its subject:** `Panghukay sa lupa ito.`,
+  `Hindi kayabangan kung totoo ang sinasabi mo.`, `Pag tinapay lang, hindi ako nabubusog.`
+- **Noun or adjective next to a noun or time word:** `Sino ang bumibili ng damit pambinyag?`,
+  `Hubog kandila ang mga daliri mo.`, `Ano ba ang ispesyal ngayon?`
+- ***At* after an opener:** `Teka muna't iinom muna ako ng kape.`,
+  `Milagro at sumama sa atin si Fernando.`, `Dili nga ba't titser siya?`
+- **Tag question, or a second question of one word:** `Nars si Fe, hindi ba?`,
+  `Ano ba siya? Duktor?`
+- ***Ayon kanino*, *depende saan*:** `Ayon daw kanino darating siya bukas?`,
+  `Depende saan ang uri ng libangan sa Amerika?`
+- **A verb of feeling with another verb:** `Nangingimi silang hingan ng tulong si G. Perez.`
+- **Exclamations:** `Susmaryosep na bata ito!`, `Awa' ko sa iyo'y gagala-gala ka.`
+
+The other two are `Bumili ka ng pinaupong manok sa Aristocrat.` and the same with *nga*. They had
+parsed without *pinaupo*.
+
+Known wrong parses:
+
+- *Ko* as an object: `Nakakapagluto ang nanay ko.`
+- A *ng* phrase as the owner of a pronoun, in about 30 sentences: `Pagpuputulan mo ng sanga ang kahoy.`,
+  `Nakinig kami ng talumpati.`
+- The last *na* of two clauses goes to the first: `Sinabi niya na umalis na siya.`
+- *Taga-* as the thing asked about: `Ano ang inirereklamo ng bisitang taga-Pilipinas?`
+- The *sa* phrase after *may* as the one who acts: `Parang may humahabol sa isang binata.`
+- *Hayaan* with a verb: `Hayaan mong bumili ng kendi ang bata.`
+
+A parsed equation is now kept for the next tree that has it. That cuts the time for the whole
+corpus by a third, to less than before #318.
+
+### Words that are still unknown
+
+*Imbis*, *muntik*, *manawari* and *dili* are in the lexicon, but no rule uses them yet, so none of
+their sentences parses.
+
+| Words | Why |
+| --- | --- |
+| *bisiting*, *eye*, *going*, *lift*, *year* | English |
+| *mag'baby-sitter*, *mag-'jogging*, *nagdya-'jogging* | an affix on an English word in quotation marks |
+| *ipang-iskwela*, *ipapapagpaliban*, *pinapangingisdaan* | several affixes in a combination that no other word has |
+| *pakain*, *palinis* | only in *Pakain sila nang pakain ng kendi*, which needs a rule |
+| *tatayu-tayu*, *binaggit*, *pag-inulit*, *tatalog* | look like misprints (marked for curating) |
+| *pahiram*, *painom*, *paupo*, *paluto*, *pabili*, *bili*, *bigay* | requests without an ending need a rule |
+| *aanhin*, *nag-ano*, *nang-ano*, *mag-iilang* | verbs made from question words need a rule |
+| *kaalis*, *kapagiging* | "has just" with *pa lang* needs a rule |
+| *kadinig-dinig*, *kamukat-mukat*, *kalabas-labas* | "I just happened to ..." needs a rule |
+| *kasabi-sabi*, *katanung-tanong* | the same |
+| *pinamulahan*, *pinang-uupisina* | the affixes put the wrong person in the subject, or the root is only a noun |
+| *magalmusal*, *magaruga* | Ramos's spelling without a hyphen |
+| *nagpa-face lift*, *nagpaplastik surgery*, *naka-perm* | an affix on an English phrase |
+| *fourth year*, *scouts*, *open market* | English |
+
 ## How to regenerate
 
 ```sh

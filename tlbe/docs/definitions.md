@@ -181,10 +181,10 @@ group.
 | Abbrev | Expansion | Values | Notes |
 | ---------- | ------------------------------------ | ---------------------------------------------- | -------------------------------------------------- |
 | APPL | Applicative | `INSTR`, `BEN`, `REASON`, `CONVEY`, `∅` | Subset of voice that an applicative selects. |
-| ASK_CLASS | Verbal-ask class | `ASK`, `∅` | Phase 5n ASK-class predicates (`tanong`); take indirect-Q complements. |
+| ASK_CLASS | Verbal-ask class | `true`, `∅` | Verbs that take a question as a clause (`tanong`): *Itinanong niya kung sino ang umalis*. |
 | CAUS | Causative | `DIRECT`, `INDIRECT`, `∅` | `pa-` direct vs biclausal indirect. |
 | CTRL_CLASS | Control class | `PSYCH`, `INTRANS`, `TRANS`, `NONE`, `MODAL`, `KNOW` | Phase 4 §7.6 — discriminates control-verb subtypes for the SUBJ-binding equation. Phase 5i adds `KNOW` for indirect-Q embedders. |
-| SAY_CLASS | Verbal-say class | `SAY`, `∅` | Reporter-class predicates (`sabi`); Phase 5n reported-Q work. |
+| SAY_CLASS | Verbal-say class | `true`, `∅` | Verbs of saying, thinking and perceiving (`sabi`, `alam`, `kita`): take a clause with a linker, *Nakita ko na umalis siya*, or a question like an `ASK_CLASS` verb. |
 
 ### f-structure feats (Phase 5–11) — source of truth
 
@@ -276,6 +276,7 @@ links back here for glosses. Type column: `Binary` (`true` / absent),
 | HAVE | Binary | Possessive-predicate marker. |
 | IDIOM_NEG_INDEF | Binary | NP is the `wh + pa + man` idiomatic NEG-indefinite (`ano pa man` "whatever"); marker stays on the matrix NP — Phase 10.J.post-12.16. |
 | IMPERSONAL | Binary | Predicate licenses a bare clause with a synthesized PRO SUBJ (weather `umulan`; atmospheric ADJ `mainit`; Phase 9.X.c49). |
+| INCIPIENT | Binary | Adjective says that something is about to be done (*pauwi na ako* "I'm on my way home", *palubog na ang araw*; S&O 1972 §4.7, incipient-activity adjectives). |
 | INTENSIFIER | Binary | Particle is an intensifier (`talagang`). |
 | INTERACTION | Binary | Verb is a `makipag-` social / participation derivation (S&O 1972 §5.27); distinct from `RECP` (true reciprocal `mag-…-an`) — Phase 10.J.post-12.12. |
 | INTERJ | Binary | Element is an interjection. |
@@ -314,6 +315,30 @@ links back here for glosses. Type column: `Binary` (`true` / absent),
 | ma_obj | #285 — `ma-` OV forms for what happens by accident (*nakagat ako ng aso* "I was bitten by a dog"; MOOD=NVOL). |
 | mag | mag- AV class (e.g. *naglinis*). |
 | maka | maka- abilitative AV class (MOOD=ABIL). |
+| i_exp | #318 — `i-` forms with no agent (*ikinasal siya* "she got married"; VOICE=AV, MOOD=NVOL). Intransitive roots only. |
+| ika_short | #318 — `ika-` forms said without their `i-` (*ang kinatatakot niya* "what he is afraid of"; APPL=REASON). |
+| in_bare | #318 — an `-in` verb that never has `-in` (*iniwan*, *iiwan*, *iwan* "leave"). |
+| ipa | #318 — `ipa-` causative IV forms (*ipinakita* "showed", *ipatawag* "have called"; CAUS=INDIRECT). |
+| ipagpa | #318 — `ipagpa-` causative for someone's benefit (*ipagpagawa* "have made for"; APPL=BEN, CAUS=INDIRECT). |
+| magka_an | #318 — `magka-...-an` reciprocal (*nagkahiyaan* "were shy with each other"; RECP). |
+| mai | #318 — ability or accident for an `i-` verb (*maitutulong* "can help with", *naiwala* "lost"; VOICE=IV, MOOD=NVOL). |
+| makapag | #318 — ability for a `mag-` verb (*nakapagbayad* "was able to pay"; MOOD=ABIL). |
+| maki | #318 — `maki-` join others in, or ask for (*makisama*, *makiusap*), with the action noun in `pakiki-` (*pakikisama*). |
+| maki_an | #318 — the one asked is the subject (*pakiusapan* "ask (someone)"; VOICE=DV). |
+| mang_polite | #318 — the bare *mangyari* of *mangyaring* "please" (POLITE_MARKER). |
+| mang_retain_inf | #318 — the bare `mang-` form of a root that keeps its first consonant (*manghuli*, *manghiram*). |
+| mapa | #318 — `mapa-` involuntary forms (*napamahal* "became expensive"; MOOD=NVOL). |
+| ka_an | #318 — `ka-...-an` DV forms for what a feeling is about (*kinalulugdan* "is pleased with"). |
+| ma_an_exp | #318 — `ma-...-an` forms for being left without something (*nawalan siya ng pera* "he lost his money"; VOICE=AV, MOOD=NVOL). The one who loses it is the subject. |
+| manga | #318 — a `ma-` verb of several subjects (*nangabulok* "(they) rotted"; DISTRIB). |
+| mapag | #318 — `mapag-` OV forms for coming to know (*napagtanto* "realized"; MOOD=NVOL). |
+| mapag_an | #318 — ability or accident for a `pag-...-an` verb (*napagsabihan* "was told off"). |
+| pagka_an | #318 — `pagka-...-an` DV forms (*pinagkakatiwalaan* "trust"). |
+| pa_an_plain | #318 — `pa-...-an` DV forms with no one made to act (*pakinggan* "listen to", *pabayaan* "neglect"). Contrast `pa_an`, a causative. |
+| pang_an | #318 — `pang-...-an` DV forms of a `mang-` verb (*pinaniniwalaan* "believes"). |
+| pang_in | #318 — `pang-...-in` OV forms of a `mang-` verb (*pamutulin* "cut off"). |
+| papag_in | #318 — `papag-...-in` direct causative of a `mag-` verb (*papagtrabahuhin* "make work"; CAUS=DIRECT). |
+| paki_an | #318 — `paki-` polite request on an `-an` verb (*pakisabihan*; VOICE=DV). |
 | magka | `magka-` AV class: come to have or get what the root names (*magkasipon* "have a cold"; MOOD=NVOL). Always intransitive. *Magkaroon* "have", which has an object, is `mag-` on *karoon*. |
 | mang | mang- distributive AV class with nasal substitution. |
 | mang_inf | #285 — the bare `mang-` form (*manood*; MOOD=SOC). Opt-in apart from `mang`, because some of its roots keep their first consonant here (*manghuli*). |
@@ -340,6 +365,18 @@ extends the same machinery to PART (via `Particle.affix_class`).
 | tig_distrib | NUM | Phase 5n.C.3 Commit 4 — distributive `tig-` cardinal (`tigisa` "one each"). |
 | paki | VERB | Phase 9.X.pre-4 — `paki-` polite request in the voice of an `-in` form (`pakikuha`, `pakiputol`; VOICE=OV). Per-root opt-in, on roots attested in the audit corpus or a reference work. |
 | paki_i | VERB | #285 — `paki-` polite request in the voice of an `i-` form (`pakiabot`, `pakibigay`, `pakisara`; VOICE=IV, APPL=CONVEY). The `i-` can be dropped after `paki-` (S&O 1972, Chart 22). Per-root opt-in. |
+| ka_adj | ADJ | #318, in `adj_paradigms.yaml` — `ka-` "how ...!" (*kaliit ng mga paa niya*), also after *gaano*. Per-root opt-in, because `ka-` makes nouns too (*kasama*). |
+| ka_redup_an | ADJ | #318 — `ka-X-X-an` "the most X", often with disapproval (*kaluma-lumaan*, *kamahal-mahalan*; S&O §4.16). Per-root opt-in, because only some adjectives have it. |
+| ka_redup_cause | VERB→ADJ | #318 — `ka-X-X` "causing X in a high degree" (*katawa-tawa*, *kapani-paniwala*; S&O §4.10). |
+| ka_redup_intens | ADJ, NOUN→ADJ | #318 — `ka-X-X` "so X", whose subject is a *ng* phrase (*Kabata-bata pa ni Ramon*, *Kamalas-malas niya*). |
+| just_past_redup | ADV | #318 — a time that has only just passed (*kani-kanina*, *kaha-kahapon*). |
+| naka_n | NOUN→ADJ | #318 — `naka-` wearing or going in what the noun names (*nakadamit*, *nakakotse*). |
+| nakaka_adj | VERB→ADJ | #318 — `nakaka-` causing the feeling (*nakakahiya* "embarrassing"). Such a root has no `maka` class, whose *nakaka-* means "able to". |
+| pa_incip | VERB→ADJ | #318 — `pa-` on a verb of moving, about to do it (*pauwi*, *paakyat*, *palubog*). Per-root opt-in, because `pa-` also makes nouns and requests. |
+| ka_gerund | VERB→NOUN | #318 — `ka-` with the first syllable repeated, for doing it all the time (*sa kabibilad* "from always being in the sun"). |
+| pagka_gerund | VERB→NOUN | #318 — `pagka-` and `pagkaka-` for a finished action (*pagkagawa*, *pagkakagawa*). |
+| pag_redup_gerund | VERB→NOUN | #318 — `pag-X-X` for doing it again and again (*ang pag-iyak-iyak ni Amanda*). |
+| v_infl_redup | VERB | #318 — doubled inflected forms, in the object voice too (*tatayu-tayo*, *amuy-amuyin*, *pinagdugtung-dugtong*). Such a root doesn't have the bare doubled adjective of `v_casual_redup` and `v_iter_redup`. No `REDUP_SEM`: the meaning depends on the root. |
 | ma_soc | VERB | Phase 9.X.pre-4 — `ma-` + SOC (`mauna`). Per-root opt-in; clean alternative to global `ma_adj` cross-POS ambiguity. |
 | pag_gerund | VERB→NOUN | Phase 9.X.pre-4 — `pag-` gerund nominalization with VERB→NOUN POS-flip routing (`pagdating` / `pag-aaral` / `pagtulong`). Per-root opt-in on 10 audit-attested verbs. |
 | pa_direct | ADJ→ADV | Phase 9.X.post-1 — `pa-`-prefixed directional ADV from a directional ADJ root (`pa + baba` → `pababa` "downward"). Per-root opt-in (`baba`, `taas`). |
@@ -350,6 +387,7 @@ extends the same machinery to PART (via `Particle.affix_class`).
 | Op | Effect |
 | ------------------ | --------------------------------------------------------------------------------------------------- |
 | `cv_redup` | First-CV reduplication (Phase 2C / 4). E.g., `ganda` → `gaganda`. |
+| `foot_redup` | Prepends the first two syllables of the current base, or all of a base that has only two: `linis` → `linislinis`, `paniwala` → `panipaniwala` (#318). |
 | `full_redup` | Whole-base reduplication with `o`→`u` raising on the first copy (Phase 5n.C.3 Commit 2). |
 | `kani_redup` | 3rd-DAT pronoun reduplication: 2-syl full redup; 3-syl truncates first copy to 2 syllables. |
 | `redup_root` | Append the original `root.citation` to the current base (post-prefix). Phase 5n.C.3 Commit 6. |
@@ -363,7 +401,8 @@ extends the same machinery to PART (via `Particle.affix_class`).
 
 | Flag | Effect |
 | ----------------------- | ------------------------------------------------------------------------------------------------------- |
-| d_to_r | Apply intervocalic /d/ → /r/ post-processor (e.g. *dadating* → *darating*). |
+| d_to_r | Apply intervocalic /d/ → /r/ post-processor (e.g. *dadating* → *darating*). A /d/ right after the prefix *i-* stays (*idinaraos*, #318). |
+| ng_to_n | #318 — *mang-* becomes *man-* before the root's /l/ (*manligaw* "court"). |
 | high_vowel_deletion | Delete a stem-final /i/ or /u/ before a vowel-initial suffix (e.g. *bili* + *-in* → *bilhin*). |
 | also_high_vowel_deletion | Accept the form with the vowel and the one without it (*bilihin*, *bilhin*). |
 | no_h_epenthesis | Join a vowel-final stem and a vowel-initial suffix without /h/ (e.g. *hiwa* + *-in* → *hiwain*). |

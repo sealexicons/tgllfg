@@ -124,10 +124,10 @@ async def test_seed_refreshes_lemma_gloss(
     async with sessionmaker() as session:
         async with session.begin():
             await session.execute(
-                text("UPDATE lemma SET gloss = 'CORRUPTED' WHERE citation_form = 'kain'")
+                text("UPDATE lemma SET gloss = 'CORRUPTED' WHERE citation_form = 'kain' AND pos = 'VERB'")
             )
         result = await session.execute(
-            text("SELECT gloss FROM lemma WHERE citation_form = 'kain'")
+            text("SELECT gloss FROM lemma WHERE citation_form = 'kain' AND pos = 'VERB'")
         )
         assert result.scalar_one() == "CORRUPTED"
 
@@ -135,7 +135,7 @@ async def test_seed_refreshes_lemma_gloss(
 
     async with sessionmaker() as session:
         result = await session.execute(
-            text("SELECT gloss FROM lemma WHERE citation_form = 'kain'")
+            text("SELECT gloss FROM lemma WHERE citation_form = 'kain' AND pos = 'VERB'")
         )
         assert result.scalar_one() != "CORRUPTED"
 

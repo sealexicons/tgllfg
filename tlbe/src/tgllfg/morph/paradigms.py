@@ -39,6 +39,8 @@ class Root:
     #                            of suffix attachment (bili + -in →
     #                            bilhin instead of bilihin).
     #   "also_high_vowel_deletion" — both variants (bilihin, bilhin).
+    #   "ng_to_n"              — mang- becomes man- before the root's
+    #                            /l/ (ligaw: manligaw).
     sandhi_flags: list[str] = field(default_factory=list)
     # The stem that suffixes attach to, when no sandhi rule derives it
     # from the citation: ``kun`` for ``kuha`` (``kunin``, ``kinunan``;
@@ -104,6 +106,9 @@ class Operation:
     ``op`` is one of:
 
     * ``cv_redup``         — prepend the first CV of the current base.
+    * ``foot_redup``       — prepend the first two syllables of the
+                             current base, or all of a base that has
+                             only two.
     * ``infix``            — insert ``value`` after the first consonant
                              (or as a prefix when the base is
                              vowel-initial).

@@ -71,8 +71,11 @@ class TestAdjRootsRegistered:
 
     @pytest.mark.parametrize("cit", BARE_ADJ_ROOTS)
     def test_bare_adj_class(self, adj_roots, cit: str) -> None:
-        # ``bare_adj`` only adds degree prefixes (*napakamahal*, #284)
-        assert set(adj_roots[cit].affix_class) <= {"bare_adj"}, (
+        # These only add degree forms: *napakamahal* (#284), *mahal-mahal*
+        # and *kamahal-mahalan* (#318).
+        assert set(adj_roots[cit].affix_class) <= {
+            "bare_adj", "adj_redup", "ka_redup_an",
+        }, (
             f"{cit}: should be a bare-form ADJ"
         )
 

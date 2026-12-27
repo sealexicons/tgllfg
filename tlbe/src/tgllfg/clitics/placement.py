@@ -123,6 +123,20 @@ def _is_verb_token(cands: list[MorphAnalysis]) -> bool:
     return any(ma.pos == "VERB" for ma in cands)
 
 
+def _is_noun_after_sa(analyses: list[list[MorphAnalysis]], i: int) -> bool:
+    """True for a word after *sa* that can be a noun: *ibaba* in *May mga
+    bisita po tayo sa ibaba* is "downstairs", not "take down" (#318)."""
+    return (
+        i > 0
+        and any(
+            ma.pos == "ADP" and ma.feats.get("CASE") == "DAT"
+            and not ma.feats.get("DEM")
+            for ma in analyses[i - 1]
+        )
+        and any(ma.pos == "NOUN" for ma in analyses[i])
+    )
+
+
 def _is_neg_part(cands: list[MorphAnalysis]) -> bool:
     """``PART[POLARITY=NEG]`` — ``hindi`` / ``huwag``. These sit
     pre-predicate and don't serve as the placement anchor."""
@@ -1242,10 +1256,23 @@ def _enclosing_anchor_for_clitic(
         if _is_comma_token(cands) and last_boundary != -1:
             last_boundary = -1
             continue
-        if is_confirmed_linker or is_complementizer:
+        # ``Napansin mong huli ka na.``: so does *-ng* after a pronoun (#318)
+        is_reported_ng = (
+            _is_ng_linker(cands)
+            and any(ma.pos == "PRON" for ma in _word_before_particles(analyses, j))
+            and _is_after_clause_taker(analyses, j)
+        )
+        if is_confirmed_linker or is_complementizer or is_reported_ng:
             last_boundary = j
     if last_boundary == -1:
         return matrix_anchor
+    if _is_after_clause_taker(
+        analyses, last_boundary
+    ) and _starts_with_verbless_predicate(analyses, last_boundary):
+        # ``Sinabi niya na maganda siya.`` (#318)
+        predicate = _find_verbless_anchor(analyses[last_boundary + 1:])
+        if predicate is not None:
+            return last_boundary + 1 + predicate
     for j in range(last_boundary + 1, i):
         if _is_verb_token(analyses[j]):
             return j
@@ -1543,6 +1570,13 @@ def disambiguate_homophone_clitics(
             # ``DET[DEM=YES] N`` directly). The corrected check
             # uses ``is True`` so the branch fires as designed.
             out.append([ma for ma in cands if ma.feats.get("is_clitic") is not True])
+        elif (
+            prev is not None
+            and _is_adv_clitic(prev)
+            and _is_na_of_reported_clause(analyses, i)
+        ):
+            # ``Napansin mo ba na umalis si Ana?`` (#318)
+            out.append([ma for ma in cands if ma.feats.get("is_clitic") is not True])
         elif "VERB" in prev_pos or "PRON" in prev_pos:
             # Three left-context exceptions where ``na`` should be
             # the linker rather than the aspectual clitic:
@@ -1551,7 +1585,7 @@ def disambiguate_homophone_clitics(
             #    §7.6 follow-on, Commit 3): a control verb's lex
             #    requires an XCOMP introduced by a linker, so
             #    ``na`` after ``pumayag`` / ``gusto`` etc. is the
-            #    linker — never the aspectual ``ALREADY``. Without
+            #    linker, unless a pronoun or particle follows. Without
             #    this, nested-control sentences like
             #    ``Gusto kong pumayag na kumain`` lose the linker
             #    and don't parse.
@@ -1569,10 +1603,24 @@ def disambiguate_homophone_clitics(
             #    following. The look-ahead skips
             #    PART[POLARITY=NEG] so ``bata ko na hindi kinain``
             #    works too.
-            is_ctrl_verb = "VERB" in prev_pos and any(
-                ma.pos == "VERB"
-                and ma.feats.get("CTRL_CLASS") not in (None, "NONE")
-                for ma in analyses[i - 1]
+            #
+            # Before a pronoun or particle, *na* after such a verb is
+            # "already": ``Alam na ba niya kung ano ang nangyari?`` (#318).
+            # In ``Dapat na siya ang umalis.`` the pronoun starts the clause.
+            is_before_clitic = (
+                i + 1 < len(analyses)
+                and _is_clitic_token(analyses[i + 1])
+                and not _is_pre_ay_pron(analyses, i + 1)
+                and not _is_pre_ang_pred_pron(analyses, i + 1)
+            )
+            is_ctrl_verb = (
+                "VERB" in prev_pos
+                and not is_before_clitic
+                and any(
+                    ma.pos == "VERB"
+                    and ma.feats.get("CTRL_CLASS") not in (None, "NONE")
+                    for ma in analyses[i - 1]
+                )
             )
             prev_prev = analyses[i - 2] if i >= 2 else None
             is_ctrl_pron_seq = (
@@ -1582,28 +1630,6 @@ def disambiguate_homophone_clitics(
                     ma.pos == "VERB"
                     and ma.feats.get("CTRL_CLASS") not in (None, "NONE")
                     for ma in prev_prev
-                )
-            )
-            # Phase 5n.A Commit 27 (§18 L89.2): SAY-class V + GEN-PRON
-            # + ``na`` + V is the indirect-speech complementizer
-            # context — ``Sinabi niya na pumunta si Maria.`` The PRON
-            # is the actor (OBJ-AGENT in OV); the ``na`` introduces
-            # the finite-S complement (the said-thing, mapped to
-            # SUBJ via the new clause.py rule). Without this branch,
-            # the default-VERB/PRON-fallthrough below treats ``na`` as
-            # the ALREADY clitic and reorder_clitics moves it to
-            # clause-final, breaking the rule's V-PRON-na-S adjacency.
-            is_say_class_pron_seq = (
-                "PRON" in prev_pos
-                and prev_prev is not None
-                and any(
-                    ma.pos == "VERB"
-                    and ma.feats.get("SAY_CLASS") is True
-                    for ma in prev_prev
-                )
-                and (
-                    _next_content_is_verb(analyses, i)
-                    or _starts_with_time(analyses, i)
                 )
             )
             is_post_noun_pron_with_v_following = (
@@ -1649,7 +1675,7 @@ def disambiguate_homophone_clitics(
             if (
                 is_ctrl_verb
                 or is_ctrl_pron_seq
-                or is_say_class_pron_seq
+                or _is_na_of_reported_clause(analyses, i)
                 or is_post_noun_pron_with_v_following
                 or is_non_av_v_lk_n_participial
             ):
@@ -1663,6 +1689,128 @@ def disambiguate_homophone_clitics(
         else:
             out.append(cands)
     return out
+
+
+def _word_before_particles(
+    analyses: list[list[MorphAnalysis]], i: int
+) -> list[MorphAnalysis]:
+    """The word before ``analyses[i]``, not counting particles such as *ba*."""
+    before = i - 1
+    while before > 0 and _is_adv_clitic(analyses[before]):
+        before -= 1
+    return analyses[before] if before >= 0 else []
+
+
+def _is_after_clause_taker(
+    analyses: list[list[MorphAnalysis]], i: int
+) -> bool:
+    """True if the verb before ``analyses[i]`` takes a clause, and nothing
+    between the two starts one: *na* in ``Sinabi niya sa akin na umalis si
+    Ana.`` (#318)."""
+    for cands in reversed(analyses[:i]):
+        if _is_clitic_token(cands):
+            continue
+        if _is_verb_token(cands):
+            return any(
+                ma.feats.get("SAY_CLASS") is True
+                or ma.feats.get("CTRL_CLASS") == "KNOW"
+                for ma in cands
+            )
+        if _is_punct_token(cands) or any(
+            not ma.feats.keys().isdisjoint(("LINK", "COMP_TYPE", "COORD"))
+            for ma in cands
+        ):
+            return False
+    return False
+
+
+def _is_na_of_reported_clause(
+    analyses: list[list[MorphAnalysis]], i: int
+) -> bool:
+    """True if ``analyses[i]`` starts what was said or perceived (#318)::
+
+        Sinabi niya na umalis si Ana.       Hindi ko nakita na umalis si Ana.
+
+    In ``Sinabi ko na kay Ana ang balita.`` it is "already", and so it is in
+    ``hindi na siya aalis``."""
+    if _is_neg_part(analyses[i - 1]) or not _is_after_clause_taker(analyses, i):
+        return False
+    is_nang = any("COMP_TYPE" in ma.feats for ma in analyses[i])
+    return (
+        _next_content_is_verb(analyses, i)
+        or _starts_with_time(analyses, i)
+        or _starts_with_subject(analyses, i)
+        # ``Isinulat niya nang maganda ang aklat.``
+        or not is_nang and _starts_with_verbless_predicate(analyses, i)
+    )
+
+
+def _is_nominative_marker(cands: list[MorphAnalysis]) -> bool:
+    """*Ang*, *si* and *sina*, but not *ito*."""
+    return any(
+        ma.pos == "DET"
+        and ma.feats.get("CASE") == "NOM"
+        and ma.feats.get("DEM") is not True
+        for ma in cands
+    )
+
+
+def _starts_with_subject(
+    analyses: list[list[MorphAnalysis]], i: int
+) -> bool:
+    """True if *siya ang umalis*, *si Ana ang umalis* or *si Ana ay umalis*
+    follows ``analyses[i]`` (#318), but not just *si Ana*."""
+    first = i + 1
+    if first < len(analyses) and _is_pron_clitic(analyses[first]):
+        return _is_pre_ay_pron(analyses, first) or _is_pre_ang_pred_pron(
+            analyses, first
+        )
+    if first >= len(analyses) or not (
+        _is_nominative_marker(analyses[first])
+        or _is_nominative_dem(analyses[first])
+    ):
+        return False
+    for cands in analyses[first + 1:]:
+        if _is_nominative_marker(cands) or any(
+            ma.feats.get("LINK") == "AY" for ma in cands
+        ):
+            return True
+        if _is_punct_token(cands) or any(
+            not ma.feats.keys().isdisjoint(("COMP_TYPE", "COORD"))
+            for ma in cands
+        ):
+            return False
+    return False
+
+
+def _starts_with_verbless_predicate(
+    analyses: list[list[MorphAnalysis]], i: int
+) -> bool:
+    """True if an adjective, noun, number, *may*, *wala* or a place follows
+    ``analyses[i]`` as the predicate of a clause: *maganda siya*, *hindi siya
+    doktor*, *nasa bahay siya*. An adjective may describe a verb instead:
+    *maagang umalis*. *Kahapon* and *lahat* are no predicates here: ``Nakita
+    ko na kahapon si Ana.``"""
+    look = i + 1
+    while look < len(analyses) and (
+        _is_neg_part(analyses[look]) and not _is_existential_head(analyses[look])
+        or _is_clitic_token(analyses[look])
+        and look > i + 1
+    ):
+        look += 1
+    if look == len(analyses) or _is_verb_token(analyses[look]):
+        return False
+    if look + 2 < len(analyses) and _is_linker(analyses[look + 1]) and (
+        _is_verb_token(analyses[look + 2])
+    ):
+        return _is_existential_head(analyses[look])
+    if any(ma.pos == "ADV" or ma.lemma == "lahat" for ma in analyses[look]):
+        return False
+    return _is_existential_head(analyses[look]) or any(
+        ma.pos in ("ADJ", "NOUN", "NUM", "Q")
+        or ma.feats.get("LOC_EXISTENTIAL") is True
+        for ma in analyses[look]
+    )
 
 
 def _next_content_is_verb(
@@ -2067,7 +2215,7 @@ def reorder_clitics(
     # *wala* (#289). If none exists, no reordering.
     verb_idx: int | None = None
     for i, cands in enumerate(analyses):
-        if _is_verb_token(cands):
+        if _is_verb_token(cands) and not _is_noun_after_sa(analyses, i):
             verb_idx = i
             break
     anchor_idx: int | None = (
@@ -2166,7 +2314,10 @@ def reorder_clitics(
         anc = _verb_after_time_pron(analyses, i)
         if anc is None:
             anc = _enclosing_anchor_for_clitic(analyses, i, anchor_idx)
-        if anc == -1:
+        # ``Sinabi niya na mahal ko siya.``: both pronouns are in place (#318)
+        if anc == -1 or anc != anchor_idx and anc < i and all(
+            _is_pron_clitic(cands) for cands in analyses[anc + 1:i]
+        ):
             pron_leave_in_place.add(i)
         else:
             pron_by_anchor.setdefault(anc, []).append(i)

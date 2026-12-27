@@ -707,6 +707,7 @@
 # feature on demonstratives.
 - surface: kahapon
   pos: ADV
+  affix_class: [just_past_redup]
   feats: {ADV_TYPE: TIME, DEIXIS_TIME: PAST}
 - surface: ngayon
   pos: ADV
@@ -733,6 +734,14 @@
 - surface: mula
   pos: PREP
   feats: {PREP_TYPE: SOURCE}
+# *Buhat sa* and *buhat nang* are the same as with *mula* (#318).
+- surface: buhat
+  pos: PREP
+  feats: {PREP_TYPE: SOURCE, LEMMA: buhat}
+# *Ayon sa balita* "according to the news" (#318).
+- surface: ayon
+  pos: PREP
+  feats: {PREP_TYPE: ACCORDING, LEMMA: ayon}
 - surface: dahil
   pos: PREP
   feats: {PREP_TYPE: REASON}
@@ -751,6 +760,10 @@
 - surface: dahilan
   pos: PREP
   feats: {PREP_TYPE: REASON, LEMMA: dahilan}
+# *Alang-alang sa inyo* "for your sake" (#318).
+- surface: alang-alang
+  pos: PREP
+  feats: {PREP_TYPE: REASON, LEMMA: alang-alang}
 # Phase 9.X.c29: ``tungo sa X`` "toward X / to X" — GOAL preposition.
 # Polysemous with the existing ``tungo`` NOUN ("destination,
 # direction, purpose") in nouns.yaml. Disambiguates by syntactic
@@ -1236,6 +1249,7 @@
 # deferral lifts.
 - surface: kanina
   pos: ADV
+  affix_class: [just_past_redup]
   feats: {ADV_TYPE: TIME, DEIXIS_TIME: PAST}
 - surface: kamakalawa
   pos: ADV
@@ -1628,6 +1642,9 @@
 - surface: maaari
   pos: VERB
   feats: {MODAL: true, CTRL_CLASS: MODAL, LEMMA: maaari}
+- surface: maari
+  pos: VERB
+  feats: {MODAL: true, CTRL_CLASS: MODAL, LEMMA: maaari}
 - surface: kailangan
   pos: VERB
   feats: {MODAL: true, CTRL_CLASS: MODAL, LEMMA: kailangan}
@@ -1827,6 +1844,9 @@
   pos: PART
   feats: {COMP_TYPE: COND, LEMMA: kapag}
 - surface: sakali
+  pos: PART
+  feats: {COMP_TYPE: COND, LEMMA: sakali, SUBORD_VARIANT: IN_CASE}
+- surface: sakasakali
   pos: PART
   feats: {COMP_TYPE: COND, LEMMA: sakali, SUBORD_VARIANT: IN_CASE}
 
@@ -2271,6 +2291,18 @@
 - surface: gayunman
   pos: PART
   feats: {DISCOURSE: HOWEVER, DISCOURSE_POS: SENTENCE_INITIAL, LEMMA: gayunman}
+# *Kapagdaka'y sumibad siya ng takbo* (R&C 1990, "Conjoining").
+- surface: kapagdaka
+  pos: PART
+  feats: {DISCOURSE: SUDDENLY, DISCOURSE_POS: SENTENCE_INITIAL, LEMMA: kapagdaka}
+# *Kay ganda!* "How beautiful!" It isn't the *kay* before a name.
+- surface: kay
+  pos: PART
+  feats: {LEMMA: kay}
+# "It seems, indeed"; mostly in songs.
+- surface: mandin
+  pos: PART
+  feats: {DISCOURSE: INDEED, DISCOURSE_POS: SENTENCE_INITIAL, LEMMA: mandin}
 - surface: lalo
   pos: PART
   feats: {INTENSIFIER: true, LEMMA: lalo}
@@ -2279,7 +2311,7 @@
   feats: {INTERJ: true, LEMMA: naku}
 - surface: samantala
   pos: PART
-  feats: {LEMMA: samantala}
+  feats: {DISCOURSE: MEANWHILE, DISCOURSE_POS: SENTENCE_INITIAL, LEMMA: samantala}
 - surface: siyempre
   pos: PART
   feats: {DISCOURSE_POS: SENTENCE_INITIAL, LEMMA: siyempre}
@@ -2359,7 +2391,151 @@
   pos: PART
   feats: {LEMMA: ganito}
 
+# --- Plain words from audit waves 2 and 3 (#318) ---
+# *Ganyan* is the shorter spelling of *ganiyan* "like that (near you)".
+- surface: ganiyan
+  pos: PART
+  feats: {LEMMA: ganiyan}
+- surface: ganyan
+  pos: PART
+  feats: {LEMMA: ganiyan}
+# Interjections. *Ayan* and *ayun* point, like *heto*.
+- surface: aruy
+  pos: PART
+  feats: {INTERJ: true, LEMMA: aruy}
+- surface: ayan
+  pos: PART
+  feats: {INTERJ: true, DEICTIC: true, LEMMA: ayan}
+- surface: hayan
+  pos: PART
+  feats: {INTERJ: true, DEICTIC: true, LEMMA: ayan}
+- surface: ayun
+  pos: PART
+  feats: {INTERJ: true, DEICTIC: true, LEMMA: ayun}
+- surface: hayun
+  pos: PART
+  feats: {INTERJ: true, DEICTIC: true, LEMMA: ayun}
+- surface: uy
+  pos: PART
+  feats: {INTERJ: true, LEMMA: uy}
+# Interjections that begin a sentence in audit waves 2 and 3 (#318).
+- surface: hala
+  pos: PART
+  feats: {INTERJ: true, LEMMA: hala}
+- surface: halika
+  pos: PART
+  feats: {INTERJ: true, LEMMA: halika}
+- surface: helo
+  pos: PART
+  feats: {INTERJ: true, LEMMA: helo}
+- surface: hey
+  pos: PART
+  feats: {INTERJ: true, LEMMA: hey}
+- surface: hoy
+  pos: PART
+  feats: {INTERJ: true, LEMMA: hoy}
+- surface: oy
+  pos: PART
+  feats: {INTERJ: true, LEMMA: uy}
+- surface: susmaryosep
+  pos: PART
+  feats: {INTERJ: true, LEMMA: susmaryosep}
+- surface: teka
+  pos: PART
+  feats: {INTERJ: true, LEMMA: teka}
+- surface: tena
+  pos: PART
+  feats: {INTERJ: true, LEMMA: tena}
+# *Ere* is like *heto* "here is" (S&O 1972 §4.6: *Ere at biyuda na siya*).
+- surface: ere
+  pos: PART
+  feats: {INTERJ: true, DEICTIC: true, LEMMA: ere}
+# Other words that begin a sentence there.
+- surface: meron
+  pos: PART
+  feats: {EXISTENTIAL: true, POLARITY: POS, LEMMA: mayroon}
+- surface: gayun
+  pos: PART
+  feats: {LEMMA: gayon}
+- surface: porke
+  pos: PART
+  feats: {COMP_TYPE: REAS, LEMMA: porke}
+- surface: katunayan
+  pos: PART
+  feats: {DISCOURSE: IN_FACT, DISCOURSE_POS: SENTENCE_INITIAL, LEMMA: katunayan}
+- surface: hinggil
+  pos: PREP
+  feats: {PREP_TYPE: TOPIC, LEMMA: hinggil}
+- surface: ukol
+  pos: PREP
+  feats: {PREP_TYPE: TOPIC, LEMMA: ukol}
+- surface: liban
+  pos: PREP
+  feats: {PREP_TYPE: EXCEPTIVE, LEMMA: liban}
+- surface: nakanino
+  pos: ADV
+  feats: {WH: true, ADV_TYPE: LOCATION, LOC_EXISTENTIAL: true, HUMAN: true, LEMMA: nakanino}
+- surface: tuwi
+  pos: PART
+  feats: {TIME_FRAME: "PERIODIC", LEMMA: tuwing}
+- surface: malimit
+  pos: ADV
+  feats: {ADV_TYPE: FREQUENCY, FREQ_VALUE: HIGH, LEMMA: malimit}
+- surface: magdamag
+  pos: ADV
+  feats: {ADV_TYPE: TIME, LEMMA: magdamag}
+# *Eh* ends a sentence that gives a reason: ``Masakit ang ulo ko, eh.``
+# It isn't an interjection here, because *eh, di* means "so then": as one
+# it would leave *di* as the negative in ``Eh, di huli na tayo.``
+- surface: eh
+  pos: PART
+  feats: {LEMMA: eh}
+# *Kako* "I said" and *kamo* "you said" take the second place, like *daw*.
+- surface: kako
+  pos: PART
+  feats: {LEMMA: kako}
+  is_clitic: true
+  clitic_class: 2P
+- surface: kamo
+  pos: PART
+  feats: {LEMMA: kamo}
+  is_clitic: true
+  clitic_class: 2P
+# *Tapos* "then", short for *pagkatapos*. "Finished" is an adjective.
+- surface: tapos
+  pos: PART
+  feats: {DISCOURSE: THEN, DISCOURSE_POS: SENTENCE_INITIAL, LEMMA: tapos}
+# *Basta* "as long as": ``Basta mag-ipon ka, makabibili ka ng bahay.``
+# Before a main clause it is "just": ``Basta dadaanan ko kayo.``
+- surface: basta
+  pos: PART
+  feats: {COMP_TYPE: COND, LEMMA: basta}
+- surface: basta
+  pos: PART
+  feats: {DISCOURSE: JUST, DISCOURSE_POS: SENTENCE_INITIAL, LEMMA: basta}
+# *Imbis na* "instead of", *muntik na* "almost", *manawari* "may it be
+# that" and the literary negative *dili* have no rules yet.
+- surface: imbis
+  pos: PART
+  feats: {LEMMA: imbis}
+- surface: muntik
+  pos: PART
+  feats: {LEMMA: muntik}
+- surface: manawari
+  pos: PART
+  feats: {LEMMA: manawari}
+- surface: dili
+  pos: PART
+  feats: {LEMMA: dili}
+# *Ewan ko* "I don't know", the opposite of *alam ko*.
+- surface: ewan
+  pos: VERB
+  feats: {CTRL_CLASS: KNOW, LEMMA: ewan}
+
 - surface: sapagkat
+  pos: PART
+  feats: {SUBORDINATOR: true, COMP_TYPE: CAUSE, LEMMA: sapagkat}
+- surface: pagkat
   pos: PART
   feats: {SUBORDINATOR: true, COMP_TYPE: CAUSE, LEMMA: sapagkat}
 
@@ -2457,6 +2633,12 @@
 - surface: naging
   pos: VERB
   feats: {COPULA: true, ASPECT: PFV, LEMMA: maging}
+- surface: nagiging
+  pos: VERB
+  feats: {COPULA: true, ASPECT: IPFV, LEMMA: maging}
+- surface: magiging
+  pos: VERB
+  feats: {COPULA: true, ASPECT: CTPL, LEMMA: maging}
 # Phase 10.J.post-12.16: ``natili`` / ``manatili`` family STAY/REMAIN
 # copular surfaces. Parallel to maging/naging (BECOME) — same syntactic
 # frame ``V[COPULA] + SUBJ + predicative-XCOMP``, different semantic
@@ -2505,6 +2687,91 @@
 - surface: kakanin
   pos: VERB
   feats: {VOICE: OV, ASPECT: CTPL, MOOD: IND, TR: TR, APPL: NONE, CAUS: NONE, CTRL_CLASS: NONE, LEMMA: kain}
+# kanin: the bare form of the same verb (*Kanin ninyo ang pinya.*). R&B 1986
+# lists kanin beside kainin.
+- surface: kanin
+  pos: VERB
+  feats: {VOICE: OV, ASPECT: CTPL, MOOD: SOC, TR: TR, APPL: NONE, CAUS: NONE, CTRL_CLASS: NONE, LEMMA: kain}
+
+# More irregular verb forms (#318). kadarating "just arrived" changes only
+# the second d of dating; the d_to_r flag gives kararating. Nagdarasal is
+# beside nagdadasal. Manunood is beside manonood.
+- surface: kadarating
+  pos: VERB
+  feats: {VOICE: AV, ASPECT: RECPFV, MOOD: IND, TR: INTR, APPL: NONE, CAUS: NONE, CTRL_CLASS: NONE, LEMMA: dating}
+- surface: nagdarasal
+  pos: VERB
+  feats: {VOICE: AV, ASPECT: IPFV, MOOD: IND, TR: INTR, APPL: NONE, CAUS: NONE, CTRL_CLASS: NONE, LEMMA: dasal}
+- surface: magdarasal
+  pos: VERB
+  feats: {VOICE: AV, ASPECT: CTPL, MOOD: IND, TR: INTR, APPL: NONE, CAUS: NONE, CTRL_CLASS: NONE, LEMMA: dasal}
+- surface: nanunood
+  pos: VERB
+  feats: {VOICE: AV, ASPECT: IPFV, MOOD: IND, TR: TR, APPL: NONE, CAUS: NONE, CTRL_CLASS: NONE, LEMMA: nood}
+- surface: manunood
+  pos: VERB
+  feats: {VOICE: AV, ASPECT: CTPL, MOOD: IND, TR: TR, APPL: NONE, CAUS: NONE, CTRL_CLASS: NONE, LEMMA: nood}
+
+# Words that begin a sentence in audit waves 2 and 3 (#318): irregular verb
+# forms. *Nagdaraan* is beside *nagdadaan* and *pakakasal* beside
+# *magpapakasal*. *Kinukwaltahan* and *nangungwalta* repeat *ku*, as if from
+# *kuwalta*. *Nanglamas* and *nangutngot* keep a
+# sound that *mang-* usually changes.
+- surface: nangungwalta
+  pos: VERB
+  feats: {VOICE: AV, ASPECT: IPFV, MOOD: IND, TR: TR, APPL: NONE, CAUS: NONE, CTRL_CLASS: NONE, LEMMA: kuwalta}
+- surface: mangungwalta
+  pos: VERB
+  feats: {VOICE: AV, ASPECT: CTPL, MOOD: IND, TR: TR, APPL: NONE, CAUS: NONE, CTRL_CLASS: NONE, LEMMA: kuwalta}
+- surface: kinukwaltahan
+  pos: VERB
+  feats: {VOICE: DV, ASPECT: IPFV, MOOD: IND, TR: TR, APPL: NONE, CAUS: NONE, CTRL_CLASS: NONE, LEMMA: kuwalta}
+- surface: kukwaltahan
+  pos: VERB
+  feats: {VOICE: DV, ASPECT: CTPL, MOOD: IND, TR: TR, APPL: NONE, CAUS: NONE, CTRL_CLASS: NONE, LEMMA: kuwalta}
+- surface: nagdaraan
+  pos: VERB
+  feats: {VOICE: AV, ASPECT: IPFV, MOOD: IND, TR: INTR, APPL: NONE, CAUS: NONE, CTRL_CLASS: NONE, LEMMA: daan}
+- surface: pakakasal
+  pos: VERB
+  feats: {VOICE: AV, ASPECT: CTPL, MOOD: IND, TR: INTR, APPL: NONE, CAUS: NONE, CTRL_CLASS: NONE, LEMMA: kasal}
+- surface: nanglamas
+  pos: VERB
+  feats: {VOICE: AV, ASPECT: PFV, MOOD: IND, TR: TR, APPL: NONE, CAUS: NONE, CTRL_CLASS: NONE, LEMMA: lamas}
+- surface: nangutngot
+  pos: VERB
+  feats: {VOICE: AV, ASPECT: PFV, MOOD: IND, TR: TR, APPL: NONE, CAUS: NONE, CTRL_CLASS: NONE, LEMMA: kutkot}
+# Listed here because one form of the paradigm would clash with a noun:
+# *sasakyan* "vehicle", *lalaki* "man".
+- surface: lumaki
+  pos: VERB
+  feats: {VOICE: AV, ASPECT: PFV, MOOD: IND, TR: INTR, APPL: NONE, CAUS: NONE, CTRL_CLASS: NONE, LEMMA: laki}
+- surface: lumalaki
+  pos: VERB
+  feats: {VOICE: AV, ASPECT: IPFV, MOOD: IND, TR: INTR, APPL: NONE, CAUS: NONE, CTRL_CLASS: NONE, LEMMA: laki}
+- surface: sinakyan
+  pos: VERB
+  feats: {VOICE: DV, ASPECT: PFV, MOOD: IND, TR: TR, APPL: NONE, CAUS: NONE, CTRL_CLASS: NONE, LEMMA: sakay}
+- surface: sinasakyan
+  pos: VERB
+  feats: {VOICE: DV, ASPECT: IPFV, MOOD: IND, TR: TR, APPL: NONE, CAUS: NONE, CTRL_CLASS: NONE, LEMMA: sakay}
+- surface: sakyan
+  pos: VERB
+  feats: {VOICE: DV, ASPECT: CTPL, MOOD: SOC, TR: TR, APPL: NONE, CAUS: NONE, CTRL_CLASS: NONE, LEMMA: sakay}
+# *Akina* "let me have it", from *akin na*. What is asked for is the subject,
+# and no one else is named, so *mo* in *Akina ang dala mo* is the owner.
+- surface: akina
+  pos: VERB
+  feats: {VOICE: AV, ASPECT: CTPL, MOOD: SOC, TR: INTR, APPL: NONE, CAUS: NONE, CTRL_CLASS: NONE, LEMMA: akina}
+# *Tigi-tigisa* "one each", an emphatic *tigisa*.
+- surface: tigi-tigisa
+  pos: NUM
+  feats: {CARDINAL: true, CARDINAL_VALUE: "1", NUM: PL, DISTRIB: true, LEMMA: isa}
+
+# tigalawa "two each", said beside tigdalawa.
+- surface: tigalawa
+  pos: NUM
+  feats: {CARDINAL: true, CARDINAL_VALUE: "2", NUM: PL, DISTRIB: true, LEMMA: dalawa}
 
 
 # === Phase 10.J.post-12.6: quotation-bracket particles ====================

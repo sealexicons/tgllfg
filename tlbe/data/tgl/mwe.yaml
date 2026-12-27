@@ -56,3 +56,67 @@
   pos: ADV
   gloss: it seems like only a short while ago (discourse-temporal)
   feats: {ADV_TYPE: DISCOURSE_TEMP, LEMMA: parang kailan lang}
+
+# English and Spanish compounds that are borrowed whole: neither part is a
+# Tagalog word, and the first doesn't modify the second by any Tagalog rule.
+- surface: leche flan
+  pos: NOUN
+  gloss: leche flan (caramel custard)
+  feats: {LEMMA: leche flan}
+
+- surface: post office
+  pos: NOUN
+  gloss: post office
+  feats: {LEMMA: post office}
+
+- surface: babol gam
+  pos: NOUN
+  gloss: bubble gum
+  feats: {LEMMA: bubble gum}
+
+- surface: bubble gum
+  pos: NOUN
+  gloss: bubble gum
+  feats: {LEMMA: bubble gum}
+
+- surface: long distance
+  pos: NOUN
+  gloss: long-distance call
+  feats: {LEMMA: long distance}
+
+- surface: tape recorder
+  pos: NOUN
+  gloss: tape recorder
+  feats: {LEMMA: tape recorder}
+
+- surface: tour guide
+  pos: NOUN
+  gloss: tour guide
+  feats: {LEMMA: tour guide, SEM_CLASS: PERSON}
+
+# One o'clock has the singular *ala* where the other hours have *alas*.
+- surface: ala una
+  pos: NOUN
+  gloss: one o'clock
+  feats: {LEMMA: alauna, SEM_CLASS: TIME, TIME_VALUE: "1"}
+
+# *Kung tutuusin* "to sum it all up" (R&C 1990, "Conjoining"): said by no
+# one in particular, so it isn't a clause with *tuos* "reckon".
+- surface: kung tutuusin
+  pos: PART
+  gloss: to sum it all up, all things considered
+  feats: {DISCOURSE: SUM_UP, DISCOURSE_POS: SENTENCE_INITIAL, LEMMA: kung tutuusin}
+
+# *Malao't madali* "sooner or later" (R&C 1990, "Conjoining"). Its own words
+# are "long" and "easy". The key has *at*, because *'t* is split off first.
+- surface: malao at madali
+  pos: PART
+  gloss: sooner or later
+  feats: {DISCOURSE: EVENTUAL, DISCOURSE_POS: SENTENCE_INITIAL, LEMMA: malao at madali}
+
+# *Balut na balot sila* "They are completely wrapped up" (R&G, *Intermediate*). Written
+# alone, *balut* is the duck egg, so it is no spelling of *balot* there.
+- surface: balut na balot
+  pos: ADJ
+  gloss: completely wrapped up
+  feats: {LEMMA: balot, PREDICATIVE: true, REDUP_SEM: INTENS, SEM_CLASS: STATE}

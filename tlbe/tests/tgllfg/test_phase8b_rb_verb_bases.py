@@ -96,7 +96,7 @@ class TestPhase8bNewBasesAnalyze:
         ("ginanap",        "ganap"),
         ("gumasta",        "gasta"),
         ("humihinga",      "hinga"),
-        ("hinintuhan",     "hinto"),
+        ("hinintuan",     "hinto"),
         ("umiibig",        "ibig"),
         ("kumakasal",      "kasal"),
         ("naglaban",       "laban"),
@@ -200,23 +200,15 @@ class TestPhase8bDinigSandhi:
         assert a.lemma == "dinig"
 
 
-class TestPhase8bPagAnVowelFinalDeferred:
-    """Vowel-final stems ending in ``/o/``, ``/i/``, ``/u/`` don't
-    yet produce correct LF surfaces under the new ``pag_an`` cell
-    (need additional sandhi flags: h-insertion / o→u raising).
-
-    Pin the current (still-UNK) behavior so a future paradigm-
-    extension PR adding the sandhi flags will surface as a visible
-    signal here."""
+class TestPhase8bPagAnVowelFinal:
+    """Stems that end in a glottal stop take *-an* without *-h-*, and
+    /o/ becomes /u/ (#318)."""
 
     @pytest.mark.parametrize("form", [
         "pinaglaruan",     # laro LF PFV with o→u raising
         "pinagpilian",     # pili LF PFV
     ])
-    def test_vowel_final_pag_an_still_unk(self, form: str) -> None:
+    def test_vowel_final_pag_an(self, form: str) -> None:
         a = _first_analysis(form)
-        # When the sandhi work lands, this will produce a VERB
-        # analysis — flip the assertion at that point.
-        assert a is None or a.pos == "_UNK", (
-            f"unexpectedly parsed {form!r} — flip the pin"
-        )
+        assert a is not None and a.pos == "VERB"
+        assert a.feats["VOICE"] == "DV"

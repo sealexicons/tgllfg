@@ -2,6 +2,7 @@
 {"source": "rc1990", "locator": "Ch5-Some Changes/Exercises/sent-3", "was": "Lumangilngit ang mga ngipin ni Domingga.", "raw": "Lumangitngit ang mga ngipin ni Domingga."}
 {"source": "rc1990", "locator": "Ch5-Some Changes/Exercises/sent-6", "was": "Huwag mong babalibagtn ng sabon ang bulag.", "raw": "Huwag mong babalibagin ng sabon ang bulag."}
 {"source": "rc1990", "locator": "Ch5-Some Changes/Exercises/sent-7", "was": "May balitang sasabuniri ni Billy ang dibdib ng ibon sa batis.", "raw": "May balitang sasabunin ni Billy ang dibdib ng ibon sa batis."}
+{"source": "rc1990", "locator": "Ch5-Some Changes/Exercises/sent-8", "was": "Tatlong taon nang tatayu-tayu ang tatay sa tabi ng tubo.", "curate": {"doubt": "The scanned text has \"tatayu-tayu\", but the word list above it has \"tatayu-tayo\"", "reading": "Tatlong taon nang tatayu-tayo ang tatay sa tabi ng tubo.", "page": "Ramos & Cena 1990, p. 6 (PDF page 16)"}}
 {"source": "rc1990", "locator": "Ch5-Some Changes/Tagalog Sounds           7/sent-14", "was": "Kiliting-kiltti ang kalulwa ni Curtis.", "raw": "Kiliting-kiliti ang kalulwa ni Curtis."}
 {"source": "rc1990", "locator": "Ch5-Some Changes/Tagalog Sounds           7/sent-15", "was": "Kiniküig at humahagikhik si Kitt.", "raw": "Kinikilig at humahagikhik si Kitt."}
 {"source": "rc1990", "locator": "Ch5-Some Changes/Tagalog Sounds           11/sent-27", "was": "Nakagat ni Pinay ang siling labuyo, amy!", "raw": "Nakagat ni Pinay ang siling labuyo, aruy!"}
@@ -237,7 +238,7 @@
 {"source": "rc1990", "locator": "Ch5-Some Changes/Embedding 1 5 9/sent-828", "was": "Nakita ng pasahero na iniligtas ng drauber ang babae.", "raw": "Nakita ng pasahero na iniligtas ng drayber ang babae."}
 {"source": "rc1990", "locator": "Ch5-Some Changes/Embedding 1 5 9/sent-829", "was": "Nalasahan nl Married na maasim ang sinigang.", "raw": "Nalasahan ni Marcial na maasim ang sinigang."}
 {"source": "rc1990", "locator": "Ch5-Some Changes/Embedding 1 5 9/sent-830", "was": "Sinabi ni Daniel na mamimili siua sa downtown.", "raw": "Sinabi ni Daniel na mamimili siya sa downtown."}
-{"source": "rc1990", "locator": "Ch5-Some Changes/Embedding 1 5 9/sent-831", "was": "Binaggit ni Sophia na makikipaa-usap siua kau Carlo.", "raw": "Binaggit ni Sophia na makikipag-usap siya kay Carlo."}
+{"source": "rc1990", "locator": "Ch5-Some Changes/Embedding 1 5 9/sent-831", "was": "Binaggit ni Sophia na makikipaa-usap siua kau Carlo.", "raw": "Binaggit ni Sophia na makikipag-usap siya kay Carlo.", "curate": {"doubt": "\"Binaggit\" is printed so, but the word list above it has \"binanggit\"", "reading": "Binanggit ni Sophia na makikipag-usap siya kay Carlo.", "page": "Ramos & Cena 1990, p. 159 (PDF page 169)"}}
 {"source": "rc1990", "locator": "Ch5-Some Changes/Embedding 1 5 9/sent-832", "was": "Isinulat ni Ramon na maluwaa na ana buhau sa Pilipinas.", "raw": "Isinulat ni Ramon na maluwag na ang buhay sa Pilipinas."}
 {"source": "rc1990", "locator": "Ch5-Some Changes/Exercises/sent-837", "was": "Ana ang naramdaman ni Magna?", "raw": "Ano ang naramdaman ni Magno?"}
 {"source": "rc1990", "locator": "Ch5-Some Changes/Exercises/sent-842", "was": "Ano ang naririig ni Basil?", "raw": "Ano ang narinig ni Basil?"}
@@ -411,6 +412,7 @@
 {"source": "rg-intermediate", "locator": "page-167/numbered/sent-1151", "was": "Ano ang paalala ni Asa tagapagbantay?", "raw": "Ano ang paalala ni A sa tagapagbantay?"}
 {"source": "rg-intermediate", "locator": "page-169/prose/sent-1177", "was": "Aanhin pa angamo, kung patay na ang kabayo.", "raw": "Aanhin pa ang damo, kung patay na ang kabayo."}
 {"source": "rg-intermediate", "locator": "page-170/prose/sent-1197", "was": "Baka akala ninyo nasa otel kayo .", "raw": "Baka akala ninyo nasa otel kayo."}
+{"source": "rg-intermediate", "locator": "page-170/prose/sent-1200", "was": "Pag-inulit mo pa ito, mapapalo ka.", "curate": {"doubt": "\"Pag-inulit\" is printed so, but as one word it isn't a form of \"ulit\"", "reading": "Pag inulit mo pa ito, mapapalo ka.", "page": "Ramos & Goulet, Intermediate Tagalog, p. 319 (PDF page 170)"}}
 {"source": "rg-intermediate", "locator": "page-174/numbered/sent-1220", "was": "Dinagdagan bani A ang galit ni B?", "raw": "Dinagdagan ba ni A ang galit ni B?"}
 {"source": "rg-intermediate", "locator": "page-178/numbered/sent-1244", "was": "Sino ang ipinakilala ni Prof.", "raw": "Sino ang ipinakilala ni Prof. Wilson kay Dean Heenan?"}
 {"source": "rg-intermediate", "locator": "page-178/prose/sent-1246", "was": "Ano ang gustong ipatawag nina Deen Heenan at Prof.", "raw": "Ano ang gustong ipatawag nina Deen Heenan at Prof. Wilson sa kanila?"}

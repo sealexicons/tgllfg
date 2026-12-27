@@ -20,6 +20,8 @@ mang- distributive IPFV where the reduplication target is the
 Operation vocabulary:
 
 * ``cv_redup``         — prepend the first CV of the current base.
+* ``foot_redup``       — prepend the first two syllables of the current
+                         base, or all of a base that has only two.
 * ``infix``            — insert ``value`` after first consonant
                          (or as prefix when base is vowel-initial).
 * ``suffix``           — append ``value`` with vowel-hiatus repair.
@@ -43,7 +45,7 @@ This prevents a ``-um-`` only root like ``kain`` from generating
 """
 
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from ..core.common import MorphAnalysis, Token
 from .names import find_names
@@ -61,6 +63,7 @@ from .sandhi import (
     attach_suffix,
     cv2_reduplicate,
     cv_reduplicate,
+    foot_reduplicate,
     kani_reduplicate,
     d_to_r_intervocalic,
     infix_after_first_consonant,
@@ -115,7 +118,9 @@ _PLACEHOLDER_LETTER_RE = re.compile(r"^[abcxyzABCXYZ]$")
 # bare citation indexed as ADJ (``pula`` / ``puti`` with ``[adj_redup]``);
 # ``[ma_adj, adj_redup]`` (e.g. ``ganda``) does not — its bare form is the
 # NOUN "beauty".
-_ADDITIVE_ADJ_AFFIX_CLASSES = frozenset({"adj_redup", "adj_cv2_redup", "bare_adj"})
+_ADDITIVE_ADJ_AFFIX_CLASSES = frozenset({
+    "adj_redup", "adj_cv2_redup", "bare_adj", "ka_redup_an", "ka_redup_intens",
+})
 
 
 def generate_form(root: Root, cell: ParadigmCell) -> str:
@@ -166,7 +171,10 @@ def _generate_one(
         else:
             base = _apply(op, base, flags, root.citation)
     if "d_to_r" in flags:
-        base = d_to_r_intervocalic(base)
+        # The /d/ right after *i-* stays: *idinaraos*, not *irinaraos*.
+        last = cell.operations[-1] if cell.operations else None
+        kept = "i" if last and last.op == "prefix" and last.value == "i" else ""
+        base = kept + d_to_r_intervocalic(base.removeprefix(kept))
     return base
 
 
@@ -177,6 +185,9 @@ _SUFFIX_VARIANT_FLAGS = {
     "also_high_vowel_deletion": "high_vowel_deletion",
     "also_medial_vowel_syncope": "medial_vowel_syncope",
 }
+
+# The per-call flag that keeps *-in-* an infix before a sonorant.
+_INFIX_IN = "infix_in"
 
 
 def _generate_form_variants(root: Root, cell: ParadigmCell) -> list[str]:
@@ -208,9 +219,11 @@ def _generate_form_variants(root: Root, cell: ParadigmCell) -> list[str]:
     A loan with several ``redup_syllables`` (#285) gets one variant for
     each in a ``cv_redup`` cell: ``nagdya-jogging``, ``nagjo-jogging``.
 
-    For roots without these variant flags, or for cells whose
-    operations don't activate the variant alternation, returns the
-    single canonical variant.
+    Before a sonorant, *-in-* is both a prefix and an infix, for every
+    root and without a flag (#318): the Handbook of Tagalog Verbs lists
+    ``nilinis`` and ``linilinis``, ``nilagyan`` and ``linalagyan``.
+
+    In other cells, a root without a variant flag has one variant.
     """
     flags = set(root.sandhi_flags)
     primary = _generate_one(root, cell, flags)
@@ -226,6 +239,13 @@ def _generate_form_variants(root: Root, cell: ParadigmCell) -> list[str]:
     ):
         alt = _generate_one(root, cell, flags - {"cluster_redup"})
         if alt != primary and alt not in variants:
+            variants.append(alt)
+
+    # *Linaktawan* beside *nilaktawan*, and *nginitian*, the usual form,
+    # beside *ningitian*.
+    if any(op.op == "infix" and op.value == "in" for op in cell.operations):
+        alt = _generate_one(root, cell, flags | {_INFIX_IN})
+        if alt not in variants:
             variants.append(alt)
 
     # Each ``also_`` flag adds the variant made with its per-call flag
@@ -252,6 +272,8 @@ def _apply(
         # naming this op); gated to attested marked-intensive
         # ADJ stems. See :func:`cv2_reduplicate`.
         return cv2_reduplicate(base)
+    if op.op == "foot_redup":
+        return foot_reduplicate(base, raise_o="redup_o_raise" in flags)
     if op.op == "kani_redup":
         # Phase 5n.C.3 Commit 5 (§18 L31): distributive-possessive
         # redup for 3rd-person DAT pronouns. ``kanya`` (2-syl) →
@@ -300,7 +322,9 @@ def _apply(
         first_copy = raise_final_o(base) if "redup_o_raise" in flags else base
         return first_copy + root_citation
     if op.op == "infix":
-        return infix_after_first_consonant(base, op.value)
+        return infix_after_first_consonant(
+            base, op.value, always_infix=_INFIX_IN in flags,
+        )
     if op.op == "suffix":
         return attach_suffix(
             base,
@@ -327,11 +351,25 @@ def _apply(
     if op.op == "nasal_substitute":
         return nasal_substitute(base)
     if op.op == "nasal_assim_prefix":
+        if "ng_to_n" in flags:
+            return op.value.removesuffix("ng") + "n" + base
         return nasal_assim_prefix(op.value, base)
     raise ValueError(f"unknown operation: {op.op!r}")
 
 
 # === Phase 10.Y: surface-index dual-key helper ===========================
+
+def _add_analysis(
+    index: dict[str, list[MorphAnalysis]],
+    surface: str,
+    analysis: MorphAnalysis,
+) -> None:
+    """Add ``analysis`` unless it is there already. Two cells can make the
+    same form: *nakakakain* repeats either the prefix or the root."""
+    found = index.setdefault(surface, [])
+    if analysis not in found:
+        found.append(analysis)
+
 
 def _dual_index_surface(
     index: dict[str, list[MorphAnalysis]],
@@ -352,14 +390,14 @@ def _dual_index_surface(
     pre-pass) index under the single key. The set membership tests
     are constant-time frozenset lookups; the helper adds at most
     one extra key per affected surface."""
-    index.setdefault(surface, []).append(analysis)
+    _add_analysis(index, surface, analysis)
     if "-" not in surface:
         return
     prefix = surface.split("-", 1)[0]
     if prefix in DUAL_KEYED_PREFIXES:
         stripped = surface.replace("-", "")
         if stripped != surface:
-            index.setdefault(stripped, []).append(analysis)
+            _add_analysis(index, stripped, analysis)
 
 
 # === Analyzer state =======================================================
@@ -883,7 +921,6 @@ class Analyzer:
                 continue
             if not _affix_class_match(cell.affix_class, root.affix_class):
                 continue
-            surface = generate_form(root, cell).lower()
             feats: dict[str, object] = {**root.feats}
             for k, v in cell.feats.items():
                 feats[k] = v
@@ -924,40 +961,41 @@ class Analyzer:
                 feats=feats,
                 gloss=root.gloss,
             )
-            if out_pos == "NOUN":
-                _dual_index_surface(self._index.nouns, surface, analysis)
-            elif out_pos == "ADJ":
-                _dual_index_surface(self._index.adjectives, surface, analysis)
-            elif out_pos == "VERB":
-                # Phase 10.J.post-12.12: NOUN → VERB POS-flip cells
-                # (the new ``makipag_n`` AV-INTERACTION cell whose
-                # base is a derived ka-N noun: ``kaibigan`` →
-                # ``makipagkaibigan``; ``kasundo`` → ``makipagkasundo``).
-                # Routes the derived surface into the verb_forms index
-                # so the analyzer's lookup finds it alongside standard
-                # paradigm-generated verb forms.
-                _dual_index_surface(self._index.verb_forms, surface, analysis)
-            elif out_pos == "NUM":
-                # Phase 5n.C.3 Commit 3: derived NUM surfaces are
-                # indexed into the particles table — this is where
-                # ``analyze_one`` looks up NUM particles (cardinal
-                # numerals are loaded from particles.yaml). Mirrors
-                # the existing particles dispatch for bare-numeral
-                # lookup; the derived analyses carry the same
-                # pos="NUM" so grammar consumers see no distinction.
-                self._index.particles.setdefault(surface, []).append(analysis)
-            elif out_pos == "ADV":
-                # Phase 9.X.post-1: ADJ → ADV POS-flip cells (e.g.,
-                # the ``pa_direct`` directional adverb cell for
-                # ``pa + baba → pababa`` / ``pa + taas → pataas``)
-                # route to the particles table — same dispatch as the
-                # closed-class ADV entries loaded directly from
-                # particles.yaml.
-                self._index.particles.setdefault(surface, []).append(analysis)
-            else:
-                # PRON / other POS-bases would extend here; ignored
-                # for now (no PRON-root paradigms in the seed).
-                pass
+            for surface in map(str.lower, _generate_form_variants(root, cell)):
+                if out_pos == "NOUN":
+                    _dual_index_surface(self._index.nouns, surface, analysis)
+                elif out_pos == "ADJ":
+                    _dual_index_surface(self._index.adjectives, surface, analysis)
+                elif out_pos == "VERB":
+                    # Phase 10.J.post-12.12: NOUN → VERB POS-flip cells
+                    # (the new ``makipag_n`` AV-INTERACTION cell whose
+                    # base is a derived ka-N noun: ``kaibigan`` →
+                    # ``makipagkaibigan``; ``kasundo`` → ``makipagkasundo``).
+                    # Routes the derived surface into the verb_forms index
+                    # so the analyzer's lookup finds it alongside standard
+                    # paradigm-generated verb forms.
+                    _dual_index_surface(self._index.verb_forms, surface, analysis)
+                elif out_pos == "NUM":
+                    # Phase 5n.C.3 Commit 3: derived NUM surfaces are
+                    # indexed into the particles table — this is where
+                    # ``analyze_one`` looks up NUM particles (cardinal
+                    # numerals are loaded from particles.yaml). Mirrors
+                    # the existing particles dispatch for bare-numeral
+                    # lookup; the derived analyses carry the same
+                    # pos="NUM" so grammar consumers see no distinction.
+                    self._index.particles.setdefault(surface, []).append(analysis)
+                elif out_pos == "ADV":
+                    # Phase 9.X.post-1: ADJ → ADV POS-flip cells (e.g.,
+                    # the ``pa_direct`` directional adverb cell for
+                    # ``pa + baba → pababa`` / ``pa + taas → pataas``)
+                    # route to the particles table — same dispatch as the
+                    # closed-class ADV entries loaded directly from
+                    # particles.yaml.
+                    self._index.particles.setdefault(surface, []).append(analysis)
+                else:
+                    # PRON / other POS-bases would extend here; ignored
+                    # for now (no PRON-root paradigms in the seed).
+                    pass
 
     def _index_adjective_bare_root(self, root: Root) -> None:
         """Index the bare citation as ADJ for non-productive roots.
@@ -987,14 +1025,17 @@ class Analyzer:
         canonical_lemma = feats.get("LEMMA", root.citation)
         if not isinstance(canonical_lemma, str):
             canonical_lemma = root.citation
-        self._index.adjectives.setdefault(root.citation.lower(), []).append(
-            MorphAnalysis(
-                lemma=canonical_lemma,
-                pos="ADJ",
-                feats=feats,
-                gloss=root.gloss,
-            ),
+        analysis = MorphAnalysis(
+            lemma=canonical_lemma,
+            pos="ADJ",
+            feats=feats,
+            gloss=root.gloss,
         )
+        # The tokenizer may drop the hyphen of *pang-opisina*, as it does in
+        # a noun (#318).
+        citation = root.citation.lower()
+        for key in dict.fromkeys((citation, citation.replace("-", ""))):
+            self._index.adjectives.setdefault(key, []).append(analysis)
 
     def _index_adjective_paradigms(self, root: Root) -> None:
         """Index the surfaces produced by every matching adjective cell.
@@ -1168,17 +1209,28 @@ class Analyzer:
                 if "v_iter_redup" in root.affix_class
                 else None
             )
+            #
+            # A root with ``v_infl_redup`` has the doubled inflected forms
+            # in the object voice too, and not the bare doubled root:
+            # *amuy-amuyin*, *pinagdugtung-dugtong* (#318). What they mean
+            # depends on the root, so they have no ``REDUP_SEM``.
+            both_voices = "v_infl_redup" in root.affix_class
             if (
-                redup_sem is not None
+                (redup_sem is not None or both_voices)
                 and cell.voice == "AV"
                 and cell.affix_class in ("um", "mag")
+            ) or (
+                both_voices
+                and cell.voice == "OV"
+                and cell.affix_class in ("in_oblig", "pag_in_ov")
             ):
                 redup_feats = dict(feats)
                 redup_feats["REDUP"] = "FULL"
-                redup_feats["REDUP_SEM"] = redup_sem
+                if redup_sem is not None:
+                    redup_feats["REDUP_SEM"] = redup_sem
                 _dual_index_surface(
                     self._index.verb_forms,
-                    surface + root.citation,
+                    _double_inflected(root, cell, surface),
                     MorphAnalysis(
                         lemma=canonical_lemma,
                         pos="VERB",
@@ -1186,6 +1238,21 @@ class Analyzer:
                         gloss=root.gloss,
                     ),
                 )
+
+
+def _double_inflected(root: Root, cell: ParadigmCell, surface: str) -> str:
+    """The doubled form of the inflected `surface`. The prefixes are on the
+    first copy of the root, and a suffix is on the second: ``lumakad`` →
+    ``lumakadlakad``, ``aamuyin`` → ``aamuyamuyin``."""
+    raises = "redup_o_raise" in root.sandhi_flags
+    suffixes = [op for op in cell.operations if op.op == "suffix"]
+    if not suffixes:
+        return (raise_final_o(surface) if raises else surface) + root.citation
+    last = _generate_one(
+        root, replace(cell, operations=suffixes), set(root.sandhi_flags)
+    ).lower()
+    copy = raise_final_o(root.citation) if raises else root.citation
+    return surface.removesuffix(last) + copy + last
 
 
 def _affix_class_match(cell_class: str, root_classes: list[str]) -> bool:

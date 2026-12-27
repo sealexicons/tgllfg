@@ -38,9 +38,11 @@ from ..fstruct import Diagnostic, lfg_well_formed, solve
 from ..fstruct.checks import walk_fstructures
 from .lexicon import lookup_lexicon
 from ..lmt import (
+    PERSON_MARKERS,
     LexItems,
     apply_lmt_with_check,
     check_surroundings,
+    members,
     relatives_without_object,
     unlikely_owners,
 )
@@ -1512,6 +1514,9 @@ def _try_fronted_pp_comma_split(
 _FRONTED_PP_LEMMA_TYPES: dict[str, str] = {
     "dahil": "REASON",
     "dahilan": "REASON",
+    "alang-alang": "REASON",
+    "ayon": "ACCORDING",
+    "buhat": "SOURCE",
     "mula": "SOURCE",
     "tungo": "GOAL",
     "papunta": "GOAL",
@@ -1534,7 +1539,7 @@ _FRONTED_PP_LEMMA_TYPES: dict[str, str] = {
 _FRONTED_SUBORD_HEADS: frozenset[str] = frozenset({
     "dahil",
     "palibhasa",       # Phase 10.J.post-7.1
-    "bago", "kapag", "habang", "noong",
+    "bago", "basta", "buhat", "kapag", "habang", "noong",
     "pagkatapos", "matapos",
     "mula",
     "kahit",
@@ -2401,14 +2406,94 @@ def _has_in_situ_wh(
 
 def _parse_rank(
     ctree: CNode, f: FStructure, lex_items: LexItems
-) -> tuple[tuple[int, int], int, int, int]:
-    """Smaller is better: first the tree (:func:`_rank_key`), then the
-    f-structure."""
+) -> tuple[int, tuple[int, int], int, int, int]:
+    """Smaller is better: first what a verb of saying or perceiving is about
+    (:func:`_reported_clauses`), and nouns that look like verbs
+    (:func:`_nouns_as_relatives`), then the tree (:func:`_rank_key`), then
+    the rest of the f-structure."""
     return (
+        _nouns_as_relatives(f, lex_items) - _reported_clauses(ctree),
         _rank_key(ctree),
         -_ilan_questions(f, lex_items),
         unlikely_owners(f),
         relatives_without_object(f, lex_items),
+    )
+
+
+def _reported_clauses(ctree: CNode) -> int:
+    """How many clauses say what is said, known or perceived (#318). In
+    ``Nalasahan ni Marcial na maasim ang sinigang.`` that is more likely
+    than "Marcial, who is sour".
+
+    After a common noun, *na* or *-ng* may also join a word to the noun:
+    *Nakita ng anak na babae ang pusa* is about a daughter, and *Nakita ng
+    batang umalis si Ana* about the child who left. There a clause counts
+    only after *na*, and only if it has a verb or says what somebody said
+    (*sabi*).
+    """
+    count = 0
+    for i, child in enumerate(ctree.children):
+        count += _reported_clauses(child)
+        if child.label == "S_DECL_COMP" and i > 1:
+            actor, link = ctree.children[i - 2:i]
+            count += _is_named_or_pronoun(actor) or (
+                "(↑ LINK) = 'NA'" in link.equations
+                and (
+                    _has_verb(child)
+                    or any(
+                        eq.startswith("(↑ PRED) = 'SABI ")
+                        for eq in ctree.children[0].equations
+                    )
+                )
+            )
+    return count
+
+
+def _is_named_or_pronoun(phrase: CNode) -> bool:
+    """True for *ko*, *sa akin*, *ni Ana* and *kay Ana*, but not for *ni Ana
+    na maaga*."""
+    if any(c.label.startswith("PRON") for c in phrase.children):
+        return True
+    words = _leaves(phrase)
+    return len(words) == 2 and any(
+        f"(↑ MARKER) = '{marker}'" in words[0].equations
+        for marker in PERSON_MARKERS
+    )
+
+
+def _leaves(node: CNode) -> list[CNode]:
+    if not node.children:
+        return [node]
+    return [leaf for c in node.children for leaf in _leaves(c)]
+
+
+def _has_verb(clause: CNode) -> bool:
+    """True if `clause` has a verb outside its noun phrases."""
+    return clause.label.partition("[")[0] == "V" or any(
+        _has_verb(c) for c in clause.children
+        if c.label.partition("[")[0] not in ("NP", "N", "PP")
+    )
+
+
+def _nouns_as_relatives(f: FStructure, lex_items: LexItems) -> int:
+    """How many phrases such as *ang laruan mo* are read as "what you will
+    play with", though the word is a noun too, "your toy" (#318)."""
+    preds = {
+        (entry.pred, ma.feats.get("VOICE"), ma.feats.get("ASPECT"))
+        for cands in lex_items
+        if any(ma.pos == "NOUN" for ma, _ in cands)
+        for ma, entry in cands
+        if entry is not None
+    }
+    if not preds:
+        return 0
+    return sum(
+        (clause.feats.get("PRED"), clause.feats.get("VOICE"),
+         clause.feats.get("ASPECT")) in preds
+        for node, _ in walk_fstructures(f)
+        if node.feats.get("PRED") == "PRO"
+        for clause in members(node, "ADJ")
+        if "REL-PRO" in clause.feats
     )
 
 

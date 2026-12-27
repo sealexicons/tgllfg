@@ -88,6 +88,7 @@ Examples
 """
 
 from dataclasses import dataclass
+from functools import lru_cache
 
 
 # === AST: bases ============================================================
@@ -598,10 +599,15 @@ def _attach_off_path(
     raise TypeError(f"unknown path element type: {type(elem).__name__}")
 
 
+@lru_cache(maxsize=65536)
 def parse_equation(s: str) -> Equation:
     """Parse an LFG annotation string into a typed equation AST.
 
     Raises ``ParseError`` on lexical or syntactic failure.
+
+    Cached, because each tree of a sentence has the same few equations: a
+    long sentence repeats them hundreds of thousands of times. The AST is
+    immutable, so callers can share it.
     """
     tokens = _tokenize(s)
     return _Parser(tokens, s).parse()

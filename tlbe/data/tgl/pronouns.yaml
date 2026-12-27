@@ -44,6 +44,9 @@
 - surface: tayo
   feats: {PERS: 1, NUM: PL, CLUSV: INCL, CASE: NOM}
   is_clitic: true
+# *Tayu-tayo lang* "just us, no one else".
+- surface: tayutayo
+  feats: {PERS: 1, NUM: PL, CLUSV: INCL, CASE: NOM, REDUP: FULL, LEMMA: tayo}
 - surface: natin
   feats: {PERS: 1, NUM: PL, CLUSV: INCL, CASE: GEN}
   is_clitic: true
@@ -82,6 +85,9 @@
   is_clitic: true
 - surface: ninyo
   feats: {PERS: 2, NUM: PL, CASE: GEN}
+  is_clitic: true
+- surface: niyo
+  feats: {PERS: 2, NUM: PL, CASE: GEN, LEMMA: ninyo}
   is_clitic: true
 - surface: inyo
   feats: {PERS: 2, NUM: PL, CASE: DAT}
@@ -187,6 +193,10 @@
 - surface: kanino
   feats: {WH: true, CASE: DAT, HUMAN: true, LEMMA: kanino}
   affix_class: [redup_wh_plural]
+- surface: kangino
+  feats: {WH: true, CASE: DAT, HUMAN: true, LEMMA: kanino}
+- surface: nino
+  feats: {WH: true, CASE: GEN, HUMAN: true, LEMMA: nino}
 - surface: alin
   feats: {WH: true, CASE: NOM, LEMMA: alin}
   affix_class: [redup_wh_plural]
@@ -196,6 +206,9 @@
   feats: {WH: true, CASE: NOM, NUM: PL, LEMMA: ano}
 - surface: sinusino
   feats: {WH: true, CASE: NOM, HUMAN: true, NUM: PL, LEMMA: sino}
+# ``Kaanu-ano mo siya?`` "How is he related to you?"
+- surface: kaanu-ano
+  feats: {WH: true, CASE: NOM, LEMMA: kaano-ano}
 
 # === Phase 5m Commit 1: indefinite + answer-interjection PRONs =============
 #

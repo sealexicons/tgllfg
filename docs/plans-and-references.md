@@ -11,6 +11,8 @@ SPDX-License-Identifier: MIT OR Apache-2.0
   (production deployment, `tgllfg-phase-100.md`) is future work.
 - **Tagalog reference works** (`tlbe/data/tgl/references/`) are licensed PDFs.
   Cite the hand-transcribed excerpts in `transcriptions/` in preference to OCR.
+  `kaikki/` has the Tagalog part of Wiktionary as data
+  (<https://kaikki.org/dictionary/Tagalog/>), for meanings and current spellings.
 - **Audit corpus** (`tlbe/data/tgl/exemplars/`) is tracked under fair use, so
   every exemplar needs a citation; derived `*-parse-results.jsonl` stay
   gitignored. Audit with `tgllfg audit`.
