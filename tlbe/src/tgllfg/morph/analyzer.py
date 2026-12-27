@@ -20,6 +20,8 @@ mang- distributive IPFV where the reduplication target is the
 Operation vocabulary:
 
 * ``cv_redup``         — prepend the first CV of the current base.
+* ``foot_redup``       — prepend the first two syllables of the current
+                         base, or all of a base that has only two.
 * ``infix``            — insert ``value`` after first consonant
                          (or as prefix when base is vowel-initial).
 * ``suffix``           — append ``value`` with vowel-hiatus repair.
@@ -43,7 +45,7 @@ This prevents a ``-um-`` only root like ``kain`` from generating
 """
 
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from ..core.common import MorphAnalysis, Token
 from .names import find_names
@@ -61,6 +63,7 @@ from .sandhi import (
     attach_suffix,
     cv2_reduplicate,
     cv_reduplicate,
+    foot_reduplicate,
     kani_reduplicate,
     d_to_r_intervocalic,
     infix_after_first_consonant,
@@ -115,7 +118,9 @@ _PLACEHOLDER_LETTER_RE = re.compile(r"^[abcxyzABCXYZ]$")
 # bare citation indexed as ADJ (``pula`` / ``puti`` with ``[adj_redup]``);
 # ``[ma_adj, adj_redup]`` (e.g. ``ganda``) does not — its bare form is the
 # NOUN "beauty".
-_ADDITIVE_ADJ_AFFIX_CLASSES = frozenset({"adj_redup", "adj_cv2_redup", "bare_adj"})
+_ADDITIVE_ADJ_AFFIX_CLASSES = frozenset({
+    "adj_redup", "adj_cv2_redup", "bare_adj", "ka_redup_an", "ka_redup_intens",
+})
 
 
 def generate_form(root: Root, cell: ParadigmCell) -> str:
@@ -255,6 +260,8 @@ def _apply(
         # naming this op); gated to attested marked-intensive
         # ADJ stems. See :func:`cv2_reduplicate`.
         return cv2_reduplicate(base)
+    if op.op == "foot_redup":
+        return foot_reduplicate(base, raise_o="redup_o_raise" in flags)
     if op.op == "kani_redup":
         # Phase 5n.C.3 Commit 5 (§18 L31): distributive-possessive
         # redup for 3rd-person DAT pronouns. ``kanya`` (2-syl) →
@@ -1185,17 +1192,28 @@ class Analyzer:
                 if "v_iter_redup" in root.affix_class
                 else None
             )
+            #
+            # A root with ``v_infl_redup`` has the doubled inflected forms
+            # in the object voice too, and not the bare doubled root:
+            # *amuy-amuyin*, *pinagdugtung-dugtong* (#318). What they mean
+            # depends on the root, so they have no ``REDUP_SEM``.
+            both_voices = "v_infl_redup" in root.affix_class
             if (
-                redup_sem is not None
+                (redup_sem is not None or both_voices)
                 and cell.voice == "AV"
                 and cell.affix_class in ("um", "mag")
+            ) or (
+                both_voices
+                and cell.voice == "OV"
+                and cell.affix_class in ("in_oblig", "pag_in_ov")
             ):
                 redup_feats = dict(feats)
                 redup_feats["REDUP"] = "FULL"
-                redup_feats["REDUP_SEM"] = redup_sem
+                if redup_sem is not None:
+                    redup_feats["REDUP_SEM"] = redup_sem
                 _dual_index_surface(
                     self._index.verb_forms,
-                    surface + root.citation,
+                    _double_inflected(root, cell, surface),
                     MorphAnalysis(
                         lemma=canonical_lemma,
                         pos="VERB",
@@ -1203,6 +1221,21 @@ class Analyzer:
                         gloss=root.gloss,
                     ),
                 )
+
+
+def _double_inflected(root: Root, cell: ParadigmCell, surface: str) -> str:
+    """The doubled form of the inflected `surface`. The prefixes are on the
+    first copy of the root, and a suffix is on the second: ``lumakad`` →
+    ``lumakadlakad``, ``aamuyin`` → ``aamuyamuyin``."""
+    raises = "redup_o_raise" in root.sandhi_flags
+    suffixes = [op for op in cell.operations if op.op == "suffix"]
+    if not suffixes:
+        return (raise_final_o(surface) if raises else surface) + root.citation
+    last = _generate_one(
+        root, replace(cell, operations=suffixes), set(root.sandhi_flags)
+    ).lower()
+    copy = raise_final_o(root.citation) if raises else root.citation
+    return surface.removesuffix(last) + copy + last
 
 
 def _affix_class_match(cell_class: str, root_classes: list[str]) -> bool:

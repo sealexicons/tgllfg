@@ -257,11 +257,26 @@ def merge_hyphen_compounds(tokens: list[Token]) -> list[Token]:
         if (
             i + 2 < n
             and tokens[i + 1].surface == "-"
-            and tokens[i].surface.isalpha()
+            # The tokenizer has already joined the prefix of
+            # *pag-iyak-iyak* (#318).
+            and tokens[i].surface.replace("-", "").isalpha()
             and tokens[i + 2].surface.isalpha()
         ):
             x = tokens[i]
             y = tokens[i + 2]
+            # *Patong* was split into *pato* "duck" and the linker, but
+            # *patung-patong* is one word (#318).
+            if (
+                i + 3 < n
+                and tokens[i + 3].surface == "-ng"
+                and tokens[i + 3].start == y.end
+            ):
+                whole = _known_compound(x.surface, y.surface + "ng")
+                if whole is not None:
+                    end = tokens[i + 3].end
+                    out.append(Token(whole, whole.lower(), x.start, end))
+                    i += 4
+                    continue
             whole = _known_compound(x.surface, y.surface)
             if whole is not None:
                 out.append(Token(
@@ -307,6 +322,9 @@ def merge_hyphen_compounds(tokens: list[Token]) -> list[Token]:
             if y.surface.lower().endswith("ng") and len(y.surface) > 2:
                 y_stem = y.surface[:-2]
                 joined_stem = _known_compound(x.surface, y_stem)
+                if joined_stem is None:
+                    # *Kaluma-lumaang* has lost the *n* of *-an* (#318).
+                    joined_stem = _known_compound(x.surface, y_stem + "n")
                 if joined_stem is not None:
                     stem_end = x.start + len(x.surface) + 1 + len(y_stem)
                     out.append(Token(

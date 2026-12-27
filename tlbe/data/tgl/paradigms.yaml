@@ -922,6 +922,18 @@
     - {op: prefix, value: "pag"}
   notes: pagaaral (V-initial main), pagtatanim, pagsasabi (pag- IPFV gerund / C-initial intensive)
 
+# Doing it again and again (#318): *ang pag-iyak-iyak ni Amanda*.
+- base_pos: VERB
+  pos: NOUN
+  voice: ''
+  aspect: ''
+  affix_class: pag_redup_gerund
+  feats: {NOMINALIZED: true, REDUP: FULL}
+  operations:
+    - {op: redup_root}
+    - {op: prefix, value: "pag"}
+  notes: iyak → pag-iyak-iyak
+
 # Phase 10.E.3 + 10.E.3.post-1: bare V-stem full reduplication →
 # casual / iterative-affective predicate. S&O 1972 §5.16 (moderative) +
 # the informant productivity ruling (2026-05-25) and taxonomy refinement
@@ -2517,6 +2529,70 @@
   feats: {PREDICATIVE: true, COMP_DEGREE: EQUATIVE}
   notes: kasing_redup_adj — ganda → kasinggaganda, dali → kasingdadali (L38 CV-redup equative)
 
+# The same with the short prefix (S&O §4.14, #318).
+- base_pos: ADJ
+  affix_class: ma_adj
+  operations:
+    - {op: cv_redup}
+    - {op: prefix, value: "sing"}
+  feats: {PREDICATIVE: true, COMP_DEGREE: EQUATIVE}
+  notes: ganda → singgaganda, laki → singlalaki
+
+# --- Doubled adjectives (#318) ------------------------------------------
+# ka-X-X-an "the most X", often with disapproval. S&O §4.16: only some
+# adjectives have it, so each root opts in.
+- base_pos: ADJ
+  affix_class: ka_redup_an
+  operations:
+    - {op: foot_redup}
+    - {op: suffix, value: an}
+    - {op: prefix, value: ka}
+  feats: {PREDICATIVE: true, COMP_DEGREE: SUPERLATIVE, REDUP: FULL}
+  notes: luma → kaluma-lumaan, linis → kalinis-linisan
+
+# ka-X-X "causing X in a high degree" (S&O §4.10).
+- base_pos: VERB
+  pos: ADJ
+  voice: ''
+  aspect: ''
+  affix_class: ka_redup_cause
+  operations:
+    - {op: foot_redup}
+    - {op: prefix, value: ka}
+  feats: {PREDICATIVE: true, REDUP: FULL}
+  notes: tawa → katawa-tawa, paniwala → kapani-paniwala
+
+# ka-X-X "so X", with a *ng* phrase as its subject like *napaka-*:
+# *Kabata-bata pa ni Ramon* (R&C 1990), *Kamalas-malas naman niya* (R&G
+# 1981 Intermediate).
+- base_pos: ADJ
+  affix_class: ka_redup_intens
+  operations: &ka_redup
+    - {op: foot_redup}
+    - {op: prefix, value: ka}
+  feats: &so_x
+    PREDICATIVE: true
+    COMP_DEGREE: INTENSIVE
+    INTENSIFIER: true
+    GEN_SUBJ: true
+    REDUP: FULL
+  notes: malas → kamalas-malas
+- base_pos: NOUN
+  pos: ADJ
+  affix_class: ka_redup_intens
+  operations: *ka_redup
+  feats: *so_x
+  notes: bata → kabata-bata
+
+# pagka-X-X "very X" (R&C 1990 p. 72): *Umiyak siya nang pagkalakas-lakas*.
+- base_pos: ADJ
+  affix_class: ma_adj
+  operations:
+    - {op: redup_root}
+    - {op: prefix, value: pagka}
+  feats: {PREDICATIVE: true, COMP_DEGREE: INTENSIVE, INTENSIFIER: true, REDUP: FULL}
+  notes: lakas → pagkalakas-lakas
+
 # --- Phase 5n.C.3 Commit 9: redup_wh_plural (§18 L49) -------------------
 # Reduplicated wh-plural PRON surfaces — ``ano-ano`` "what-PL /
 # various things", ``sino-sino`` "who-PL / random people",
@@ -2584,6 +2660,14 @@
     - {op: redup_root}
   feats: {ADV_TYPE: FREQUENCY, FREQ_VALUE: OCCASIONAL}
   notes: adv_redup — minsan → paminsanminsan / LEMMA paminsan-minsan (L105 productive frequency redup)
+
+# A time that has only just passed (S&O, #318): *Kani-kanina lamang*.
+- base_pos: ADV
+  affix_class: just_past_redup
+  operations:
+    - {op: foot_redup}
+  feats: {REDUP: FULL}
+  notes: kanina → kani-kanina, kahapon → kaha-kahapon
 
 # --- Phase 10.A: time_redup_freq (NOUN → FREQ-ADV bare X-X) -------------
 # Productive bare reduplication of TIME-N roots ("every X") into the

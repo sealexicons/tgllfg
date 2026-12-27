@@ -44,6 +44,9 @@
 - surface: tayo
   feats: {PERS: 1, NUM: PL, CLUSV: INCL, CASE: NOM}
   is_clitic: true
+# *Tayu-tayo lang* "just us, no one else".
+- surface: tayutayo
+  feats: {PERS: 1, NUM: PL, CLUSV: INCL, CASE: NOM, REDUP: FULL, LEMMA: tayo}
 - surface: natin
   feats: {PERS: 1, NUM: PL, CLUSV: INCL, CASE: GEN}
   is_clitic: true

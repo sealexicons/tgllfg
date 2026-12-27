@@ -106,6 +106,9 @@ class Operation:
     ``op`` is one of:
 
     * ``cv_redup``         — prepend the first CV of the current base.
+    * ``foot_redup``       — prepend the first two syllables of the
+                             current base, or all of a base that has
+                             only two.
     * ``infix``            — insert ``value`` after the first consonant
                              (or as a prefix when the base is
                              vowel-initial).

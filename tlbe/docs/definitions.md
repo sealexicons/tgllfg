@@ -364,10 +364,16 @@ extends the same machinery to PART (via `Particle.affix_class`).
 | paki | VERB | Phase 9.X.pre-4 — `paki-` polite request in the voice of an `-in` form (`pakikuha`, `pakiputol`; VOICE=OV). Per-root opt-in, on roots attested in the audit corpus or a reference work. |
 | paki_i | VERB | #285 — `paki-` polite request in the voice of an `i-` form (`pakiabot`, `pakibigay`, `pakisara`; VOICE=IV, APPL=CONVEY). The `i-` can be dropped after `paki-` (S&O 1972, Chart 22). Per-root opt-in. |
 | ka_adj | ADJ | #318, in `adj_paradigms.yaml` — `ka-` "how ...!" (*kaliit ng mga paa niya*), also after *gaano*. Per-root opt-in, because `ka-` makes nouns too (*kasama*). |
+| ka_redup_an | ADJ | #318 — `ka-X-X-an` "the most X", often with disapproval (*kaluma-lumaan*, *kamahal-mahalan*; S&O §4.16). Per-root opt-in, because only some adjectives have it. |
+| ka_redup_cause | VERB→ADJ | #318 — `ka-X-X` "causing X in a high degree" (*katawa-tawa*, *kapani-paniwala*; S&O §4.10). |
+| ka_redup_intens | ADJ, NOUN→ADJ | #318 — `ka-X-X` "so X", whose subject is a *ng* phrase (*Kabata-bata pa ni Ramon*, *Kamalas-malas niya*). |
+| just_past_redup | ADV | #318 — a time that has only just passed (*kani-kanina*, *kaha-kahapon*). |
 | naka_n | NOUN→ADJ | #318 — `naka-` wearing or going in what the noun names (*nakadamit*, *nakakotse*). |
 | nakaka_adj | VERB→ADJ | #318 — `nakaka-` causing the feeling (*nakakahiya* "embarrassing"). Such a root has no `maka` class, whose *nakaka-* means "able to". |
 | ka_gerund | VERB→NOUN | #318 — `ka-` with the first syllable repeated, for doing it all the time (*sa kabibilad* "from always being in the sun"). |
 | pagka_gerund | VERB→NOUN | #318 — `pagka-` and `pagkaka-` for a finished action (*pagkagawa*, *pagkakagawa*). |
+| pag_redup_gerund | VERB→NOUN | #318 — `pag-X-X` for doing it again and again (*ang pag-iyak-iyak ni Amanda*). |
+| v_infl_redup | VERB | #318 — doubled inflected forms, in the object voice too (*tatayu-tayo*, *amuy-amuyin*, *pinagdugtung-dugtong*). Such a root doesn't have the bare doubled adjective of `v_casual_redup` and `v_iter_redup`. No `REDUP_SEM`: the meaning depends on the root. |
 | ma_soc | VERB | Phase 9.X.pre-4 — `ma-` + SOC (`mauna`). Per-root opt-in; clean alternative to global `ma_adj` cross-POS ambiguity. |
 | pag_gerund | VERB→NOUN | Phase 9.X.pre-4 — `pag-` gerund nominalization with VERB→NOUN POS-flip routing (`pagdating` / `pag-aaral` / `pagtulong`). Per-root opt-in on 10 audit-attested verbs. |
 | pa_direct | ADJ→ADV | Phase 9.X.post-1 — `pa-`-prefixed directional ADV from a directional ADJ root (`pa + baba` → `pababa` "downward"). Per-root opt-in (`baba`, `taas`). |
@@ -378,6 +384,7 @@ extends the same machinery to PART (via `Particle.affix_class`).
 | Op | Effect |
 | ------------------ | --------------------------------------------------------------------------------------------------- |
 | `cv_redup` | First-CV reduplication (Phase 2C / 4). E.g., `ganda` → `gaganda`. |
+| `foot_redup` | Prepends the first two syllables of the current base, or all of a base that has only two: `linis` → `linislinis`, `paniwala` → `panipaniwala` (#318). |
 | `full_redup` | Whole-base reduplication with `o`→`u` raising on the first copy (Phase 5n.C.3 Commit 2). |
 | `kani_redup` | 3rd-DAT pronoun reduplication: 2-syl full redup; 3-syl truncates first copy to 2 syllables. |
 | `redup_root` | Append the original `root.citation` to the current base (post-prefix). Phase 5n.C.3 Commit 6. |

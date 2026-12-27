@@ -240,7 +240,8 @@
   pos: VERB
   gloss: smell, sniff
   transitivity: TR
-  affix_class: [um, in_oblig, maka]
+  affix_class: [um, in_oblig, maka, v_infl_redup]
+  sandhi_flags: [redup_o_raise]
 
 - citation: anak
   pos: VERB
@@ -1193,6 +1194,14 @@
   source: audit-corpus
   loan: ENGLISH
 
+- citation: dugtong
+  pos: VERB
+  gloss: join, connect
+  transitivity: TR
+  affix_class: [mag, i_oblig, an_oblig, pag_in_ov, v_infl_redup]
+  sandhi_flags: [redup_o_raise]
+  source: audit-corpus
+
 - citation: dukit
   pos: VERB
   gloss: hollow out, gouge
@@ -2053,7 +2062,7 @@
   pos: VERB
   gloss: cry, weep
   transitivity: INTR
-  affix_class: [um, mag, an_oblig, maka, v_iter_redup, pag_gerund, mag_an, pa_in]
+  affix_class: [um, mag, an_oblig, maka, v_iter_redup, pag_gerund, mag_an, pa_in, pag_redup_gerund]
 
 - citation: iyak
   pos: VERB
@@ -3327,7 +3336,7 @@
   pos: VERB
   gloss: believe, trust
   transitivity: TR
-  affix_class: [mang, maka]
+  affix_class: [mang, maka, ka_redup_cause]
   sandhi_flags: [no_h_epenthesis]
 
 # The object-voice forms of ``nood``: panoorin, pinanood (S&O 1972).
@@ -3697,7 +3706,7 @@
   pos: VERB
   gloss: praise
   transitivity: TR
-  affix_class: [um, mang, mang_inf, in_oblig]
+  affix_class: [um, mang, mang_inf, in_oblig, ka_redup_cause]
   source: audit-corpus
 
 - citation: putak
@@ -3992,7 +4001,7 @@
 - citation: sibad
   pos: VERB
   gloss: dash off
-  transitivity: INTR
+  transitivity: TR
   affix_class: [um]
   source: audit-corpus
 
@@ -4427,7 +4436,7 @@
   pos: VERB
   gloss: wonder, be surprised
   transitivity: INTR
-  affix_class: [mag, ma, maka]
+  affix_class: [mag, ma, maka, ka_redup_cause]
 
 - citation: takas
   pos: VERB
@@ -4647,7 +4656,7 @@
   pos: VERB
   gloss: laugh
   transitivity: INTR
-  affix_class: [um, maka, pag_gerund, v_iter_redup, nakaka_adj]
+  affix_class: [um, maka, pag_gerund, v_iter_redup, nakaka_adj, ka_redup_cause]
 
 - citation: tawag
   pos: VERB
@@ -4688,7 +4697,8 @@
   pos: VERB
   gloss: stand up
   transitivity: INTR
-  affix_class: [um, pag_gerund]
+  affix_class: [um, pag_gerund, v_infl_redup]
+  sandhi_flags: [redup_o_raise]
   source: audit-corpus
 
 - citation: testigo

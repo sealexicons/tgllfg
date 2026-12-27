@@ -694,6 +694,25 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑ LEMMA) = 'ganon_din'",
         ],
     ))
+    # Kung gayon, kung ganoon → DISCOURSE=IF_SO (#318): "in that case",
+    # not a clause of its own.
+    for so in ("gayon", "ganon"):
+        rules.append(Rule(
+            "PART[DISCOURSE_POS=SENTENCE_INITIAL, DISCOURSE=IF_SO]",
+            ["PART[LEMMA=kung]", f"PART[LEMMA={so}]"],
+            [
+                "(↑ DISCOURSE) = 'IF_SO'",
+                "(↑ DISCOURSE_POS) = 'SENTENCE_INITIAL'",
+                f"(↑ LEMMA) = 'kung_{so}'",
+            ],
+        ))
+    # Kung sakaling, kung sakali't → "in case" (#318): one subordinator.
+    for link in ("PART[LINK=NG]", "PART[LEMMA=at]"):
+        rules.append(Rule(
+            "PART[COMP_TYPE=COND]",
+            ["PART[LEMMA=kung]", "PART[LEMMA=sakali]", link],
+            ["(↑) = ↓2"],
+        ))
     # bukod dito → DISCOURSE=ALSO (mixed PART + ADP daughters).
     # The dito daughter is identified by its unique DAT/DEM/PROX
     # feat combo via category-pattern constraints rather than by
@@ -819,6 +838,26 @@ def register_rules(rules: list[Rule]) -> None:
             "↓1 ∈ (↑ ADJUNCT)",
         ],
     ))
+    # With *ay* and no comma (#318): *Gayunma'y mahalaga pa rin siya*.
+    rules.append(Rule(
+        "S",
+        ["PART[DISCOURSE_POS=SENTENCE_INITIAL]", "PART[LINK=AY]", "S"],
+        [
+            "(↑) = ↓3",
+            "↓1 ∈ (↑ ADJUNCT)",
+        ],
+    ))
+    # Only "in that case" also follows its clause: *Mahusay ka, kung
+    # ganoon.*
+    for comma in (["PUNCT[PUNCT_CLASS=COMMA]"], []):
+        rules.append(Rule(
+            "S",
+            ["S", *comma, "PART[DISCOURSE=IF_SO]"],
+            [
+                "(↑) = ↓1",
+                f"↓{len(comma) + 2} ∈ (↑ ADJUNCT)",
+            ],
+        ))
 
 
     # --- Phase 5n.B Commit 24: narrative-opener idiom (§18 L30) -------

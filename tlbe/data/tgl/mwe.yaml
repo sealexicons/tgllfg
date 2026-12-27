@@ -94,3 +94,10 @@
   pos: NOUN
   gloss: one o'clock
   feats: {LEMMA: alauna, SEM_CLASS: TIME, TIME_VALUE: "1"}
+
+# *Kung tutuusin* "to sum it all up" (R&C 1990, "Conjoining"): said by no
+# one in particular, so it isn't a clause with *tuos* "reckon".
+- surface: kung tutuusin
+  pos: PART
+  gloss: to sum it all up, all things considered
+  feats: {DISCOURSE: SUM_UP, DISCOURSE_POS: SENTENCE_INITIAL, LEMMA: kung tutuusin}

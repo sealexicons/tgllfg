@@ -52,7 +52,7 @@
 - citation: aga
   pos: ADJ
   gloss: early
-  affix_class: [ma_adj]
+  affix_class: [ma_adj, adj_redup]
   feats: {SEM_CLASS: AMBIENT}
 
 # Phase 9.X.c29: ``akay`` is polysemous. nouns.yaml carries the
@@ -76,6 +76,12 @@
   affix_class: []
   source: audit-corpus
   loan: SPANISH
+
+- citation: aliwalas
+  pos: ADJ
+  gloss: bright, airy, pleasant
+  affix_class: [ma_adj, adj_cv2_redup]
+  source: audit-corpus
 
 - citation: anghang
   pos: ADJ
@@ -235,7 +241,7 @@
 - citation: bango
   pos: ADJ
   gloss: fragrant
-  affix_class: [ma_adj]
+  affix_class: [ma_adj, adj_redup]
 
 - citation: bantog
   pos: ADJ
@@ -318,7 +324,14 @@
 - citation: buti
   pos: ADJ
   gloss: goodness, virtue (also NOUN-sense; the ADJ reading underlies the equative `magkakasingbuti` "equally good in grade")
-  affix_class: [ma_adj]
+  affix_class: [ma_adj, adj_redup]
+
+- citation: dahandahan
+  pos: ADJ
+  gloss: slow, careful
+  affix_class: []
+  feats: {LEMMA: dahan-dahan, REDUP: FULL}
+  source: audit-corpus
 
 - citation: dahon
   pos: ADJ
@@ -434,7 +447,7 @@
 - citation: ginaw
   pos: ADJ
   gloss: cold (feeling cold)
-  affix_class: [ma_adj]
+  affix_class: [ma_adj, adj_redup]
 
 - citation: gulo
   pos: ADJ
@@ -484,12 +497,18 @@
 - citation: haba
   pos: ADJ
   gloss: long
-  affix_class: [ma_adj]
+  affix_class: [ma_adj, adj_redup]
 
 - citation: halaga
   pos: ADJ
   gloss: important, valuable
   affix_class: [ma_adj]
+  source: audit-corpus
+
+- citation: halata
+  pos: ADJ
+  gloss: obvious, noticeable
+  affix_class: []
   source: audit-corpus
 
 - citation: hangin
@@ -785,6 +804,12 @@
   affix_class: []
   feats: {STATIVE_PRED: true}
 
+- citation: kiliti
+  pos: ADJ
+  gloss: ticklish, tickled
+  affix_class: []
+  source: audit-corpus
+
 - citation: kinis
   pos: ADJ
   gloss: smooth
@@ -900,6 +925,13 @@
   affix_class: [ma_adj, ka_adj]
   source: audit-corpus
 
+- citation: layulayo
+  pos: ADJ
+  gloss: far from each other
+  affix_class: []
+  feats: {LEMMA: layu-layo, REDUP: FULL}
+  source: audit-corpus
+
 - citation: libre
   pos: ADJ
   gloss: free (of charge); not busy
@@ -915,7 +947,7 @@
 - citation: liit
   pos: ADJ
   gloss: small
-  affix_class: [ma_adj, ka_adj]
+  affix_class: [ma_adj, ka_adj, ka_redup_an]
 
 - citation: liksi
   pos: ADJ
@@ -926,12 +958,13 @@
 - citation: linis
   pos: ADJ
   gloss: clean
-  affix_class: [ma_adj]
+  affix_class: [ma_adj, ka_redup_an]
 
 - citation: luma
   pos: ADJ
   gloss: old
-  affix_class: [bare_adj]
+  affix_class: [bare_adj, ka_redup_an]
+  sandhi_flags: [no_h_epenthesis]
 
 - citation: lumanay
   pos: ADJ
@@ -990,7 +1023,7 @@
 - citation: mahal
   pos: ADJ
   gloss: expensive; dear, beloved
-  affix_class: [bare_adj]
+  affix_class: [bare_adj, adj_redup, ka_redup_an]
   feats: {STATIVE_PRED: true}
 
 # ``ma-`` + ``kasaysayan`` "history", entered whole: *napaka-* goes
@@ -1047,7 +1080,7 @@
 - citation: malas
   pos: ADJ
   gloss: unlucky (predicative / attributive)
-  affix_class: []
+  affix_class: [ka_redup_intens]
   source: audit-corpus
 
 - citation: mali
@@ -1093,7 +1126,7 @@
 - citation: mura
   pos: ADJ
   gloss: cheap, inexpensive (antonym of mahal); young, tender, unripe, immature
-  affix_class: [adj_redup, bare_adj]
+  affix_class: [adj_redup, bare_adj, ka_redup_an]
 
 - citation: nakapagtataka
   pos: ADJ
@@ -1129,6 +1162,12 @@
 - citation: pakendengkendeng
   pos: ADJ
   gloss: with swaying hips
+  affix_class: []
+  source: audit-corpus
+
+- citation: palabasa
+  pos: ADJ
+  gloss: fond of reading
   affix_class: []
   source: audit-corpus
 
@@ -1385,6 +1424,13 @@
   gloss: lying on top
   affix_class: [naka_resultative]
 
+- citation: patungpatong
+  pos: ADJ
+  gloss: one on top of the other, in layers
+  affix_class: []
+  feats: {LEMMA: patung-patong, REDUP: FULL}
+  source: audit-corpus
+
 - citation: sara
   pos: ADJ
   gloss: closed
@@ -1530,7 +1576,7 @@
 - citation: sarap
   pos: ADJ
   gloss: delicious, tasty
-  affix_class: [ma_adj]
+  affix_class: [ma_adj, adj_redup]
 
 # Phase 10.G lexicalized redup residue (canonical spelling sari-sari)
 - citation: sarisari
@@ -1566,6 +1612,12 @@
   pos: ADJ
   gloss: diligent, industrious
   affix_class: [ma_adj]
+
+- citation: sipunin
+  pos: ADJ
+  gloss: prone to colds
+  affix_class: []
+  source: audit-corpus
 
 # No *napaka-* form: S&O §4.12 excludes adjectives that differ from a
 # noun only in vowel length (*sirà* / *sira* "damage").
@@ -1650,7 +1702,7 @@
 - citation: taba
   pos: ADJ
   gloss: fat; fertile
-  affix_class: [ma_adj]
+  affix_class: [ma_adj, adj_redup]
   source: audit-corpus
 
 - citation: tabi

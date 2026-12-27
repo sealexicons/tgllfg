@@ -707,6 +707,7 @@
 # feature on demonstratives.
 - surface: kahapon
   pos: ADV
+  affix_class: [just_past_redup]
   feats: {ADV_TYPE: TIME, DEIXIS_TIME: PAST}
 - surface: ngayon
   pos: ADV
@@ -1248,6 +1249,7 @@
 # deferral lifts.
 - surface: kanina
   pos: ADV
+  affix_class: [just_past_redup]
   feats: {ADV_TYPE: TIME, DEIXIS_TIME: PAST}
 - surface: kamakalawa
   pos: ADV
@@ -1844,6 +1846,9 @@
 - surface: sakali
   pos: PART
   feats: {COMP_TYPE: COND, LEMMA: sakali, SUBORD_VARIANT: IN_CASE}
+- surface: sakasakali
+  pos: PART
+  feats: {COMP_TYPE: COND, LEMMA: sakali, SUBORD_VARIANT: IN_CASE}
 
 # (b) Concessive — ``kahit`` / ``bagaman`` / ``bagamat``
 #
@@ -2286,6 +2291,18 @@
 - surface: gayunman
   pos: PART
   feats: {DISCOURSE: HOWEVER, DISCOURSE_POS: SENTENCE_INITIAL, LEMMA: gayunman}
+# *Kapagdaka'y sumibad siya ng takbo* (R&C 1990, "Conjoining").
+- surface: kapagdaka
+  pos: PART
+  feats: {DISCOURSE: SUDDENLY, DISCOURSE_POS: SENTENCE_INITIAL, LEMMA: kapagdaka}
+# *Kay ganda!* "How beautiful!" It isn't the *kay* before a name.
+- surface: kay
+  pos: PART
+  feats: {LEMMA: kay}
+# "It seems, indeed"; mostly in songs.
+- surface: mandin
+  pos: PART
+  feats: {DISCOURSE: INDEED, DISCOURSE_POS: SENTENCE_INITIAL, LEMMA: mandin}
 - surface: lalo
   pos: PART
   feats: {INTENSIFIER: true, LEMMA: lalo}
@@ -2294,7 +2311,7 @@
   feats: {INTERJ: true, LEMMA: naku}
 - surface: samantala
   pos: PART
-  feats: {LEMMA: samantala}
+  feats: {DISCOURSE: MEANWHILE, DISCOURSE_POS: SENTENCE_INITIAL, LEMMA: samantala}
 - surface: siyempre
   pos: PART
   feats: {DISCOURSE_POS: SENTENCE_INITIAL, LEMMA: siyempre}
@@ -2450,6 +2467,9 @@
   feats: {CTRL_CLASS: KNOW, LEMMA: ewan}
 
 - surface: sapagkat
+  pos: PART
+  feats: {SUBORDINATOR: true, COMP_TYPE: CAUSE, LEMMA: sapagkat}
+- surface: pagkat
   pos: PART
   feats: {SUBORDINATOR: true, COMP_TYPE: CAUSE, LEMMA: sapagkat}
 

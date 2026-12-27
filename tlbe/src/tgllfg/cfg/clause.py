@@ -1585,17 +1585,19 @@ def register_rules(rules: list[Rule]) -> None:
         ("ADJ[SEM_CLASS=AMBIENT]", ["¬ (↓2 REDUP)"]),
         ("QualityN", []),
     ):
-        rules.append(Rule(
-            "S",
-            ["DET[CASE=NOM]", _excl_head, "NP[CASE=GEN]"],
-            [
-                "(↑ PRED) = 'ADJ <SUBJ>'",
-                "(↑ SUBJ) = ↓3",
-                "(↑ ADJ_LEMMA) = ↓2 LEMMA",
-                "(↑ EXCLAM) = true",
-                *_excl_extra,
-            ],
-        ))
+        # *Kay ganda ng panahon!* means the same (S&O §4.12, #318).
+        for _excl_opener in ("DET[CASE=NOM]", "PART[LEMMA=kay]"):
+            rules.append(Rule(
+                "S",
+                [_excl_opener, _excl_head, "NP[CASE=GEN]"],
+                [
+                    "(↑ PRED) = 'ADJ <SUBJ>'",
+                    "(↑ SUBJ) = ↓3",
+                    "(↑ ADJ_LEMMA) = ↓2 LEMMA",
+                    "(↑ EXCLAM) = true",
+                    *_excl_extra,
+                ],
+            ))
 
 
     # --- Phase 9.X.post-3: predicative ADJ + temporal ADV (impersonal) ---

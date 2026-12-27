@@ -72,6 +72,17 @@ _VOWELS = "aeiouAEIOU"
 # (``•Juan``) uses of the same glyphs.
 _APOSTROPHE_LIKE = ("'", "•", "·")
 
+
+def _is_apostrophe(host: Token, mark: Token, letter: Token) -> bool:
+    """True if `mark` joins `letter` to `host`. The curly one, which phones
+    and word processors type, is also a closing quotation mark, so it
+    counts only between two letters (#318)."""
+    return mark.surface in _APOSTROPHE_LIKE or (
+        mark.surface == "’"
+        and mark.start == host.end
+        and letter.start == mark.end
+    )
+
 # Phase 10.J.post-8.4: explicit map of <host> norm → canonical
 # <host>ng full form for the apostrophe-variant collapse path in
 # :func:`split_apostrophe_t`. Used only when ``<host>t`` is not a
@@ -136,13 +147,18 @@ def split_apostrophe_t(tokens: list[Token]) -> list[Token]:
         host = tokens[i]
         if (
             i + 2 < n
-            and tokens[i + 1].surface in _APOSTROPHE_LIKE
+            and _is_apostrophe(*tokens[i:i + 3])
             and tokens[i + 2].norm == "t"
             and host.surface
             and host.surface[-1] in _VOWELS
         ):
             joined_t = host.surface + "t"
-            if analyzer.is_known_surface(joined_t.lower()):
+            if (
+                analyzer.is_known_surface(joined_t.lower())
+                # *Sago't gulaman* is "sago and jelly", not *sagot*
+                # "answer" (#318).
+                and not analyzer.is_known_surface(host.norm)
+            ):
                 # Joined ``Xt`` is a known lex entry (e.g. ``sapagkat``).
                 # Emit single token with surface = joined form, spanning
                 # the original X + ' + t positions.
@@ -227,24 +243,31 @@ def split_apostrophe_y(tokens: list[Token]) -> list[Token]:
         host = tokens[i]
         if (
             i + 2 < n
-            and tokens[i + 1].surface in _APOSTROPHE_LIKE
+            and _is_apostrophe(*tokens[i:i + 3])
             and tokens[i + 2].norm == "y"
             and host.surface
             and host.surface[-1] in _VOWELS
         ):
             ap_start = tokens[i + 1].start
             y_end = tokens[i + 2].end
-            joined_n = host.surface + "n"
-            if (
-                not analyzer.is_known_surface(host.norm)
-                and analyzer.is_known_surface(joined_n.lower())
-            ):
+            # *Karaniwa'y* has lost the *n* of *karaniwan*, and *ika'y*
+            # the *w* of *ikaw* (#318).
+            whole = None
+            if not analyzer.is_known_surface(host.norm):
+                whole = next(
+                    (
+                        host.surface + letter for letter in "nw"
+                        if analyzer.is_known_surface(host.norm + letter)
+                    ),
+                    None,
+                )
+            if whole is not None:
                 # Restore the truncated ``-n`` so the analyzer hits
                 # the canonical adverb (Kadalasan / minsan / karaniwan).
                 # Span covers the original host position; the synthetic
                 # ``ay`` covers the ``'y`` glyph positions.
                 out.append(Token(
-                    surface=joined_n, norm=joined_n.lower(),
+                    surface=whole, norm=whole.lower(),
                     start=host.start, end=host.end,
                 ))
             else:

@@ -367,6 +367,20 @@ def cv2_reduplicate(base: str) -> str:
     return first_cvcv(base) + base
 
 
+def foot_reduplicate(base: str, *, raise_o: bool = False) -> str:
+    """Prepend a two-syllable copy of ``base`` to itself (S&O 1972 §4.16).
+
+    A base of two syllables is copied whole (``linis`` → ``linislinis``),
+    a longer one only up to its second vowel (``paniwala`` →
+    ``panipaniwala``). With ``raise_o``, the whole copy has /u/ for its
+    last /o/.
+    """
+    copy = first_cvcv(base)
+    if not any(is_vowel(ch) for ch in base[len(copy):]):
+        copy = raise_final_o(base) if raise_o else base
+    return copy + base
+
+
 def kani_reduplicate(base: str) -> str:
     """Distributive-possessive reduplication for DAT pronouns.
 

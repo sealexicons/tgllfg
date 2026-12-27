@@ -906,7 +906,7 @@
   # Phase 10.J.post-8.5.5: opts into ``naka_cv_compar`` for the
   # comparative ADJ ``nakababata`` "younger" (NOUN→ADJ POS-flip
   # via the new naka- + CV-redup + ROOT cell). PAMILYA/sent-14.
-  affix_class: [naka_cv_compar, pinaka_adj_from_n]
+  affix_class: [naka_cv_compar, pinaka_adj_from_n, ka_redup_intens]
 
 - citation: bati
   pos: NOUN
@@ -1512,6 +1512,12 @@
   source: audit-corpus
   loan: SPANISH
 
+- citation: desk
+  pos: NOUN
+  gloss: desk
+  source: audit-corpus
+  loan: ENGLISH
+
 - citation: dibdib
   pos: NOUN
   gloss: chest
@@ -2090,6 +2096,12 @@
   pos: NOUN
   gloss: halo-halo (shaved-ice dessert); mixture, medley
   feats: {LEXICALIZED: true}
+
+- citation: haluhalo
+  pos: NOUN
+  gloss: halo-halo (shaved-ice dessert); mixture, medley
+  feats: {LEMMA: halohalo}
+  source: audit-corpus
 
 - citation: handa
   pos: NOUN
@@ -2952,6 +2964,12 @@
 - citation: karetela
   pos: NOUN
   gloss: horse-drawn cart for passengers
+  source: audit-corpus
+  loan: SPANISH
+
+- citation: karga
+  pos: NOUN
+  gloss: load, what is being carried
   source: audit-corpus
   loan: SPANISH
 

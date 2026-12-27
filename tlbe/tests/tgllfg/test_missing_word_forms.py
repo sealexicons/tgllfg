@@ -8,7 +8,13 @@ import pytest
 from tgllfg.core.common import FStructure, MorphAnalysis
 from tgllfg.core.pipeline import parse_text
 from tgllfg.morph import analyze_tokens
-from tgllfg.text import merge_hyphen_compounds, split_linker_ng, tokenize
+from tgllfg.text import (
+    merge_hyphen_compounds,
+    split_apostrophe_t,
+    split_apostrophe_y,
+    split_linker_ng,
+    tokenize,
+)
 
 ASPECTS = ("PFV", "IPFV", "CTPL", "CTPL")
 
@@ -131,6 +137,60 @@ WORDS = [
     ("kabibilad", "NOUN", "bilad", "NOMINALIZED"),
     ("pagkamatay", "NOUN", "patay", "NOMINALIZED"),
     ("pagtataguyod", "NOUN", "taguyod", "NOMINALIZED"),
+    # sing-: as ... as
+    ("singgaganda", "ADJ", "ganda", "PREDICATIVE"),
+    ("singlalaki", "ADJ", "laki", "PREDICATIVE"),
+    # ka-X-X-an: the most
+    ("kaluma-lumaan", "ADJ", "luma", "PREDICATIVE"),
+    ("kamahal-mahalan", "ADJ", "mahal", "PREDICATIVE"),
+    ("kalinis-linisan", "ADJ", "linis", "PREDICATIVE"),
+    ("kamura-murahan", "ADJ", "mura", "PREDICATIVE"),
+    # ka-X-X: causing a feeling
+    ("kapani-paniwala", "ADJ", "paniwala", "PREDICATIVE"),
+    ("kapuri-puri", "ADJ", "puri", "PREDICATIVE"),
+    ("kataka-taka", "ADJ", "taka", "PREDICATIVE"),
+    ("katawa-tawa", "ADJ", "tawa", "PREDICATIVE"),
+    # ka-X-X and pagka-X-X: to a high degree
+    ("kabata-bata", "ADJ", "bata", "INTENSIFIER"),
+    ("kamalas-malas", "ADJ", "malas", "INTENSIFIER"),
+    ("pagkalakas-lakas", "ADJ", "lakas", "INTENSIFIER"),
+    # Doubled quality words
+    ("ali-aliwalas", "ADJ", "aliwalas", "PREDICATIVE"),
+    ("patung-patong", "ADJ", "patung-patong", "PREDICATIVE"),
+    ("layu-layo", "ADJ", "layu-layo", "PREDICATIVE"),
+    ("dahan-dahan", "ADJ", "dahan-dahan", "PREDICATIVE"),
+    # Again and again
+    ("pag-iyak-iyak", "NOUN", "iyak", "NOMINALIZED"),
+]
+
+# Doubled verb forms: lemma, voice, aspect and form.
+DOUBLED_VERBS = [
+    ("amoy", "OV", "CTPL", "amuy-amuyin"),
+    ("amoy", "OV", "PFV", "inamuy-amoy"),
+    ("dugtong", "OV", "PFV", "pinagdugtung-dugtong"),
+    ("tayo", "AV", "CTPL", "tatayu-tayo"),
+    ("lakad", "AV", "PFV", "naglakad-lakad"),
+]
+
+# A word, and what it is after its contraction is undone.
+CONTRACTIONS = [
+    ("pagka't", "pagkat"),
+    ("sapagka't", "sapagkat"),
+    ("nguni't", "ngunit"),
+    ("kahi't", "kahit"),
+    ("bawa't", "bawat"),
+    ("bagama't", "bagamat"),
+    ("binata't", "binata at"),
+    ("sago't", "sago at"),              # not *sagot* "answer"
+    ("gayo'y", "gayon ay"),
+    ("ganoo'y", "ganoon ay"),
+    ("karaniwa'y", "karaniwan ay"),
+    ("tutuusi'y", "tutuusin ay"),
+    ("mandi'y", "mandin ay"),
+    ("nama'y", "naman ay"),
+    ("ika'y", "ikaw ay"),
+    ("kami\u2019y", "kami ay"),
+    ("Maria\u2019t", "Maria at"),
 ]
 
 # The words of roots that the lexicon had, apart from those above.
@@ -419,12 +479,25 @@ NEW_PLAIN_WORDS = [
     ("niyo", "PRON", "ninyo"),
     ("tapos", "PART", "tapos"),
     ("uy", "PART", "uy"),
+    ("halata", "ADJ", "halata"),
+    ("palabasa", "ADJ", "palabasa"),
+    ("sipunin", "ADJ", "sipunin"),
+    ("kiliti", "ADJ", "kiliti"),
+    ("halu-halo", "NOUN", "halohalo"),
+    ("kapagdaka", "PART", "kapagdaka"),
+    ("mandin", "PART", "mandin"),
+    ("pagkat", "PART", "sapagkat"),
+    ("saka-sakali", "PART", "sakali"),
+    ("tayu-tayo", "PRON", "tayo"),
+    ("kaha-kahapon", "ADV", "kahapon"),
+    ("kani-kanina", "ADV", "kanina"),
 ]
 
 
 def _analyses(word: str) -> list[MorphAnalysis]:
-    tokens = analyze_tokens(merge_hyphen_compounds(split_linker_ng(tokenize(word))))
-    return tokens[0]
+    tokens = merge_hyphen_compounds(split_linker_ng(tokenize(word)))
+    assert [token.surface for token in tokens[1:]] in ([], ["-ng"]), word
+    return analyze_tokens(tokens)[0]
 
 
 def _parses(text: str) -> list[FStructure]:
@@ -731,3 +804,74 @@ def test_always_being_in_the_sun() -> None:
     [adjunct] = _adjuncts("Nagkasakit siya sa kabibilad sa araw.")
     assert adjunct.feats["LEMMA"] == "bilad"
     assert adjunct.feats["NOMINALIZED"] is True
+
+
+@pytest.mark.parametrize(("lemma", "voice", "aspect", "form"), DOUBLED_VERBS)
+def test_doubled_verb(lemma: str, voice: str, aspect: str, form: str) -> None:
+    assert (lemma, voice, aspect, "FULL") in {
+        (a.lemma, a.feats["VOICE"], a.feats["ASPECT"], a.feats.get("REDUP"))
+        for a in _analyses(form) if a.pos == "VERB"
+    }
+
+
+@pytest.mark.parametrize(("word", "expected"), CONTRACTIONS)
+def test_contraction(word: str, expected: str) -> None:
+    tokens = split_apostrophe_y(split_apostrophe_t(tokenize(word)))
+    assert " ".join(token.surface for token in tokens) == expected
+
+
+def test_closing_quotation_mark_is_not_a_contraction() -> None:
+    tokens = split_apostrophe_y(split_apostrophe_t(tokenize("Maria\u2019 t")))
+    assert [token.surface for token in tokens] == ["Maria", "\u2019", "t"]
+
+
+@pytest.mark.parametrize(
+    ("text", "discourse"),
+    [
+        ("Kung gayon, umalis na siya.", "IF_SO"),
+        ("Kung gayo'y umalis na siya.", "IF_SO"),
+        ("Kung ganoo'y mahusay ka sa ispeling.", "IF_SO"),
+        ("Mahusay ka sa ispeling, kung ganoon.", "IF_SO"),
+        ("Kung tutuusi'y malaki rin naman ang hirap niya.", "SUM_UP"),
+        ("Gayunma'y mahalaga pa rin siya sa akin.", "HOWEVER"),
+        ("Kapagdaka'y umalis siya.", "SUDDENLY"),
+    ],
+)
+def test_sentence_opener(text: str, discourse: str) -> None:
+    assert discourse in {f.feats.get("DISCOURSE") for f in _adjuncts(text)}
+
+
+@pytest.mark.parametrize(
+    ("text", "adjective"),
+    [
+        ("Ang aga-aga mo yata.", "aga"),
+        ("Ang buti-buti ng buhay niya.", "buti"),
+        ("Ang mahal-mahal ng bahay.", "mahal"),
+        ("Kapuri-puri ang ginawa ng sundalo.", "puri"),
+        ("Kapani-paniwala ang kuwento niya.", "paniwala"),
+        ("Kamalas-malas naman niya.", "malas"),
+        ("Singgaganda sila ng mga artista.", "ganda"),
+        ("Singlalaki nito ang mga iyon.", "laki"),
+        ("Patung-patong ang damit ng tao.", "patung-patong"),
+        ("Kiliting-kiliti ang kaluluwa ni Curtis.", "kiliti"),
+    ],
+)
+def test_doubled_adjective_in_a_clause(text: str, adjective: str) -> None:
+    assert _parses(text)[0].feats["ADJ_LEMMA"] == adjective
+
+
+@pytest.mark.parametrize("text", [
+    "Lumakad siya nang dahan-dahan.",
+    "Umiyak siya nang pagkalakas-lakas.",
+    "Ang kaluma-lumaang libro niya ang ibinigay niya sa akin.",
+    "May mga batang palabasang-palabasa sa klase.",
+    "Pinagdugtung-dugtong ko ang tali.",
+    "Gusto ni Dan ang halu-halo.",
+    "Pagka't mataba ang lupa, umunlad ang mga dayuhan.",
+    "Huminto na ang pag-iyak-iyak ni Amanda.",
+    "Karga-karga niya ang bata.",
+    "Kay ali-aliwalas ng panahon!",
+    "Ano'ng gagawin mo kung saka-sakali't maging milyunaryo ka?",
+])
+def test_doubled_word_in_a_clause(text: str) -> None:
+    assert _parses(text)
