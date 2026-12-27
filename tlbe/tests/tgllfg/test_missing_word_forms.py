@@ -135,6 +135,52 @@ makakapasok kainit nag-kalma
 """.split()
 
 
+# New nouns, and nouns whose root was only a verb or an adjective.
+NEW_NOUNS = """
+sagot negosyo suot baro drayber kaibahan marka bagay ispeling pasok payo piyesa
+talumpati taya tenis unibersidad anyaya baon barya bati bulanglang gobyerno
+gunting imbitasyon kalesa kamera kundiman kutis laman maestro manika maysakit
+modista nilaga pasyente propesor senador serbesa takbo aksidente ale alkalde
+amoy aritmetika asenso atis awa bagoong balut bangka bida bunga cake eleksiyon
+hinanakit hipon hukbo interes istorya kabisera kain kasal kasinungalingan
+katangian komedya kuna labuyo leksiyon ligaw ligaya makinilya mali mangingisda
+manliligaw mapa maraton maybahay milya museo nars opisyal paanyaya pabrika pag-asa
+pakipot paligsahan pangako pasigan pasyal pison plano programa prusisyon pugad
+puhunan pulubi resulta rosaryo sako salas salu-salo sastre sigarilyo sikmura
+solar summer supot tiket tinda tsinelas tubo tugtog uwi
+""".split()
+
+# Spelling variants, and the word that they stand for.
+VARIANTS = [
+    ("balot", "balut"),
+    ("diyep", "dyip"),
+    ("eleksyon", "eleksiyon"),
+    ("iskuwela", "eskwela"),
+    ("iskuwelahan", "eskwelahan"),
+    ("iskwela", "eskwela"),
+    ("manyika", "manika"),
+    ("parti", "party"),
+    ("probinsya", "probinsiya"),
+    ("sala", "salas"),
+]
+
+# Word and lemma of the new adjectives.
+NEW_ADJECTIVES = [
+    ("ayos", "ayos"),
+    ("balot", "balot"),
+    ("bihis", "bihis"),
+    ("kaawa-awa", "kaawa-awa"),
+    ("magara", "gara"),
+    ("maliksi", "liksi"),
+    ("mali", "mali"),
+    ("nakaraan", "nakaraan"),
+    ("pandak", "pandak"),
+    ("pangit", "pangit"),
+    ("takda", "takda"),
+    ("tubo", "tubo"),
+]
+
+
 def _analyses(word: str) -> list[MorphAnalysis]:
     tokens = analyze_tokens(merge_hyphen_compounds(split_linker_ng(tokenize(word))))
     return tokens[0]
@@ -176,6 +222,20 @@ def test_derived_word(word: str, pos: str, lemma: str, feat: str) -> None:
 @pytest.mark.parametrize("word", KNOWN)
 def test_word_is_known(word: str) -> None:
     assert all(a.pos != "_UNK" for a in _analyses(word))
+
+
+@pytest.mark.parametrize(
+    ("word", "lemma"), [(word, word) for word in NEW_NOUNS] + VARIANTS
+)
+def test_new_noun(word: str, lemma: str) -> None:
+    assert ("NOUN", lemma) in {
+        (a.pos, a.feats.get("LEMMA", a.lemma)) for a in _analyses(word)
+    }
+
+
+@pytest.mark.parametrize(("word", "lemma"), NEW_ADJECTIVES)
+def test_new_adjective(word: str, lemma: str) -> None:
+    assert ("ADJ", lemma) in {(a.pos, a.lemma) for a in _analyses(word)}
 
 
 @pytest.mark.parametrize("word", ["batihin", "turuhan", "iwanin", "iiwanin"])
@@ -259,3 +319,32 @@ def test_sentence_parses(text: str) -> None:
 )
 def test_top_reading(text: str, pred: str) -> None:
     assert _parses(text)[0].feats["PRED"] == pred
+
+
+@pytest.mark.parametrize(
+    ("text", "subject"),
+    [
+        ("Malakas ang negosyo ni Fred.", "negosyo"),
+        ("Mabili ang tinda ko.", "tinda"),
+        ("Ginawa ng modista ang baro.", "baro"),
+        ("Mabagal ang takbo ng kalesa.", "takbo"),
+        ("Pangit ang sine.", "sine"),
+        ("Nahulog ang bata sa kuna.", "bata"),
+    ],
+)
+def test_subject_of_top_reading(text: str, subject: str) -> None:
+    assert _lemma(_parses(text)[0], "SUBJ") == subject
+
+
+@pytest.mark.parametrize("text", ["Ang bagal ng kotse!", "Ang gara ng kotse mo!"])
+def test_how_exclamation(text: str) -> None:
+    assert any(f.feats.get("EXCLAM") is True for f in _parses(text))
+
+
+@pytest.mark.parametrize("text", ["Nagpunta ako sa post office.", "Masarap ang leche flan."])
+def test_compound_noun(text: str) -> None:
+    assert _parses(text)
+
+
+def test_wrapped_up_is_not_an_egg() -> None:
+    assert _parses("Balut na balot sila.")[0].feats["PRED"] == "ADJ <SUBJ>"

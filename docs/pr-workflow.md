@@ -57,8 +57,9 @@ with these differences:
 1. Save the top parses of the audit sentences once, before the first commit.
 2. For each commit, work test-first, run `uv run poe check` and `test-fast`,
    and **pause** with the files to stage. On `/commit-message`, write the
-   message. Start the next commit when the user says that this one is
-   committed; pushing can wait until the last one.
+   message, ending with `Commit <k> of issue #<n>.` **Pause again** when the
+   user says that it is committed and pushed, so that they can compact the
+   session. Start the next commit on their next "Proceed" or "Continue".
 3. Leave the shared generated files out of these commits: the audit baseline,
    the pinned parses, `tlbe/docs/grammar.md` and the entry in
    `tlbe/docs/coverage.md`. If `test-fast` fails only because one of them is

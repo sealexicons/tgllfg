@@ -175,6 +175,14 @@
   affix_class: [adj_cv2_redup]
   source: audit-corpus
 
+# The vowel changes before the linker: ``Balut na balot sila.``
+- citation: balut
+  pos: ADJ
+  gloss: wrapped up
+  affix_class: []
+  feats: {LEMMA: balot, SEM_CLASS: STATE}
+  source: audit-corpus
+
 - citation: bango
   pos: ADJ
   gloss: fragrant
@@ -184,6 +192,13 @@
   pos: ADJ
   gloss: heavy
   affix_class: [ma_adj]
+
+- citation: bihis
+  pos: ADJ
+  gloss: dressed up
+  affix_class: []
+  feats: {SEM_CLASS: STATE}
+  source: audit-corpus
 
 - citation: bili
   pos: ADJ
@@ -286,6 +301,12 @@
   pos: ADJ
   gloss: beautiful
   affix_class: [ma_adj, adj_redup, ka_adj]
+
+- citation: gara
+  pos: ADJ
+  gloss: stylish, elegant
+  affix_class: [ma_adj]
+  source: audit-corpus
 
 - citation: gastos
   pos: ADJ
@@ -468,6 +489,12 @@
   pos: ADJ
   gloss: thoughtful
   affix_class: [ma_adj]
+  source: audit-corpus
+
+- citation: kaawa-awa
+  pos: ADJ
+  gloss: pitiful, pathetic
+  affix_class: []
   source: audit-corpus
 
 - citation: kabila
@@ -661,6 +688,12 @@
   gloss: small
   affix_class: [ma_adj, ka_adj]
 
+- citation: liksi
+  pos: ADJ
+  gloss: quick, agile
+  affix_class: [ma_adj]
+  source: audit-corpus
+
 - citation: linis
   pos: ADJ
   gloss: clean
@@ -764,6 +797,13 @@
   affix_class: []
   source: audit-corpus
 
+- citation: mali
+  pos: ADJ
+  gloss: wrong, incorrect
+  affix_class: []
+  feats: {SEM_CLASS: STATE}
+  source: audit-corpus
+
 # Phase 9.X.post-1: stopwords-iso/stopwords-tl probe — marapat is the
 # lexicalized ma- + dapat form meaning "proper, fitting"; it doesn't
 # follow the productive ma_adj paradigm (dapat is a modal verb) so a
@@ -792,6 +832,13 @@
   pos: ADJ
   gloss: strange, making one wonder
   affix_class: []
+  source: audit-corpus
+
+- citation: nakaraan
+  pos: ADJ
+  gloss: past, last
+  affix_class: []
+  feats: {SEM_CLASS: STATE}
   source: audit-corpus
 
 - citation: paborito
@@ -841,6 +888,18 @@
   pos: ADJ
   gloss: constant, continuous, all-the-time
   affix_class: []
+
+- citation: pandak
+  pos: ADJ
+  gloss: short (of stature)
+  affix_class: []
+  source: audit-corpus
+
+- citation: pangit
+  pos: ADJ
+  gloss: ugly, bad
+  affix_class: []
+  source: audit-corpus
 
 - citation: pangunahin
   pos: ADJ
@@ -918,10 +977,24 @@
   gloss: arranged, neat
   affix_class: [naka_resultative]
 
+- citation: ayos
+  pos: ADJ
+  gloss: all right, in order
+  affix_class: []
+  feats: {SEM_CLASS: STATE}
+  source: audit-corpus
+
 - citation: balot
   pos: ADJ
   gloss: wrapped, covered
   affix_class: [naka_resultative]
+
+- citation: balot
+  pos: ADJ
+  gloss: wrapped up
+  affix_class: []
+  feats: {SEM_CLASS: STATE}
+  source: audit-corpus
 
 - citation: bukas
   pos: ADJ
@@ -1149,6 +1222,13 @@
   affix_class: []
   feats: {SEM_CLASS: AMBIENT}
 
+- citation: takda
+  pos: ADJ
+  gloss: set, appointed
+  affix_class: []
+  feats: {SEM_CLASS: STATE}
+  source: audit-corpus
+
 # Phase 10.final.pre-1: ``takot`` ADJ "afraid, scared". Bare-
 # predicative usage in canonical Tagalog (``Huwag kang takot.``
 # "Don't be scared.", ``Takot ang bata.`` "The child is
@@ -1260,6 +1340,13 @@
   source: audit-corpus
   loan: SPANISH
   affix_class: []
+
+- citation: tubo
+  pos: ADJ
+  gloss: native (of a place)
+  affix_class: []
+  feats: {SEM_CLASS: STATE}
+  source: audit-corpus
 
 - citation: tulin
   pos: ADJ

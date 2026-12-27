@@ -56,3 +56,15 @@
   pos: ADV
   gloss: it seems like only a short while ago (discourse-temporal)
   feats: {ADV_TYPE: DISCOURSE_TEMP, LEMMA: parang kailan lang}
+
+# English and Spanish compounds that are borrowed whole: neither part is a
+# Tagalog word, and the first doesn't modify the second by any Tagalog rule.
+- surface: leche flan
+  pos: NOUN
+  gloss: leche flan (caramel custard)
+  feats: {LEMMA: leche flan}
+
+- surface: post office
+  pos: NOUN
+  gloss: post office
+  feats: {LEMMA: post office}
