@@ -176,7 +176,6 @@ VARIANTS = [
     ("kwintas", "kuwintas"),
     ("lemonada", "limonada"),
     ("lason", "lason"),
-    ("lasun", "lason"),
     ("museyo", "museo"),
     ("polis", "pulis"),
     ("raan", "daan"),
@@ -283,14 +282,6 @@ NEW_NUMBERS = [
 ]
 
 # Kroeger 1991 has *u* where *o* is usual now: form, root, voice and aspect.
-OLD_SPELLINGS = [
-    ("linutu", "luto", "OV", "PFV"),
-    ("pinutul", "putol", "OV", "PFV"),
-    ("sinubuk", "subok", "OV", "PFV"),
-    ("nakainum", "inom", "AV", "PFV"),
-]
-
-
 def _analyses(word: str) -> list[MorphAnalysis]:
     tokens = merge_hyphen_compounds(split_linker_ng(tokenize(word)))
     assert [token.surface for token in tokens[1:]] in ([], ["-ng"]), word
@@ -372,14 +363,6 @@ def test_new_plain_word(word: str, pos: str, lemma: str) -> None:
 def test_new_number(word: str, feat: str, value: str) -> None:
     assert ("NUM", value) in {
         (a.pos, a.feats.get(feat)) for a in _analyses(word)
-    }
-
-
-@pytest.mark.parametrize(("word", "lemma", "voice", "aspect"), OLD_SPELLINGS)
-def test_old_spelling(word: str, lemma: str, voice: str, aspect: str) -> None:
-    assert (lemma, voice, aspect) in {
-        (a.feats.get("LEMMA", a.lemma), a.feats["VOICE"], a.feats["ASPECT"])
-        for a in _analyses(word) if a.pos == "VERB"
     }
 
 
@@ -578,14 +561,14 @@ def test_pang_ilan(text: str) -> None:
 @pytest.mark.parametrize(
     ("text", "pred", "lemmas"),
     [
-        ("Nakainum siya ng lasun.", "INOM <SUBJ, OBJ>", {"OBJ": "lason"}),
-        ("Si Juan, linutu niya ang pansit.", "LUTO <SUBJ, OBJ-AGENT>",
+        ("Nakainom siya ng lason.", "INOM <SUBJ, OBJ>", {"OBJ": "lason"}),
+        ("Si Juan, linuto niya ang pansit.", "LUTO <SUBJ, OBJ-AGENT>",
          {"SUBJ": "pansit"}),
-        ("Pinutul ng magsasaka ang sungay.", "PUTOL <SUBJ, OBJ-AGENT>",
+        ("Pinutol ng magsasaka ang sungay.", "PUTOL <SUBJ, OBJ-AGENT>",
          {"SUBJ": "sungay", "OBJ-AGENT": "magsasaka"}),
     ],
 )
-def test_old_spelling_in_a_clause(
+def test_modern_spelling_in_a_clause(
     text: str, pred: str, lemmas: dict[str, str]
 ) -> None:
     [top, *_] = _parses(text)

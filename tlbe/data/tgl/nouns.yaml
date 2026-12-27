@@ -4553,13 +4553,6 @@
   gloss: poison
   source: audit-corpus
 
-# Kroeger 1991 writes *lasun*.
-- citation: lasun
-  pos: NOUN
-  gloss: poison
-  feats: {LEMMA: lason}
-  source: audit-corpus
-
 - citation: lathalain
   pos: NOUN
   gloss: article (in a publication)

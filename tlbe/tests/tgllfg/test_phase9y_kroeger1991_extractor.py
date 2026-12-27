@@ -16,10 +16,13 @@ PK91 conventions handled by the extractor:
    inline sub-division ``a.``/``b.``/``c.``; sub-divisions can
    also follow on subsequent lines.
 2. **Clitic boundaries**: ``=`` separates clitics
-   (``ang=mga=bata``) — replaced with space.
+   (``ang=mga=bata``) — replaced with space, except before the
+   linker (``mo=ng kumain``), which is written as part of the word
+   (``mong kumain``).
 3. **Morpheme boundaries**: ``-`` between alphabetic chars marks
    affix boundaries (``B-um-ili``, ``b-in-igy-an``,
-   ``Ma-ta-talino``) — removed.
+   ``Ma-ta-talino``) — removed, unless the spelling has a hyphen
+   there (``Nag-atubili``, ``unti-unti``).
 4. **Zero-morpheme markers**: ``-Ø`` / ``Ø`` (overt zero in OV
    citation forms like ``b-in-ili-Ø``) — dropped entirely.
 5. **Constituent brackets**: ``[...]`` mark structural
@@ -60,7 +63,7 @@ class TestCleanPK91SurfaceClitics:
         ("ang=lalake", "ang lalake"),
         ("ang=mga=bata", "ang mga bata"),
         ("ni=Maria sa=asawa", "ni Maria sa asawa"),
-        ("ang=mga=bata=ng Intsik", "ang mga bata ng Intsik"),
+        ("ang=mga=bata ng=hapunan", "ang mga bata ng hapunan"),
     ])
     def test_equals_to_space(self, inp: str, expected: str) -> None:
         assert he._clean_pk91_surface(inp) == expected
@@ -76,6 +79,23 @@ class TestCleanPK91SurfaceMorphemeHyphens:
         ("Ip-in-am-bili", "Ipinambili"),
     ])
     def test_strip_morpheme_hyphens(self, inp: str, expected: str) -> None:
+        assert he._clean_pk91_surface(inp) == expected
+
+    @pytest.mark.parametrize("inp,expected", [
+        # *mag-*, *nag-* and *pag-* keep their hyphen before a vowel.
+        ("mag-aral", "mag-aral"),
+        ("Nag-atubili si=Maria", "Nag-atubili si Maria"),
+        ("Pinag-usapan si=Marcos", "Pinag-usapan si Marcos"),
+        # So does a doubled word.
+        ("[Unti-unti niya=ng isinulat]", "Unti-unti niyang isinulat"),
+        # But not these prefixes, infixes and suffixes.
+        ("Um-inum", "Uminum"),
+        ("In-iwas-an", "Iniwasan"),
+        ("Naka-inum", "Nakainum"),
+        ("Nag-bigay", "Nagbigay"),
+        ("Pag-ka-in", "Pagkain"),
+    ])
+    def test_keep_spelled_hyphens(self, inp: str, expected: str) -> None:
         assert he._clean_pk91_surface(inp) == expected
 
 
@@ -115,7 +135,7 @@ class TestCleanPK91SurfaceCombined:
         ("Nag-bigay lahat ang=mga=guro ng=pera sa= mga=bata.",
          "Nagbigay lahat ang mga guro ng pera sa mga bata."),
         ("Ma-ta-talino   ang=mga=bata=ng Intsik.",
-         "Matatalino ang mga bata ng Intsik."),
+         "Matatalino ang mga batang Intsik."),
         ("Pagsu-sulat-in    ni=Linda      [ang=mga=liham].",
          "Pagsusulatin ni Linda ang mga liham."),
     ])
@@ -300,6 +320,28 @@ class TestCleanPK91SurfaceEqualsGFold:
         assert he._clean_pk91_surface(inp) == expected
 
 
+class TestCleanPK91SurfaceLinker:
+    """``=ng`` after a word is the linker, which is written as part of
+    the word; ``ng=`` before a noun is the genitive marker, a word of
+    its own."""
+
+    @pytest.mark.parametrize("inp,expected", [
+        ("Bilis-an mo=ng kumain!", "Bilisan mong kumain!"),
+        ("malapit na=ng mamatay", "malapit nang mamatay"),
+        # A final *n* and the linker are written *ng*.
+        ("Kailangan=ng magtanim ng=gulay sina=Ben.",
+         "Kailangang magtanim ng gulay sina Ben."),
+        ("ng=bago=ng kotse", "ng bagong kotse"),
+        ("sa [tindahan=ng [pinuntahan ko]]", "sa tindahang pinuntahan ko"),
+        ("sa [[pinuntahan ko]=ng tindahan]", "sa pinuntahan kong tindahan"),
+        ("Hindi kaya ni=Pedro=ng utus-an siya.",
+         "Hindi kaya ni Pedrong utusan siya."),
+        ("Kumain ang=bata ng=mangga.", "Kumain ang bata ng mangga."),
+    ])
+    def test_linker_joins_its_word(self, inp: str, expected: str) -> None:
+        assert he._clean_pk91_surface(inp) == expected
+
+
 class TestCleanPK91SurfaceMedialPeriod:
     """Medial ``.`` between letters (PK91's compound-marker
     convention ``pambansang.awit`` = ``national.anthem`` and
@@ -455,7 +497,7 @@ class TestPK91BlockTransition:
         results = list(he._pk91_extract_from_page(31, page))
         assert len(results) == 2
         assert results[0].locator == "page-31/ex-5a"
-        assert results[0].text_raw == "Matatalino ang mga bata ng Intsik."
+        assert results[0].text_raw == "Matatalino ang mga batang Intsik."
         assert results[1].locator == "page-31/ex-6a"
 
 

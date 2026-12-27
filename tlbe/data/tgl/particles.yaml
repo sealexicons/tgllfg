@@ -2855,20 +2855,6 @@
 - surface: nangutngot
   pos: VERB
   feats: {VOICE: AV, ASPECT: PFV, MOOD: IND, TR: TR, APPL: NONE, CAUS: NONE, CTRL_CLASS: NONE, LEMMA: kutkot}
-# Kroeger 1991 writes *u* in the last syllable of these, where *o* is usual
-# now (#319).
-- surface: linutu
-  pos: VERB
-  feats: {VOICE: OV, ASPECT: PFV, MOOD: IND, TR: TR, APPL: NONE, CAUS: NONE, CTRL_CLASS: NONE, LEMMA: luto}
-- surface: pinutul
-  pos: VERB
-  feats: {VOICE: OV, ASPECT: PFV, MOOD: IND, TR: TR, APPL: NONE, CAUS: NONE, CTRL_CLASS: NONE, LEMMA: putol}
-- surface: sinubuk
-  pos: VERB
-  feats: {VOICE: OV, ASPECT: PFV, MOOD: IND, TR: TR, APPL: NONE, CAUS: NONE, CTRL_CLASS: NONE, LEMMA: subok}
-- surface: nakainum
-  pos: VERB
-  feats: {VOICE: AV, ASPECT: PFV, MOOD: ABIL, TR: TR, APPL: NONE, CAUS: NONE, CTRL_CLASS: NONE, LEMMA: inom}
 # Listed here because one form of the paradigm would clash with a noun:
 # *sasakyan* "vehicle", *lalaki* "man".
 - surface: lumaki
