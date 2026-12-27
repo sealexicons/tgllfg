@@ -202,6 +202,7 @@
 - citation: amerikana
   pos: NOUN
   gloss: coat, overcoat, two-piece suit
+  affix_class: [naka_n]
   loan: SPANISH
   source: audit-corpus
 
@@ -399,6 +400,11 @@
   gloss: fertilized duck egg
   source: audit-corpus
 
+- citation: balutan
+  pos: NOUN
+  gloss: package, bundle
+  source: audit-corpus
+
 - citation: bangko
   pos: NOUN
   gloss: bank
@@ -458,6 +464,11 @@
   source: audit-corpus
   loan: SPANISH
 
+- citation: basag
+  pos: NOUN
+  gloss: crack
+  source: audit-corpus
+
 - citation: basahan
   pos: NOUN
   gloss: rag, cleaning cloth
@@ -490,7 +501,7 @@
   # Phase 10.J.post-8.5.5: opts into ``naka_cv_compar`` for the
   # comparative ADJ ``nakababata`` "younger" (NOUN→ADJ POS-flip
   # via the new naka- + CV-redup + ROOT cell). PAMILYA/sent-14.
-  affix_class: [naka_cv_compar]
+  affix_class: [naka_cv_compar, pinaka_adj_from_n]
 
 - citation: batis
   pos: NOUN
@@ -526,6 +537,11 @@
   gloss: brother-in-law
   feats: {SEM_CLASS: PERSON}
 
+- citation: bayong
+  pos: NOUN
+  gloss: large bag woven of palm leaves
+  source: audit-corpus
+
 - citation: beses
   pos: NOUN
   gloss: times (occurrences)
@@ -560,6 +576,11 @@
   gloss: prisoner
   source: audit-corpus
 
+- citation: bilangguan
+  pos: NOUN
+  gloss: prison, jail
+  source: audit-corpus
+
 - citation: bilao
   pos: NOUN
   gloss: winnowing basket (round flat woven tray)
@@ -579,6 +600,12 @@
   gloss: bill, amount to pay
   source: audit-corpus
   loan: ENGLISH
+
+- citation: binata
+  pos: NOUN
+  gloss: bachelor, unmarried young man
+  feats: {SEM_CLASS: PERSON}
+  source: audit-corpus
 
 - citation: binhi
   pos: NOUN
@@ -834,6 +861,7 @@
 - citation: damit
   pos: NOUN
   gloss: clothing, dress
+  affix_class: [naka_n]
 
 - citation: damo
   pos: NOUN
@@ -1021,6 +1049,11 @@
   feats: {SEM_CLASS: TIME}
   affix_class: [time_redup_freq]
 
+- citation: galang
+  pos: NOUN
+  gloss: respect
+  source: audit-corpus
+
 - citation: galing
   pos: NOUN
   gloss: skill, origin
@@ -1126,6 +1159,11 @@
   pos: NOUN
   gloss: vegetable
 
+- citation: gulayan
+  pos: NOUN
+  gloss: vegetable garden
+  source: audit-corpus
+
 - citation: gulo
   pos: NOUN
   gloss: trouble, disorder, commotion
@@ -1160,6 +1198,11 @@
 - citation: hagdan
   pos: NOUN
   gloss: stairs, ladder
+
+- citation: hagdanan
+  pos: NOUN
+  gloss: stairway, stairs
+  source: audit-corpus
 
 # Phase 10.J.post-7.5: ``hangganan`` NOUN ("border, boundary,
 # frontier"). Standard Filipino noun (S&O 1972 §6 — sentential
@@ -1205,6 +1248,11 @@
 - citation: handa
   pos: NOUN
   gloss: preparation, feast
+  source: audit-corpus
+
+- citation: handaan
+  pos: NOUN
+  gloss: party, feast
   source: audit-corpus
 
 - citation: hangin
@@ -1256,6 +1304,11 @@
   gloss: dinner, supper
 
 - citation: harap
+  pos: NOUN
+  gloss: front
+  source: audit-corpus
+
+- citation: harapan
   pos: NOUN
   gloss: front
   source: audit-corpus
@@ -1365,6 +1418,12 @@
   gloss: mother
   feats: {REGISTER: FORMAL, SEM_CLASS: PERSON}
 
+- citation: inaanak
+  pos: NOUN
+  gloss: godchild
+  feats: {SEM_CLASS: PERSON}
+  source: audit-corpus
+
 - citation: inay
   pos: NOUN
   gloss: mother
@@ -1441,6 +1500,18 @@
   gloss: birthday
   source: audit-corpus
 
+- citation: kaaway
+  pos: NOUN
+  gloss: enemy, opponent
+  feats: {SEM_CLASS: PERSON}
+  source: audit-corpus
+
+- citation: kababayan
+  pos: NOUN
+  gloss: fellow countryman, townmate
+  feats: {SEM_CLASS: PERSON}
+  source: audit-corpus
+
 - citation: kabayo
   pos: NOUN
   gloss: horse
@@ -1456,9 +1527,24 @@
   gloss: mushroom
   source: audit-corpus
 
+- citation: kagamitan
+  pos: NOUN
+  gloss: equipment, things for use
+  source: audit-corpus
+
+- citation: kahalagahan
+  pos: NOUN
+  gloss: importance
+  source: audit-corpus
+
 - citation: kahapon
   pos: NOUN
   gloss: yesterday
+
+- citation: kahirapan
+  pos: NOUN
+  gloss: poverty, hardship
+  source: audit-corpus
 
 - citation: kahon
   pos: NOUN
@@ -1468,6 +1554,11 @@
 - citation: kahoy
   pos: NOUN
   gloss: wood, tree
+
+- citation: kahulugan
+  pos: NOUN
+  gloss: meaning
+  source: audit-corpus
 
 - citation: kaibigan
   pos: NOUN
@@ -1507,6 +1598,12 @@
   pos: NOUN
   gloss: cocoa, cacao
   loan: SPANISH
+
+- citation: kakilala
+  pos: NOUN
+  gloss: acquaintance
+  feats: {SEM_CLASS: PERSON}
+  source: audit-corpus
 
 - citation: kaklase
   pos: NOUN
@@ -1548,6 +1645,12 @@
   gloss: dove, pigeon
   source: audit-corpus
 
+- citation: kalaro
+  pos: NOUN
+  gloss: playmate
+  feats: {SEM_CLASS: PERSON}
+  source: audit-corpus
+
 - citation: kalayaan
   pos: NOUN
   gloss: freedom, independence
@@ -1557,6 +1660,11 @@
   pos: NOUN
   gloss: kaldereta (goat or beef stew)
   loan: SPANISH
+
+- citation: kaligtasan
+  pos: NOUN
+  gloss: safety, salvation
+  source: audit-corpus
 
 - citation: kaliwa
   pos: NOUN
@@ -1651,6 +1759,11 @@
 - citation: kapalaran
   pos: NOUN
   gloss: fate, fortune, destiny
+  source: audit-corpus
+
+- citation: kapasyahan
+  pos: NOUN
+  gloss: decision
   source: audit-corpus
 
 - citation: kapat
@@ -1773,6 +1886,12 @@
   feats: {KA_PRED: true, SEM_CLASS: PERSON}
   source: audit-corpus
 
+- citation: kasamahan
+  pos: NOUN
+  gloss: companion, colleague
+  feats: {SEM_CLASS: PERSON}
+  source: audit-corpus
+
 - citation: kasangkapan
   pos: NOUN
   gloss: tool, equipment, furniture
@@ -1864,6 +1983,11 @@
   pos: NOUN
   gloss: frying pan, wok
 
+- citation: kayabangan
+  pos: NOUN
+  gloss: boastfulness, pride
+  source: audit-corpus
+
 - citation: kayamanan
   pos: NOUN
   gloss: wealth, riches
@@ -1895,6 +2019,11 @@
   feats: {SEM_CLASS: TIME}
   source: audit-corpus
 
+- citation: kinalabasan
+  pos: NOUN
+  gloss: outcome, result
+  source: audit-corpus
+
 - citation: klase
   pos: NOUN
   gloss: class; classroom
@@ -1921,6 +2050,7 @@
 - citation: kotse
   pos: NOUN
   gloss: car
+  affix_class: [naka_n]
 
 - citation: kristiyano
   pos: NOUN
@@ -2318,6 +2448,12 @@
   gloss: married couple
   source: audit-corpus
 
+- citation: magasin
+  pos: NOUN
+  gloss: magazine
+  source: audit-corpus
+  loan: SPANISH
+
 - citation: maghapon
   pos: NOUN
   gloss: the whole afternoon
@@ -2329,6 +2465,11 @@
   gloss: mutual friends; pair or group of friends
   source: audit-corpus
 
+- citation: magkakaibigan
+  pos: NOUN
+  gloss: friends of one another
+  source: audit-corpus
+
 - citation: magkapatid
   pos: NOUN
   gloss: two siblings
@@ -2337,6 +2478,11 @@
 - citation: magnanakaw
   pos: NOUN
   gloss: thief
+  source: audit-corpus
+
+- citation: magpinsan
+  pos: NOUN
+  gloss: cousins of each other
   source: audit-corpus
 
 # 9.X.c18: agent-N derivations. ``magsasaka`` and ``mag-aaral`` are
@@ -2357,6 +2503,11 @@
   pos: NOUN
   gloss: student, pupil
   feats: {SEM_CLASS: PERSON}
+  source: audit-corpus
+
+- citation: mag-anak
+  pos: NOUN
+  gloss: family
   source: audit-corpus
 
 - citation: magulang
@@ -2718,9 +2869,24 @@
   pos: NOUN
   gloss: foot
 
+- citation: paalala
+  pos: NOUN
+  gloss: reminder
+  source: audit-corpus
+
 - citation: paaralan
   pos: NOUN
   gloss: school
+
+- citation: pabitin
+  pos: NOUN
+  gloss: hanging frame of prizes to grab at a party
+  source: audit-corpus
+
+- citation: padala
+  pos: NOUN
+  gloss: something sent
+  source: audit-corpus
 
 - citation: pader
   pos: NOUN
@@ -2733,9 +2899,9 @@
   gloss: caretaking, nurturing
   source: audit-corpus
 
-- citation: pag-iyak
+- citation: pag-ibig
   pos: NOUN
-  gloss: crying
+  gloss: love
   source: audit-corpus
 
 - citation: pagkaani
@@ -2751,6 +2917,16 @@
 - citation: pagkakaayos
   pos: NOUN
   gloss: arrangement, order, organization
+  source: audit-corpus
+
+- citation: pagkakaiba
+  pos: NOUN
+  gloss: difference
+  source: audit-corpus
+
+- citation: pagkakaibigan
+  pos: NOUN
+  gloss: friendship
   source: audit-corpus
 
 - citation: pagkakakilala
@@ -2806,6 +2982,16 @@
 - citation: pagpatak
   pos: NOUN
   gloss: dripping, falling (of drops)
+  source: audit-corpus
+
+- citation: pagsasamahan
+  pos: NOUN
+  gloss: companionship, good relations
+  source: audit-corpus
+
+- citation: pagtitinginan
+  pos: NOUN
+  gloss: regard for each other
   source: audit-corpus
 
 - citation: pahina
@@ -2868,6 +3054,11 @@
 - citation: paligid
   pos: NOUN
   gloss: surroundings, vicinity
+  source: audit-corpus
+
+- citation: paliwanag
+  pos: NOUN
+  gloss: explanation
   source: audit-corpus
 
 - citation: pamangkin
@@ -2938,6 +3129,11 @@
   pos: NOUN
   gloss: pandesal (bread roll, from Spanish "pan de sal")
   loan: SPANISH
+
+- citation: pang-umaga
+  pos: NOUN
+  gloss: what is for the morning
+  source: audit-corpus
 
 - citation: pangalan
   pos: NOUN
@@ -3154,6 +3350,11 @@
   subclass: [NATIONAL]
   source: audit-corpus
 
+- citation: pinanggalingan
+  pos: NOUN
+  gloss: place of origin, source
+  source: audit-corpus
+
 - citation: pinay
   pos: NOUN
   gloss: Filipino
@@ -3188,6 +3389,11 @@
   gloss: door
   affix_class: [place_redup_distr]
 
+- citation: pintuan
+  pos: NOUN
+  gloss: doorway
+  source: audit-corpus
+
 - citation: pisara
   pos: NOUN
   gloss: blackboard
@@ -3205,6 +3411,12 @@
   gloss: feast, festival
   feats: {LEMMA: piyesta}
   source: audit-corpus
+
+- citation: pito
+  pos: NOUN
+  gloss: whistle
+  source: audit-corpus
+  loan: SPANISH
 
 - citation: piyano
   pos: NOUN
@@ -3430,6 +3642,11 @@
   gloss: sago, tapioca pearls
   source: audit-corpus
 
+- citation: sagutan
+  pos: NOUN
+  gloss: exchange of answers, argument
+  source: audit-corpus
+
 - citation: sahig
   pos: NOUN
   gloss: floor
@@ -3643,6 +3860,12 @@
   pos: NOUN
   gloss: siopao (steamed bun with filling)
 
+- citation: sipag
+  pos: NOUN
+  gloss: diligence
+  feats: {SEM_CLASS: QUALITY}
+  source: audit-corpus
+
 - citation: sipon
   pos: NOUN
   gloss: cold (illness, runny nose)
@@ -3782,10 +4005,27 @@
   subclass: [LANGUAGE]
   source: audit-corpus
 
+- citation: tagapag-alaga
+  pos: NOUN
+  gloss: caretaker
+  feats: {SEM_CLASS: PERSON}
+  source: audit-corpus
+
+- citation: tagapagbantay
+  pos: NOUN
+  gloss: guard, keeper
+  feats: {SEM_CLASS: PERSON}
+  source: audit-corpus
+
 - citation: taglagas
   pos: NOUN
   gloss: autumn
   feats: {SEM_CLASS: SEASON}
+
+- citation: tagpo
+  pos: NOUN
+  gloss: scene, meeting
+  source: audit-corpus
 
 - citation: tagsibol
   pos: NOUN
@@ -3812,6 +4052,11 @@
   feats: {SEM_CLASS: QUALITY}
   source: audit-corpus
 
+- citation: tampuhan
+  pos: NOUN
+  gloss: sulking, lovers' quarrel
+  source: audit-corpus
+
 - citation: tanghali
   pos: NOUN
   gloss: noon / midday
@@ -3825,6 +4070,11 @@
 - citation: tanawin
   pos: NOUN
   gloss: view, scenery
+
+- citation: tandang
+  pos: NOUN
+  gloss: rooster
+  source: audit-corpus
 
 - citation: tanong
   pos: NOUN
@@ -4109,6 +4359,11 @@
 - citation: tulong
   pos: NOUN
   gloss: help
+  source: audit-corpus
+
+- citation: tulugan
+  pos: NOUN
+  gloss: place to sleep
   source: audit-corpus
 
 - citation: tungkulin

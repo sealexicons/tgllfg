@@ -333,6 +333,18 @@ def _apply(
 
 # === Phase 10.Y: surface-index dual-key helper ===========================
 
+def _add_analysis(
+    index: dict[str, list[MorphAnalysis]],
+    surface: str,
+    analysis: MorphAnalysis,
+) -> None:
+    """Add ``analysis`` unless it is there already. Two cells can make the
+    same form: *nakakakain* repeats either the prefix or the root."""
+    found = index.setdefault(surface, [])
+    if analysis not in found:
+        found.append(analysis)
+
+
 def _dual_index_surface(
     index: dict[str, list[MorphAnalysis]],
     surface: str,
@@ -352,14 +364,14 @@ def _dual_index_surface(
     pre-pass) index under the single key. The set membership tests
     are constant-time frozenset lookups; the helper adds at most
     one extra key per affected surface."""
-    index.setdefault(surface, []).append(analysis)
+    _add_analysis(index, surface, analysis)
     if "-" not in surface:
         return
     prefix = surface.split("-", 1)[0]
     if prefix in DUAL_KEYED_PREFIXES:
         stripped = surface.replace("-", "")
         if stripped != surface:
-            index.setdefault(stripped, []).append(analysis)
+            _add_analysis(index, stripped, analysis)
 
 
 # === Analyzer state =======================================================

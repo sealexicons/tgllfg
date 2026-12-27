@@ -695,12 +695,12 @@ PHASE2C_B_NON_AV_FORMS = [
     ("hawak",  "OV", "CTPL", "hahawakin"),
     ("hagis",  "OV", "PFV",  "hinagis"),
     ("hatak",  "OV", "PFV",  "hinatak"),
-    ("halo",   "OV", "CTPL", "hahaluhin"),       # o→u raising
+    ("halo",   "OV", "CTPL", "hahaluin"),       # o→u raising
     ("hubad",  "OV", "PFV",  "hinubad"),
     # o→u raising on suffix attachment.
     ("bunot",  "OV", "CTPL", "bubunutin"),
     ("bayo",   "OV", "CTPL", "babayuhin"),
-    ("sundo",  "OV", "CTPL", "susunduhin"),
+    ("sundo",  "OV", "CTPL", "susunduin"),
     ("tiklop", "OV", "CTPL", "titiklupin"),
     ("balot",  "OV", "CTPL", "babalutin"),
     # /a/-final: standard h-epenthesis.
@@ -861,7 +861,7 @@ PHASE2C_NON_AV_FORMS = [
     ("aral",    "OV", "PFV",  "inaral"),
     ("aral",    "OV", "CTPL", "aaralin"),
     ("handa",   "OV", "PFV",  "hinanda"),
-    ("handa",   "DV", "CTPL", "hahandahan"),
+    ("handa",   "DV", "CTPL", "hahandaan"),
     ("isip",    "OV", "PFV",  "inisip"),
     ("isip",    "OV", "CTPL", "iisipin"),
     ("nguya",   "OV", "PFV",  "ninguya"),       # sonorant ni- (ng)

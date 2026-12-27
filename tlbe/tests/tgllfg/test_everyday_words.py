@@ -107,9 +107,9 @@ class TestWords:
         assert word.feats["NUM"] == "PL"
         assert word.feats["WH"] is True
 
-    @pytest.mark.parametrize("word", ["pag-iyak", "pagiyak"])
+    @pytest.mark.parametrize("word", ["pag-aalaga", "pagaalaga"])
     def test_other_nouns_dont_need_theirs(self, word: str) -> None:
-        assert _lemmas(word, "NOUN") == ["pag-iyak"]
+        assert _lemmas(word, "NOUN") == ["pag-aalaga"]
 
     def test_owner_needs_its_hyphen(self) -> None:
         """*Mayari* is a form of *yari*, "be finished"."""

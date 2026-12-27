@@ -284,7 +284,7 @@
   aspect: CTPL
   mood: IND
   transitivity: ''
-  affix_class: mang_retain
+  affix_class: mang_polite
   operations:
     - {op: nasal_assim_prefix, value: "mang"}
   feats: {POLITE_MARKER: true}
@@ -295,6 +295,17 @@
     from Phase 5n.A Commit 14 and the 9.O ma_an bare CTPL cell).
     The POLITE_MARKER flag licenses the 9.O.5 polite-imperative
     wrap rule.
+
+# The bare form of the other roots: *manghuli*, *manghiram*, *manggaling*.
+- voice: AV
+  aspect: CTPL
+  mood: SOC
+  transitivity: ''
+  affix_class: mang_retain_inf
+  feats: {MOOD: SOC}
+  operations:
+    - {op: nasal_assim_prefix, value: mang}
+  notes: manghuli, manghiram, mambili
 
 # === AV — Actor Voice (maka- abilitative class) ==========================
 #
@@ -347,6 +358,26 @@
   operations:
     - {op: prefix, value: "maka"}
   notes: makatakas, makatapos, makakain (bare maka- ABIL infinitive)
+
+# The usual spoken forms repeat the prefix and not the root: *nakakabili*
+# beside *nakabibili*. R&B 1986 lists both for every verb (#318).
+- voice: AV
+  aspect: IPFV
+  mood: ABIL
+  transitivity: ''
+  affix_class: maka
+  operations:
+    - {op: prefix, value: nakaka}
+  notes: nakakabili, nakakakita
+
+- voice: AV
+  aspect: CTPL
+  mood: ABIL
+  transitivity: ''
+  affix_class: maka
+  operations:
+    - {op: prefix, value: makaka}
+  notes: makakabili, makakaalis
 
 # === OV — Objective (Patient) Voice ======================================
 
@@ -1112,6 +1143,45 @@
     - {op: prefix, value: "i"}
   notes: ipambibili (CTPL — cv-redup + pang-assim + i-)
 
+# Without assimilation: S&O 1972 has *ipinangsulat* beside *ipinansulat*.
+# Before a vowel or *k*, the two are the same form (#318).
+- voice: IV
+  aspect: PFV
+  mood: IND
+  transitivity: TR
+  affix_class: ipang
+  feats: {APPL: INSTR}
+  operations:
+    - {op: prefix, value: pang}
+    - {op: infix, value: in}
+    - {op: prefix, value: i}
+  notes: ipinangsulat
+
+- voice: IV
+  aspect: IPFV
+  mood: IND
+  transitivity: TR
+  affix_class: ipang
+  feats: {APPL: INSTR}
+  operations:
+    - {op: cv_redup}
+    - {op: prefix, value: pang}
+    - {op: infix, value: in}
+    - {op: prefix, value: i}
+  notes: ipinangsusulat
+
+- voice: IV
+  aspect: CTPL
+  mood: IND
+  transitivity: TR
+  affix_class: ipang
+  feats: {APPL: INSTR}
+  operations:
+    - {op: cv_redup}
+    - {op: prefix, value: pang}
+    - {op: prefix, value: i}
+  notes: ipangsusulat
+
 # ipag- and ipang- as the object counterpart of a mag- or mang- verb
 # (S&O 1972: ipagbili "sell", ipanganak "give birth to"). The subject is
 # the plain object, not a beneficiary (class ``ipag``) or an instrument
@@ -1218,6 +1288,9 @@
 
 # --- ika- reason applicative (APPL=REASON) ------------------------------
 #
+# The cells supply TR, so that an intransitive verb such as *galit* can
+# have them (*ikinagalit niya ito* "he got angry because of this", #318).
+#
 # The ka- prefix has no homorganic-nasal sandhi, so the cells are
 # parametrically identical to ipag- (substituting "ka" for "pag").
 # Reason readings: ikinakain "[reason for which X] ate";
@@ -1229,9 +1302,9 @@
 - voice: IV
   aspect: PFV
   mood: IND
-  transitivity: TR
+  transitivity: ''
   affix_class: ika
-  feats: {APPL: REASON}
+  feats: {APPL: REASON, TR: TR}
   operations:
     - {op: prefix, value: "ka"}
     - {op: infix, value: in}
@@ -1241,9 +1314,9 @@
 - voice: IV
   aspect: IPFV
   mood: IND
-  transitivity: TR
+  transitivity: ''
   affix_class: ika
-  feats: {APPL: REASON}
+  feats: {APPL: REASON, TR: TR}
   operations:
     - {op: cv_redup}
     - {op: prefix, value: "ka"}
@@ -1254,9 +1327,9 @@
 - voice: IV
   aspect: CTPL
   mood: IND
-  transitivity: TR
+  transitivity: ''
   affix_class: ika
-  feats: {APPL: REASON}
+  feats: {APPL: REASON, TR: TR}
   operations:
     - {op: cv_redup}
     - {op: prefix, value: "ka"}
@@ -1294,9 +1367,9 @@
 - voice: IV
   aspect: CTPL
   mood: IND
-  transitivity: TR
+  transitivity: ''
   affix_class: ika
-  feats: {APPL: REASON}
+  feats: {APPL: REASON, TR: TR}
   operations:
     - {op: prefix, value: "ka"}
     - {op: prefix, value: "i"}
@@ -1306,7 +1379,7 @@
 - voice: OV
   aspect: PFV
   mood: IND
-  transitivity: TR
+  transitivity: ''
   affix_class: pa_in
   feats: {CAUS: DIRECT}
   operations:
@@ -1317,7 +1390,7 @@
 - voice: OV
   aspect: IPFV
   mood: IND
-  transitivity: TR
+  transitivity: ''
   affix_class: pa_in
   feats: {CAUS: DIRECT}
   operations:
@@ -1329,7 +1402,7 @@
 - voice: OV
   aspect: CTPL
   mood: IND
-  transitivity: TR
+  transitivity: ''
   affix_class: pa_in
   feats: {CAUS: DIRECT}
   operations:
@@ -1351,7 +1424,7 @@
 - voice: OV
   aspect: CTPL
   mood: IND
-  transitivity: TR
+  transitivity: ''
   affix_class: pa_in
   feats: {CAUS: DIRECT}
   operations:
@@ -1378,7 +1451,7 @@
 - voice: OV
   aspect: CTPL
   mood: SOC
-  transitivity: TR
+  transitivity: ''
   affix_class: pa_in
   feats: {CAUS: DIRECT, MOOD: SOC}
   operations:
@@ -1465,6 +1538,17 @@
     - {op: prefix, value: "pag"}
     - {op: suffix, value: an}
   notes: "pagbibintangan, paglalaruan (CTPL — cv-redup + pag- prefix + -an suffix; no -in- infix)"
+
+- voice: DV
+  aspect: CTPL
+  mood: SOC
+  transitivity: TR
+  affix_class: pag_an
+  feats: {MOOD: SOC}
+  operations:
+    - {op: prefix, value: pag}
+    - {op: suffix, value: an}
+  notes: pagbantaan, pag-usapan (bare form)
 
 # --- pag-X-in- OV (no -an): distribute/share/stretch class -------------
 #
@@ -1624,7 +1708,7 @@
 - voice: DV
   aspect: PFV
   mood: IND
-  transitivity: TR
+  transitivity: ''
   affix_class: pa_an
   feats: {CAUS: DIRECT}
   operations:
@@ -1636,7 +1720,7 @@
 - voice: DV
   aspect: IPFV
   mood: IND
-  transitivity: TR
+  transitivity: ''
   affix_class: pa_an
   feats: {CAUS: DIRECT}
   operations:
@@ -1649,7 +1733,7 @@
 - voice: DV
   aspect: CTPL
   mood: IND
-  transitivity: TR
+  transitivity: ''
   affix_class: pa_an
   feats: {CAUS: DIRECT}
   operations:
@@ -1657,6 +1741,17 @@
     - {op: prefix, value: "pa"}
     - {op: suffix, value: an}
   notes: "pakakainan, pababasahan (CTPL — cv-redup + pa- prefix + -an suffix; no -in- infix)"
+
+- voice: DV
+  aspect: CTPL
+  mood: SOC
+  transitivity: ''
+  affix_class: pa_an
+  feats: {CAUS: DIRECT, MOOD: SOC}
+  operations:
+    - {op: prefix, value: "pa"}
+    - {op: suffix, value: an}
+  notes: pasabihan, pakainan (bare form)
 
 # --- magpa- biclausal indirect causative (CAUS=INDIRECT, AV) -----------
 #
@@ -1698,6 +1793,17 @@
     - {op: cv_redup}
     - {op: prefix, value: "mag"}
   notes: magpapakain
+
+- voice: AV
+  aspect: CTPL
+  mood: SOC
+  transitivity: ''
+  affix_class: magpa
+  feats: {CAUS: INDIRECT, CTRL_CLASS: INTRANS, MOOD: SOC}
+  operations:
+    - {op: prefix, value: pa}
+    - {op: prefix, value: mag}
+  notes: magpadala, magpatahi (bare form)
 
 # --- magka- accidental / occurrence / acquisition (Phase 10.J.post-10) ---
 #
@@ -1832,6 +1938,17 @@
     - {op: suffix, value: an}
     - {op: prefix, value: "mag"}
   notes: magkakainan, magbibigayan
+
+- voice: AV
+  aspect: CTPL
+  mood: SOC
+  transitivity: ''
+  affix_class: mag_an
+  feats: {MOOD: SOC, RECP: true}
+  operations:
+    - {op: suffix, value: an}
+    - {op: prefix, value: mag}
+  notes: magsayawan (bare form)
 
 # --- makipag-...: AV-INTERACTION productive prefix (Phase 10.J.post-12.12) ---
 #
@@ -2232,6 +2349,15 @@
     NOUN/ADJ base. bata → nakababata "younger"; tanda →
     nakatatanda "older"; buti → nakabubuti "better"; pagod →
     nakapapagod "tiring". Per-root opt-in.
+
+# The same, with the prefix repeated and not the root (#318).
+- base_pos: NOUN
+  pos: ADJ
+  affix_class: naka_cv_compar
+  feats: {COMP_DEGREE: COMPARATIVE, REDUP: FULL, PREDICATIVE: true}
+  operations:
+    - {op: prefix, value: nakaka}
+  notes: nakakabata
 
 # --- Phase 8.L Commit 3: kasing_n_eq (NOUN→ADJ equative) ----------------
 # The ``kasing-`` prefix on a measurement-attribute NOUN produces
@@ -2722,3 +2848,732 @@
     - {op: prefix, value: "i"}
   feats: {SEM_CLASS: LOCATION}
   notes: i_loc — baba → ibaba, taas → itaas (Phase 9.X.post-1 spatial NOUN)
+
+# === #318: more ability, causative and social forms =====================
+#
+# The forms are those of the paradigms in R&B 1986, which lists them for
+# every verb. The classes stay opt-in (ADR-0021).
+#
+# Ability for a *mag-* verb: *nakapagbayad* "was able to pay". Either the
+# prefix or the root is repeated.
+- voice: AV
+  aspect: PFV
+  mood: ABIL
+  transitivity: ''
+  affix_class: makapag
+  operations:
+    - {op: prefix, value: pag}
+    - {op: prefix, value: naka}
+  notes: nakapagbayad, nakapag-aral
+
+- voice: AV
+  aspect: IPFV
+  mood: ABIL
+  transitivity: ''
+  affix_class: makapag
+  operations:
+    - {op: prefix, value: pag}
+    - {op: prefix, value: nakaka}
+  notes: nakakapagbayad
+
+- voice: AV
+  aspect: IPFV
+  mood: ABIL
+  transitivity: ''
+  affix_class: makapag
+  operations:
+    - {op: cv_redup}
+    - {op: prefix, value: pag}
+    - {op: prefix, value: naka}
+  notes: nakapagbabayad
+
+- voice: AV
+  aspect: CTPL
+  mood: ABIL
+  transitivity: ''
+  affix_class: makapag
+  operations:
+    - {op: prefix, value: pag}
+    - {op: prefix, value: makaka}
+  notes: makakapagbayad
+
+- voice: AV
+  aspect: CTPL
+  mood: ABIL
+  transitivity: ''
+  affix_class: makapag
+  operations:
+    - {op: cv_redup}
+    - {op: prefix, value: pag}
+    - {op: prefix, value: maka}
+  notes: makapagbabayad
+
+- voice: AV
+  aspect: CTPL
+  mood: SOC
+  transitivity: ''
+  affix_class: makapag
+  feats: {MOOD: SOC}
+  operations:
+    - {op: prefix, value: pag}
+    - {op: prefix, value: maka}
+  notes: makapagbayad (bare form)
+
+# Ability or accident for an *i-* verb: *maitutulong* "can help with",
+# *naiwala* "lost by accident".
+- voice: IV
+  aspect: PFV
+  mood: NVOL
+  transitivity: ''
+  affix_class: mai
+  feats: {APPL: CONVEY, TR: TR}
+  operations:
+    - {op: prefix, value: nai}
+  notes: naitulong, naiwala
+
+- voice: IV
+  aspect: IPFV
+  mood: NVOL
+  transitivity: ''
+  affix_class: mai
+  feats: {APPL: CONVEY, TR: TR}
+  operations:
+    - {op: cv_redup}
+    - {op: prefix, value: nai}
+  notes: naitutulong
+
+- voice: IV
+  aspect: CTPL
+  mood: NVOL
+  transitivity: ''
+  affix_class: mai
+  feats: {APPL: CONVEY, TR: TR}
+  operations:
+    - {op: cv_redup}
+    - {op: prefix, value: mai}
+  notes: maitutulong
+
+- voice: IV
+  aspect: CTPL
+  mood: NVOL
+  transitivity: ''
+  affix_class: mai
+  feats: {APPL: CONVEY, TR: TR}
+  operations:
+    - {op: prefix, value: mai}
+  notes: maitulong (bare form)
+
+# Ability or accident for a *pag-...-an* verb: *napagsabihan* "was told off".
+- voice: DV
+  aspect: PFV
+  mood: NVOL
+  transitivity: ''
+  affix_class: mapag_an
+  feats: {TR: TR}
+  operations:
+    - {op: prefix, value: pag}
+    - {op: prefix, value: na}
+    - {op: suffix, value: an}
+  notes: napagsabihan
+
+- voice: DV
+  aspect: IPFV
+  mood: NVOL
+  transitivity: ''
+  affix_class: mapag_an
+  feats: {TR: TR}
+  operations:
+    - {op: cv_redup}
+    - {op: prefix, value: pag}
+    - {op: prefix, value: na}
+    - {op: suffix, value: an}
+  notes: napagsasabihan
+
+- voice: DV
+  aspect: CTPL
+  mood: NVOL
+  transitivity: ''
+  affix_class: mapag_an
+  feats: {TR: TR}
+  operations:
+    - {op: cv_redup}
+    - {op: prefix, value: pag}
+    - {op: prefix, value: ma}
+    - {op: suffix, value: an}
+  notes: mapagsasabihan
+
+- voice: DV
+  aspect: CTPL
+  mood: NVOL
+  transitivity: ''
+  affix_class: mapag_an
+  feats: {TR: TR}
+  operations:
+    - {op: prefix, value: pag}
+    - {op: prefix, value: ma}
+    - {op: suffix, value: an}
+  notes: mapagsabihan (bare form)
+
+# An *-in* verb that never has *-in*: *iniwan*, *iiwan*, *iwan* "leave". R&B
+# 1986 has *maiwan* as its object form, so it is OV.
+- voice: OV
+  aspect: PFV
+  mood: IND
+  transitivity: TR
+  affix_class: in_bare
+  operations:
+    - {op: infix, value: in}
+  notes: iniwan
+
+- voice: OV
+  aspect: IPFV
+  mood: IND
+  transitivity: TR
+  affix_class: in_bare
+  operations:
+    - {op: cv_redup}
+    - {op: infix, value: in}
+  notes: iniiwan
+
+- voice: OV
+  aspect: CTPL
+  mood: IND
+  transitivity: TR
+  affix_class: in_bare
+  operations:
+    - {op: cv_redup}
+  notes: iiwan
+
+- voice: OV
+  aspect: CTPL
+  mood: SOC
+  transitivity: TR
+  affix_class: in_bare
+  feats: {MOOD: SOC}
+  operations: []
+  notes: iwan (bare form)
+
+# *Ipa-*: have something done to the subject (*ipinakita niya ang bahay* "he
+# showed the house"). Either the prefix or the root is repeated. The one who
+# has it done is a plain *ng* agent, as in the other *i-* forms.
+- voice: IV
+  aspect: PFV
+  mood: IND
+  transitivity: ''
+  affix_class: ipa
+  feats: {APPL: CONVEY, CAUS: INDIRECT, TR: TR}
+  operations:
+    - {op: prefix, value: pa}
+    - {op: infix, value: in}
+    - {op: prefix, value: i}
+  notes: ipinakita
+
+- voice: IV
+  aspect: IPFV
+  mood: IND
+  transitivity: ''
+  affix_class: ipa
+  feats: {APPL: CONVEY, CAUS: INDIRECT, TR: TR}
+  operations:
+    - {op: prefix, value: pa}
+    - {op: cv_redup}
+    - {op: infix, value: in}
+    - {op: prefix, value: i}
+  notes: ipinapakita
+
+- voice: IV
+  aspect: IPFV
+  mood: IND
+  transitivity: ''
+  affix_class: ipa
+  feats: {APPL: CONVEY, CAUS: INDIRECT, TR: TR}
+  operations:
+    - {op: cv_redup}
+    - {op: prefix, value: pa}
+    - {op: infix, value: in}
+    - {op: prefix, value: i}
+  notes: ipinakikita
+
+- voice: IV
+  aspect: CTPL
+  mood: IND
+  transitivity: ''
+  affix_class: ipa
+  feats: {APPL: CONVEY, CAUS: INDIRECT, TR: TR}
+  operations:
+    - {op: prefix, value: pa}
+    - {op: cv_redup}
+    - {op: prefix, value: i}
+  notes: ipapakita
+
+- voice: IV
+  aspect: CTPL
+  mood: IND
+  transitivity: ''
+  affix_class: ipa
+  feats: {APPL: CONVEY, CAUS: INDIRECT, TR: TR}
+  operations:
+    - {op: cv_redup}
+    - {op: prefix, value: pa}
+    - {op: prefix, value: i}
+  notes: ipakikita
+
+- voice: IV
+  aspect: CTPL
+  mood: SOC
+  transitivity: ''
+  affix_class: ipa
+  feats: {APPL: CONVEY, CAUS: INDIRECT, TR: TR, MOOD: SOC}
+  operations:
+    - {op: prefix, value: pa}
+    - {op: prefix, value: i}
+  notes: ipakita, ipatawag (bare form)
+
+# *Ipagpa-*: have something done for the subject (S&O 1972, *maipagpasaing*).
+- voice: IV
+  aspect: PFV
+  mood: IND
+  transitivity: ''
+  affix_class: ipagpa
+  feats: {APPL: BEN, CAUS: INDIRECT, TR: TR}
+  operations:
+    - {op: prefix, value: pa}
+    - {op: prefix, value: pag}
+    - {op: infix, value: in}
+    - {op: prefix, value: i}
+  notes: ipinagpagawa
+
+- voice: IV
+  aspect: IPFV
+  mood: IND
+  transitivity: ''
+  affix_class: ipagpa
+  feats: {APPL: BEN, CAUS: INDIRECT, TR: TR}
+  operations:
+    - {op: prefix, value: pa}
+    - {op: cv_redup}
+    - {op: prefix, value: pag}
+    - {op: infix, value: in}
+    - {op: prefix, value: i}
+  notes: ipinagpapagawa
+
+- voice: IV
+  aspect: CTPL
+  mood: IND
+  transitivity: ''
+  affix_class: ipagpa
+  feats: {APPL: BEN, CAUS: INDIRECT, TR: TR}
+  operations:
+    - {op: prefix, value: pa}
+    - {op: cv_redup}
+    - {op: prefix, value: pag}
+    - {op: prefix, value: i}
+  notes: ipagpapagawa
+
+- voice: IV
+  aspect: CTPL
+  mood: SOC
+  transitivity: ''
+  affix_class: ipagpa
+  feats: {APPL: BEN, CAUS: INDIRECT, TR: TR, MOOD: SOC}
+  operations:
+    - {op: prefix, value: pa}
+    - {op: prefix, value: pag}
+    - {op: prefix, value: i}
+  notes: ipagpagawa (bare form)
+
+# *Ika-* without its *i-*, as people often say it: *Ano ang kinatatakot
+# niya?* "What is he afraid of?" A class of its own, because *kinakain* is
+# also a form of *kainin*.
+- voice: IV
+  aspect: PFV
+  mood: IND
+  transitivity: ''
+  affix_class: ika_short
+  feats: {APPL: REASON, TR: TR}
+  operations:
+    - {op: prefix, value: ka}
+    - {op: infix, value: in}
+  notes: kinatakot
+
+- voice: IV
+  aspect: IPFV
+  mood: IND
+  transitivity: ''
+  affix_class: ika_short
+  feats: {APPL: REASON, TR: TR}
+  operations:
+    - {op: cv_redup}
+    - {op: prefix, value: ka}
+    - {op: infix, value: in}
+  notes: kinatatakot
+
+- voice: IV
+  aspect: CTPL
+  mood: IND
+  transitivity: ''
+  affix_class: ika_short
+  feats: {APPL: REASON, TR: TR}
+  operations:
+    - {op: cv_redup}
+    - {op: prefix, value: ka}
+  notes: katatakot
+
+- voice: IV
+  aspect: CTPL
+  mood: IND
+  transitivity: ''
+  affix_class: ika_short
+  feats: {APPL: REASON, TR: TR}
+  operations:
+    - {op: prefix, value: ka}
+  notes: katakot
+
+# *I-* with no agent: *ikinasal siya* "she got married". AV and NVOL, like
+# the *-in* forms of class ``in_exp``.
+- voice: AV
+  aspect: PFV
+  mood: NVOL
+  transitivity: INTR
+  affix_class: i_exp
+  operations:
+    - {op: infix, value: in}
+    - {op: prefix, value: i}
+  notes: ikinasal
+
+- voice: AV
+  aspect: IPFV
+  mood: NVOL
+  transitivity: INTR
+  affix_class: i_exp
+  operations:
+    - {op: cv_redup}
+    - {op: infix, value: in}
+    - {op: prefix, value: i}
+  notes: ikinakasal
+
+- voice: AV
+  aspect: CTPL
+  mood: NVOL
+  transitivity: INTR
+  affix_class: i_exp
+  operations:
+    - {op: cv_redup}
+    - {op: prefix, value: i}
+  notes: ikakasal
+
+- voice: AV
+  aspect: CTPL
+  mood: SOC
+  transitivity: INTR
+  affix_class: i_exp
+  feats: {MOOD: SOC}
+  operations:
+    - {op: prefix, value: i}
+  notes: ikasal (bare form)
+
+# *Mapa-*: R&B 1986 calls it involuntary (*napamahal* "became expensive").
+- voice: AV
+  aspect: PFV
+  mood: NVOL
+  transitivity: ''
+  affix_class: mapa
+  operations:
+    - {op: prefix, value: pa}
+    - {op: prefix, value: na}
+  notes: napamahal
+
+- voice: AV
+  aspect: IPFV
+  mood: NVOL
+  transitivity: ''
+  affix_class: mapa
+  operations:
+    - {op: prefix, value: pa}
+    - {op: cv_redup}
+    - {op: prefix, value: na}
+  notes: napapamahal
+
+- voice: AV
+  aspect: CTPL
+  mood: NVOL
+  transitivity: ''
+  affix_class: mapa
+  operations:
+    - {op: prefix, value: pa}
+    - {op: cv_redup}
+    - {op: prefix, value: ma}
+  notes: mapapamahal
+
+- voice: AV
+  aspect: CTPL
+  mood: NVOL
+  transitivity: ''
+  affix_class: mapa
+  operations:
+    - {op: prefix, value: pa}
+    - {op: prefix, value: ma}
+  notes: mapamahal (bare form)
+
+# *Maki-*: join others in something, or ask for it. The name of the action
+# has *pakiki-*.
+- voice: AV
+  aspect: PFV
+  mood: IND
+  transitivity: ''
+  affix_class: maki
+  feats: {INTERACTION: true, TR: INTR}
+  operations:
+    - {op: prefix, value: naki}
+  notes: nakisama
+
+- voice: AV
+  aspect: IPFV
+  mood: IND
+  transitivity: ''
+  affix_class: maki
+  feats: {INTERACTION: true, TR: INTR}
+  operations:
+    - {op: prefix, value: nakiki}
+  notes: nakikisama
+
+- voice: AV
+  aspect: CTPL
+  mood: IND
+  transitivity: ''
+  affix_class: maki
+  feats: {INTERACTION: true, TR: INTR}
+  operations:
+    - {op: prefix, value: makiki}
+  notes: makikisama
+
+- voice: AV
+  aspect: CTPL
+  mood: SOC
+  transitivity: ''
+  affix_class: maki
+  feats: {INTERACTION: true, TR: INTR, MOOD: SOC}
+  operations:
+    - {op: prefix, value: maki}
+  notes: makisama (bare form)
+
+- base_pos: VERB
+  pos: NOUN
+  voice: ''
+  aspect: ''
+  affix_class: maki
+  feats: {NOMINALIZED: true}
+  operations:
+    - {op: prefix, value: pakiki}
+  notes: pakikisama
+
+# The one asked is the subject: *pakiusapan mo siya* "ask him".
+- voice: DV
+  aspect: PFV
+  mood: IND
+  transitivity: ''
+  affix_class: maki_an
+  feats: {TR: TR}
+  operations:
+    - {op: prefix, value: ki}
+    - {op: prefix, value: pa}
+    - {op: infix, value: in}
+    - {op: suffix, value: an}
+  notes: pinakiusapan
+
+- voice: DV
+  aspect: IPFV
+  mood: IND
+  transitivity: ''
+  affix_class: maki_an
+  feats: {TR: TR}
+  operations:
+    - {op: prefix, value: kiki}
+    - {op: prefix, value: pa}
+    - {op: infix, value: in}
+    - {op: suffix, value: an}
+  notes: pinakikiusapan
+
+- voice: DV
+  aspect: CTPL
+  mood: IND
+  transitivity: ''
+  affix_class: maki_an
+  feats: {TR: TR}
+  operations:
+    - {op: prefix, value: kiki}
+    - {op: prefix, value: pa}
+    - {op: suffix, value: an}
+  notes: pakikiusapan
+
+- voice: DV
+  aspect: CTPL
+  mood: SOC
+  transitivity: ''
+  affix_class: maki_an
+  feats: {TR: TR, MOOD: SOC}
+  operations:
+    - {op: prefix, value: ki}
+    - {op: prefix, value: pa}
+    - {op: suffix, value: an}
+  notes: pakiusapan (bare form)
+
+# *Paki-* on an *-an* verb: *pakisabihan mo siya* "please tell him".
+- voice: DV
+  aspect: CTPL
+  mood: SOC
+  transitivity: TR
+  affix_class: paki_an
+  feats: {MOOD: SOC, POLITE_MARKER: true}
+  operations:
+    - {op: prefix, value: paki}
+    - {op: suffix, value: an}
+  notes: pakisabihan
+
+# *Magka-...-an*: do something to one another (*nagkahiyaan* "were shy with
+# each other").
+- voice: AV
+  aspect: PFV
+  mood: SOC
+  transitivity: ''
+  affix_class: magka_an
+  feats: {MOOD: SOC, RECP: true}
+  operations:
+    - {op: suffix, value: an}
+    - {op: prefix, value: ka}
+    - {op: prefix, value: nag}
+  notes: nagkahiyaan
+
+- voice: AV
+  aspect: IPFV
+  mood: SOC
+  transitivity: ''
+  affix_class: magka_an
+  feats: {MOOD: SOC, RECP: true}
+  operations:
+    - {op: suffix, value: an}
+    - {op: prefix, value: ka}
+    - {op: cv_redup}
+    - {op: prefix, value: nag}
+  notes: nagkakahiyaan
+
+- voice: AV
+  aspect: CTPL
+  mood: SOC
+  transitivity: ''
+  affix_class: magka_an
+  feats: {MOOD: SOC, RECP: true}
+  operations:
+    - {op: suffix, value: an}
+    - {op: prefix, value: ka}
+    - {op: cv_redup}
+    - {op: prefix, value: mag}
+  notes: magkakahiyaan
+
+- voice: AV
+  aspect: CTPL
+  mood: SOC
+  transitivity: ''
+  affix_class: magka_an
+  feats: {MOOD: SOC, RECP: true}
+  operations:
+    - {op: suffix, value: an}
+    - {op: prefix, value: ka}
+    - {op: prefix, value: mag}
+  notes: magkahiyaan (bare form)
+
+# *Pagka-...-an*: *pinagkakatiwalaan ko siya* "I trust him".
+- voice: DV
+  aspect: PFV
+  mood: IND
+  transitivity: ''
+  affix_class: pagka_an
+  feats: {TR: TR}
+  operations:
+    - {op: suffix, value: an}
+    - {op: prefix, value: ka}
+    - {op: prefix, value: pag}
+    - {op: infix, value: in}
+  notes: pinagkatiwalaan
+
+- voice: DV
+  aspect: IPFV
+  mood: IND
+  transitivity: ''
+  affix_class: pagka_an
+  feats: {TR: TR}
+  operations:
+    - {op: suffix, value: an}
+    - {op: prefix, value: ka}
+    - {op: cv_redup}
+    - {op: prefix, value: pag}
+    - {op: infix, value: in}
+  notes: pinagkakatiwalaan
+
+- voice: DV
+  aspect: CTPL
+  mood: IND
+  transitivity: ''
+  affix_class: pagka_an
+  feats: {TR: TR}
+  operations:
+    - {op: suffix, value: an}
+    - {op: prefix, value: ka}
+    - {op: cv_redup}
+    - {op: prefix, value: pag}
+  notes: pagkakatiwalaan
+
+- voice: DV
+  aspect: CTPL
+  mood: SOC
+  transitivity: ''
+  affix_class: pagka_an
+  feats: {TR: TR, MOOD: SOC}
+  operations:
+    - {op: suffix, value: an}
+    - {op: prefix, value: ka}
+    - {op: prefix, value: pag}
+  notes: pagkatiwalaan (bare form)
+
+# The name of a finished action: *ang pagkagawa*, *ang pagkakagawa* "the way
+# it was made".
+- base_pos: VERB
+  pos: NOUN
+  voice: ''
+  aspect: ''
+  affix_class: pagka_gerund
+  feats: {NOMINALIZED: true}
+  operations:
+    - {op: prefix, value: pagka}
+  notes: pagkagawa
+
+- base_pos: VERB
+  pos: NOUN
+  voice: ''
+  aspect: ''
+  affix_class: pagka_gerund
+  feats: {NOMINALIZED: true}
+  operations:
+    - {op: prefix, value: pagkaka}
+  notes: pagkakagawa
+
+# *Nakaka-* on a verb of feeling: what causes the feeling (*nakakahiya*
+# "embarrassing", *nakakatakot* "frightening").
+- base_pos: VERB
+  pos: ADJ
+  voice: ''
+  aspect: ''
+  affix_class: nakaka_adj
+  feats: {PREDICATIVE: true}
+  operations:
+    - {op: prefix, value: nakaka}
+  notes: nakakahiya, nakakatakot
+
+# *Naka-* on a garment or a vehicle: wearing it, or going in it.
+- base_pos: NOUN
+  pos: ADJ
+  affix_class: naka_n
+  feats: {RESULTATIVE: true, PREDICATIVE: true}
+  operations:
+    - {op: prefix, value: naka}
+  notes: nakadamit, naka-amerikana, nakakotse

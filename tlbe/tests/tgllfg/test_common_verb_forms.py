@@ -229,5 +229,7 @@ def test_magka_verb_takes_no_object(text: str) -> None:
 
 
 def test_mahuli_is_not_catch() -> None:
-    """The bare *mang-* form of *huli* is *manghuli*."""
-    assert _verbs("mahuli") == []
+    """*Mahuli* is "be late" or "be caught". "Catch" is *manghuli*."""
+    assert {(a.feats["VOICE"], a.feats["TR"]) for a in _verbs("mahuli")} == {
+        ("AV", "INTR"), ("OV", "TR"),
+    }

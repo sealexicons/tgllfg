@@ -314,6 +314,22 @@ links back here for glosses. Type column: `Binary` (`true` / absent),
 | ma_obj | #285 — `ma-` OV forms for what happens by accident (*nakagat ako ng aso* "I was bitten by a dog"; MOOD=NVOL). |
 | mag | mag- AV class (e.g. *naglinis*). |
 | maka | maka- abilitative AV class (MOOD=ABIL). |
+| i_exp | #318 — `i-` forms with no agent (*ikinasal siya* "she got married"; VOICE=AV, MOOD=NVOL). Intransitive roots only. |
+| ika_short | #318 — `ika-` forms said without their `i-` (*ang kinatatakot niya* "what he is afraid of"; APPL=REASON). |
+| in_bare | #318 — an `-in` verb that never has `-in` (*iniwan*, *iiwan*, *iwan* "leave"). |
+| ipa | #318 — `ipa-` causative IV forms (*ipinakita* "showed", *ipatawag* "have called"; CAUS=INDIRECT). |
+| ipagpa | #318 — `ipagpa-` causative for someone's benefit (*ipagpagawa* "have made for"; APPL=BEN, CAUS=INDIRECT). |
+| magka_an | #318 — `magka-...-an` reciprocal (*nagkahiyaan* "were shy with each other"; RECP). |
+| mai | #318 — ability or accident for an `i-` verb (*maitutulong* "can help with", *naiwala* "lost"; VOICE=IV, MOOD=NVOL). |
+| makapag | #318 — ability for a `mag-` verb (*nakapagbayad* "was able to pay"; MOOD=ABIL). |
+| maki | #318 — `maki-` join others in, or ask for (*makisama*, *makiusap*), with the action noun in `pakiki-` (*pakikisama*). |
+| maki_an | #318 — the one asked is the subject (*pakiusapan* "ask (someone)"; VOICE=DV). |
+| mang_polite | #318 — the bare *mangyari* of *mangyaring* "please" (POLITE_MARKER). |
+| mang_retain_inf | #318 — the bare `mang-` form of a root that keeps its first consonant (*manghuli*, *manghiram*). |
+| mapa | #318 — `mapa-` involuntary forms (*napamahal* "became expensive"; MOOD=NVOL). |
+| mapag_an | #318 — ability or accident for a `pag-...-an` verb (*napagsabihan* "was told off"). |
+| pagka_an | #318 — `pagka-...-an` DV forms (*pinagkakatiwalaan* "trust"). |
+| paki_an | #318 — `paki-` polite request on an `-an` verb (*pakisabihan*; VOICE=DV). |
 | magka | `magka-` AV class: come to have or get what the root names (*magkasipon* "have a cold"; MOOD=NVOL). Always intransitive. *Magkaroon* "have", which has an object, is `mag-` on *karoon*. |
 | mang | mang- distributive AV class with nasal substitution. |
 | mang_inf | #285 — the bare `mang-` form (*manood*; MOOD=SOC). Opt-in apart from `mang`, because some of its roots keep their first consonant here (*manghuli*). |
@@ -340,6 +356,10 @@ extends the same machinery to PART (via `Particle.affix_class`).
 | tig_distrib | NUM | Phase 5n.C.3 Commit 4 — distributive `tig-` cardinal (`tigisa` "one each"). |
 | paki | VERB | Phase 9.X.pre-4 — `paki-` polite request in the voice of an `-in` form (`pakikuha`, `pakiputol`; VOICE=OV). Per-root opt-in, on roots attested in the audit corpus or a reference work. |
 | paki_i | VERB | #285 — `paki-` polite request in the voice of an `i-` form (`pakiabot`, `pakibigay`, `pakisara`; VOICE=IV, APPL=CONVEY). The `i-` can be dropped after `paki-` (S&O 1972, Chart 22). Per-root opt-in. |
+| ka_adj | ADJ | #318, in `adj_paradigms.yaml` — `ka-` "how ...!" (*kaliit ng mga paa niya*), also after *gaano*. Per-root opt-in, because `ka-` makes nouns too (*kasama*). |
+| naka_n | NOUN→ADJ | #318 — `naka-` wearing or going in what the noun names (*nakadamit*, *nakakotse*). |
+| nakaka_adj | VERB→ADJ | #318 — `nakaka-` causing the feeling (*nakakahiya* "embarrassing"). Such a root has no `maka` class, whose *nakaka-* means "able to". |
+| pagka_gerund | VERB→NOUN | #318 — `pagka-` and `pagkaka-` for a finished action (*pagkagawa*, *pagkakagawa*). |
 | ma_soc | VERB | Phase 9.X.pre-4 — `ma-` + SOC (`mauna`). Per-root opt-in; clean alternative to global `ma_adj` cross-POS ambiguity. |
 | pag_gerund | VERB→NOUN | Phase 9.X.pre-4 — `pag-` gerund nominalization with VERB→NOUN POS-flip routing (`pagdating` / `pag-aaral` / `pagtulong`). Per-root opt-in on 10 audit-attested verbs. |
 | pa_direct | ADJ→ADV | Phase 9.X.post-1 — `pa-`-prefixed directional ADV from a directional ADJ root (`pa + baba` → `pababa` "downward"). Per-root opt-in (`baba`, `taas`). |

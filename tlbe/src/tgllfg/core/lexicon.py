@@ -346,6 +346,64 @@ _SYNTH_DV_PROFILE: dict[str, tuple[bool | None, bool | None]] = {
 }
 
 
+def _synthesize_causative_entries(ma: MorphAnalysis) -> list[LexicalEntry]:
+    """Entries for a causative that has none in :data:`BASE` (#318), with
+    the shapes that ``data/tgl/lexicon/causative.yaml`` gives *kain*.
+
+    * *Pinaalis ni Derek si Marvin* (OV, DV): the one made to act, or the
+      place, is the subject, and the causer is ``OBJ-CAUSER``. A
+      transitive root can have its object too.
+    * *Nagpagawa siya ng bahay* (AV): the causer is the subject. The
+      object is what is done, or who is made to act if the root is
+      intransitive (*Nagpapatulog siya ng bata*).
+    * *Ipinakita niya ang bahay* (IV): the grammar gives every ``i-`` form
+      a plain ``OBJ-AGENT``.
+    """
+    pred = f"CAUSE-{ma.lemma.upper()}"
+    voice = ma.feats.get("VOICE")
+    is_tr = ma.feats.get("TR") == "TR"
+
+    def entry(
+        gfs: dict[str, str],
+        profile: dict[str, tuple[bool | None, bool | None]],
+    ) -> LexicalEntry:
+        args = ["SUBJ", *(gf for gf in gfs.values() if gf != "SUBJ")]
+        return LexicalEntry(
+            lemma=ma.lemma,
+            pred=f"{pred} <{', '.join(args)}>",
+            a_structure=list(gfs),
+            morph_constraints={},
+            gf_defaults=gfs,
+            intrinsic_classification=profile,
+        )
+
+    if voice == "AV":
+        affected = "PATIENT" if is_tr else "CAUSEE"
+        return [
+            entry(
+                {"CAUSER": "SUBJ", affected: "OBJ"},
+                {"CAUSER": (False, False), affected: (False, True)},
+            ),
+            entry({"CAUSER": "SUBJ"}, {"CAUSER": (False, False)}),
+        ]
+    if voice == "IV":
+        return [entry(
+            {"AGENT": "OBJ-AGENT", "CONVEYED": "SUBJ"}, _IV_TR_AGENT_CONVEYED,
+        )]
+    pivot, profile, with_object = (
+        ("LOCATION", _DV_CAUS_DIRECT, _DV_CAUS_DIRECT_THREE_ARG)
+        if voice == "DV"
+        else ("CAUSEE", _OV_CAUS_DIRECT, _OV_CAUS_DIRECT_THREE_ARG)
+    )
+    entries = [entry({"CAUSER": "OBJ-CAUSER", pivot: "SUBJ"}, profile)]
+    if is_tr:
+        entries.append(entry(
+            {"CAUSER": "OBJ-CAUSER", "PATIENT": "OBJ-PATIENT", pivot: "SUBJ"},
+            with_object,
+        ))
+    return entries
+
+
 def _synthesize_verb_entries(ma: MorphAnalysis) -> list[LexicalEntry]:
     """Phase 4 fallback for verbs not in :data:`BASE`. Synthesizes a
     voice-aware ``LexicalEntry`` (or list thereof) from the morph
@@ -378,6 +436,9 @@ def _synthesize_verb_entries(ma: MorphAnalysis) -> list[LexicalEntry]:
     voice = ma.feats.get("VOICE")
     is_tr = ma.feats.get("TR") == "TR"
     av_absolutive = bool(ma.feats.get("AV_ABSOL"))
+
+    if ma.feats.get("CAUS") in ("DIRECT", "INDIRECT"):
+        return _synthesize_causative_entries(ma)
 
     if not is_tr:
         return [LexicalEntry(

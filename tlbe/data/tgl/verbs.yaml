@@ -53,11 +53,19 @@
   affix_class: [mag, maka]
   source: audit-corpus
 
+- citation: abogado
+  pos: VERB
+  gloss: work as a lawyer
+  transitivity: INTR
+  affix_class: [mag]
+  source: audit-corpus
+  loan: SPANISH
+
 - citation: abot
   pos: VERB
   gloss: reach, hand to
   transitivity: TR
-  affix_class: [um, mag, in_oblig, an_oblig, maka, paki_i]
+  affix_class: [um, mag, in_oblig, an_oblig, maka, paki_i, i_oblig_ini, ma_obj, ma_an]
   feats: {GIVE_CLASS: true}
 
 - citation: agaw
@@ -88,13 +96,14 @@
   pos: VERB
   gloss: remember; worry
   transitivity: TR
-  affix_class: [um, mag, ma, in_oblig, maka]
+  affix_class: [um, mag, ma, in_oblig, maka, ma_inf]
 
 - citation: alaga
   pos: VERB
   gloss: take care of
   transitivity: TR
   affix_class: [mag, an_oblig, maka]
+  sandhi_flags: [no_h_epenthesis]
 
 # Phase 8.I: orthographic variant ``alala`` (4-syllable contemporary
 # spelling) of canonical ``alaala`` (5-syllable). R&C 1990 / R&G
@@ -113,12 +122,26 @@
   affix_class: [um, mag, ma, in_oblig, maka, pag_gerund]
   feats: {LEMMA: alaala, AV_ABSOL: true}
 
+- citation: alay
+  pos: VERB
+  gloss: offer, dedicate
+  transitivity: TR
+  affix_class: [mag, i_oblig_ini]
+  source: audit-corpus
+
 - citation: alis
   pos: VERB
   gloss: depart, leave
   transitivity: INTR
-  affix_class: [um, maka]
+  affix_class: [um, maka, pa_in]
   feats: {LEAVE_CLASS: true}
+
+- citation: alis
+  pos: VERB
+  gloss: remove, take away
+  transitivity: TR
+  affix_class: [in_oblig]
+  source: audit-corpus
 
 # Phase 10.Y C6: ``alit`` "quarrel, dispute" — reciprocal/symmetric
 # mag- AV (``mag-alit`` "to quarrel with", PFV ``nag-alit``). The
@@ -153,7 +176,7 @@
   # MANOK sent-47). Promotes transitivity to TR (the OV-PFV form
   # takes the food eaten as OBJ). The mag- AV form still admits
   # absolutive use (``Nag-almusal siya.`` "He had breakfast").
-  affix_class: [mag, in_oblig, maka]
+  affix_class: [mag, in_oblig, maka, makapag]
 
 - citation: alok
   pos: VERB
@@ -172,7 +195,7 @@
   pos: VERB
   gloss: give birth (to); magkaanak have a child
   transitivity: TR
-  affix_class: [mang, ipang_obj, magka, mang_inf]
+  affix_class: [mang, ipang_obj, magka, mang_inf, mag]
   source: audit-corpus
 
 - citation: andar
@@ -195,6 +218,13 @@
   feats: {AV_ABSOL: true}
   source: audit-corpus
 
+- citation: apat
+  pos: VERB
+  gloss: get to four
+  transitivity: INTR
+  affix_class: [maka]
+  source: audit-corpus
+
 - citation: apaw
   pos: VERB
   gloss: overflow, flood over the edge
@@ -209,7 +239,7 @@
   # Phase 10.J.post-12.11: ``pag_in`` admits the bare causative-OV
   # form ``pag-aralin`` ("make X study / teach X") used in PAMILYA/
   # sent-8's third V-conjunct: ``pag-aralin ang mga miyembro``.
-  affix_class: [mag, in_oblig, an_oblig, maka, pag_gerund, pag_in]
+  affix_class: [mag, in_oblig, an_oblig, maka, pag_gerund, pag_in, makapag, pag_an]
 
 - citation: araw
   pos: VERB
@@ -266,7 +296,7 @@
   # / ``kilala`` in the AV_ABSOL family.
   # Phase 10.J.post-12.12: ``makipag`` opt-in admits AV-INTERACTION
   # ``makipag-away`` "fight with X" (S&O 1972 §5.27).
-  affix_class: [um, mag, in_oblig, maka, makipag]
+  affix_class: [um, mag, in_oblig, maka, makipag, pag_an]
   feats: {AV_ABSOL: true}
 
 - citation: awit
@@ -274,6 +304,13 @@
   gloss: sing
   transitivity: TR
   affix_class: [um, mag, in_oblig, maka]
+
+- citation: ayaw
+  pos: VERB
+  gloss: dislike, refuse
+  transitivity: TR
+  affix_class: [an_oblig, ma_an]
+  source: audit-corpus
 
 - citation: ayos
   pos: VERB
@@ -287,11 +324,18 @@
   transitivity: INTR
   affix_class: [um, mag, maka]
 
+- citation: bago
+  pos: VERB
+  gloss: change
+  transitivity: TR
+  affix_class: [mag, in_oblig, ma_obj, pag_gerund]
+  source: audit-corpus
+
 - citation: bagsak
   pos: VERB
   gloss: fall, fail
   transitivity: INTR
-  affix_class: [um, ma, maka]
+  affix_class: [um, ma, maka, pag_gerund]
 
 - citation: bagyo
   pos: VERB
@@ -305,7 +349,7 @@
   pos: VERB
   gloss: flood
   transitivity: INTR
-  affix_class: [um, ma, maka, magpa]
+  affix_class: [um, ma, maka, magpa, mag, in_exp]
   feats: {IMPERSONAL: true}
 
 # Phase 10.E.4 iterative-affective redup
@@ -345,19 +389,28 @@
   pos: VERB
   gloss: report; hear as rumor
   transitivity: TR
-  affix_class: [mag, ma, i_oblig, an_oblig, maka]
+  affix_class: [mag, ma, i_oblig, an_oblig, maka, magka_an]
+  sandhi_flags: [no_h_epenthesis]
 
 - citation: balot
   pos: VERB
   gloss: wrap, cover
   transitivity: TR
-  affix_class: [mag, in_oblig, maka]
+  affix_class: [mag, in_oblig, maka, i_oblig]
 
 - citation: banta
   pos: VERB
   gloss: threaten
   transitivity: TR
-  affix_class: [mag, an_oblig, maka]
+  affix_class: [mag, an_oblig, maka, pag_an]
+  sandhi_flags: [no_h_epenthesis]
+
+- citation: bantay
+  pos: VERB
+  gloss: guard, watch over
+  transitivity: TR
+  affix_class: [mag, an_oblig]
+  source: audit-corpus
 
 - citation: baon
   pos: VERB
@@ -369,13 +422,35 @@
   pos: VERB
   gloss: read
   transitivity: TR
-  affix_class: [um, mag, in_oblig, an_oblig, maka, pa_in, magpa, pa_an, magsi]
+  affix_class: [um, mag, in_oblig, an_oblig, maka, pa_in, magpa, pa_an, magsi, ma_obj]
+
+- citation: basa
+  pos: VERB
+  gloss: get wet
+  transitivity: INTR
+  affix_class: [ma, ma_inf]
+  source: audit-corpus
 
 - citation: basag
   pos: VERB
   gloss: break, smash
   transitivity: TR
   affix_class: [um, mag, in_oblig, ma, maka]
+
+- citation: bata
+  pos: VERB
+  gloss: wear a house robe
+  transitivity: INTR
+  affix_class: [mag]
+  source: audit-corpus
+  loan: SPANISH
+
+- citation: bata
+  pos: VERB
+  gloss: become young
+  transitivity: INTR
+  affix_class: [um]
+  source: audit-corpus
 
 # Phase 10.J.post-8.5.1: ``bigkas`` VERB — "pronounce, articulate".
 # Produces ``magbigkas`` AV, ``bigkasin`` OV-CTPL, ``pagbigkas``
@@ -394,19 +469,27 @@
   pos: VERB
   gloss: greet
   transitivity: TR
-  affix_class: [um, in_oblig, maka]
+  affix_class: [um, in_oblig, maka, pag_gerund]
+  sandhi_flags: [no_h_epenthesis]
+
+- citation: bati
+  pos: VERB
+  gloss: make up after a quarrel
+  transitivity: INTR
+  affix_class: [mag]
+  source: audit-corpus
 
 - citation: bawas
   pos: VERB
   gloss: subtract, reduce
   transitivity: TR
-  affix_class: [mag, in_oblig, an_oblig, maka]
+  affix_class: [mag, in_oblig, an_oblig, maka, ma_an]
 
 - citation: bayad
   pos: VERB
   gloss: pay
   transitivity: TR
-  affix_class: [mag, an_oblig, maka]
+  affix_class: [mag, an_oblig, maka, makapag, pag_gerund]
   sandhi_flags: [d_to_r]
 
 - citation: bayo
@@ -441,7 +524,7 @@
   # ng matitirhan`` (the DV CTPL-SOC form with syncope).
   sandhi_flags: [also_medial_vowel_syncope]
   transitivity: TR
-  affix_class: [mag, an_oblig, i_oblig, maka, paki_i]
+  affix_class: [mag, an_oblig, i_oblig, maka, paki_i, pag_gerund, makapag, mai]
   feats: {GIVE_CLASS: true}
 
 - citation: bihis
@@ -454,14 +537,14 @@
   pos: VERB
   gloss: count
   transitivity: TR
-  affix_class: [um, in_oblig, an_oblig, maka]
+  affix_class: [um, in_oblig, an_oblig, maka, mag, pag_gerund]
 
 - citation: bili
   pos: VERB
   gloss: buy
   transitivity: TR
   sandhi_flags: [also_high_vowel_deletion]  # bilhin beside bilihin
-  affix_class: [um, in_oblig, an_oblig, i_oblig, mang, maka, ipag, ipang, mag_an, mang_retain, paki, mang_inf]
+  affix_class: [um, in_oblig, an_oblig, i_oblig, mang, maka, ipag, ipang, mag_an, mang_retain, paki, mang_inf, ma_obj, pag_gerund, mang_retain_inf]
 
 - citation: bilis
   pos: VERB
@@ -480,6 +563,7 @@
   gloss: joke, kid
   transitivity: TR
   affix_class: [um, mag, in_oblig, maka]
+  sandhi_flags: [no_h_epenthesis]
 
 - citation: bisikleta
   pos: VERB
@@ -493,7 +577,7 @@
   pos: VERB
   gloss: visit
   transitivity: TR
-  affix_class: [mag, in_oblig, an_oblig, maka]
+  affix_class: [mag, in_oblig, an_oblig, maka, um]
 
 - citation: bitay
   pos: VERB
@@ -538,13 +622,13 @@
   pos: VERB
   gloss: pour
   transitivity: TR
-  affix_class: [mag, in_oblig, an_oblig, maka]
+  affix_class: [mag, in_oblig, an_oblig, maka, um, i_oblig]
 
 - citation: bukas
   pos: VERB
   gloss: open
   transitivity: TR
-  affix_class: [mag, an_oblig, maka]
+  affix_class: [mag, an_oblig, maka, i_oblig]
 
 - citation: bulahaw
   pos: VERB
@@ -562,7 +646,7 @@
   pos: VERB
   gloss: whisper
   transitivity: TR
-  affix_class: [um, mag, in_oblig, an_oblig, maka]
+  affix_class: [um, mag, in_oblig, an_oblig, maka, i_oblig]
 
 - citation: bulutong-tubig
   pos: VERB
@@ -598,17 +682,39 @@
   source: audit-corpus
   loan: ENGLISH
 
+- citation: busog
+  pos: VERB
+  gloss: become full, have eaten enough
+  transitivity: INTR
+  affix_class: [ma, ma_inf]
+  source: audit-corpus
+
 - citation: butas
   pos: VERB
   gloss: pierce, perforate
   transitivity: TR
   affix_class: [mag, in_oblig, an_oblig, maka]
 
+- citation: buti
+  pos: VERB
+  gloss: become good, improve
+  transitivity: INTR
+  affix_class: [um]
+  source: audit-corpus
+
 - citation: daan
   pos: VERB
   gloss: pass by
   transitivity: INTR
-  affix_class: [um, mag, in_oblig, maka]
+  affix_class: [um, mag, in_oblig, maka, ma, ma_inf, an_dir]
+
+- citation: daan
+  pos: VERB
+  gloss: let pass
+  transitivity: TR
+  affix_class: [magpa, pa_in]
+  sandhi_flags: [d_to_r]
+  source: audit-corpus
 
 - citation: dagdag
   pos: VERB
@@ -621,7 +727,7 @@
   pos: VERB
   gloss: lament, groan
   transitivity: INTR
-  affix_class: [um, v_iter_redup]
+  affix_class: [um, v_iter_redup, pag_gerund]
 
 - citation: dakot
   pos: VERB
@@ -634,13 +740,13 @@
   gloss: carry, bring
   transitivity: TR
   suffix_stem: dalh  # dalhin, dinalhan
-  affix_class: [mag, in_oblig, an_oblig, maka, paki]
+  affix_class: [mag, in_oblig, an_oblig, maka, paki, ma_obj, magpa]
 
 - citation: dalaw
   pos: VERB
   gloss: visit
   transitivity: TR
-  affix_class: [um, in_oblig, maka]
+  affix_class: [um, in_oblig, maka, pag_gerund]
 
 # Phase 10.E.4 iterative-affective redup
 - citation: daldal
@@ -681,6 +787,13 @@
   gloss: increase in quantity
   transitivity: INTR
   affix_class: [um, ma, maka]
+
+- citation: damit
+  pos: VERB
+  gloss: dress, wear clothes
+  transitivity: INTR
+  affix_class: [mag]
+  source: audit-corpus
 
 - citation: damo
   pos: VERB
@@ -837,11 +950,18 @@
   transitivity: INTR
   affix_class: [um, v_casual_redup]
 
+- citation: galang
+  pos: VERB
+  gloss: respect
+  transitivity: TR
+  affix_class: [um, i_oblig]
+  source: audit-corpus
+
 - citation: galing
   pos: VERB
   gloss: recover, come from
   transitivity: INTR
-  affix_class: [um, ma, maka]
+  affix_class: [um, ma, maka, mang_retain, mang_retain_inf]
 
 - citation: galit
   pos: VERB
@@ -854,7 +974,7 @@
   # The VERB adds the inflected forms. ``ma`` paradigm covers
   # the inchoative "become angry" sense; ``mag`` adds the
   # iterative AV form (``naggagalit`` "is becoming angry").
-  affix_class: [ma, mag, maka, v_iter_redup]
+  affix_class: [ma, mag, maka, v_iter_redup, ika, magka, pagka_an, nakaka_adj]
   source: audit-corpus
 
 - citation: gamit
@@ -899,7 +1019,7 @@
   pos: VERB
   gloss: do, make
   transitivity: TR
-  affix_class: [um, in_oblig, an_oblig, maka, ipag, pag_gerund]
+  affix_class: [um, in_oblig, an_oblig, maka, ipag, pag_gerund, ma_obj, magpa, ipagpa, pagka_gerund]
   sandhi_flags: [a_deletion]
   # Phase 9.X.post-1: pag_gerund opt-in closes the stopwords-iso
   # probe gap on ``paggawa`` "the doing", riding on the existing
@@ -939,7 +1059,14 @@
   pos: VERB
   gloss: startle, surprise (causative)
   transitivity: TR
-  affix_class: [um, in_oblig, i_oblig, maka]
+  affix_class: [um, in_oblig, i_oblig, maka, nakaka_adj]
+  source: audit-corpus
+
+- citation: gulat
+  pos: VERB
+  gloss: be startled, be surprised
+  transitivity: INTR
+  affix_class: [ma]
   source: audit-corpus
 
 - citation: gulay
@@ -952,13 +1079,27 @@
   pos: VERB
   gloss: be disorderly
   transitivity: INTR
-  affix_class: [ika, maka]
+  affix_class: [ika, maka, magka]
 
 - citation: gupit
   pos: VERB
   gloss: cut with scissors
   transitivity: TR
   affix_class: [um, in_oblig, an_oblig, i_oblig, maka]
+
+- citation: gutom
+  pos: VERB
+  gloss: be hungry
+  transitivity: INTR
+  affix_class: [in_exp]
+  source: audit-corpus
+
+- citation: haba
+  pos: VERB
+  gloss: become long
+  transitivity: INTR
+  affix_class: [um]
+  source: audit-corpus
 
 - citation: habol
   pos: VERB
@@ -970,13 +1111,21 @@
   pos: VERB
   gloss: throw, hurl
   transitivity: TR
-  affix_class: [um, mag, in_oblig, i_oblig, maka]
+  affix_class: [um, mag, in_oblig, i_oblig, maka, i_oblig_ini]
+
+- citation: halaman
+  pos: VERB
+  gloss: garden, grow plants
+  transitivity: INTR
+  affix_class: [mag, pag_gerund]
+  source: audit-corpus
 
 - citation: halo
   pos: VERB
   gloss: mix
   transitivity: TR
-  affix_class: [um, mag, in_oblig, maka]
+  affix_class: [um, mag, in_oblig, maka, pag_an]
+  sandhi_flags: [no_h_epenthesis]
   # Phase 9.X.c30: AV_ABSOL admits AV without overt OBJ — reciprocal
   # "mix together" reading (``Naghalo ang dalawa.`` "The two
   # mixed together"; PANAHON sent-13). Same precedent as
@@ -1011,7 +1160,8 @@
   pos: VERB
   gloss: prepare
   transitivity: TR
-  affix_class: [mag, in_oblig, an_oblig, i_oblig, i_oblig_ini, maka]
+  affix_class: [mag, in_oblig, an_oblig, i_oblig, i_oblig_ini, maka, pag_gerund]
+  sandhi_flags: [no_h_epenthesis]
 
 - citation: hangin
   pos: VERB
@@ -1026,6 +1176,7 @@
   gloss: fetch, draw out, extract
   transitivity: TR
   affix_class: [um, in_oblig, maka]
+  sandhi_flags: [no_h_epenthesis]
 
 - citation: hapunan
   pos: VERB
@@ -1063,6 +1214,7 @@
   gloss: divide, share, split
   transitivity: TR
   affix_class: [mag, in_oblig, an_oblig, maka]
+  sandhi_flags: [no_h_epenthesis]
   # Phase 9.X.c40: AV_ABSOL admits AV without overt OBJ — reciprocal
   # "divide oneself / share" reading (``Maghati sa init at ulan.``
   # "Share [time] between heat and rain"; PANAHON sent-3). Same
@@ -1087,6 +1239,7 @@
   gloss: let go, allow, leave alone
   transitivity: TR
   affix_class: [mag, an_oblig, maka]
+  sandhi_flags: [no_h_epenthesis]
 
 - citation: higa
   pos: VERB
@@ -1128,6 +1281,13 @@
   transitivity: TR
   affix_class: [um, in_oblig, an_oblig, maka]
 
+- citation: hina
+  pos: VERB
+  gloss: become weak
+  transitivity: INTR
+  affix_class: [um]
+  source: audit-corpus
+
 - citation: hinga
   pos: VERB
   gloss: breathe
@@ -1153,6 +1313,14 @@
   gloss: stop
   transitivity: TR
   affix_class: [an_oblig, maka]
+  sandhi_flags: [no_h_epenthesis]
+
+- citation: hinto
+  pos: VERB
+  gloss: stop, come to a stop
+  transitivity: INTR
+  affix_class: [um, pag_gerund]
+  source: audit-corpus
 
 - citation: hipa
   pos: VERB
@@ -1164,7 +1332,7 @@
   pos: VERB
   gloss: borrow (an object)
   transitivity: TR
-  affix_class: [um, mag, in_oblig, maka, magpa_an]
+  affix_class: [um, mag, in_oblig, maka, magpa_an, mang_retain, mang_retain_inf]
   feats: {GIVE_CLASS: true}
 
 - citation: hirap
@@ -1198,7 +1366,8 @@
   # state verbs (be ashamed, be shy, be embarrassed). PANAHON
   # wave-1 sent-7 ``Ang nadadalian ay ang hindi nahihiyang
   # magkamali.`` target — ``nahihiya`` is the IPFV NVOL form.
-  affix_class: [ma]
+  affix_class: [ma, nakaka_adj, magka_an]
+  sandhi_flags: [no_h_epenthesis]
 
 - citation: hiwa
   pos: VERB
@@ -1251,7 +1420,14 @@
   pos: VERB
   gloss: catch
   transitivity: TR
-  affix_class: [um, in_oblig, i_oblig, mang, maka]
+  affix_class: [um, in_oblig, i_oblig, maka, mang_retain, mang_retain_inf, ma_obj]
+
+- citation: huli
+  pos: VERB
+  gloss: be late
+  transitivity: INTR
+  affix_class: [ma, ma_inf]
+  source: audit-corpus
 
 - citation: hulog
   pos: VERB
@@ -1259,6 +1435,13 @@
   transitivity: TR
   affix_class: [mag, ma, ma_inf, i_oblig, an_oblig, maka]
   feats: {AV_ABSOL: true}
+
+- citation: husay
+  pos: VERB
+  gloss: become good at something
+  transitivity: INTR
+  affix_class: [um]
+  source: audit-corpus
 
 - citation: ibig
   pos: VERB
@@ -1271,6 +1454,14 @@
   gloss: grill, broil
   transitivity: TR
   affix_class: [mag, in_oblig, maka]
+
+- citation: iksamen
+  pos: VERB
+  gloss: examine; take an examination
+  transitivity: TR
+  affix_class: [mag, magpa]
+  source: audit-corpus
+  loan: SPANISH
 
 - citation: ilag
   pos: VERB
@@ -1308,7 +1499,7 @@
   pos: VERB
   gloss: be annoyed
   transitivity: INTR
-  affix_class: [ma, ma_inf, maka]
+  affix_class: [ma, ma_inf, nakaka_adj]
 
 - citation: init
   pos: VERB
@@ -1328,7 +1519,15 @@
   # generic OBJ in informal/headless contexts. Parallel to
   # ``sunod`` / ``kilala`` / ``pasya`` / ``maneho`` / ``sagot``.
   feats: {AV_ABSOL: true}
-  affix_class: [um, in_oblig, an_oblig, maka, pa_in, magpa, pa_an, magsi, v_casual_redup]
+  affix_class: [um, in_oblig, an_oblig, maka, pa_in, magpa, pa_an, magsi, v_casual_redup, ma_obj, pag_gerund]
+
+- citation: intindi
+  pos: VERB
+  gloss: understand
+  transitivity: TR
+  affix_class: [um, in_oblig, ma_an, maka, magka_an]
+  source: audit-corpus
+  loan: SPANISH
 
 - citation: ipit
   pos: VERB
@@ -1340,7 +1539,7 @@
   pos: VERB
   gloss: collect, save
   transitivity: TR
-  affix_class: [mag, in_oblig, maka]
+  affix_class: [mag, in_oblig, maka, ma_obj]
 
 - citation: irap
   pos: VERB
@@ -1352,7 +1551,7 @@
   pos: VERB
   gloss: think
   transitivity: TR
-  affix_class: [mag, ma, in_oblig, maka]
+  affix_class: [mag, ma, in_oblig, maka, pag_gerund, ma_an]
 
 - citation: itak
   pos: VERB
@@ -1370,7 +1569,7 @@
   pos: VERB
   gloss: leave behind, abandon
   transitivity: TR
-  affix_class: [mag, an_oblig, maka]
+  affix_class: [mag, an_oblig, maka, in_bare, ma_obj]
 
 - citation: iwas
   pos: VERB
@@ -1382,7 +1581,14 @@
   pos: VERB
   gloss: cry, weep
   transitivity: INTR
-  affix_class: [um, mag, an_oblig, maka, v_iter_redup]
+  affix_class: [um, mag, an_oblig, maka, v_iter_redup, pag_gerund, mag_an, pa_in]
+
+- citation: iyak
+  pos: VERB
+  gloss: cry about
+  transitivity: TR
+  affix_class: [in_oblig]
+  source: audit-corpus
 
 - citation: jogging
   pos: VERB
@@ -1417,12 +1623,29 @@
   transitivity: TR
   affix_class: [um, mag, in_oblig, an_oblig, i_oblig, maka, pa_in, magpa, ika, pa_an, mag_an, magsi, magpa_an, v_casual_redup]
 
+# The *ka-...-an* forms of *limot*: *kalimutan*, *makalimutan*.
+- citation: kalimot
+  pos: VERB
+  gloss: forget
+  transitivity: TR
+  affix_class: [an_oblig, ma_an]
+  feats: {LEMMA: limot, AV_ABSOL: true}
+  source: audit-corpus
+
 - citation: kaliwa
   pos: VERB
   gloss: turn left
   transitivity: INTR
   affix_class: [um]
   source: audit-corpus
+
+- citation: kalma
+  pos: VERB
+  gloss: calm down
+  transitivity: INTR
+  affix_class: [mag]
+  source: audit-corpus
+  loan: SPANISH
 
 # Phase 10.J.post-8.5.6: VERB-flip of the existing ADJ ``kasya``
 # (adjectives.yaml). Restricted to the transitive ``pag_in_ov``
@@ -1448,11 +1671,25 @@
   affix_class: [pag_in_ov]
   source: audit-corpus
 
+- citation: kasya
+  pos: VERB
+  gloss: fit, be enough
+  transitivity: INTR
+  affix_class: [mag]
+  source: audit-corpus
+
 - citation: kalog
   pos: VERB
   gloss: rattle, shake
   transitivity: TR
   affix_class: [um, mag, in_oblig, maka]
+
+- citation: kamay
+  pos: VERB
+  gloss: eat with the hands; shake hands
+  transitivity: INTR
+  affix_class: [mag]
+  source: audit-corpus
 
 - citation: kampi
   pos: VERB
@@ -1479,6 +1716,13 @@
   transitivity: INTR
   affix_class: [mag]
 
+- citation: kapos
+  pos: VERB
+  gloss: run short
+  transitivity: INTR
+  affix_class: [in_exp]
+  source: audit-corpus
+
 - citation: karaoke
   pos: VERB
   gloss: sing karaoke
@@ -1499,6 +1743,13 @@
   gloss: marry, wed
   transitivity: TR
   affix_class: [um, in_oblig, maka]
+
+- citation: kasal
+  pos: VERB
+  gloss: get married
+  transitivity: INTR
+  affix_class: [i_exp]
+  source: audit-corpus
 
 - citation: katok
   pos: VERB
@@ -1570,7 +1821,7 @@
   # post-7.4). Defensive additive — audit-absent at present, but
   # the n-form is the more modern principal surface per Zamar
   # 2023 §13.4 conventions.
-  affix_class: [mag, ma, in_oblig, an_oblig, maka]
+  affix_class: [mag, ma, in_oblig, an_oblig, maka, ma_inf]
   feats: {AV_ABSOL: true}
   sandhi_flags: [also_n_epenthesis]
 
@@ -1594,7 +1845,8 @@
   # Phase 10.J.post-12.12: ``makipag`` opt-in admits the AV-INTERACTION
   # form ``makipagkita`` "meet with X" (S&O 1972 §5.27); audit-attested
   # in wave-2 rg-intermediate.
-  affix_class: [um, mag, ma, in_oblig, maka, makipag]
+  affix_class: [um, mag, ma, in_oblig, maka, makipag, ipa]
+  sandhi_flags: [no_h_epenthesis]
   feats: {AV_ABSOL: true}
 
 - citation: kitil
@@ -1637,6 +1889,14 @@
   gloss: confess (one's sins)
   transitivity: INTR
   affix_class: [mang, maka]
+
+- citation: kumusta
+  pos: VERB
+  gloss: greet, ask how someone is
+  transitivity: TR
+  affix_class: [in_oblig, ma_obj, paki]
+  source: audit-corpus
+  loan: SPANISH
 
 - citation: kuskos
   pos: VERB
@@ -1731,7 +1991,7 @@
   pos: VERB
   gloss: walk
   transitivity: INTR
-  affix_class: [um, mag, in_oblig, an_oblig, maka, v_casual_redup]
+  affix_class: [um, mag, in_oblig, an_oblig, maka, v_casual_redup, pag_gerund]
   sandhi_flags: [d_to_r]
 
 - citation: lakas
@@ -1796,6 +2056,7 @@
   # Phase 10.J.post-12.12: ``makipag`` opt-in admits AV-INTERACTION
   # ``makipaglaro`` "play with X" (S&O 1972 §5.27).
   affix_class: [mag, an_oblig, pag_an, maka, makipag]
+  sandhi_flags: [no_h_epenthesis]
   feats: {AV_ABSOL: true}
 
 - citation: latag
@@ -1888,7 +2149,7 @@
   pos: VERB
   gloss: clean
   transitivity: TR
-  affix_class: [mag, in_oblig, an_oblig, maka, paki]
+  affix_class: [mag, in_oblig, an_oblig, maka, paki, magpa, pag_gerund]
 
 - citation: lipad
   pos: VERB
@@ -1908,6 +2169,13 @@
   transitivity: TR
   affix_class: [um, mag, an_oblig, i_oblig, maka]
 
+- citation: liwanag
+  pos: VERB
+  gloss: become bright
+  transitivity: INTR
+  affix_class: [um]
+  source: audit-corpus
+
 - citation: lubay
   pos: VERB
   gloss: cease, stop (gradually)
@@ -1918,8 +2186,15 @@
   pos: VERB
   gloss: submerge, sink
   transitivity: INTR
-  affix_class: [um, mag, i_oblig, ma, maka]
+  affix_class: [um, mag, ma, maka]
   feats: {AV_ABSOL: true}
+
+- citation: lubog
+  pos: VERB
+  gloss: submerge (something)
+  transitivity: TR
+  affix_class: [i_oblig]
+  source: audit-corpus
 
 - citation: lulan
   pos: VERB
@@ -1931,13 +2206,13 @@
   pos: VERB
   gloss: jump, leap
   transitivity: INTR
-  affix_class: [um, maka]
+  affix_class: [um, maka, pag_gerund]
 
 - citation: lungkot
   pos: VERB
   gloss: be sad
   transitivity: INTR
-  affix_class: [ma, maka]
+  affix_class: [ma, nakaka_adj]
 
 - citation: lunok
   pos: VERB
@@ -1962,7 +2237,7 @@
   # the no-h pattern for this class of native vowel-final stems
   # (e.g., "luto' + in = lutuin"). The default would have produced
   # ``lutuhin`` which is not the principal modern surface.
-  affix_class: [mag, i_oblig, in_oblig, maka]
+  affix_class: [mag, i_oblig, in_oblig, maka, pag_gerund, ipag]
   sandhi_flags: [no_h_epenthesis]
   feats: {AV_ABSOL: true}
 
@@ -1972,11 +2247,26 @@
   transitivity: INTR
   affix_class: [um, maka]
 
+# *Mag-* keeps the *ma-* of the adjective: *nagmamadali*, *nagmamalaki*.
+- citation: madali
+  pos: VERB
+  gloss: hurry
+  transitivity: INTR
+  affix_class: [mag]
+  source: audit-corpus
+
 - citation: mahal
   pos: VERB
   gloss: love, hold dear; treasure
   transitivity: TR
-  affix_class: [um, mag, in_oblig, an_oblig, maka]
+  affix_class: [um, mag, in_oblig, an_oblig, maka, mapa]
+  source: audit-corpus
+
+- citation: malaki
+  pos: VERB
+  gloss: be proud, boast
+  transitivity: INTR
+  affix_class: [mag]
   source: audit-corpus
 
 - citation: malat
@@ -2042,6 +2332,14 @@
   affix_class: [mag]
   source: audit-corpus
   loan: SPANISH
+
+- citation: mukha
+  pos: VERB
+  gloss: recognize by the face
+  transitivity: TR
+  affix_class: [ma_an]
+  sandhi_flags: [no_h_epenthesis]
+  source: audit-corpus
 
 # Phase 10.final.pre-1: curse-root mura — VERB sense "curse,
 # swear at". Homophonous with the ADJ ``mura`` "cheap" in
@@ -2133,6 +2431,7 @@
   gloss: smile
   transitivity: INTR
   affix_class: [um, mag, an_oblig, maka, v_iter_redup]
+  sandhi_flags: [no_h_epenthesis]
 
 - citation: nguya
   pos: VERB
@@ -2170,7 +2469,7 @@
   pos: VERB
   gloss: be tired
   transitivity: INTR
-  affix_class: [ma, maka]
+  affix_class: [ma, nakaka_adj]
 
 - citation: pahinga
   pos: VERB
@@ -2203,6 +2502,13 @@
   transitivity: INTR
   affix_class: [mag, maka]
 
+- citation: pangasawa
+  pos: VERB
+  gloss: marry (someone)
+  transitivity: TR
+  affix_class: [in_oblig, ma_obj]
+  source: audit-corpus
+
 - citation: panhik
   pos: VERB
   gloss: climb up, ascend (to a house)
@@ -2214,6 +2520,7 @@
   gloss: believe, trust
   transitivity: TR
   affix_class: [mang, an_oblig, maka]
+  sandhi_flags: [no_h_epenthesis]
 
 # The object-voice forms of ``nood``: panoorin, pinanood (S&O 1972).
 - citation: panood
@@ -2245,6 +2552,14 @@
   affix_class: [um, mag, in_oblig, maka]
   feats: {GIVE_CLASS: true}
 
+- citation: pasensiya
+  pos: VERB
+  gloss: be patient
+  transitivity: INTR
+  affix_class: [mag]
+  source: audit-corpus
+  loan: SPANISH
+
 - citation: pasok
   pos: VERB
   gloss: enter, put in
@@ -2270,7 +2585,7 @@
   pos: VERB
   gloss: take a walk
   transitivity: INTR
-  affix_class: [mag, an_oblig, i_oblig, maka]
+  affix_class: [mag, an_oblig, i_oblig, maka, an_dir, ma, ma_inf]
 
 - citation: patak
   pos: VERB
@@ -2284,11 +2599,18 @@
   transitivity: TR
   affix_class: [um, mag, mang, in_oblig, ika, maka, mang_inf]
 
+- citation: patihulog
+  pos: VERB
+  gloss: throw oneself down, let oneself fall
+  transitivity: INTR
+  affix_class: [mag]
+  source: audit-corpus
+
 - citation: patong
   pos: VERB
   gloss: lay on top
   transitivity: TR
-  affix_class: [mag, i_oblig, an_oblig, maka]
+  affix_class: [mag, i_oblig, an_oblig, maka, pag_an]
 
 - citation: pawis
   pos: VERB
@@ -2302,6 +2624,13 @@
   transitivity: INTR
   affix_class: [um, maka]
   feats: {CTRL_CLASS: INTRANS}
+
+- citation: payag
+  pos: VERB
+  gloss: allow
+  transitivity: TR
+  affix_class: [an_oblig, ma_an]
+  source: audit-corpus
 
 - citation: paypay
   pos: VERB
@@ -2333,12 +2662,13 @@
   gloss: choose
   transitivity: TR
   affix_class: [mang, in_oblig, pag_an, maka, mang_inf]
+  sandhi_flags: [no_h_epenthesis]
 
 - citation: pilit
   pos: VERB
   gloss: force, compel
   transitivity: TR
-  affix_class: [um, in_oblig, an_oblig, maka]
+  affix_class: [um, in_oblig, an_oblig, maka, i_oblig]
   feats: {CTRL_CLASS: TRANS}
 
 - citation: pinid
@@ -2399,6 +2729,14 @@
   transitivity: TR
   affix_class: [um, mag, mang, in_oblig, maka, mang_inf]
 
+- citation: pito
+  pos: VERB
+  gloss: whistle, blow a whistle
+  transitivity: INTR
+  affix_class: [um]
+  source: audit-corpus
+  loan: SPANISH
+
 - citation: plantsa
   pos: VERB
   gloss: iron, press (clothes)
@@ -2433,6 +2771,21 @@
   transitivity: TR
   affix_class: [um, mag, in_oblig, maka]
 
+- citation: pula
+  pos: VERB
+  gloss: criticize, find fault with
+  transitivity: TR
+  affix_class: [an_oblig]
+  sandhi_flags: [no_h_epenthesis]
+  source: audit-corpus
+
+- citation: puna
+  pos: VERB
+  gloss: notice, criticize
+  transitivity: TR
+  affix_class: [um, in_oblig, pag_gerund]
+  source: audit-corpus
+
 - citation: punas
   pos: VERB
   gloss: wipe
@@ -2456,7 +2809,7 @@
   pos: VERB
   gloss: go to
   transitivity: INTR
-  affix_class: [um, mag, maka, pag_gerund, an_dir, ma_an]
+  affix_class: [um, mag, maka, pag_gerund, an_dir, ma_an, ma, ma_inf, pa_in]
 
 - citation: putak
   pos: VERB
@@ -2484,11 +2837,19 @@
   transitivity: INTR
   affix_class: [mag, v_iter_redup]
 
+- citation: reklamo
+  pos: VERB
+  gloss: complain about
+  transitivity: TR
+  affix_class: [i_oblig_ini]
+  source: audit-corpus
+  loan: SPANISH
+
 - citation: sabi
   pos: VERB
   gloss: say, tell
   transitivity: TR
-  affix_class: [mag, in_oblig, an_oblig, maka, magpa, pag_gerund, ma]
+  affix_class: [mag, in_oblig, an_oblig, maka, magpa, pag_gerund, ma, ma_an, mapag_an, paki_an, pa_an]
   feats: {SAY_CLASS: true}
 
 - citation: sabog
@@ -2496,6 +2857,14 @@
   gloss: scatter, explode
   transitivity: INTR
   affix_class: [um, mag, i_oblig, maka]
+
+- citation: sabon
+  pos: VERB
+  gloss: wash with soap; scold
+  transitivity: TR
+  affix_class: [mag, in_oblig]
+  source: audit-corpus
+  loan: SPANISH
 
 - citation: sagot
   pos: VERB
@@ -2514,13 +2883,13 @@
   # ``mag``-class or ``AV_ABSOL`` to license the bare AV-TR + NOM
   # composition.
   feats: {AV_ABSOL: true}
-  affix_class: [um, ma, i_oblig, in_oblig, maka, paki]
+  affix_class: [um, ma, i_oblig, in_oblig, maka, paki, pag_gerund]
 
 - citation: saing
   pos: VERB
   gloss: steam (rice)
   transitivity: TR
-  affix_class: [mag, in_oblig, maka]
+  affix_class: [mag, in_oblig, maka, i_oblig]
 
 - citation: saka
   pos: VERB
@@ -2532,7 +2901,7 @@
   pos: VERB
   gloss: ride; cause to ride
   transitivity: TR
-  affix_class: [um, mag, i_oblig, an_oblig, pa_an, maka]
+  affix_class: [um, mag, i_oblig, an_oblig, pa_an, maka, pag_gerund]
 
 - citation: sakit
   pos: VERB
@@ -2578,7 +2947,8 @@
   pos: VERB
   gloss: speak, utter
   transitivity: INTR
-  affix_class: [mag, in_oblig, maka]
+  affix_class: [mag, in_oblig, maka, pag_gerund]
+  sandhi_flags: [no_h_epenthesis]
 
 - citation: salok
   pos: VERB
@@ -2590,13 +2960,20 @@
   pos: VERB
   gloss: meet, welcome
   transitivity: TR
-  affix_class: [um, mag, in_oblig, maka]
+  affix_class: [um, mag, in_oblig, maka, ma_obj]
 
 - citation: sama
   pos: VERB
   gloss: accompany, go with; bring along
   transitivity: TR
-  affix_class: [um, mag, i_oblig, an_oblig, maka]
+  affix_class: [um, mag, i_oblig, an_oblig, maka, maki]
+
+- citation: sama
+  pos: VERB
+  gloss: be included, go along
+  transitivity: INTR
+  affix_class: [ma, pa_in]
+  source: audit-corpus
 
 # Phase 10.J.post-8.5.4: ``samasama`` VERB — the reduplicated /
 # intensive form of ``sama`` meaning "gather together / assemble
@@ -2634,24 +3011,45 @@
   transitivity: INTR
   affix_class: [um, maka]
 
+- citation: sapit
+  pos: VERB
+  gloss: come to, suffer (a fate)
+  transitivity: TR
+  affix_class: [in_oblig]
+  source: audit-corpus
+
 - citation: sara
   pos: VERB
   gloss: close
   transitivity: TR
   affix_class: [mag, i_oblig, an_oblig, maka, paki_i]
 
+- citation: sarap
+  pos: VERB
+  gloss: enjoy the taste of
+  transitivity: INTR
+  affix_class: [ma_an]
+  source: audit-corpus
+
+- citation: sarili
+  pos: VERB
+  gloss: live on one's own, be independent
+  transitivity: INTR
+  affix_class: [mag]
+  source: audit-corpus
+
 - citation: saya
   pos: VERB
   gloss: be happy
   transitivity: INTR
-  affix_class: [ma, maka]
+  affix_class: [ma, maka, magpa]
 
 - citation: sayaw
   pos: VERB
   gloss: dance
   transitivity: TR
   feats: {AV_ABSOL: true}
-  affix_class: [um, mag, in_oblig, an_oblig, i_oblig, maka]
+  affix_class: [um, mag, in_oblig, an_oblig, i_oblig, maka, pag_gerund, mag_an]
   # Phase 9.W: switched from INTR to TR + AV_ABSOL. ``sumayaw ng
   # pandanggo`` "dance the pandanggo" is a cognate-OBJ construction
   # admitting GEN-NP as OBJ; the AV_ABSOL flag preserves the
@@ -2663,7 +3061,7 @@
   pos: VERB
   gloss: shout
   transitivity: TR
-  affix_class: [um, mag, in_oblig, maka, v_iter_redup]
+  affix_class: [um, mag, in_oblig, maka, v_iter_redup, i_oblig]
 
 - citation: sigla
   pos: VERB
@@ -2679,15 +3077,15 @@
 
 - citation: silip
   pos: VERB
-  gloss: peek
-  transitivity: INTR
-  affix_class: [um, mag, in_oblig, maka]
+  gloss: peek (at)
+  transitivity: TR
+  affix_class: [um, mag, in_oblig, maka, ma_obj]
 
 - citation: simula
   pos: VERB
   gloss: start, begin
   transitivity: TR
-  affix_class: [um, mag, an_oblig, maka]
+  affix_class: [um, mag, an_oblig, maka, pag_gerund]
   sandhi_flags: [a_deletion]
 
 - citation: sindi
@@ -2713,6 +3111,7 @@
   gloss: kick
   transitivity: TR
   affix_class: [um, mag, in_oblig, an_oblig, maka]
+  sandhi_flags: [no_h_epenthesis]
   source: audit-corpus
 
 - citation: sipon
@@ -2732,7 +3131,8 @@
   pos: VERB
   gloss: break, be broken
   transitivity: TR
-  affix_class: [ma, mag, in_oblig, maka]
+  affix_class: [ma, mag, in_oblig, maka, um, ma_an]
+  sandhi_flags: [no_h_epenthesis]
 
 - citation: sisi
   pos: VERB
@@ -2745,6 +3145,7 @@
   gloss: put in mouth, feed
   transitivity: TR
   affix_class: [um, mag, in_oblig, i_oblig, maka]
+  sandhi_flags: [no_h_epenthesis]
 
 - citation: subsob
   pos: VERB
@@ -2756,7 +3157,7 @@
   pos: VERB
   gloss: gamble
   transitivity: TR
-  affix_class: [mag, i_oblig, ipang, maka]
+  affix_class: [mag, i_oblig, ipang, maka, pag_gerund]
 
 - citation: sukat
   pos: VERB
@@ -2780,7 +3181,7 @@
   pos: VERB
   gloss: write
   transitivity: TR
-  affix_class: [um, mag, in_oblig, an_oblig, i_oblig, maka, ipag, ika, magsi]
+  affix_class: [um, mag, in_oblig, an_oblig, i_oblig, maka, ipag, ika, magsi, pag_an, ipang]
 
 - citation: sulsol
   pos: VERB
@@ -2800,6 +3201,7 @@
   gloss: fetch, pick up (a person)
   transitivity: TR
   affix_class: [um, mag, in_oblig, maka]
+  sandhi_flags: [no_h_epenthesis]
 
 - citation: sunod
   pos: VERB
@@ -2843,7 +3245,7 @@
   pos: VERB
   gloss: punch, strike
   transitivity: TR
-  affix_class: [um, in_oblig, maka]
+  affix_class: [um, in_oblig, maka, pag_in_ov]
 
 - citation: suot
   pos: VERB
@@ -2891,11 +3293,18 @@
   # cleanly requires a separate TR entry — out of scope for
   # 9.X.post-1; tracked as follow-on lex work.
 
+- citation: taas
+  pos: VERB
+  gloss: become high, rise
+  transitivity: INTR
+  affix_class: [um]
+  source: audit-corpus
+
 - citation: taba
   pos: VERB
   gloss: become fat
   transitivity: INTR
-  affix_class: [um, maka]
+  affix_class: [um, maka, pag_gerund]
 
 - citation: tabas
   pos: VERB
@@ -2925,13 +3334,21 @@
   pos: VERB
   gloss: delay, take a long time
   transitivity: INTR
-  affix_class: [mag, maka]
+  affix_class: [mag, maka, ma_an]
+
+- citation: tagalog
+  pos: VERB
+  gloss: speak Tagalog
+  transitivity: INTR
+  affix_class: [mag]
+  source: audit-corpus
 
 - citation: tago
   pos: VERB
   gloss: hide
   transitivity: TR
   affix_class: [mag, in_oblig, i_oblig, an_oblig, maka]
+  sandhi_flags: [no_h_epenthesis]
 
 - citation: tagpo
   pos: VERB
@@ -2946,13 +3363,14 @@
   pos: VERB
   gloss: calm down, stop crying
   transitivity: INTR
-  affix_class: [um, mag, maka]
+  affix_class: [um, mag, maka, magpa]
 
 - citation: tahi
   pos: VERB
   gloss: sew
   transitivity: TR
-  affix_class: [um, in_oblig, an_oblig, i_oblig, mang, maka, ipang, mang_inf]
+  affix_class: [um, in_oblig, an_oblig, i_oblig, mang, maka, ipang, mang_inf, magpa]
+  sandhi_flags: [no_h_epenthesis]
 
 - citation: tahol
   pos: VERB
@@ -2978,7 +3396,14 @@
   pos: VERB
   gloss: run
   transitivity: INTR
-  affix_class: [um, mag, maka, v_casual_redup]
+  affix_class: [um, mag, maka, v_casual_redup, an_dir]
+
+- citation: takbo
+  pos: VERB
+  gloss: run (a distance)
+  transitivity: TR
+  affix_class: [in_oblig]
+  source: audit-corpus
 
 - citation: takip
   pos: VERB
@@ -2990,7 +3415,14 @@
   pos: VERB
   gloss: be afraid
   transitivity: INTR
-  affix_class: [ma, ma_inf, maka]
+  affix_class: [ma, ma_inf, ika_short, nakaka_adj]
+
+- citation: takot
+  pos: VERB
+  gloss: frighten
+  transitivity: TR
+  affix_class: [um, in_oblig]
+  source: audit-corpus
 
 - citation: talo
   pos: VERB
@@ -3014,6 +3446,22 @@
   transitivity: INTR
   affix_class: [mag, maka]
 
+- citation: tama
+  pos: VERB
+  gloss: hit
+  transitivity: TR
+  affix_class: [an_oblig]
+  sandhi_flags: [no_h_epenthesis]
+  source: audit-corpus
+
+- citation: tamad
+  pos: VERB
+  gloss: feel lazy
+  transitivity: INTR
+  affix_class: [in_exp]
+  sandhi_flags: [d_to_r]
+  source: audit-corpus
+
 - citation: tamis
   pos: VERB
   gloss: be sweet
@@ -3033,11 +3481,25 @@
   transitivity: INTR
   affix_class: [mag, v_iter_redup]
 
+- citation: tampo
+  pos: VERB
+  gloss: sulk about
+  transitivity: TR
+  affix_class: [ipag_obj]
+  source: audit-corpus
+
 - citation: tanaw
   pos: VERB
   gloss: gaze at, look at (in the distance)
   transitivity: TR
   affix_class: [um, in_oblig, maka]
+
+- citation: tanda
+  pos: VERB
+  gloss: grow old
+  transitivity: INTR
+  affix_class: [um, pag_gerund]
+  source: audit-corpus
 
 - citation: tangan
   pos: VERB
@@ -3074,7 +3536,7 @@
   pos: VERB
   gloss: ask
   transitivity: TR
-  affix_class: [um, mag, in_oblig, an_oblig, maka]
+  affix_class: [um, mag, in_oblig, an_oblig, maka, i_oblig]
   feats: {ASK_CLASS: true, AV_ABSOL: true}
 
 - citation: tao
@@ -3087,7 +3549,7 @@
   pos: VERB
   gloss: match, be equal to, correspond to
   transitivity: TR
-  affix_class: [ma_an, maka]
+  affix_class: [ma_an, maka, mag, ipag_obj]
   source: audit-corpus
 
 - citation: tapon
@@ -3106,7 +3568,7 @@
   pos: VERB
   gloss: laugh
   transitivity: INTR
-  affix_class: [um, maka, pag_gerund, v_iter_redup]
+  affix_class: [um, maka, pag_gerund, v_iter_redup, nakaka_adj]
 
 - citation: tawag
   pos: VERB
@@ -3114,7 +3576,7 @@
   transitivity: TR
   # Phase 10.J.post-12.12: ``makipag`` opt-in admits AV-INTERACTION
   # ``makipag-tawag`` "call (each other) with X" (S&O 1972 §5.27).
-  affix_class: [um, in_oblig, an_oblig, maka, magpa_an, makipag, paki]
+  affix_class: [um, in_oblig, an_oblig, maka, magpa_an, makipag, paki, pa_in, ipa, i_oblig]
   # Phase 9.X.c52: AV_ABSOL admits the OV-absolutive S_GAP path for
   # the headless-RC and pre-N participial uses — ``ang tinatawag na
   # monsoon`` "what is called monsoon" (PANAHON sent-28); ``ang
@@ -3128,7 +3590,7 @@
   pos: VERB
   gloss: cross (a street)
   transitivity: TR
-  affix_class: [um, mag, in_oblig, i_oblig, maka]
+  affix_class: [um, mag, in_oblig, i_oblig, maka, pag_gerund]
 
 - citation: taya
   pos: VERB
@@ -3141,6 +3603,14 @@
   gloss: build, erect, stand up
   transitivity: TR
   affix_class: [mag, i_oblig, an_oblig, maka]
+  sandhi_flags: [no_h_epenthesis]
+
+- citation: tayo
+  pos: VERB
+  gloss: stand up
+  transitivity: INTR
+  affix_class: [um, pag_gerund]
+  source: audit-corpus
 
 - citation: tigdas
   pos: VERB
@@ -3153,7 +3623,7 @@
   pos: VERB
   gloss: stop
   transitivity: INTR
-  affix_class: [um, mag, i_oblig, maka]
+  affix_class: [um, mag, i_oblig, maka, pa_in]
 
 - citation: tiis
   pos: VERB
@@ -3210,6 +3680,14 @@
   transitivity: INTR
   affix_class: [um, mag, an_oblig, maka, ma]
 
+- citation: tiwala
+  pos: VERB
+  gloss: trust
+  transitivity: INTR
+  affix_class: [mag, pagka_an]
+  sandhi_flags: [no_h_epenthesis]
+  source: audit-corpus
+
 - citation: trabaho
   pos: VERB
   gloss: work
@@ -3240,13 +3718,14 @@
   pos: VERB
   gloss: play (an instrument); be played
   transitivity: TR
-  affix_class: [um, i_oblig, in_oblig, maka]
+  affix_class: [um, i_oblig, in_oblig, maka, pag_gerund]
 
 - citation: tuka
   pos: VERB
   gloss: peck
   transitivity: TR
   affix_class: [um, in_oblig, maka]
+  sandhi_flags: [no_h_epenthesis]
 
 - citation: tuklap
   pos: VERB
@@ -3264,7 +3743,7 @@
   pos: VERB
   gloss: sleep
   transitivity: INTR
-  affix_class: [um, mag, ma, ma_inf, maka]
+  affix_class: [um, mag, ma, ma_inf, maka, pa_in, magpa]
 
 - citation: tulong
   pos: VERB
@@ -3277,20 +3756,27 @@
   # first-copy stem-final /o/ to /u/ (``tulong`` → ``tulung-``)
   # per S&O 1972 §4.21, parallel to ``taon`` → ``taun-taon``
   # (Phase 10.A) and ``libo`` → ``libu-libo`` (Phase 10.D).
-  affix_class: [um, mag, an_oblig, maka, pag_gerund, v_collab_redup]
+  affix_class: [um, mag, an_oblig, maka, pag_gerund, v_collab_redup, ma_an, mag_an, mai]
   sandhi_flags: [redup_o_raise]
 
 - citation: tuloy
   pos: VERB
   gloss: continue, enter
   transitivity: INTR
-  affix_class: [um, mag, in_oblig, maka]
+  affix_class: [um, mag, in_oblig, maka, ma_an]
 
 - citation: tunaw
   pos: VERB
   gloss: melt, dissolve
   transitivity: TR
   affix_class: [um, mag, in_oblig, maka]
+
+- citation: tunaw
+  pos: VERB
+  gloss: melt
+  transitivity: INTR
+  affix_class: [ma, ma_inf]
+  source: audit-corpus
 
 - citation: tuos
   pos: VERB
@@ -3308,7 +3794,8 @@
   pos: VERB
   gloss: teach
   transitivity: TR
-  affix_class: [mag, i_oblig, an_oblig, maka]
+  affix_class: [mag, i_oblig, an_oblig, maka, pag_gerund, pag_an]
+  sandhi_flags: [no_h_epenthesis]
 
 - citation: tuto
   pos: VERB
@@ -3406,6 +3893,7 @@
   gloss: understand
   transitivity: TR
   affix_class: [um, mag, in_oblig, maka]
+  sandhi_flags: [no_h_epenthesis]
 
 - citation: ungol
   pos: VERB
@@ -3418,6 +3906,7 @@
   gloss: sit
   transitivity: INTR
   affix_class: [um, ma, ma_inf, maka, magpa_an]
+  sandhi_flags: [no_h_epenthesis]
 
 - citation: urong
   pos: VERB
@@ -3438,7 +3927,7 @@
   # Phase 10.J.post-12.12: ``makipag`` opt-in admits AV-INTERACTION
   # ``makipag-usap`` "talk with X" (S&O 1972 §5.27, the canonical
   # example).
-  affix_class: [mag, in_oblig, an_oblig, maka, makipag]
+  affix_class: [mag, in_oblig, an_oblig, maka, makipag, pag_gerund, pag_an, maki, maki_an, makapag]
 
 - citation: usbong
   pos: VERB
@@ -3450,13 +3939,13 @@
   pos: VERB
   gloss: borrow (money), owe
   transitivity: TR
-  affix_class: [um, mag, in_oblig, maka]
+  affix_class: [um, mag, in_oblig, maka, pa_in]
 
 - citation: utos
   pos: VERB
   gloss: order, command
   transitivity: TR
-  affix_class: [um, in_oblig, an_oblig, maka]
+  affix_class: [um, in_oblig, an_oblig, maka, i_oblig_ini]
   feats: {CTRL_CLASS: TRANS}
 
 - citation: uwi
@@ -3470,6 +3959,13 @@
   gloss: be lost, disappear, become absent
   transitivity: INTR
   affix_class: [ma, ma_inf, maka]
+  source: audit-corpus
+
+- citation: wala
+  pos: VERB
+  gloss: lose, mislay
+  transitivity: TR
+  affix_class: [mai]
   source: audit-corpus
 
 - citation: walis
@@ -3500,4 +3996,11 @@
   pos: VERB
   gloss: happen; come to pass
   transitivity: INTR
-  affix_class: [mang_retain, maka]
+  affix_class: [mang_retain, maka, mang_polite]
+
+- citation: yari
+  pos: VERB
+  gloss: make, finish
+  transitivity: TR
+  affix_class: [maka, ma_obj]
+  source: audit-corpus

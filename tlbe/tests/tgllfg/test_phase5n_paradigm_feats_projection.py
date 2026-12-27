@@ -102,16 +102,17 @@ class TestAskClassUniformProjection:
 
 
 CTRL_CLASS_ROOTS = [
-    # (root, expected CTRL_CLASS)
-    ("payag", "INTRANS"),
-    ("pilit", "TRANS"),
-    ("utos", "TRANS"),
+    # (root, transitivity, expected CTRL_CLASS). *Payag* "allow" is a
+    # second, transitive root, without a control class.
+    ("payag", "INTR", "INTRANS"),
+    ("pilit", "TR", "TRANS"),
+    ("utos", "TR", "TRANS"),
 ]
 
 
-@pytest.mark.parametrize("root,expected_ctrl", CTRL_CLASS_ROOTS)
+@pytest.mark.parametrize("root,transitivity,expected_ctrl", CTRL_CLASS_ROOTS)
 def test_ctrl_class_uniform_projection(
-    root: str, expected_ctrl: str
+    root: str, transitivity: str, expected_ctrl: str
 ) -> None:
     """The control-class lex feat (Phase 4 §7.6) propagates uniformly
     across the root's generated cells. Pinned alongside SAY_CLASS /
@@ -121,7 +122,7 @@ def test_ctrl_class_uniform_projection(
     surfaces_with_lemma: list[tuple[str, dict]] = []
     for surface, analyses in analyzer._index.verb_forms.items():
         for a in analyses:
-            if a.lemma == root:
+            if a.lemma == root and a.feats["TR"] == transitivity:
                 surfaces_with_lemma.append((surface, dict(a.feats)))
 
     assert len(surfaces_with_lemma) >= 6, (

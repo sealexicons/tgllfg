@@ -44,11 +44,11 @@ import pytest
 
 
 def _has_sabi_with_obj_comp(parses):
-    """True iff at least one parse has PRED starting with 'SABI'
+    """True iff at least one parse has PRED starting with 'CAUSE-SABI'
     and an OBJ that's a clause (PRED-bearing f-structure)."""
     for _ct, f, _astr, _diags in parses:
         pred = str(f.feats.get("PRED", ""))
-        if not pred.startswith("SABI"):
+        if not pred.startswith("CAUSE-SABI"):
             continue
         obj = f.feats.get("OBJ")
         if obj is None or not hasattr(obj, "feats"):
@@ -90,7 +90,7 @@ class TestPhase8oFstructureShape:
         )
         assert parses
         f = parses[0][1]
-        assert str(f.feats.get("PRED")).startswith("SABI")
+        assert str(f.feats.get("PRED")).startswith("CAUSE-SABI")
         subj = f.feats.get("SUBJ")
         assert subj is not None
         assert str(subj.feats.get("LEMMA")) == "maria"

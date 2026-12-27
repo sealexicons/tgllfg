@@ -1168,8 +1168,7 @@ def register_rules(rules: list[Rule]) -> None:
     # The audit-named target for 8.O is the AV-CAUS-INDIRECT form
     # ``nagpasabi`` — "sent word that / had told". The morph cell
     # produces V[VOICE=AV, CAUS=INDIRECT, CTRL_CLASS=INTRANS,
-    # SAY_CLASS=true] with PRED template ``SABI <SUBJ, OBJ>`` (the
-    # TR-class [AGENT, THEME] mapping with THEME → OBJ in AV).
+    # SAY_CLASS=true] with PRED template ``CAUSE-SABI <SUBJ, OBJ>``.
     #
     # The biclausal control wrap (Phase 4 §7.6
     # ``V[CTRL_CLASS=INTRANS] NP[CASE=NOM] PART[LINK] S_XCOMP``)

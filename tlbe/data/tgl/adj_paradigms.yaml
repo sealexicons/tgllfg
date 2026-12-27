@@ -386,3 +386,30 @@
 # legacy ``_affix_class_match`` treats an empty cell_class as a
 # wildcard ("fires on any root"), so it would inappropriately
 # generate bare-root surfaces for every ``ma_adj`` root too.
+
+# === #318: plurals and ka- ===============================================
+#
+# Superlative of the plural: *pinakamaiingay na bata* "the noisiest children".
+- affix_class: ma_adj
+  operations:
+    - {op: cv_redup}
+    - {op: prefix, value: "ma"}
+    - {op: prefix, value: "pinaka"}
+  feats: {COMP_DEGREE: SUPERLATIVE, NUM: PL}
+  notes: ingay → pinakamaiingay
+
+# Plural of an adjective without *ma-*: *luluma* "old".
+- affix_class: bare_adj
+  operations:
+    - {op: cv_redup}
+  feats: {NUM: PL}
+  notes: luma → luluma
+
+# *Ka-*: "how ...!" (*kaliit ng mga paa niya* "how small his feet are!"),
+# with the subject in *ng*, like *napaka-*. Also after *gaano* "how". Per-root
+# opt-in, because *ka-* makes nouns too (*kasama* "companion").
+- affix_class: ka_adj
+  operations:
+    - {op: prefix, value: "ka"}
+  feats: {COMP_DEGREE: INTENSIVE, INTENSIFIER: true, GEN_SUBJ: true}
+  notes: ganda → kaganda, liit → kaliit

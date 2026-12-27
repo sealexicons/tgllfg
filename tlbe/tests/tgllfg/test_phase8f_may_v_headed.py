@@ -177,16 +177,12 @@ class TestPhase8fOutOfScope:
             "type after the 9.X.pre-4.2 a_deletion sandhi addition."
         )
 
-    def test_oov_recp_form_kakilala(self) -> None:
-        """``May kakilala ba kayo dito?`` — `kakilala` (RECP-ka- of
-        `kilala`) is OOV. The CV-redup-ka- prefix lift isn't
-        productive for this paradigm class. Future lex pass."""
+    def test_kakilala_is_a_noun(self) -> None:
+        """``May kakilala ba kayo dito?`` "Do you know anyone here?"
+        #318 added the noun *kakilala* "acquaintance"."""
         from tgllfg.core.pipeline import parse_text
-        parses = parse_text("May kakilala ba kayo dito?", n_best=3)
-        assert len(parses) == 0, (
-            "kakilala OOV resolved — flip if the relevant paradigm "
-            "cell sub-PR added the missing entry."
-        )
+        [(_, f, _, _)] = parse_text("May kakilala ba kayo dito?", n_best=3)
+        assert f.feats["SUBJ"].feats["LEMMA"] == "kakilala"
 
     def test_proper_name_jose_closed_in_9j(self) -> None:
         """``May ginagawa si Jose.`` — ``Jose`` proper name was

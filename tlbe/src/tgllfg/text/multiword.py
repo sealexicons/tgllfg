@@ -213,12 +213,13 @@ def _split_cc_prefix(text: str) -> tuple[str, str] | None:
 
 
 def _known_compound(left: str, right: str) -> str | None:
-    """The spelling of ``left-right`` that the analyzer knows: joined
-    (``daandaan``), or with its hyphen (``may-ari``)."""
+    """The spelling of ``left-right`` that the analyzer knows: with its
+    hyphen (``may-ari`` "owner", which isn't ``mayari`` "be finished"), or
+    joined (``daandaan``)."""
     from ..morph.analyzer import _get_default
 
     analyzer = _get_default()
-    for spelling in (left + right, f"{left}-{right}"):
+    for spelling in (f"{left}-{right}", left + right):
         if analyzer.is_known_surface(spelling.lower()):
             return spelling
     return None

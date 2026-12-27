@@ -714,12 +714,12 @@ class TestAffixClassFiltering:
     def test_intransitive_root_skips_oblig_cells(
         self, analyzer: Analyzer
     ) -> None:
-        # takbo is INTR — no OV/DV/IV cells should fire even if
-        # the surface coincidentally matches.
-        out = analyzer.analyze_one(_tok("tinakbo"))
-        # If anything matches as a VERB lemma="takbo", it must not be
+        # daan is INTR and lists in_oblig — no OV cell should fire even
+        # if the surface coincidentally matches.
+        out = analyzer.analyze_one(_tok("dinaan"))
+        # If anything matches as a VERB lemma="daan", it must not be
         # OV/DV/IV (those are TR-only).
-        verbs = [a for a in out if a.pos == "VERB" and a.lemma == "takbo"]
+        verbs = [a for a in out if a.pos == "VERB" and a.lemma == "daan"]
         for v in verbs:
             assert v.feats.get("VOICE") not in ("OV", "DV", "IV")
 
