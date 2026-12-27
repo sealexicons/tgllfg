@@ -26,7 +26,10 @@ Tests cover:
   and the surface lands in ``self._index.adjectives``.
 """
 
+import copy
+
 from tgllfg.core.common import Token
+from tgllfg.morph import load_morph_data
 from tgllfg.morph.analyzer import Analyzer
 from tgllfg.morph.paradigms import (
     Operation,
@@ -85,18 +88,24 @@ def test_dataclass_default_is_verb() -> None:
 # === Injection harness — synthetic NOUN paradigm cell ====================
 
 
+def _private_analyzer() -> Analyzer:
+    """An analyzer with its own copy of the lexicon, for the tests that
+    change it. The other tests share one lexicon (see ``conftest.py``)."""
+    return Analyzer(copy.deepcopy(load_morph_data()))
+
+
 def test_noun_base_pos_cell_fires() -> None:
     """A synthetic NOUN-base cell, when added to the analyzer's
     paradigm_cells list, fires on a NOUN root that matches the cell's
     affix_class."""
-    a = Analyzer.from_default()
+    a = _private_analyzer()
     # Pick an existing NOUN root with a known citation; assert it's
     # currently bare-indexed only.
     noun_root = next(r for r in a._data.roots
                      if r.pos == "NOUN" and r.citation == "aso")
     # Add a synthetic affix_class to the root so a cell can filter.
-    # (Mutating in-place is fine here; the analyzer's index is
-    # rebuilt below.)
+    # (Mutating in-place is fine here: the lexicon is a private copy,
+    # and the analyzer's index is rebuilt below.)
     noun_root.affix_class = list(noun_root.affix_class) + ["test_noun"]
     cell = VerbalCell(
         base_pos="NOUN",
@@ -121,7 +130,7 @@ def test_adj_base_pos_cell_fires() -> None:
     """Same as the NOUN test but for ADJ roots — confirms the ADJ
     branch of :meth:`_index_paradigm_via_base_pos` routes derived
     surfaces to ``self._index.adjectives``."""
-    a = Analyzer.from_default()
+    a = _private_analyzer()
     # Find an ADJ root with a non-empty affix_class (so the cell
     # filter matches).
     adj_root = next(
@@ -154,7 +163,7 @@ def test_verb_cell_skips_noun_root() -> None:
     """A VERB-base cell should NOT fire on a NOUN root, even if the
     affix_class matches. Belt-and-braces verification that the
     base_pos filter actually filters."""
-    a = Analyzer.from_default()
+    a = _private_analyzer()
     noun_root = next(r for r in a._data.roots
                      if r.pos == "NOUN" and r.citation == "aso")
     noun_root.affix_class = list(noun_root.affix_class) + ["verb_only_test"]

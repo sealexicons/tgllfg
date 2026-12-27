@@ -1,12 +1,16 @@
 # Copyright (c) 2025-2026 G & R Associates LLC
 # SPDX-License-Identifier: MIT OR Apache-2.0
 
+from collections import Counter
+
+import pytest
+
 from tgllfg.core.common import LexicalEntry, MorphAnalysis
 from tgllfg.parse import (
     PackedForest,
     parse_with_annotations,
 )
-from tgllfg.cfg import Grammar, Rule
+from tgllfg.cfg import CategoryPattern, CompiledGrammar, Grammar, Rule
 
 
 # === Helpers ===============================================================
@@ -324,3 +328,55 @@ class TestForestStructure:
         assert root.dot == len(root.rule.rhs)
         assert root.start == 0
         assert root.end == 1
+
+
+# === Work per prediction ==================================================
+
+class TestPredictionWork:
+    """This counts work instead of measuring time, so it doesn't
+    depend on the machine."""
+
+    def test_a_category_is_predicted_once_per_position(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        # Three rules expect A at position 0, and two expect B at 1.
+        g = _grammar(
+            Rule("S", ["A"], []),
+            Rule("S", ["A", "B"], []),
+            Rule("S", ["A", "B", "B"], []),
+            Rule("A", ["X"], []),
+            Rule("B", ["X"], []),
+        )
+        asked: Counter[str] = Counter()
+        real = CompiledGrammar.rules_for
+
+        def counting(self: CompiledGrammar, expected: CategoryPattern):
+            asked[expected.category] += 1
+            return real(self, expected)
+
+        monkeypatch.setattr(CompiledGrammar, "rules_for", counting)
+        forest = parse_with_annotations([_tok("X")] * 3, g)
+        assert [_labels(t) for t in forest.trees] == [
+            ["S", "A", "X", "B", "X", "B", "X"]
+        ]
+        # A at 0; B at 1 and 2.
+        assert asked == {"S": 1, "A": 1, "B": 2}
+
+    def test_the_start_symbol_counts_as_predicted(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        # S expects S at position 0, where the parse starts with S.
+        g = _grammar(Rule("S", ["S", "Y"], []), Rule("S", ["X"], []))
+        asked: Counter[str] = Counter()
+        real = CompiledGrammar.rules_for
+
+        def counting(self: CompiledGrammar, expected: CategoryPattern):
+            asked[expected.category] += 1
+            return real(self, expected)
+
+        monkeypatch.setattr(CompiledGrammar, "rules_for", counting)
+        forest = parse_with_annotations([_tok("X"), _tok("Y"), _tok("Y")], g)
+        assert [_labels(t) for t in forest.trees] == [
+            ["S", "S", "S", "X", "Y", "Y"]
+        ]
+        assert asked == {"S": 1}

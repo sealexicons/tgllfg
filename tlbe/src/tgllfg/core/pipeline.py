@@ -31,7 +31,7 @@ Phase 4 §7.9 robustness:
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 
-from ..cfg import Grammar
+from ..cfg import default_grammar
 from ..clitics import reorder_clitics
 from .common import AStructure, CNode, FStructure
 from ..fstruct import Diagnostic, lfg_well_formed, solve
@@ -361,7 +361,7 @@ def parse_text_with_fragments(
     # S → S PART[CLITIC_CLASS=2P] rule.
     mlist = reorder_clitics(mlist)
     lex_items = lookup_lexicon(mlist)
-    grammar = Grammar.load_default()
+    grammar = default_grammar()
 
     # === Phase 10.J.post-1: colon-split fast path ===========================
     #
@@ -943,7 +943,7 @@ def _parse_segment_as(
     mlist = analyze_tokens(toks)
     mlist = reorder_clitics(mlist)
     lex_items = lookup_lexicon(mlist)
-    grammar = Grammar.load_default()
+    grammar = default_grammar()
     forest = parse_with_annotations(
         lex_items, grammar,
         chart_state_cap=chart_state_cap,

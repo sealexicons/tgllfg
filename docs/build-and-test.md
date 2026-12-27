@@ -12,9 +12,9 @@ from `tlfe/`.
 
 | Need                               | Command                    | Bash timeout | Notes                               |
 | ---------------------------------- | -------------------------- | ------------ | ----------------------------------- |
-| Final gate before a commit         | `uv run poe test-gate`     | 420000ms     | test-both + test-postgres; ~215s    |
-| All tests except the database ones | `uv run poe test-both`     | 300000ms     | fast + slow in parallel; ~195s      |
-| Iteration loop (most tests)        | `uv run poe test-fast`     | 180000ms     | ~125s                               |
+| Final gate before a commit         | `uv run poe test-gate`     | 180000ms     | test-both + test-postgres; ~65s     |
+| All tests except the database ones | `uv run poe test-both`     | 180000ms     | fast + slow in parallel; ~40s       |
+| Iteration loop (most tests)        | `uv run poe test-fast`     | 180000ms     | ~35s                                |
 | Iteration loop (`slow` only)       | `uv run poe test-slow`     | 180000ms     | ~15s                                |
 | Before cutting a phase PR          | `uv run poe test-xslow`    | 600000ms     | tests > 60s each; in no other gate  |
 | Postgres-backed only               | `uv run poe test-postgres` | 180000ms     | needs Docker; 4 workers; ~20s       |
@@ -35,3 +35,7 @@ from `tlfe/`.
   re-run pytest just to grep failures:
   `uv run poe test-fast 2>&1 | tee ./tmp/pytest.log | tail -200` (tee, then
   tail). The pipe hides the exit code, so judge by pytest's summary line.
+- **Tests share one YAML lexicon** in each test process
+  (`tlbe/tests/tgllfg/conftest.py`), because loading it takes about half a
+  second. A test that changes the lexicon or its analyzer must work on a
+  `copy.deepcopy`; otherwise the run ends with an error.

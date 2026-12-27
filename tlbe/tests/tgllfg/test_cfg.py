@@ -8,10 +8,13 @@ from tgllfg.cfg import (
     Grammar,
     Rule,
     compile_grammar,
+    default_grammar,
     matches,
     merge_features,
     parse_pattern,
 )
+from tgllfg.cfg import compile as cfg_compile
+from tgllfg.core.pipeline import parse_text
 
 
 # === parse_pattern ========================================================
@@ -188,6 +191,28 @@ class TestCompiledGrammar:
         cg = compile_grammar(Grammar([Rule("S", ["X"], [])]))
         assert cg.rules_for(parse_pattern("UNKNOWN")) == ()
 
+    def test_rules_for_compares_once_per_expectation(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        cg = compile_grammar(Grammar([
+            Rule("NP[CASE=NOM]", ["DET", "N"], []),
+            Rule("NP[CASE=GEN]", ["ADP", "N"], []),
+        ]))
+        compared = 0
+
+        def counting(e: CategoryPattern, c: CategoryPattern) -> bool:
+            nonlocal compared
+            compared += 1
+            return matches(e, c)
+
+        monkeypatch.setattr(cfg_compile, "matches", counting)
+        nom = cg.rules_for(parse_pattern("NP[CASE=NOM]"))
+        assert cg.rules_for(parse_pattern("NP[CASE=NOM]")) == nom
+        assert compared == 2
+        # Another expectation of the same category has its own answer.
+        assert cg.rules_for(parse_pattern("NP[CASE=GEN]")) != nom
+        assert compared == 4
+
     def test_is_nonterminal(self) -> None:
         rules = [
             Rule("S", ["VP"], []),
@@ -224,3 +249,19 @@ class TestRoundTrip:
             parse_pattern("NP[CASE=GEN]"),
             parse_pattern("NP[CASE=NOM]"),
         )
+
+
+# === The default grammar ==================================================
+
+def test_parsing_compiles_the_default_grammar_once(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    default_grammar()
+
+    def fail() -> Grammar:
+        raise AssertionError("the default grammar was built again")
+
+    monkeypatch.setattr(Grammar, "load_default", staticmethod(fail))
+    assert parse_text("Kumain ang bata.")
+    # The colon makes the pipeline parse the two halves separately.
+    assert parse_text("Kumain ang mga hayop: ang aso at ang pusa.")

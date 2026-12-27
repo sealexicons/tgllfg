@@ -20,7 +20,7 @@ from fastapi.routing import APIRoute
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from ..__version__ import __version__
-from ..cfg import Grammar
+from ..cfg import default_grammar
 from .health import health_router
 from .auth import JwksCache, keycloak_jwks_uri
 from .settings import Settings, get_settings
@@ -59,7 +59,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     # Warm the compiled grammar once so the first /parse doesn't pay the
     # rule-compilation cost. Phase 100 may relocate this to a shared redis
     # cache for multi-replica deployments.
-    app.state.grammar = Grammar.load_default()
+    app.state.grammar = default_grammar()
     # Phase 13.F: in keycloak mode, cache the realm signing keys for local
     # JWT verification (a test override on app.state.jwks_cache wins).
     if settings.auth_mode == "keycloak" and getattr(app.state, "jwks_cache", None) is None:

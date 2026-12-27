@@ -63,6 +63,7 @@ module docstring) remain the source of truth for runtime
 behavior.
 """
 
+import functools
 import re
 from dataclasses import dataclass
 from typing import Iterable
@@ -245,9 +246,9 @@ class CompiledGrammar:
     ) -> None:
         self.rules: tuple[CompiledRule, ...] = tuple(rules)
         self.start: CategoryPattern = start
-        # Index by LHS category. Feature-level filtering happens at
-        # prediction time via `matches`; the category bucket is the
-        # cheap discriminator.
+        # Index by LHS category. Feature-level filtering happens in
+        # `rules_for` via `matches`, once per expectation; the category
+        # bucket is the cheap discriminator.
         by_cat: dict[str, list[CompiledRule]] = {}
         for r in self.rules:
             by_cat.setdefault(r.lhs.category, []).append(r)
@@ -258,13 +259,21 @@ class CompiledGrammar:
         # everything else (V, NOUN, DET, ADP, PART, ...) is treated as
         # a lex preterminal during SCAN.
         self._nonterminal_cats: frozenset[str] = frozenset(self._by_lhs_cat)
+        # Answers of `rules_for`. The rules never change, and the
+        # expectations are their RHS patterns and the start symbols, so
+        # this stays small.
+        self._rules_for: dict[CategoryPattern, tuple[CompiledRule, ...]] = {}
 
     def rules_for(self, expected: CategoryPattern) -> tuple[CompiledRule, ...]:
-        """Return rules whose LHS is non-conflict-compatible with the
-        given expectation. The empty tuple is returned for unknown
-        categories."""
-        bucket = self._by_lhs_cat.get(expected.category, ())
-        return tuple(r for r in bucket if matches(expected, r.lhs))
+        """Return the rules whose LHS :func:`matches` the given
+        expectation. The empty tuple is returned for unknown
+        categories. The answer is computed once per expectation."""
+        rules = self._rules_for.get(expected)
+        if rules is None:
+            bucket = self._by_lhs_cat.get(expected.category, ())
+            rules = tuple(r for r in bucket if matches(expected, r.lhs))
+            self._rules_for[expected] = rules
+        return rules
 
     def is_nonterminal(self, pattern: CategoryPattern) -> bool:
         """True iff `pattern.category` is the LHS of some rule."""
@@ -358,6 +367,14 @@ def compile_grammar(
     return cg
 
 
+@functools.cache
+def default_grammar() -> CompiledGrammar:
+    """The default grammar, compiled once per process. Sharing it is safe
+    because a compiled grammar never changes, and it lets every parse use
+    the answers that ``rules_for`` has already worked out."""
+    return compile_grammar(Grammar.load_default())
+
+
 def compile_rule(rule: Rule) -> CompiledRule:
     """Compile a single rule. Useful for tests."""
     return CompiledRule(
@@ -373,6 +390,7 @@ __all__ = [
     "CompiledRule",
     "CompiledGrammar",
     "compile_grammar",
+    "default_grammar",
     "compile_rule",
     "find_unsatisfiable_brackets",
     "matches",
