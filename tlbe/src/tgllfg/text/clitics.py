@@ -282,8 +282,10 @@ def split_apostrophe_y(tokens: list[Token]) -> list[Token]:
                 ))
             else:
                 out.append(host)
+            # The *y* of *kuwarenta'y singko* "45" is Spanish "and" (#319).
+            word = "y" if _is_spanish_tens(host) else "ay"
             out.append(Token(
-                surface="ay", norm="ay",
+                surface=word, norm=word,
                 start=ap_start, end=y_end,
             ))
             i += 3
@@ -291,6 +293,17 @@ def split_apostrophe_y(tokens: list[Token]) -> list[Token]:
             out.append(host)
             i += 1
     return out
+
+
+def _is_spanish_tens(token: Token) -> bool:
+    """True for *treynta*, *kuwarenta* and *singkuwenta*."""
+    from ..morph.analyzer import _get_default
+
+    return any(
+        a.feats.get("SPANISH") is True
+        and a.feats.get("CARDINAL_VALUE") in ("30", "40", "50")
+        for a in _get_default().analyze_one(token)
+    )
 
 
 def split_apostrophe_ng(tokens: list[Token]) -> list[Token]:

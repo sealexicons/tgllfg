@@ -95,6 +95,7 @@ BINARY_FEATS: frozenset[str] = frozenset(
         "RESULTATIVE",
         "SAY_CLASS",
         "SEQUENCE",
+        "SPANISH",
         "STATIVE_PRED",
         "SUBJ_GAP",
         "SYMBOLIC",

@@ -38,6 +38,8 @@ whole Commit 22). Promoted from a local in the original cardinal
 section to a module-level constant per the plan's risk note.
 """
 
+from itertools import product
+
 from ._helpers import _number_of
 from .grammar import Rule
 
@@ -1046,6 +1048,7 @@ def register_rules(rules: list[Rule]) -> None:
         "(↑ ORIGIN) = ↓4 ORIGIN",
         "(↑ NUM) = ↓2 NUM",
         "(↑ CARDINAL_VALUE) = ↓2 CARDINAL_VALUE",
+        "(↑ NUM_COMP) = ↓2 NUM_COMP",
         "(↑ APPROX) = ↓2 APPROX",
         "(↑ DISTRIB) = ↓2 DISTRIB",
         "¬ (↓4 CARDINAL_VALUE)",
@@ -2402,7 +2405,8 @@ def register_rules(rules: list[Rule]) -> None:
     # ten / at least ten", ``hindi hihigit sa sampu`` "no more
     # than ten / at most ten". Four idiomatic phrase patterns
     # that wrap a NUM[CARDINAL] standard via the DAT marker
-    # ``sa`` and modify a NUM head with COMP feature.
+    # ``sa`` and modify a NUM head with a ``NUM_COMP`` feature (``COMP`` until
+    # #319, which is also the name of a clausal argument).
     #
     # Per plan §11.1 Group H item 3: "These compose existing
     # constituents (negation hindi, the NEG-headed copula in
@@ -2413,7 +2417,7 @@ def register_rules(rules: list[Rule]) -> None:
     #
     # Each rule's output is NUM (preserving CARDINAL=YES,
     # CARDINAL_VALUE, NUM=PL/SG via shared-fstruct ``(↑) = ↓N``
-    # on the inner NUM daughter) plus a new ``COMP`` feature
+    # on the inner NUM daughter) plus a new ``NUM_COMP`` feature
     # set explicitly to GT / LT / GE / LE — the ``hindi
     # bababa`` / ``hindi hihigit`` patterns set GE / LE
     # respectively because the negation flips the underlying
@@ -2444,10 +2448,26 @@ def register_rules(rules: list[Rule]) -> None:
             ["PART", "ADP", "NUM"],
             [
                 "(↑) = ↓3",
-                f"(↑ COMP) = '{comp_value}'",
+                f"(↑ NUM_COMP) = '{comp_value}'",
                 f"(↓1 COMP_PHRASE) =c '{comp_lex}'",
                 "(↓2 CASE) =c 'DAT'",
                 "(↓3 CARDINAL) =c true",
+            ],
+        ))
+    # ``mahigit sampu``, ``mahigit na sampu`` and ``mahigit sa sampu`` (#319)
+    between: list[list[str]] = [
+        [], ["PART[LINK=NA]"], ["ADP[CASE=DAT, MARKER=SA]"],
+    ]
+    for words in between:
+        number = len(words) + 2
+        rules.append(Rule(
+            "NUM[CARDINAL=true]",
+            ["PART[COMP_PHRASE=MAHIGIT]", *words, "NUM"],
+            [
+                f"(↑) = ↓{number}",
+                "(↑ NUM_COMP) = 'GT'",
+                "(↓1 COMP_PHRASE) =c 'MAHIGIT'",
+                f"(↓{number} CARDINAL) =c true",
             ],
         ))
     for comp_lex, comp_value in (("BABABA", "GE"), ("HIHIGIT", "LE")):
@@ -2456,7 +2476,7 @@ def register_rules(rules: list[Rule]) -> None:
             ["PART", "PART", "ADP", "NUM"],
             [
                 "(↑) = ↓4",
-                f"(↑ COMP) = '{comp_value}'",
+                f"(↑ NUM_COMP) = '{comp_value}'",
                 "(↓1 POLARITY) =c 'NEG'",
                 f"(↓2 COMP_PHRASE) =c '{comp_lex}'",
                 "(↓3 CASE) =c 'DAT'",
@@ -2612,6 +2632,48 @@ def register_rules(rules: list[Rule]) -> None:
             ],
         ))
 
+    # --- #319: minutes without *y* ----------------------------------
+    #
+    # ``alas nuwebe kinse`` "9:15", ``alas dose beynte singko`` "12:25",
+    # ``alas diyes kuwarenta'y singko`` "10:45" (Zamar 2023; R&G 1981,
+    # *Conversational Tagalog*). The minutes are a Spanish number. Tens
+    # and ones are added up here, because the equations can't add.
+    # ``ClockMinutes`` is only tried after a time, so that these rules cost
+    # nothing elsewhere.
+    rules.append(Rule(
+        "N[SEM_CLASS=TIME]",
+        ["N[SEM_CLASS=TIME]", "ClockMinutes"],
+        [
+            "(↑) = ↓1",
+            "(↑ MINUTE_VALUE) = ↓2 CARDINAL_VALUE",
+            "(↑ MINUTE_OP) = 'Y'",
+            "(↓1 TIME_VALUE)",
+        ],
+    ))
+    rules.append(Rule(
+        "ClockMinutes",
+        ["NUM[SPANISH=true]"],
+        ["(↑ CARDINAL_VALUE) = ↓1 CARDINAL_VALUE", "(↓1 SPANISH) =c true"],
+    ))
+    for tens, ones in product((20, 30, 40, 50), range(1, 10)):
+        for y in ([], ["PART[MINUTE_OP=Y]"]):
+            last = len(y) + 2
+            rules.append(Rule(
+                "ClockMinutes",
+                [
+                    f"NUM[SPANISH=true, CARDINAL_VALUE={tens}]",
+                    *y,
+                    f"NUM[SPANISH=true, CARDINAL_VALUE={ones}]",
+                ],
+                [
+                    f"(↑ CARDINAL_VALUE) = '{tens + ones}'",
+                    f"(↓1 CARDINAL_VALUE) =c '{tens}'",
+                    f"(↓{last} CARDINAL_VALUE) =c '{ones}'",
+                    "(↓1 SPANISH) =c true",
+                    f"(↓{last} SPANISH) =c true",
+                ],
+            ))
+
     # --- #291: clock time with the part of the day ------------------
     #
     # ``alas otso ng gabi`` "eight in the evening". The part of the day
@@ -2656,6 +2718,42 @@ def register_rules(rules: list[Rule]) -> None:
             "ClockTime",
             [f"NOUN[SEM_CLASS=TIME, TIME_VALUE={hour}]"],
             ["(↑) = ↓1", "(↑ PRED) = 'NOUN(↑ FORM)'"],
+        ))
+
+
+    # --- #319: ``ikalima ng Oktubre`` "the fifth of October" --------
+    #
+    # The same f-structure as ``Oktubre 5`` below. *Ikadalawampu't lima*
+    # is 25: as with the minutes above, the sum is made here.
+    days: list[tuple[list[str], list[str]]] = [
+        (["NUM[ORDINAL]"], ["(↑ DAY_OF_MONTH) = ↓1 ORDINAL_VALUE"]),
+    ]
+    for tens, ones in [*product((20,), range(1, 10)), (30, 1)]:
+        days.append((
+            [
+                f"NUM[ORDINAL, ORDINAL_VALUE={tens}]",
+                "PART[COORD=AND]",
+                f"NUM[CARDINAL, CARDINAL_VALUE={ones}]",
+            ],
+            [
+                f"(↑ DAY_OF_MONTH) = '{tens + ones}'",
+                f"(↓1 ORDINAL_VALUE) =c '{tens}'",
+                "(↓2 COORD) =c 'AND'",
+                f"(↓3 CARDINAL_VALUE) =c '{ones}'",
+            ],
+        ))
+    for day, equations in days:
+        month = len(day) + 2
+        rules.append(Rule(
+            "N",
+            [*day, "ADP[CASE=GEN, MARKER=NG]", "NOUN[SEM_CLASS=MONTH]"],
+            [
+                f"(↑) = ↓{month}",
+                "(↑ PRED) = 'NOUN(↑ FORM)'",
+                *equations,
+                "(↓1 ORDINAL) =c true",
+                f"(↓{month} SEM_CLASS) =c 'MONTH'",
+            ],
         ))
 
 

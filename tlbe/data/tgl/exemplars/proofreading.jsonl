@@ -1143,3 +1143,11 @@
 {"source": "zamar2023", "locator": "page-112/sent-5", "was": "Na:tapakan ng lalaki ang pusa.", "normalized": "Natapakan ng lalaki ang pusa."}
 {"source": "zamar2023", "locator": "page-112/sent-7", "was": "Ma:uupuan ni Mila ang lobo.", "normalized": "Mauupuan ni Mila ang lobo."}
 {"source": "zamar2023", "locator": "page-125/sent-2", "was": "Magpapaka saya kami sa bakasyon namin sa probinsya.", "normalized": "Magpapakasaya kami sa bakasyon namin sa probinsya."}
+{"source": "kroeger1991", "locator": "page-32/ex-10", "was": "Pinagusapan si Marcos na malapit na ng mamatay.", "raw": "Pinag-usapan si Marcos na malapit nang mamatay."}
+{"source": "kroeger1991", "locator": "page-33/ex-11", "was": "Pinagaakalaan si Fidel na makakagawa ng mabute.", "raw": "Pinag-aakalaan si Fidel na makakagawa ng mabute."}
+{"source": "kroeger1991", "locator": "page-33/ex-12", "was": "Pinagiisipan si Corazon na mabute ng pangulo.", "raw": "Pinag-iisipan si Corazon na mabuteng pangulo."}
+{"source": "kroeger1991", "locator": "page-118/ex-7a", "was": "Binsita ni Juan ang hari sa palasyo.", "normalized": "Binisita ni Juan ang hari sa palasyo."}
+{"source": "kroeger1991", "locator": "page-118/ex-7b", "was": "Binsita sa palasyo ni Juan ang hari.", "normalized": "Binisita sa palasyo ni Juan ang hari."}
+{"source": "kroeger1991", "locator": "page-174/ex-3b", "was": "Kailangan ng nagaaral nang mabuti si Armand.", "raw": "Kailangang nagaaral nang mabuti si Armand.", "normalized": "Kailangang nag-aaral nang mabuti si Armand."}
+{"source": "kroeger1991", "locator": "page-47/ex-42a", "was": "Binisita ni Juan ang hari nang nagiisa.", "normalized": "Binisita ni Juan ang hari nang nag-iisa."}
+{"source": "kroeger1991", "locator": "page-52/ex-51", "was": "Bumisita si Juan sa hari nang nagiisa.", "normalized": "Bumisita si Juan sa hari nang nag-iisa."}

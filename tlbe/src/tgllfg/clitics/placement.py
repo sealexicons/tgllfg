@@ -1426,6 +1426,16 @@ def disambiguate_homophone_clitics(
             # the extension, the Wackernagel pass would hoist ``na``
             # to clause-end as the ALREADY enclitic.
             out.append([ma for ma in cands if ma.feats.get("is_clitic") is not True])
+        elif (
+            prev is not None
+            and any(ma.feats.get("COMP_PHRASE") == "MAHIGIT" for ma in prev)
+            and i + 1 < len(analyses)
+            and any(ma.pos == "NUM" for ma in analyses[i + 1])
+        ):
+            # ``mahigit na sampung bata`` "more than ten children" (#319)
+            out.append([
+                ma for ma in cands if ma.feats.get("is_clitic") is not True
+            ])
         elif prev is not None and any(
             ma.pos == "Q" and ma.feats.get("VAGUE") is True
             for ma in prev

@@ -392,6 +392,14 @@
   affix_class: []
   feats: {SEM_CLASS: STATE}
 
+# Kroeger 1991 writes *mabute*.
+- citation: bute
+  pos: ADJ
+  gloss: goodness
+  affix_class: [ma_adj]
+  feats: {LEMMA: buti}
+  source: audit-corpus
+
 - citation: buti
   pos: ADJ
   gloss: goodness, virtue (also NOUN-sense; the ADJ reading underlies the equative `magkakasingbuti` "equally good in grade")

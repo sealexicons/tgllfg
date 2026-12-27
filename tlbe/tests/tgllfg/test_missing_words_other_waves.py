@@ -61,6 +61,8 @@ PARADIGMS = [
     ("patawad", "OV", "pinatawad pinapatawad papatawarin patawarin"),
     ("bahala", "IV", "ikinabahala ikinababahala ikababahala ikabahala"),
     ("akala", "DV", "pinag-akalaan pinag-aakalaan pag-aakalaan pag-akalaan"),
+    ("isip", "DV", "pinag-isipan pinag-iisipan pag-iisipan pag-isipan"),
+    ("subok", "OV", "sinubok sinusubok susubukin subukin"),
 ]
 
 # Just done: the short form in kaka-, and ka- on a verb with pag-.
@@ -173,8 +175,12 @@ VARIANTS = [
     ("kwento", "kuwento"),
     ("kwintas", "kuwintas"),
     ("lemonada", "limonada"),
+    ("lason", "lason"),
+    ("lasun", "lason"),
     ("museyo", "museo"),
     ("polis", "pulis"),
+    ("raan", "daan"),
+    ("septiyembre", "setyembre"),
     ("sikreto", "sekreto"),
     ("sopdrinks", "sopdrink"),
 ]
@@ -237,10 +243,51 @@ NEW_ADJECTIVES = [
 NEW_PLAIN_WORDS = [
     ("ah", "PART", "ah"),
     ("datapwat", "PART", "datapwat"),
+    ("mahigit", "PART", "mahigit"),
     ("nako", "PART", "naku"),
+    ("pang-ilan", "Q", "pang-ilan"),
     ("samakalawa", "ADV", "samakalawa"),
     ("tara", "PART", "tara"),
     ("wow", "PART", "wow"),
+]
+
+# Word and value of the new numbers. The Spanish ones are for clock times,
+# dates and prices.
+NEW_NUMBERS = [
+    ("diyes", "CARDINAL_VALUE", "10"),
+    ("trese", "CARDINAL_VALUE", "13"),
+    ("katorse", "CARDINAL_VALUE", "14"),
+    ("kinse", "CARDINAL_VALUE", "15"),
+    ("disisais", "CARDINAL_VALUE", "16"),
+    ("disisiyete", "CARDINAL_VALUE", "17"),
+    ("disiotso", "CARDINAL_VALUE", "18"),
+    ("disinuwebe", "CARDINAL_VALUE", "19"),
+    ("beynte", "CARDINAL_VALUE", "20"),
+    ("bente", "CARDINAL_VALUE", "20"),
+    ("treynta", "CARDINAL_VALUE", "30"),
+    ("trenta", "CARDINAL_VALUE", "30"),
+    ("kuwarenta", "CARDINAL_VALUE", "40"),
+    ("singkuwenta", "CARDINAL_VALUE", "50"),
+    ("isanlibo", "CARDINAL_VALUE", "1000"),
+    ("ikalabing-isa", "ORDINAL_VALUE", "11"),
+    ("ikalabindalawa", "ORDINAL_VALUE", "12"),
+    ("ikalabintatlo", "ORDINAL_VALUE", "13"),
+    ("ikalabing-apat", "ORDINAL_VALUE", "14"),
+    ("ikalabinlima", "ORDINAL_VALUE", "15"),
+    ("ikalabing-anim", "ORDINAL_VALUE", "16"),
+    ("ikalabimpito", "ORDINAL_VALUE", "17"),
+    ("ikalabingwalo", "ORDINAL_VALUE", "18"),
+    ("ikalabinsiyam", "ORDINAL_VALUE", "19"),
+    ("ikadalawampu", "ORDINAL_VALUE", "20"),
+    ("ikatatlumpu", "ORDINAL_VALUE", "30"),
+]
+
+# Kroeger 1991 has *u* where *o* is usual now: form, root, voice and aspect.
+OLD_SPELLINGS = [
+    ("linutu", "luto", "OV", "PFV"),
+    ("pinutul", "putol", "OV", "PFV"),
+    ("sinubuk", "subok", "OV", "PFV"),
+    ("nakainum", "inom", "AV", "PFV"),
 ]
 
 
@@ -319,6 +366,26 @@ def test_new_adjective(word: str, lemma: str) -> None:
 @pytest.mark.parametrize(("word", "pos", "lemma"), NEW_PLAIN_WORDS)
 def test_new_plain_word(word: str, pos: str, lemma: str) -> None:
     assert (pos, lemma) in _pos_and_lemma(word)
+
+
+@pytest.mark.parametrize(("word", "feat", "value"), NEW_NUMBERS)
+def test_new_number(word: str, feat: str, value: str) -> None:
+    assert ("NUM", value) in {
+        (a.pos, a.feats.get(feat)) for a in _analyses(word)
+    }
+
+
+@pytest.mark.parametrize(("word", "lemma", "voice", "aspect"), OLD_SPELLINGS)
+def test_old_spelling(word: str, lemma: str, voice: str, aspect: str) -> None:
+    assert (lemma, voice, aspect) in {
+        (a.feats.get("LEMMA", a.lemma), a.feats["VOICE"], a.feats["ASPECT"])
+        for a in _analyses(word) if a.pos == "VERB"
+    }
+
+
+def test_old_spelling_of_mabuti() -> None:
+    [good] = [a for a in _analyses("mabuti") if a.pos == "ADJ"]
+    assert ("ADJ", good.lemma) in _pos_and_lemma("mabute")
 
 
 @pytest.mark.parametrize("word", ["takipan", "tuyuhin", "patawadin"])
@@ -409,3 +476,118 @@ def test_new_word_in_a_clause(text: str, pred: str | None, subject: str) -> None
 ])
 def test_sentence_with_a_new_word_parses(text: str) -> None:
     assert _parses(text)
+
+
+def _times(f: FStructure) -> list[FStructure]:
+    """The clock time and the day among the adjuncts, or the object of
+    *noong* and *tuwing*."""
+    adjuncts = f.feats.get("ADJUNCT", ())
+    assert isinstance(adjuncts, (set, frozenset, tuple, list))
+    found = [a for a in adjuncts if isinstance(a, FStructure)]
+    objects = [a.feats.get("OBJ") for a in found]
+    return found + [o for o in objects if isinstance(o, FStructure)]
+
+
+@pytest.mark.parametrize(
+    ("text", "hour", "minutes"),
+    [
+        ("Natulog si Ben nang alas nuwebe kinse.", "9", "15"),
+        ("Alas nuwebe kinse natulog si Ben.", "9", "15"),
+        ("Natulog si Ben nang alas-dose singko.", "12", "5"),
+        ("Natulog si Ben nang alas dose beynte singko.", "12", "25"),
+        ("Natulog si Ben nang alas dose treynta y singko.", "12", "35"),
+        ("Natulog si Ben nang alas diyes kuwarenta'y singko.", "10", "45"),
+        ("Natulog si Ben nang alas diyes kuwarenta'y singko ng gabi.",
+         "10", "45"),
+        ("Natulog si Ben nang alas diyes y singko.", "10", "5"),
+        ("Natulog si Ben nang alasotso kinse.", "8", "15"),
+    ],
+)
+def test_minutes(text: str, hour: str, minutes: str) -> None:
+    [top, *_] = _parses(text)
+    assert top.feats["PRED"] == "TULOG <SUBJ>"
+    assert (hour, minutes) in {
+        (t.feats.get("TIME_VALUE"), t.feats.get("MINUTE_VALUE"))
+        for t in _times(top)
+    }
+
+
+def test_half_past_after_nang() -> None:
+    [top, *_] = _parses("Natulog si Ben nang alas diyes y medya.")
+    assert ("10", "medya") in {
+        (t.feats.get("TIME_VALUE"), t.feats.get("MINUTE_FRACTION"))
+        for t in _times(top)
+    }
+
+
+def test_tagalog_number_is_not_minutes() -> None:
+    assert not any(
+        "MINUTE_VALUE" in t.feats
+        for f in _parses("Natulog si Ben nang alas otso lima.")
+        for t in _times(f)
+    )
+
+
+@pytest.mark.parametrize(
+    ("text", "month", "day"),
+    [
+        ("Dumating siya noong ikalima ng Oktubre.", "oktubre", "5"),
+        ("Dumating siya noong ikalabindalawa ng Hunyo.", "hunyo", "12"),
+        ("Dumating siya noong ikadalawampu't lima ng Marso.", "marso", "25"),
+        ("Dumating siya noong ikatatlumpu't isa ng Marso.", "marso", "31"),
+        ("Dumating siya sa ikalima ng Hunyo.", "hunyo", "5"),
+    ],
+)
+def test_day_of_the_month(text: str, month: str, day: str) -> None:
+    [top, *_] = _parses(text)
+    assert top.feats["PRED"] == "DATING <SUBJ>"
+    assert (month, day) in {
+        (t.feats.get("LEMMA"), t.feats.get("DAY_OF_MONTH"))
+        for t in _times(top)
+    }
+
+
+@pytest.mark.parametrize("text", [
+    "Mahigit na sampung bata ang dumating.",
+    "Mahigit sampung bata ang dumating.",
+])
+def test_mahigit_is_more_than(text: str) -> None:
+    [top, *_] = _parses(text)
+    assert (top.feats["N_LEMMA"], top.feats["CARDINAL_VALUE"]) == ("bata", "10")
+    assert top.feats["NUM_COMP"] == "GT"
+    assert "ADJ" not in top.feats  # *na* isn't "already"
+
+
+def test_mahigit_sa() -> None:
+    [top, *_] = _parses("Bumili ako ng mahigit sa sampung aklat.")
+    assert _lemma(top, "OBJ") == "aklat"
+    obj = top.feats["OBJ"]
+    assert isinstance(obj, FStructure)
+    assert (obj.feats["CARDINAL_VALUE"], obj.feats["NUM_COMP"]) == ("10", "GT")
+
+
+@pytest.mark.parametrize("text", [
+    "Pang-ilan ka sa apat na magkakapatid?",
+    "Pang-ilan si Ana?",
+])
+def test_pang_ilan(text: str) -> None:
+    [top, *_] = _parses(text)
+    assert (top.feats["Q_TYPE"], top.feats["WH_LEMMA"]) == ("WH", "pang-ilan")
+
+
+@pytest.mark.parametrize(
+    ("text", "pred", "lemmas"),
+    [
+        ("Nakainum siya ng lasun.", "INOM <SUBJ, OBJ>", {"OBJ": "lason"}),
+        ("Si Juan, linutu niya ang pansit.", "LUTO <SUBJ, OBJ-AGENT>",
+         {"SUBJ": "pansit"}),
+        ("Pinutul ng magsasaka ang sungay.", "PUTOL <SUBJ, OBJ-AGENT>",
+         {"SUBJ": "sungay", "OBJ-AGENT": "magsasaka"}),
+    ],
+)
+def test_old_spelling_in_a_clause(
+    text: str, pred: str, lemmas: dict[str, str]
+) -> None:
+    [top, *_] = _parses(text)
+    assert top.feats["PRED"] == pred
+    assert {name: _lemma(top, name) for name in lemmas} == lemmas

@@ -220,12 +220,14 @@ links back here for glosses. Type column: `Binary` (`true` / absent),
 | KITA | Binary | Phase 5e Commit 20 fused 1SG.GEN+2SG.NOM portmanteau clitic; gates the kita-fusion rule family. |
 | MAGISA | Binary | Phase 5n.A `mag-isa` "alone" manner-adverb marker. |
 | MEASURE | Binary | Measure-NP marker (e.g. `kilo`); reserved feat, no current corpus surfaces. |
+| MINUTE_VALUE, MINUTE_FRACTION, MINUTE_OP | String | The minutes of a clock time, beside its `TIME_VALUE`: a number (`alas otso y singko`, `alas otso kinse`) or a fraction (`alas otso y medya`), after (`Y`) or before (`MENOS`) the hour. Also on the `BE-TIME` clause after *nang* (#319). |
 | MIRATIVE | Binary | Phase 5m mirative discourse marker. |
 | MODAL | Binary | Phase 5j modal-Q marker (e.g. `puwede` / `maaari`). |
 | N_GUESS | Enum | The `GUESS` of a predicate noun (`Ang pangalan ko ay Patrick.`), beside its `N_LEMMA`. |
 | N_LEMMA | String | The lemma of a predicate noun (`Doktor ako.`), also with a question word (`Ilang taon na siya?` has `taon`, beside the `WH_LEMMA` `ilan`) (#293). |
 | N_ORIGIN | F-structure | The `ORIGIN` of a *taga-* noun used as a predicate (`Taga-Maynila siya.`, beside its `N_LEMMA`) or asked about (`Taga saan siya?`, beside `WH_LEMMA`) (#286). |
 | N_RC | Binary | Phase 6.G tag-feat on N-level RC output; blocks N→NP RC double-firing under SHARE+SHARE. |
+| NUM_COMP | Enum | How a number is compared: `GT` (`higit sa sampu`, `mahigit sampu`), `LT` (`kulang sa sampu`), `GE` (`hindi bababa sa sampu`) or `LE` (`hindi hihigit sa sampu`). Lifts to the noun phrase and the predicate (#319). |
 | OPERAND_1, OPERAND_2 | Numeric-string | The two parts of a sum such as *limampu't walo* (50 and 8), with `COORD_OP=SUM` in place of a `CARDINAL_VALUE`. On the clause when the number phrase is the predicate (#293). Also the operands of an arithmetic predicate. |
 | ORDINAL | Binary | Marks ordinal numerals (`ika-` series). |
 | ORDINAL_VALUE | Numeric-string | The ordinal's numeric payload (e.g. `'1'` for `una`). Lifts via Phase 5f ordinal-NP rule. |
@@ -257,6 +259,7 @@ links back here for glosses. Type column: `Binary` (`true` / absent),
 | COMPARATIVE | Binary | ADJ is comparative-marked (`mas`). |
 | COPULA | Binary | V is a copular verb (`maging` / `naging`); gates the `V[COPULA] N/ADJ NP[NOM]` clause rule (Phase 9.X.post-2). |
 | CORREL | Binary | Particle is correlative (`pa` / `pa-rin` paired use). |
+| DAY_OF_MONTH | Numeric-string | On a month: `Mayo 5`, `ikalima ng Mayo` and, as a sum, `ikadalawampu't lima ng Mayo` (25) (#319). |
 | DECIMAL | Binary | NUM is decimal-form. |
 | DECIMAL_SEP | Binary | Particle is a decimal separator (point / comma). |
 | DIGIT_FORM | Binary | NUM surfaces as a digit (`1`) rather than spelled out (`isa`). |
@@ -296,6 +299,7 @@ links back here for glosses. Type column: `Binary` (`true` / absent),
 | POLITE_MARKER | Binary | Clause-level marker on the polite-register lift (Phase 9.O.5). |
 | QUOTED | Binary | Element surfaces inside balanced quote brackets (orthographic; pairs with `MENTION`) — Phase 10.J.post-12.6. |
 | SEQUENCE | Binary | Clause is in a temporal sequence (`at saka` / `at nang`). |
+| SPANISH | Binary | NUM is a Spanish number (`singko`, `kinse`), so it can be the minutes of a clock time (#319). |
 | STATIVE_PRED | Binary | Predicate is stative / non-actor-changing (Phase 9.O.3): *kilala*, *mahal*, *gusto*, *ayaw*, *kailangan* with an *ang* object, or in *ang gusto mo* (#287). |
 | SYMBOLIC | Binary | Particle is symbolic (a mathematical operator). |
 | UNCERTAIN | Binary | Particle carries uncertainty (`siguro`, `marahil`). |

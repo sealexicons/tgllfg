@@ -4548,6 +4548,18 @@
   gloss: taste, flavor
   source: audit-corpus
 
+- citation: lason
+  pos: NOUN
+  gloss: poison
+  source: audit-corpus
+
+# Kroeger 1991 writes *lasun*.
+- citation: lasun
+  pos: NOUN
+  gloss: poison
+  feats: {LEMMA: lason}
+  source: audit-corpus
+
 - citation: lathalain
   pos: NOUN
   gloss: article (in a publication)
@@ -7140,6 +7152,13 @@
   source: audit-corpus
   loan: ENGLISH
 
+# ``Apat na raan`` "four hundred": *daan* after a vowel.
+- citation: raan
+  pos: NOUN
+  gloss: hundred
+  feats: {COLL_VALUE: HUNDREDS, LEMMA: daan}
+  source: audit-corpus
+
 - citation: rantso
   pos: NOUN
   gloss: ranch (rural property)
@@ -7619,6 +7638,12 @@
   gloss: beer
   source: audit-corpus
   loan: SPANISH
+
+- citation: septiyembre
+  pos: NOUN
+  gloss: September
+  feats: {MONTH_VALUE: "9", SEM_CLASS: MONTH, LEMMA: setyembre}
+  source: audit-corpus
 
 - citation: setyembre
   pos: NOUN

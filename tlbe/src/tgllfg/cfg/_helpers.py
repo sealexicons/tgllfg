@@ -58,10 +58,14 @@ def _eqs(*extras: str) -> list[str]:
 
 def _number_of(daughter: str) -> list[str]:
     """Copy the number of `daughter`: a ``CARDINAL_VALUE``, or the two parts
-    of a sum such as *limampu't walo* (#293)."""
+    of a sum such as *limampu't walo* (#293). Also "more than"
+    (*mahigit sampu*, #319)."""
     return [
         f"(↑ {feat}) = {daughter} {feat}"
-        for feat in ("CARDINAL_VALUE", "COORD_OP", "OPERAND_1", "OPERAND_2")
+        for feat in (
+            "CARDINAL_VALUE", "COORD_OP", "OPERAND_1", "OPERAND_2",
+            "NUM_COMP",
+        )
     ]
 
 

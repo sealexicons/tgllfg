@@ -2695,7 +2695,7 @@
   pos: VERB
   gloss: think
   transitivity: TR
-  affix_class: [mag, ma, in_oblig, maka, pag_gerund, ma_an]
+  affix_class: [mag, ma, in_oblig, maka, pag_gerund, ma_an, pag_an]
   feats: {SAY_CLASS: true}
 
 - citation: istrayk
@@ -5587,7 +5587,7 @@
   pos: VERB
   gloss: try, test
   transitivity: TR
-  affix_class: [um, an_oblig, pag_gerund]
+  affix_class: [um, an_oblig, pag_gerund, in_oblig]
   source: audit-corpus
 
 - citation: subsob
