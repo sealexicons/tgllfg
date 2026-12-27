@@ -12,7 +12,7 @@ grouped by base non-terminal. The grammar is V-initial; see
 rationale and [`architecture.md`](architecture.md) for where
 c-structure sits in the pipeline.
 
-**1164 rules across 92 labelled non-terminals (39 base categories).** Equations use `↑` (the mother
+**1180 rules across 94 labelled non-terminals (41 base categories).** Equations use `↑` (the mother
 f-structure) and `↓i` (the *i*-th daughter, 1-based); `=c` is a
 constraining equation, `¬` negation / absence, `∈` set membership.
 A trailing `[budget=N]` is a Phase 10.I per-span CNode-emission cap.
@@ -27,6 +27,7 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `ADJ` | 23 |
 | `ADV` | 2 |
 | `AdvP` | 7 |
+| `AmbientAdj` | 9 |
 | `ClockTime` | 20 |
 | `DayP` | 7 |
 | `N` | 67 |
@@ -42,7 +43,7 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `PRON` | 14 |
 | `Q` | 2 |
 | `QualityN` | 1 |
-| `S` | 539 |
+| `S` | 543 |
 | `S_AY_COMMENT` | 2 |
 | `S_CLOCK` | 1 |
 | `S_DECL_COMP` | 1 |
@@ -57,13 +58,14 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `S_GAP_PREDADJ` | 7 |
 | `S_INTERROG_COMP` | 3 |
 | `S_TIMED` | 8 |
-| `S_WEATHER` | 6 |
+| `S_WEATHER` | 7 |
 | `S_XCOMP` | 44 |
 | `S_XCOMP_BARE` | 6 |
 | `S_XCOMP_BARE_COORD` | 4 |
 | `SubordClause` | 22 |
 | `TimeAdv` | 1 |
-| **Total** | **1164** |
+| `WeatherPred` | 2 |
+| **Total** | **1180** |
 
 ## ADJ
 
@@ -283,6 +285,82 @@ AdvP → ADV[ADV_TYPE=TIME] PART[LINK=NG] N
     (↑ TIME_N) = ↓3
     (↓1 DEIXIS_TIME)
     (↓3 SEM_CLASS) =c 'PERIOD'
+```
+
+## AmbientAdj
+
+```text
+AmbientAdj → ADJ[SEM_CLASS=AMBIENT]
+    (↑) = ↓1
+
+AmbientAdj → PART[COMP_DEGREE=COMPARATIVE] AmbientAdj
+    (↑) = ↓2
+    (↑ COMP_DEGREE) = 'COMPARATIVE'
+    (↓1 COMP_DEGREE) =c 'COMPARATIVE'
+
+AmbientAdj → PART[INTENSIFIER] PART[LINK=NA] AmbientAdj
+    (↑) = ↓3
+    (↑ INTENSIFIER) = true
+    (↑ COMP_DEGREE) = 'INTENSIVE'
+    (↑ INTENSITY) = ↓1 INTENSITY
+    (↓1 INTENSIFIER) =c true
+    (↓2 LINK) =c 'NA'
+
+AmbientAdj → PART[INTENSIFIER] PART[LINK=NG] AmbientAdj
+    (↑) = ↓3
+    (↑ INTENSIFIER) = true
+    (↑ COMP_DEGREE) = 'INTENSIVE'
+    (↑ INTENSITY) = ↓1 INTENSITY
+    (↓1 INTENSIFIER) =c true
+    (↓2 LINK) =c 'NG'
+
+AmbientAdj → ADJ[SEM_CLASS=AMBIENT] PART[LINK=NA] ADJ[SEM_CLASS=AMBIENT]
+    (↑) = ↓1
+    (↑ LEMMA) = ↓3 LEMMA
+    (↑ COMP_DEGREE) = 'INTENSIVE'
+    (↑ REDUP_SEM) = 'INTENS'
+    (↓1 PREDICATIVE) =c true
+    (↓3 PREDICATIVE) =c true
+    (↓2 LINK) =c 'NA'
+
+AmbientAdj → ADJ[SEM_CLASS=AMBIENT] PART[LINK=NG] ADJ[SEM_CLASS=AMBIENT]
+    (↑) = ↓1
+    (↑ LEMMA) = ↓3 LEMMA
+    (↑ COMP_DEGREE) = 'INTENSIVE'
+    (↑ REDUP_SEM) = 'INTENS'
+    (↓1 PREDICATIVE) =c true
+    (↓3 PREDICATIVE) =c true
+    (↓2 LINK) =c 'NG'
+
+AmbientAdj → PART[INTENSITY=MODERATE] AmbientAdj
+    (↑) = ↓2
+    (↑ INTENSIFIER) = true
+    (↑ COMP_DEGREE) = 'INTENSIVE'
+    (↑ INTENSITY) = ↓1 INTENSITY
+    (↓1 INTENSITY) =c 'MODERATE'
+    (↓1 INTENSIFIER) =c true
+
+AmbientAdj → ADJ[SEM_CLASS=AMBIENT] PART[LINK=NA] PUNCT[PUNCT_CLASS=HYPHEN] ADJ[SEM_CLASS=AMBIENT]
+    (↑) = ↓1
+    (↑ INTENSIFIER) = true
+    (↑ COMP_DEGREE) = 'INTENSIVE'
+    (↑ PREDICATIVE) = true
+    (↓1 PREDICATIVE) =c true
+    (↓2 LINK) =c 'NA'
+    (↓3 PUNCT_CLASS) =c 'HYPHEN'
+    (↓4 PREDICATIVE) =c true
+    (↓4 LEMMA) = ↓1 LEMMA
+
+AmbientAdj → ADJ[SEM_CLASS=AMBIENT] PART[LINK=NG] PUNCT[PUNCT_CLASS=HYPHEN] ADJ[SEM_CLASS=AMBIENT]
+    (↑) = ↓1
+    (↑ INTENSIFIER) = true
+    (↑ COMP_DEGREE) = 'INTENSIVE'
+    (↑ PREDICATIVE) = true
+    (↓1 PREDICATIVE) =c true
+    (↓2 LINK) =c 'NG'
+    (↓3 PUNCT_CLASS) =c 'HYPHEN'
+    (↓4 PREDICATIVE) =c true
+    (↓4 LEMMA) = ↓1 LEMMA
 ```
 
 ## ClockTime
@@ -932,7 +1010,7 @@ NP[CASE=GEN] → ADP[CASE=GEN] N
     ¬ (↓2 CARDINAL_VALUE)
     ¬ (↓2 MGA_INTERNAL)
 
-NP[CASE=DAT] → ADP[CASE=DAT] N
+NP[CASE=DAT] → ADP[CASE=DAT, DEM=false] N
     (↑) = ↓1
     (↑) = ↓2
     ¬ (↓2 N_RC)
@@ -3554,6 +3632,32 @@ S → V[VOICE=AV, MOOD=IND, CAUS=NONE, IMPERSONAL=true]
     (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
     (↑ SUBJ PRED) = 'PRO'
 
+S → AmbientAdj PART[CLITIC_CLASS=2P, ASPECT_PART=ALREADY]
+    (↑ PRED) = 'ADJ <SUBJ>'
+    (↑ ADJ_LEMMA) = ↓1 LEMMA
+    (↑ PREDICATIVE) = true
+    (↑ IMPERSONAL) = true
+    (↑ COMP_DEGREE) = ↓1 COMP_DEGREE
+    (↑ SUBJ PRED) = 'PRO'
+    ↓2 ∈ (↑ ADJ)
+
+S → AmbientAdj PART[CLITIC_CLASS=2P, ASPECT_PART=STILL]
+    (↑ PRED) = 'ADJ <SUBJ>'
+    (↑ ADJ_LEMMA) = ↓1 LEMMA
+    (↑ PREDICATIVE) = true
+    (↑ IMPERSONAL) = true
+    (↑ COMP_DEGREE) = ↓1 COMP_DEGREE
+    (↑ SUBJ PRED) = 'PRO'
+    ↓2 ∈ (↑ ADJ)
+
+S → PART[POLARITY=NEG] NP[CASE=DAT] WeatherPred
+    (↑) = ↓3
+    ↓2 ∈ (↑ ADJUNCT)
+    (↓2 DEM) =c true
+    (↑ POLARITY) = 'NEG'
+    ¬ (↓1 MOOD)
+    ¬ (↓1 EXISTENTIAL)
+
 S → S_WEATHER NP[CASE=DAT]
     (↑) = ↓1
     ↓2 ∈ (↑ ADJUNCT)
@@ -3938,6 +4042,14 @@ S → DET[CASE=NOM] ADJ[PREDICATIVE] NP[CASE=GEN]
     (↑ ADJ_LEMMA) = ↓2 LEMMA
     (↑ EXCLAM) = true
     (↓2 PREDICATIVE) =c true
+    ¬ (↓2 SEM_CLASS)
+
+S → DET[CASE=NOM] ADJ[SEM_CLASS=AMBIENT] NP[CASE=GEN]
+    (↑ PRED) = 'ADJ <SUBJ>'
+    (↑ SUBJ) = ↓3
+    (↑ ADJ_LEMMA) = ↓2 LEMMA
+    (↑ EXCLAM) = true
+    ¬ (↓2 REDUP)
 
 S → DET[CASE=NOM] QualityN NP[CASE=GEN]
     (↑ PRED) = 'ADJ <SUBJ>'
@@ -3945,12 +4057,12 @@ S → DET[CASE=NOM] QualityN NP[CASE=GEN]
     (↑ ADJ_LEMMA) = ↓2 LEMMA
     (↑ EXCLAM) = true
 
-S → ADJ[PREDICATIVE] ADV[ADV_TYPE=TIME]
+S → AmbientAdj ADV[ADV_TYPE=TIME]
     (↑ PRED) = 'ADJ <SUBJ>'
     (↑ ADJ_LEMMA) = ↓1 LEMMA
     (↑ PREDICATIVE) = true
     (↑ IMPERSONAL) = true
-    (↓1 PREDICATIVE) =c true
+    (↑ COMP_DEGREE) = ↓1 COMP_DEGREE
     (↑ SUBJ PRED) = 'PRO'
     ↓2 ∈ (↑ ADJUNCT)
 
@@ -9865,13 +9977,16 @@ S_TIMED → S SubordClause
 ## S_WEATHER
 
 ```text
-S_WEATHER → V[VOICE=AV, MOOD=IND, CAUS=NONE, IMPERSONAL=true]
-    (↑ PRED) = ↓1 PRED
-    (↑ VOICE) = ↓1 VOICE
-    (↑ ASPECT) = ↓1 ASPECT
-    (↑ MOOD) = ↓1 MOOD
-    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
-    (↑ SUBJ PRED) = 'PRO'
+S_WEATHER → WeatherPred
+    (↑) = ↓1
+
+S_WEATHER → PART[POLARITY=NEG] NP[CASE=DAT] WeatherPred
+    (↑) = ↓3
+    ↓2 ∈ (↑ ADJUNCT)
+    (↓2 DEM) =c true
+    (↑ POLARITY) = 'NEG'
+    ¬ (↓1 MOOD)
+    ¬ (↓1 EXISTENTIAL)
 
 S_WEATHER → S_WEATHER PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE]
     (↑) = ↓1
@@ -10539,4 +10654,24 @@ SubordClause → PART[COMP_TYPE=REAS] ADP[CASE=DAT] S
 TimeAdv → N
     (↑) = ↓1
     (↓1 SEM_CLASS) =c 'TIME'
+```
+
+## WeatherPred
+
+```text
+WeatherPred → V[VOICE=AV, MOOD=IND, CAUS=NONE, IMPERSONAL=true]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ PRED) = 'PRO'
+
+WeatherPred → AmbientAdj
+    (↑ PRED) = 'ADJ <SUBJ>'
+    (↑ ADJ_LEMMA) = ↓1 LEMMA
+    (↑ PREDICATIVE) = true
+    (↑ IMPERSONAL) = true
+    (↑ COMP_DEGREE) = ↓1 COMP_DEGREE
+    (↑ SUBJ PRED) = 'PRO'
 ```

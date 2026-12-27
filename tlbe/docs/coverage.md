@@ -5076,6 +5076,94 @@ No forest in the benchmark grew. `Tuwing araw ng mga Ina, …` had no parse and 
 but takes ten seconds to fail instead of a fraction of one: the parser now tries it as a time
 before a clause, and rejects each of those analyses.
 
+## Adjectives without a subject (#292)
+
+| Corpus | Before | After |
+| ------ | ------ | ----- |
+| Wave 6 | 783 / 1,484 (52.8%) | 807 / 1,484 (54.4%) |
+| All | 3,263 / 7,659 (42.6%) | 3,297 / 7,659 (43.0%) |
+
+- An adjective for the surroundings or the time (`SEM_CLASS=AMBIENT`) makes a clause without a
+  subject, with the analysis of `Lumindol kahapon.`: `Mainit dito.`, `Mainit sa Maynila.`,
+  `Mainit na mainit dito.`, `Pinakamalamig dito.`, `Mas mainit sa bahay kaysa sa labas.`
+- *Na* and *pa* are enough by themselves: `Mainit na.`, `Mainit pa.` So these fragments now
+  parse, also with *hindi*, *ba* or a degree word. `Mainit.`, `Mabait na.` and `Gutom na.`
+  still don't.
+- `Mabait ngayon.` no longer parses as "it is kind now": the older rule for an adjective and a
+  time now has the same limit.
+- `Kinain niya ang isda dahil mainit pa.` has no parse. The only one would say "because it was
+  hot", and not that the fish was. The same goes for `Masarap ang kape at mainit pa.`, `Kumain
+  siya nang tahimik sa bahay.` and `Mainit kay Maria.`
+- *Dito* can come right after *hindi* with a weather predicate: `Hindi dito umuulan tuwing
+  Marso.`
+- *Na* after an adjective is "already" before a time or *dito*: `Mainit na ngayon.`
+- *Dito ngayon* is a place and a time. It was read as one phrase.
+- *Gutom*, *handa*, *busog* and *uhaw* are adjectives as they stand: `Gutom na ako.`, `Handa na
+  ba kayo?` After *ang* they stay nouns: `Nasaan ang handa mo?`
+- New words: the adjectives *maaraw*, *magulo*, *mahangin*, *maliwanag* and *maulap*, and the
+  nouns *taglagas*, *tagsibol* and *tanawin*.
+
+These 34 sentences now parse:
+
+- `Alas singko pa lang, madilim na.`
+- `Busog na busog ako.`
+- `Busog na siya.`
+- `Busog pa naman ako.`
+- `Handa na po ba kayo?`
+- `Hindi ba maulan doon?`
+- `Hindi dito mahanging-mahangin sa tabing-dagat.`
+- `Hindi dito maulan sa taglagas.`
+- `Hindi dito pinakamalamig tuwing Disyembre.`
+- `Hindi dito umuulan tuwing Marso.`
+- `Hindi mainit na mainit dito sa tag-init.`
+- `Hindi maulap ngayon sa labas ng bahay ko.`
+- `Hindi napakaganda ng tanawin sa bayan o siyudad ko.`
+- `Kung tag-init, gabi na, maliwanag pa.`
+- `Maganda ang tanawin at matulungin ang mga tao.`
+- `Magandang-maganda ang tanawin at dagat dito.`
+- `Magandang-maganda ang tanawin dito at talagang palakaibigan ang mga tao.`
+- `Magkasingganda ang mga tanawin sa Tagaytay at Baguio.`
+- `Magulo si Abraham, di ba?`
+- `Mahanging-mahangin sa tabing-dagat dito.`
+- `Mainit ba sa kuwarto?`
+- `Mainit na mainit dito sa tag-init.`
+- `Mas madilim sa kuwarto ko kaysa sa labas ng bahay.`
+- `Mas mainit pa sa Pilipinas.`
+- `Mas mainit sa Pilipinas kaysa sa Hapon.`
+- `Mas tahimik dito sa gabi kaysa sa umaga.`
+- `Mas tahimik dito sa umaga kaysa sa gabi.`
+- `Maulan dito sa taglagas.`
+- `Maulap ngayon sa labas ng bahay ko.`
+- `Nagkakasipon ako tuwing tagsibol.`
+- `Napakaganda ng tanawin sa bayan o siyudad ko.`
+- `Pag wala ang pusa, magulo ang daga.`
+- `Pinakamalamig dito tuwing Disyembre.`
+- `Uhaw na uhaw siya.`
+
+Three of them are not quite right:
+
+- `Mas mainit pa sa Pilipinas.` is read as "it's even hotter in the Philippines". It can also
+  mean "even hotter than the Philippines", which has no rule without *kaysa*.
+- In `Alas singko pa lang, madilim na.` and `Kung tag-init, gabi na, maliwanag pa.`, the *na* and
+  *pa* of the first part are on the last clause, as with verbs.
+
+No sentence was lost. Seventeen have a new top parse:
+
+- In eleven, only the class of the adjective is new: `Gusto ko nga ng mainit na panahon.`,
+  `Gusto kong uminom ng mainit na tsaa kung may sakit ako.`, `Huwag po kayong uminom ng malamig
+  na tubig.`, `Ibig ni Daniel na umuwi nang maaga si Erika.`, `Karaniwan nang gumigising nang
+  maagang-maaga ang mga Pilipino …`, `Kumain na tayo para makarating ako sa istasyon nang
+  maaga.`, `Matulog ka nang maaga.`, `Naligo siya ng mainit na tubig.`, `Naniwala si Helga na
+  maagang matatapos ang Winter.`, `Nasaan ang tahimik na bata?` and `Siya ba ang maingay na bata?`
+- `Gutom nga siya.` and `Gutom pa ba si Bill?` have the adjective, not the noun "hunger". In
+  `Gutom na nagbalik ang lalaki.` the man returned hungry. It was read as "the man is hunger".
+- `Nasaan ang magugulong bata?` and `Nasa hardin po ang mga magugulong bata.` no longer skip
+  *magugulo*.
+- In `Nagdrayb siya nang mabilis kanina para maiwasan niya ang trapik.`, *mabilis* says how he
+  drove. It was read as "when it was fast a while ago".
+
+No forest in the benchmark grew.
+
 ## How to regenerate
 
 ```sh

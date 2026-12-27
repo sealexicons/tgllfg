@@ -22,6 +22,8 @@ voice-aware heuristic. The package layers, in dependency order:
   object as the owner of a pronoun or a person.
 * :mod:`.wanting` — rejects a parse that confuses who wants what with
   *gusto*, *ayaw* and *kailangan*.
+* :mod:`.surroundings` — rejects a parse that reads an adjective as
+  "it is ..." when it describes something else in the sentence.
 * :mod:`.check` — the pipeline-facing :func:`lmt_check` /
   :func:`apply_lmt_with_check` that locate the matrix lex entry,
   run the engine + classifier, and surface diagnostics.
@@ -51,6 +53,7 @@ from .common import (
 )
 from .legacy import apply_lmt
 from .oblique_classifier import classify_oblique_slots
+from .surroundings import check_surroundings
 from .unclaimed_object import (
     LexItems,
     relatives_without_object,
@@ -76,7 +79,8 @@ __all__ = [
     "Role",
     "obj_theta",
     "obl_theta",
-    # Hidden objects
+    # Misreadings that the pipeline looks for itself
+    "check_surroundings",
     "relatives_without_object",
     "unlikely_owners",
     # Principles
