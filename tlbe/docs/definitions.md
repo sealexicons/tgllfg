@@ -205,7 +205,7 @@ links back here for glosses. Type column: `Binary` (`true` / absent),
 | ADV_TYPE | Enum | `FREQUENCY`, `MANNER`, `TIME`, etc. Classifies adverb subtype for grammar rule dispatch. |
 | APPROX | Binary | Approximator-wrap marker; lifts from inner NUM to NP via Phase 6.G cardinal-NP rule. |
 | CARDINAL | Binary | Marks cardinal-numeral surfaces (vs. ordinal). |
-| CARDINAL_VALUE | Numeric-string | The cardinal's numeric payload (e.g. `'2'` for `dalawa`). Lifts to matrix NP via Phase 5f cardinal-NP rule. |
+| CARDINAL_VALUE | Numeric-string | The cardinal's numeric payload (e.g. `'2'` for `dalawa`). Lifts to matrix NP via Phase 5f cardinal-NP rule, and to the clause when a number phrase is the predicate (`Limang taon na ang bata.`, #293). With *daan*, *libo* and *milyon* it says how many of them: *dalawang daan* has `2` beside the lemma `daan`. |
 | COMP_DEGREE | Enum | `COMPARATIVE`, `SUPERLATIVE`, `EQUATIVE`, `INTENSIVE`, `INTENSIFIER`, `CONTRASTIVE`. Phase 5h comparison morphology. |
 | COMP_TYPE | Enum | `INTERROG`, `YES_NO_INTERROG`, `DECL`. Phase 5i / 5n.B sentential-complement type. |
 | COUNTERFACTUAL | Binary | Phase 5l `sana` counterfactual lift. |
@@ -223,8 +223,10 @@ links back here for glosses. Type column: `Binary` (`true` / absent),
 | MIRATIVE | Binary | Phase 5m mirative discourse marker. |
 | MODAL | Binary | Phase 5j modal-Q marker (e.g. `puwede` / `maaari`). |
 | N_GUESS | Enum | The `GUESS` of a predicate noun (`Ang pangalan ko ay Patrick.`), beside its `N_LEMMA`. |
+| N_LEMMA | String | The lemma of a predicate noun (`Doktor ako.`), also with a question word (`Ilang taon na siya?` has `taon`, beside the `WH_LEMMA` `ilan`) (#293). |
 | N_ORIGIN | F-structure | The `ORIGIN` of a *taga-* noun used as a predicate (`Taga-Maynila siya.`, beside its `N_LEMMA`) or asked about (`Taga saan siya?`, beside `WH_LEMMA`) (#286). |
 | N_RC | Binary | Phase 6.G tag-feat on N-level RC output; blocks N→NP RC double-firing under SHARE+SHARE. |
+| OPERAND_1, OPERAND_2 | Numeric-string | The two parts of a sum such as *limampu't walo* (50 and 8), with `COORD_OP=SUM` in place of a `CARDINAL_VALUE`. On the clause when the number phrase is the predicate (#293). Also the operands of an arithmetic predicate. |
 | ORDINAL | Binary | Marks ordinal numerals (`ika-` series). |
 | ORDINAL_VALUE | Numeric-string | The ordinal's numeric payload (e.g. `'1'` for `una`). Lifts via Phase 5f ordinal-NP rule. |
 | ORIGIN | F-structure | The place in a *taga-* noun, "person from X" (`taga-Maynila`, `taga-rito`, `taga saan`); the noun's `LEMMA` is `taga` (#286). |

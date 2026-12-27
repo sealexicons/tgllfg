@@ -12,7 +12,7 @@ grouped by base non-terminal. The grammar is V-initial; see
 rationale and [`architecture.md`](architecture.md) for where
 c-structure sits in the pipeline.
 
-**1180 rules across 94 labelled non-terminals (41 base categories).** Equations use `↑` (the mother
+**1185 rules across 94 labelled non-terminals (41 base categories).** Equations use `↑` (the mother
 f-structure) and `↓i` (the *i*-th daughter, 1-based); `=c` is a
 constraining equation, `¬` negation / absence, `∈` set membership.
 A trailing `[budget=N]` is a Phase 10.I per-span CNode-emission cap.
@@ -43,7 +43,7 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `PRON` | 14 |
 | `Q` | 2 |
 | `QualityN` | 1 |
-| `S` | 543 |
+| `S` | 548 |
 | `S_AY_COMMENT` | 2 |
 | `S_CLOCK` | 1 |
 | `S_DECL_COMP` | 1 |
@@ -65,7 +65,7 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `SubordClause` | 22 |
 | `TimeAdv` | 1 |
 | `WeatherPred` | 2 |
-| **Total** | **1180** |
+| **Total** | **1185** |
 
 ## ADJ
 
@@ -555,6 +555,9 @@ N → NUM[CARDINAL] PART[LINK=NA] N
     (↑ ORIGIN) = ↓3 ORIGIN
     (↑ NUM) = ↓1 NUM
     (↑ CARDINAL_VALUE) = ↓1 CARDINAL_VALUE
+    (↑ COORD_OP) = ↓1 COORD_OP
+    (↑ OPERAND_1) = ↓1 OPERAND_1
+    (↑ OPERAND_2) = ↓1 OPERAND_2
     ¬ (↓3 CARDINAL_VALUE)
     (↓1 CARDINAL) =c true
     ¬ (↓3 MEASURE)
@@ -566,6 +569,9 @@ N → NUM[CARDINAL] PART[LINK=NG] N
     (↑ ORIGIN) = ↓3 ORIGIN
     (↑ NUM) = ↓1 NUM
     (↑ CARDINAL_VALUE) = ↓1 CARDINAL_VALUE
+    (↑ COORD_OP) = ↓1 COORD_OP
+    (↑ OPERAND_1) = ↓1 OPERAND_1
+    (↑ OPERAND_2) = ↓1 OPERAND_2
     ¬ (↓3 CARDINAL_VALUE)
     (↓1 CARDINAL) =c true
     ¬ (↓3 MEASURE)
@@ -3678,7 +3684,20 @@ S → NUM[CARDINAL] NP[CASE=NOM]
     (↑ PRED) = 'CARDINAL <SUBJ>'
     (↑ SUBJ) = ↓2
     (↑ CARDINAL_VALUE) = ↓1 CARDINAL_VALUE
+    (↑ COORD_OP) = ↓1 COORD_OP
+    (↑ OPERAND_1) = ↓1 OPERAND_1
+    (↑ OPERAND_2) = ↓1 OPERAND_2
     (↑ NUM) = ↓1 NUM
+
+S → NUM[CARDINAL] PART[CLITIC_CLASS=2P, ASPECT_PART=ALREADY] NP[CASE=NOM]
+    (↑ PRED) = 'CARDINAL <SUBJ>'
+    (↑ SUBJ) = ↓3
+    (↑ CARDINAL_VALUE) = ↓1 CARDINAL_VALUE
+    (↑ COORD_OP) = ↓1 COORD_OP
+    (↑ OPERAND_1) = ↓1 OPERAND_1
+    (↑ OPERAND_2) = ↓1 OPERAND_2
+    (↑ NUM) = ↓1 NUM
+    ↓2 ∈ (↑ ADJ)
 
 S → NUM[CARDINAL] PART[LINK=NA] N NP[CASE=NOM]
     (↑ PRED) = 'CARDINAL <SUBJ, OBJ>'
@@ -4249,14 +4268,42 @@ S → Q[VAGUE] NP[CASE=NOM]
     (↑ PREDICATIVE) = true
     ¬ (↓1 WH)
 
+S → Q[VAGUE] PART[CLITIC_CLASS=2P, ASPECT_PART=ALREADY] NP[CASE=NOM]
+    (↑ PRED) = 'Q-PREDICATIVE <SUBJ>'
+    (↑ SUBJ) = ↓3
+    (↑ Q_LEMMA) = ↓1 LEMMA
+    (↑ QUANT) = ↓1 QUANT
+    (↑ PREDICATIVE) = true
+    ¬ (↓1 WH)
+    ↓2 ∈ (↑ ADJ)
+
 S → N NP[CASE=NOM]
     (↑ PRED) = 'BE-N <SUBJ>'
     (↑ SUBJ) = ↓2
     (↑ N_LEMMA) = ↓1 LEMMA
     (↑ N_GUESS) = ↓1 GUESS
     (↑ N_ORIGIN) = ↓1 ORIGIN
+    (↑ CARDINAL_VALUE) = ↓1 CARDINAL_VALUE
+    (↑ COORD_OP) = ↓1 COORD_OP
+    (↑ OPERAND_1) = ↓1 OPERAND_1
+    (↑ OPERAND_2) = ↓1 OPERAND_2
     (↑ PREDICATIVE) = true
     ¬ (↓1 WH)
+
+S → N PART[CLITIC_CLASS=2P, ASPECT_PART=ALREADY] NP[CASE=NOM]
+    (↑ PRED) = 'BE-N <SUBJ>'
+    (↑ SUBJ) = ↓3
+    (↑ N_LEMMA) = ↓1 LEMMA
+    (↑ N_GUESS) = ↓1 GUESS
+    (↑ N_ORIGIN) = ↓1 ORIGIN
+    (↑ CARDINAL_VALUE) = ↓1 CARDINAL_VALUE
+    (↑ COORD_OP) = ↓1 COORD_OP
+    (↑ OPERAND_1) = ↓1 OPERAND_1
+    (↑ OPERAND_2) = ↓1 OPERAND_2
+    (↑ PREDICATIVE) = true
+    ¬ (↓1 WH)
+    ¬ (↓1 ADJ)
+    ↓2 ∈ (↑ ADJ)
 
 S → V[COPULA] N NP[CASE=NOM]
     (↑ PRED) = 'BECOME-N <SUBJ>'
@@ -4479,6 +4526,10 @@ S → NP[CASE=NOM] PART[LINK=AY] N
     (↑ PRED) = 'BE-N <SUBJ>'
     (↑ SUBJ) = ↓1
     (↑ TOPIC) = ↓1
+    (↑ CARDINAL_VALUE) = ↓3 CARDINAL_VALUE
+    (↑ COORD_OP) = ↓3 COORD_OP
+    (↑ OPERAND_1) = ↓3 OPERAND_1
+    (↑ OPERAND_2) = ↓3 OPERAND_2
     (↑ N_LEMMA) = ↓3 LEMMA
     (↑ N_GUESS) = ↓3 GUESS
     (↑ N_ORIGIN) = ↓3 ORIGIN
@@ -4489,6 +4540,10 @@ S → SubordClause PART[LINK=AY] N
     (↑ PRED) = 'BE-N <SUBJ>'
     (↑ SUBJ) = ↓1
     (↑ TOPIC) = ↓1
+    (↑ CARDINAL_VALUE) = ↓3 CARDINAL_VALUE
+    (↑ COORD_OP) = ↓3 COORD_OP
+    (↑ OPERAND_1) = ↓3 OPERAND_1
+    (↑ OPERAND_2) = ↓3 OPERAND_2
     (↑ N_LEMMA) = ↓3 LEMMA
     (↑ N_GUESS) = ↓3 GUESS
     (↑ N_ORIGIN) = ↓3 ORIGIN
@@ -4514,6 +4569,10 @@ S → NP[CASE=NOM] PART[LINK=AY] N NP[CASE=GEN]
     (↑ PRED) = 'BE-N <SUBJ>'
     (↑ SUBJ) = ↓1
     (↑ TOPIC) = ↓1
+    (↑ CARDINAL_VALUE) = ↓3 CARDINAL_VALUE
+    (↑ COORD_OP) = ↓3 COORD_OP
+    (↑ OPERAND_1) = ↓3 OPERAND_1
+    (↑ OPERAND_2) = ↓3 OPERAND_2
     (↑ N_LEMMA) = ↓3 LEMMA
     (↑ N_GUESS) = ↓3 GUESS
     (↑ N_ORIGIN) = ↓3 ORIGIN
@@ -5251,14 +5310,26 @@ S[Q_TYPE=WH] → N[WH] NP[CASE=NOM]
     (↑ SUBJ) = ↓2
     (↑ Q_TYPE) = 'WH'
     (↑ WH_LEMMA) = ↓1 WH_LEMMA
+    (↑ N_LEMMA) = ↓1 LEMMA
     (↑ N_ORIGIN) = ↓1 ORIGIN
     (↓1 WH) =c true
+
+S[Q_TYPE=WH] → N[WH] PART[CLITIC_CLASS=2P, ASPECT_PART=ALREADY] NP[CASE=NOM]
+    (↑ PRED) = 'WH <SUBJ>'
+    (↑ SUBJ) = ↓3
+    (↑ Q_TYPE) = 'WH'
+    (↑ WH_LEMMA) = ↓1 WH_LEMMA
+    (↑ N_LEMMA) = ↓1 LEMMA
+    (↑ N_ORIGIN) = ↓1 ORIGIN
+    (↓1 WH) =c true
+    ↓2 ∈ (↑ ADJ)
 
 S[Q_TYPE=WH] → N[WH] NP[CASE=NOM] NP[CASE=DAT]
     (↑ PRED) = 'WH <SUBJ>'
     (↑ SUBJ) = ↓2
     (↑ Q_TYPE) = 'WH'
     (↑ WH_LEMMA) = ↓1 WH_LEMMA
+    (↑ N_LEMMA) = ↓1 LEMMA
     (↑ N_ORIGIN) = ↓1 ORIGIN
     ↓3 ∈ (↑ ADJUNCT)
     (↓1 WH) =c true
@@ -5270,6 +5341,14 @@ S[Q_TYPE=WH] → Q[WH] NP[CASE=NOM]
     (↑ Q_TYPE) = 'WH'
     (↑ WH_LEMMA) = ↓1 LEMMA
     (↓1 WH) =c true
+
+S[Q_TYPE=WH] → Q[WH] PART[CLITIC_CLASS=2P, ASPECT_PART=ALREADY] NP[CASE=NOM]
+    (↑ PRED) = 'WH <SUBJ>'
+    (↑ SUBJ) = ↓3
+    (↑ Q_TYPE) = 'WH'
+    (↑ WH_LEMMA) = ↓1 LEMMA
+    (↓1 WH) =c true
+    ↓2 ∈ (↑ ADJ)
 
 S[Q_TYPE=WH] → Q[WH] NP[CASE=NOM] NP[CASE=DAT]
     (↑ PRED) = 'WH <SUBJ>'

@@ -22,6 +22,7 @@ Currently exports:
   rule-specific extras passed by the caller. Used 100+ times in the
   Phase 4 / 5 / 5f rule corpus; the only contract is that ``↓1`` is
   the verb.
+* ``_number_of`` — the equations that copy a number, or its two parts.
 * ``_object_after_dat`` — the constraints that let a *ng* phrase after
   a *sa* phrase be the verb's object.
 
@@ -53,6 +54,15 @@ _VERB_PERCOLATION: tuple[str, ...] = (
 def _eqs(*extras: str) -> list[str]:
     """Build an equation list: verb percolation followed by extras."""
     return [*_VERB_PERCOLATION, *extras]
+
+
+def _number_of(daughter: str) -> list[str]:
+    """Copy the number of `daughter`: a ``CARDINAL_VALUE``, or the two parts
+    of a sum such as *limampu't walo* (#293)."""
+    return [
+        f"(↑ {feat}) = {daughter} {feat}"
+        for feat in ("CARDINAL_VALUE", "COORD_OP", "OPERAND_1", "OPERAND_2")
+    ]
 
 
 def _cannot_be_owned(daughter: str) -> tuple[list[str], ...]:

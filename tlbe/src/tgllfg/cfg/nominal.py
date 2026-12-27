@@ -38,6 +38,7 @@ whole Commit 22). Promoted from a local in the original cardinal
 section to a module-level constant per the plan's risk note.
 """
 
+from ._helpers import _number_of
 from .grammar import Rule
 
 # Used by six NP-modifier rule groups — promoted from a local
@@ -1113,7 +1114,7 @@ def register_rules(rules: list[Rule]) -> None:
                 "(↑ GUESS) = ↓3 GUESS",
                 "(↑ ORIGIN) = ↓3 ORIGIN",
                 "(↑ NUM) = ↓1 NUM",
-                "(↑ CARDINAL_VALUE) = ↓1 CARDINAL_VALUE",
+                *_number_of("↓1"),
                 "¬ (↓3 CARDINAL_VALUE)",
                 "(↓1 CARDINAL) =c true",
                 # Phase 9.X.post-3: block measure-N heads at the
