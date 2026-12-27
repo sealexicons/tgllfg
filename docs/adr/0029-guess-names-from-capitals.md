@@ -28,11 +28,11 @@ So the plain names have left the lexicon, except twelve that a sentence in the a
 needs for one of these reasons (#294). Those are listed in `names.yaml`, not among the nouns.
 
 A name can also be spelled like a word that the lexicon has as something else. Right after a
-marker for persons (*si*, *ni*, *kay*, *sina*, *nina*, *kina*), a capital makes such a word a
-name: *si Lalo*. The exceptions are days, months and other nouns with features of their own, and
-a word that a linker ties to the name after it (*si Mahal na Ana*). *Nina* is a name wherever a
-capital counts, because lower-case *nina* is only a marker, but not before another capital
-(*Bahay Nina Juan*).
+marker for persons (*si*, *ni*, *kay*, *sina*, *nina*, *kina*) or a title with its period, a
+capital makes such a word a name: *si Lalo*, *Dr. Magpayo* (#319). The exceptions are days,
+months and other nouns with features of their own, and a word that a linker ties to the name
+after it (*si Mahal na Ana*). *Nina* is a name wherever a capital counts, because lower-case
+*nina* is only a marker, but not before another capital (*Bahay Nina Juan*).
 
 ## Considered Options
 

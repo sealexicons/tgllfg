@@ -381,12 +381,14 @@ def _load_mwes(path: Path) -> list[MWE]:
     out: list[MWE] = []
     for i, rec in enumerate(_read_yaml(path)):
         where = f"{path}[{i}]"
+        _check_value("loan", rec.get("loan", ""), _LOAN_ALLOWED, where)
         out.append(MWE(
             surface=_require(rec, "surface", where),
             pos=_require(rec, "pos", where),
             gloss=rec.get("gloss", ""),
             feats=dict(rec.get("feats", {})),
             pred=rec.get("pred", ""),
+            loan=rec.get("loan", ""),
         ))
     return out
 

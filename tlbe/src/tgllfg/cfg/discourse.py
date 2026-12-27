@@ -314,6 +314,16 @@ def register_rules(rules: list[Rule]) -> None:
                 f"(↓{eh} LEMMA) =c 'eh'",
             ],
         ))
+        # At the start (#319): ``E ano ang sinabi mo?`` "So what did you say?"
+        rules.append(Rule(
+            "S",
+            ["PART[LEMMA=eh]", *comma, "S"],
+            [
+                f"(↑) = ↓{eh}",
+                "↓1 ∈ (↑ ADJUNCT)",
+                "(↓1 LEMMA) =c 'eh'",
+            ],
+        ))
 
     # --- 9.X.c13: sentence-initial REASON PP fronted with comma -----
     #

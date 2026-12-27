@@ -5460,6 +5460,74 @@ their sentences parses.
 | *nagpa-face lift*, *nagpaplastik surgery*, *naka-perm* | an affix on an English phrase |
 | *fourth year*, *scouts*, *open market* | English |
 
+## Words that audit waves 1, 4, 5 and 6 lacked (#319)
+
+After #318, the other audit waves still had 511 word forms that the lexicon lacked. All of them are
+now analyzed, or corrected in the text if they were misprints. Words that only begin a sentence were
+added too, except names and English words. The lexicon has 473 more entries (94 verbs, 258 nouns, 67
+adjectives, 42 plain words and 12 fixed phrases) and seven new affix classes.
+
+| Source | Before | After |
+| ------ | ------ | ----- |
+| Wave 1 | 132 / 211 (62.6%) | 146 / 211 (69.2%) |
+| Ramos 1971 | 194 / 206 (94.2%) | 194 / 206 (94.2%) |
+| Ramos & Cena 1990 | 662 / 981 (67.5%) | 662 / 981 (67.5%) |
+| Ramos & Goulet, *Intermediate* | 1,201 / 1,902 (63.1%) | 1,208 / 1,902 (63.5%) |
+| Ramos & Goulet, *Conversational* | 527 / 648 (81.3%) | 529 / 648 (81.6%) |
+| Schachter & Otanes 1972 | 615 / 902 (68.2%) | 615 / 902 (68.2%) |
+| Kroeger 1991 | 86 / 215 (40.0%) | 137 / 215 (63.7%) |
+| Zamar 2023 | 285 / 500 (57.0%) | 410 / 500 (82.0%) |
+| Domigpe & Domingo 2012 | 904 / 1,484 (60.9%) | 1,078 / 1,484 (72.6%) |
+| Unattributed | 168 / 168 | 168 / 168 |
+| All | 4,774 / 7,217 (66.1%) | 5,147 / 7,217 (71.3%) |
+
+- **Clock times:** the minutes are in the f-structure: *alas nuwebe kinse* "9:15", *alas dos y medya*
+  "2:30". `SPANISH` tells *kinse* from *labinlima*, which can't be minutes.
+- **Dates and numbers:** *ikadalawampu't lima*, and *mahigit* "more than" beside *higit sa*. The
+  feature for "more than" is now `NUM_COMP`, because `COMP` is also a clause.
+- **Doubled words:** *pa-* with a doubled root (*palakad-lakad* "pacing around"). A doubled root may
+  keep its *o*: *tulong-tulong* beside *tulung-tulong*.
+- **Contractions:** *p'ano*, *ganu'n*, *'yung*, *'wag*.
+- ***Eh*** can open a sentence, and *e* is another spelling. *Eh di* is "so then", but before a pronoun
+  its *di* is "not": *E di siya umalis* "So he didn't leave".
+- **Titles:** a capitalized word after *Dr.* and the like is a name, also if it is a verb form:
+  *Dr. Magpayo*.
+- ***Matabang*** is "bland" in *Matabang ang pakwan*, but "fat" before what it describes:
+  *matabang bata*.
+- **Kroeger 1991 (wave 4):** the thesis writes the linker apart and uses old spellings. The harvester
+  now restores them in `text_normalized`: *mo ng kumain* is *mong kumain*, and *linutu* is *linuto*.
+  That changed 80 sentences.
+
+### Parses that changed in waves 1, 4, 5 and 6
+
+Counting each text once, 379 more sentences parse, 14 no longer do, and 71 have another top parse. Most
+of the 71 had skipped or misread a word that is now known. In 16 the text itself changed (wave 4), and
+ten only gain their *eh*.
+
+The 14 had parsed only because the parser skipped or misread a word, or the missing linker had hidden a
+gap. They need grammar that is missing, and each gap is in the backlog:
+
+- ***Pagka-* clause for the time (8):** `Pagkaluto ni Maria, dumating ang kaibigan niya.`,
+  `Pagkagradweyt ng ate ko, pumunta siya sa Amerika.`, `Pagkaligo ng bata, pakainin mo na siya.`,
+  `Pagkadating niya sa bahay, bibigyan ko siya ng mga bulaklak.`, `Pagkalinis ni Maria ng kuwarto
+  niya, naligo siya.`, and the ones with *pagkakain*, *pagkasayaw* and *pagkagaling*
+- **Joined verbs before a shared *ang* phrase or pronoun:** `Linuto at kinain ko ang isda.`,
+  `Nag-aahit at nagsisipilyo ako tuwing umaga.`
+- **Predicate noun with an adjective and an owner, or with *na mga*:** `Matandang kapatid ko siya.`,
+  `Mapagmahal na mga magulang sina Edison at Shereal.`
+- ***Kasama* after a clause:** `Nag-aaral ako sa kapihan kasama ng aking kaibigan.`
+- **A command after *na*:** `Ipinapaalala na huwag kang mawawalan ng pag-ibig.`
+
+One more sentence runs out of time, because *lipad* "flight" is no longer skipped: `Bukas na ang lipad
+namin papunta sa Timog Korea pero …`. It didn't parse before either.
+
+Known wrong parses:
+
+- *Bili* as a request is read as the noun: `Bili ka ng isda.`
+- *Na* goes to the clause with *nang*: `Kumain na ang bata nang dumating si Ana.` The right parse is
+  second.
+- An adjective with a predicate noun is missing from the top parse: `Pinakamaliit na unggoy ang Tarsier.`
+
 ## How to regenerate
 
 ```sh

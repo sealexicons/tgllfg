@@ -184,6 +184,7 @@ _SUFFIX_VARIANT_FLAGS = {
     "also_n_epenthesis": "n_epenthesis",
     "also_high_vowel_deletion": "high_vowel_deletion",
     "also_medial_vowel_syncope": "medial_vowel_syncope",
+    "also_no_o_raise": "no_o_raise",
 }
 
 # The per-call flag that keeps *-in-* an infix before a sonorant.
@@ -214,7 +215,10 @@ def _generate_form_variants(root: Root, cell: ParadigmCell) -> list[str]:
     ``binigayan`` (formal) and ``binigyan`` (Zamar 2023 §13.4 modern
     principal); syncope is a per-root choice (S&O 1972 §4.21).
     ``also_high_vowel_deletion`` (#285) does it for ``bilihin`` and
-    ``bilhin``.
+    ``bilhin``, and ``also_no_o_raise`` (#319) for ``suutan`` and ``suotan``.
+
+    A doubled root whose first copy ends in a raised *o* (``redup_o_raise``)
+    may keep the *o* too (#319): ``tulung-tulong``, ``tulong-tulong``.
 
     A loan with several ``redup_syllables`` (#285) gets one variant for
     each in a ``cv_redup`` cell: ``nagdya-jogging``, ``nagjo-jogging``.
@@ -226,36 +230,43 @@ def _generate_form_variants(root: Root, cell: ParadigmCell) -> list[str]:
     In other cells, a root without a variant flag has one variant.
     """
     flags = set(root.sandhi_flags)
-    primary = _generate_one(root, cell, flags)
-    variants: list[str] = [primary]
+    variants: list[str] = [_generate_one(root, cell, flags)]
+
+    def add(flags: set[str], syllable: str = "") -> None:
+        variant = _generate_one(root, cell, flags, syllable)
+        if variant not in variants:
+            variants.append(variant)
 
     for syllable in root.redup_syllables[1:]:
-        alt = _generate_one(root, cell, flags, syllable)
-        if alt not in variants:
-            variants.append(alt)
+        add(flags, syllable)
 
     if "cluster_redup" in flags and any(
         op.op == "cv_redup" for op in cell.operations
     ):
-        alt = _generate_one(root, cell, flags - {"cluster_redup"})
-        if alt != primary and alt not in variants:
-            variants.append(alt)
+        add(flags - {"cluster_redup"})
 
     # *Linaktawan* beside *nilaktawan*, and *nginitian*, the usual form,
     # beside *ningitian*.
     if any(op.op == "infix" and op.value == "in" for op in cell.operations):
-        alt = _generate_one(root, cell, flags | {_INFIX_IN})
-        if alt not in variants:
-            variants.append(alt)
+        add(flags | {_INFIX_IN})
 
-    # Each ``also_`` flag adds the variant made with its per-call flag
-    # and keeps the default form.
+    # *Pagkadating*, usual in speech, beside *pagkarating*.
+    if "also_no_d_to_r" in flags:
+        add(flags - {"d_to_r"})
+
+    # *Patayo-tayo* (Zamar 2023 §5.3.2) and *taon-taon* (S&O 1972) beside
+    # *patayu-tayo* and *taun-taon*, whose spelling is the lemma of both.
+    if "redup_o_raise" in flags and any(
+        op.op == "redup_root" for op in cell.operations
+    ):
+        add(flags - {"redup_o_raise"})
+
+    # Each other ``also_`` flag adds the variant made with its per-call
+    # flag and keeps the default form.
     if _has_suffix(cell):
         for also_flag, call_flag in _SUFFIX_VARIANT_FLAGS.items():
             if also_flag in flags:
-                alt = _generate_one(root, cell, flags | {call_flag})
-                if alt not in variants:
-                    variants.append(alt)
+                add(flags | {call_flag})
 
     return variants
 
@@ -351,7 +362,9 @@ def _apply(
     if op.op == "nasal_substitute":
         return nasal_substitute(base)
     if op.op == "nasal_assim_prefix":
-        if "ng_to_n" in flags:
+        # *Kasing-* always changes before /l/ (*kasinlaki*), *mang-* and
+        # *pang-* only on some roots.
+        if "ng_to_n" in flags or (op.value.endswith("sing") and base[0] == "l"):
             return op.value.removesuffix("ng") + "n" + base
         return nasal_assim_prefix(op.value, base)
     raise ValueError(f"unknown operation: {op.op!r}")
@@ -1059,7 +1072,7 @@ class Analyzer:
         for cell in self._data.adjective_cells:
             if not _affix_class_match(cell.affix_class, root.affix_class):
                 continue
-            surface = generate_form(root, cell).lower()
+            surfaces = map(str.lower, _generate_form_variants(root, cell))
             # Phase 5n.A Commit 4 (§18 L74): same merge order as
             # _index_adjective_bare_root + cell.feats override step.
             # Order:
@@ -1078,16 +1091,17 @@ class Analyzer:
             canonical_lemma = feats.get("LEMMA", root.citation)
             if not isinstance(canonical_lemma, str):
                 canonical_lemma = root.citation
-            _dual_index_surface(
-                self._index.adjectives,
-                surface,
-                MorphAnalysis(
-                    lemma=canonical_lemma,
-                    pos="ADJ",
-                    feats=feats,
-                    gloss=root.gloss,
-                ),
-            )
+            for surface in surfaces:
+                _dual_index_surface(
+                    self._index.adjectives,
+                    surface,
+                    MorphAnalysis(
+                        lemma=canonical_lemma,
+                        pos="ADJ",
+                        feats=feats,
+                        gloss=root.gloss,
+                    ),
+                )
 
     def _index_verb_paradigms(self, root: Root) -> None:
         for cell in self._data.paradigm_cells:

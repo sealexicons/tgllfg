@@ -220,12 +220,14 @@ links back here for glosses. Type column: `Binary` (`true` / absent),
 | KITA | Binary | Phase 5e Commit 20 fused 1SG.GEN+2SG.NOM portmanteau clitic; gates the kita-fusion rule family. |
 | MAGISA | Binary | Phase 5n.A `mag-isa` "alone" manner-adverb marker. |
 | MEASURE | Binary | Measure-NP marker (e.g. `kilo`); reserved feat, no current corpus surfaces. |
+| MINUTE_VALUE, MINUTE_FRACTION, MINUTE_OP | String | The minutes of a clock time, beside its `TIME_VALUE`: a number (`alas otso y singko`, `alas otso kinse`) or a fraction (`alas otso y medya`), after (`Y`) or before (`MENOS`) the hour. Also on the `BE-TIME` clause after *nang* (#319). |
 | MIRATIVE | Binary | Phase 5m mirative discourse marker. |
 | MODAL | Binary | Phase 5j modal-Q marker (e.g. `puwede` / `maaari`). |
 | N_GUESS | Enum | The `GUESS` of a predicate noun (`Ang pangalan ko ay Patrick.`), beside its `N_LEMMA`. |
 | N_LEMMA | String | The lemma of a predicate noun (`Doktor ako.`), also with a question word (`Ilang taon na siya?` has `taon`, beside the `WH_LEMMA` `ilan`) (#293). |
 | N_ORIGIN | F-structure | The `ORIGIN` of a *taga-* noun used as a predicate (`Taga-Maynila siya.`, beside its `N_LEMMA`) or asked about (`Taga saan siya?`, beside `WH_LEMMA`) (#286). |
 | N_RC | Binary | Phase 6.G tag-feat on N-level RC output; blocks N→NP RC double-firing under SHARE+SHARE. |
+| NUM_COMP | Enum | How a number is compared: `GT` (`higit sa sampu`, `mahigit sampu`), `LT` (`kulang sa sampu`), `GE` (`hindi bababa sa sampu`) or `LE` (`hindi hihigit sa sampu`). Lifts to the noun phrase and the predicate (#319). |
 | OPERAND_1, OPERAND_2 | Numeric-string | The two parts of a sum such as *limampu't walo* (50 and 8), with `COORD_OP=SUM` in place of a `CARDINAL_VALUE`. On the clause when the number phrase is the predicate (#293). Also the operands of an arithmetic predicate. |
 | ORDINAL | Binary | Marks ordinal numerals (`ika-` series). |
 | ORDINAL_VALUE | Numeric-string | The ordinal's numeric payload (e.g. `'1'` for `una`). Lifts via Phase 5f ordinal-NP rule. |
@@ -257,6 +259,7 @@ links back here for glosses. Type column: `Binary` (`true` / absent),
 | COMPARATIVE | Binary | ADJ is comparative-marked (`mas`). |
 | COPULA | Binary | V is a copular verb (`maging` / `naging`); gates the `V[COPULA] N/ADJ NP[NOM]` clause rule (Phase 9.X.post-2). |
 | CORREL | Binary | Particle is correlative (`pa` / `pa-rin` paired use). |
+| DAY_OF_MONTH | Numeric-string | On a month: `Mayo 5`, `ikalima ng Mayo` and, as a sum, `ikadalawampu't lima ng Mayo` (25) (#319). |
 | DECIMAL | Binary | NUM is decimal-form. |
 | DECIMAL_SEP | Binary | Particle is a decimal separator (point / comma). |
 | DIGIT_FORM | Binary | NUM surfaces as a digit (`1`) rather than spelled out (`isa`). |
@@ -296,6 +299,7 @@ links back here for glosses. Type column: `Binary` (`true` / absent),
 | POLITE_MARKER | Binary | Clause-level marker on the polite-register lift (Phase 9.O.5). |
 | QUOTED | Binary | Element surfaces inside balanced quote brackets (orthographic; pairs with `MENTION`) — Phase 10.J.post-12.6. |
 | SEQUENCE | Binary | Clause is in a temporal sequence (`at saka` / `at nang`). |
+| SPANISH | Binary | NUM is a Spanish number (`singko`, `kinse`), so it can be the minutes of a clock time (#319). |
 | STATIVE_PRED | Binary | Predicate is stative / non-actor-changing (Phase 9.O.3): *kilala*, *mahal*, *gusto*, *ayaw*, *kailangan* with an *ang* object, or in *ang gusto mo* (#287). |
 | SYMBOLIC | Binary | Particle is symbolic (a mathematical operator). |
 | UNCERTAIN | Binary | Particle carries uncertainty (`siguro`, `marahil`). |
@@ -334,10 +338,17 @@ links back here for glosses. Type column: `Binary` (`true` / absent),
 | mapag | #318 — `mapag-` OV forms for coming to know (*napagtanto* "realized"; MOOD=NVOL). |
 | mapag_an | #318 — ability or accident for a `pag-...-an` verb (*napagsabihan* "was told off"). |
 | pagka_an | #318 — `pagka-...-an` DV forms (*pinagkakatiwalaan* "trust"). |
-| pa_an_plain | #318 — `pa-...-an` DV forms with no one made to act (*pakinggan* "listen to", *pabayaan* "neglect"). Contrast `pa_an`, a causative. |
+| pa_an_plain | #318 — `pa-...-an` DV forms with no one made to act (*pakinggan* "listen to", *pabayaan* "neglect"). Also without meaning to (*napakinggan*, MOOD=NVOL, #319). Contrast `pa_an`, a causative. |
 | pang_an | #318 — `pang-...-an` DV forms of a `mang-` verb (*pinaniniwalaan* "believes"). |
 | pang_in | #318 — `pang-...-in` OV forms of a `mang-` verb (*pamutulin* "cut off"). |
+| pag_in | `pag-...-in` make someone do what a `mag-` verb says (*pinagluto niya si Juan* "he had Juan cook", #319; CAUS=DIRECT). Also the bare form after a control word (*pag-aralin*; MOOD=SOC). |
 | papag_in | #318 — `papag-...-in` direct causative of a `mag-` verb (*papagtrabahuhin* "make work"; CAUS=DIRECT). |
+| papag_an | #319 — `papag-...-an`, have someone do it at a place (*Papaglutuan mo kay Ben ang kaserola*; CAUS=DIRECT). |
+| ipapang | #319 — `ipapang-`, have someone do it with something (*ipapambili*; APPL=INSTR, CAUS=INDIRECT). |
+| magpaka | #319 — `magpaka-`, do it to excess or on purpose (*nagpakalasing*, *magpakasaya*). |
+| makipag_an | #319 — `makipag-...-an`, do it with someone, each to the other (*nakipagkuwentuhan*). |
+| magsipang | #319 — `magsipang-`, the plural of a `mang-` verb (*nagsipangisda*). |
+| in_inf | #319 — only the forms with `-in`, for a verb whose other forms are spelled like those of a more usual one (*basain* "make wet", but *binasa* "read"). |
 | paki_an | #318 — `paki-` polite request on an `-an` verb (*pakisabihan*; VOICE=DV). |
 | magka | `magka-` AV class: come to have or get what the root names (*magkasipon* "have a cold"; MOOD=NVOL). Always intransitive. *Magkaroon* "have", which has an object, is `mag-` on *karoon*. |
 | mang | mang- distributive AV class with nasal substitution. |
@@ -355,7 +366,7 @@ extends the same machinery to PART (via `Particle.affix_class`).
 | Label | Base | Notes |
 | -------------------- | ------ | ---------------------------------------------------------------------------------------------- |
 | adv_redup | ADV | Phase 6.I (§18.1.2 L105) — productive `pa-X-X` ADV-FREQUENCY reduplication. `[prefix pa, redup_root]`; LEMMA computed as pre-redup base + `-` + root citation. |
-| bare_adj | ADJ | #284, in `adj_paradigms.yaml` — `napaka-` and `pinaka-` on an adjective without `ma-` (`sariwa` → `napakasariwa`, `pinakasariwa`). Per-root opt-in. |
+| bare_adj | ADJ | #284, in `adj_paradigms.yaml` — `napaka-`, `pinaka-`, and since #319 `kasing-` and `magkasing-` on an adjective without `ma-` (`sariwa` → `napakasariwa`, `pinakasariwa`, `magkasinsariwa`). Per-root opt-in. |
 | card_redup | NOUN | Phase 5n.C.3 — cardinal-NUM reduplication for `libulibo` (`libo` "1000" → "thousands"). |
 | kani_redup | PRON | Phase 5n.C.3 Commit 5 — distributive-possessive 3rd-DAT pronoun → Q (`kanya` → `kanyakanya`). |
 | kasing_redup_adj | ADJ | Phase 5n.C.3 Commit 8 (§18 L38) — CV-redup equative variant (`kasinggaganda`). |
@@ -372,11 +383,12 @@ extends the same machinery to PART (via `Particle.affix_class`).
 | just_past_redup | ADV | #318 — a time that has only just passed (*kani-kanina*, *kaha-kahapon*). |
 | naka_n | NOUN→ADJ | #318 — `naka-` wearing or going in what the noun names (*nakadamit*, *nakakotse*). |
 | nakaka_adj | VERB→ADJ | #318 — `nakaka-` causing the feeling (*nakakahiya* "embarrassing"). Such a root has no `maka` class, whose *nakaka-* means "able to". |
-| pa_incip | VERB→ADJ | #318 — `pa-` on a verb of moving, about to do it (*pauwi*, *paakyat*, *palubog*). Per-root opt-in, because `pa-` also makes nouns and requests. |
+| pa_incip | VERB→ADJ | #318 — `pa-` on a verb of moving, about to do it (*pauwi*, *paakyat*, *palubog*), and `papa-` (*papaalis*, #319). Per-root opt-in, because `pa-` also makes nouns and requests. |
 | ka_gerund | VERB→NOUN | #318 — `ka-` with the first syllable repeated, for doing it all the time (*sa kabibilad* "from always being in the sun"). |
 | pagka_gerund | VERB→NOUN | #318 — `pagka-` and `pagkaka-` for a finished action (*pagkagawa*, *pagkakagawa*). |
 | pag_redup_gerund | VERB→NOUN | #318 — `pag-X-X` for doing it again and again (*ang pag-iyak-iyak ni Amanda*). |
 | v_infl_redup | VERB | #318 — doubled inflected forms, in the object voice too (*tatayu-tayo*, *amuy-amuyin*, *pinagdugtung-dugtong*). Such a root doesn't have the bare doubled adjective of `v_casual_redup` and `v_iter_redup`. No `REDUP_SEM`: the meaning depends on the root. |
+| v_pa_redup | VERB→ADJ | #319 — `pa-` and the doubled root, for what is done off and on (*palakad-lakad* "pacing around", *paupo-upo*). |
 | ma_soc | VERB | Phase 9.X.pre-4 — `ma-` + SOC (`mauna`). Per-root opt-in; clean alternative to global `ma_adj` cross-POS ambiguity. |
 | pag_gerund | VERB→NOUN | Phase 9.X.pre-4 — `pag-` gerund nominalization with VERB→NOUN POS-flip routing (`pagdating` / `pag-aaral` / `pagtulong`). Per-root opt-in on 10 audit-attested verbs. |
 | pa_direct | ADJ→ADV | Phase 9.X.post-1 — `pa-`-prefixed directional ADV from a directional ADJ root (`pa + baba` → `pababa` "downward"). Per-root opt-in (`baba`, `taas`). |
@@ -402,9 +414,12 @@ extends the same machinery to PART (via `Particle.affix_class`).
 | Flag | Effect |
 | ----------------------- | ------------------------------------------------------------------------------------------------------- |
 | d_to_r | Apply intervocalic /d/ → /r/ post-processor (e.g. *dadating* → *darating*). A /d/ right after the prefix *i-* stays (*idinaraos*, #318). |
+| also_no_d_to_r | With d_to_r: accept the form with /r/ and the one that keeps the /d/ (*pagkarating*, *pagkadating*). |
 | ng_to_n | #318 — *mang-* becomes *man-* before the root's /l/ (*manligaw* "court"). |
 | high_vowel_deletion | Delete a stem-final /i/ or /u/ before a vowel-initial suffix (e.g. *bili* + *-in* → *bilhin*). |
 | also_high_vowel_deletion | Accept the form with the vowel and the one without it (*bilihin*, *bilhin*). |
+| also_no_o_raise | Accept the form with *u* and the one that keeps the *o* (*suutan*, *suotan*). |
+| redup_o_raise | In a doubled root, the first copy's last *o* becomes *u* (*tulung-tulong*), and the spelling with *o* is accepted too (*tulong-tulong*, #319). The lemma has the *u*. |
 | no_h_epenthesis | Join a vowel-final stem and a vowel-initial suffix without /h/ (e.g. *hiwa* + *-in* → *hiwain*). |
 
 When no flag derives the right stem, the root gives it in `suffix_stem:`. Every form with a suffix is

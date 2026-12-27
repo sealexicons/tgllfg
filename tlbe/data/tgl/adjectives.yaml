@@ -41,6 +41,13 @@
   feats: {SEM_CLASS: STATE}
   source: audit-corpus
 
+- citation: acidic
+  pos: ADJ
+  gloss: acidic
+  affix_class: []
+  source: audit-corpus
+  loan: ENGLISH
+
 # ``SEM_CLASS: AMBIENT`` marks the adjectives that can describe the
 # surroundings or the time without a subject: ``Mainit dito.`` "It's hot
 # here.", ``Madilim na.`` "It's dark already." (#292). Without a subject,
@@ -70,6 +77,12 @@
   affix_class: []
   source: audit-corpus
 
+- citation: aksaya
+  pos: ADJ
+  gloss: wasteful
+  affix_class: [ma_adj]
+  source: audit-corpus
+
 - citation: aksayado
   pos: ADJ
   gloss: wasteful
@@ -77,16 +90,34 @@
   source: audit-corpus
   loan: SPANISH
 
+- citation: alat
+  pos: ADJ
+  gloss: salty
+  affix_class: [ma_adj, ka_adj]
+  source: audit-corpus
+
+- citation: alikabok
+  pos: ADJ
+  gloss: dusty
+  affix_class: [ma_adj]
+  source: audit-corpus
+
 - citation: aliwalas
   pos: ADJ
   gloss: bright, airy, pleasant
   affix_class: [ma_adj, adj_cv2_redup]
   source: audit-corpus
 
+- citation: alon
+  pos: ADJ
+  gloss: wavy, rough (of the sea)
+  affix_class: [ma_adj]
+  source: audit-corpus
+
 - citation: anghang
   pos: ADJ
   gloss: spicy, hot to the taste
-  affix_class: [ma_adj]
+  affix_class: [ma_adj, ka_adj]
   source: audit-corpus
 
 - citation: araw
@@ -116,7 +147,14 @@
 - citation: asul
   pos: ADJ
   gloss: blue
-  affix_class: []
+  affix_class: [bare_adj]
+  source: audit-corpus
+  loan: SPANISH
+
+- citation: asul
+  pos: ADJ
+  gloss: dressed in blue
+  affix_class: [naka_resultative]
   source: audit-corpus
   loan: SPANISH
 
@@ -184,6 +222,12 @@
   feats: {SEM_CLASS: AMBIENT}
   source: audit-corpus
 
+- citation: baligtad
+  pos: ADJ
+  gloss: upside down, inside out, reversed
+  affix_class: [bare_adj]
+  source: audit-corpus
+
 # Phase 10.final.pre-1: ``bawal`` modal predicate "forbidden,
 # prohibited". Modeled as a bare-predicative ADJ following the
 # Phase 10.J.post-8.5.1 ``baluktot`` precedent (no ``ma_adj``
@@ -203,7 +247,14 @@
 - citation: berde
   pos: ADJ
   gloss: green
-  affix_class: []
+  affix_class: [bare_adj]
+  source: audit-corpus
+  loan: SPANISH
+
+- citation: berde
+  pos: ADJ
+  gloss: dressed in green
+  affix_class: [naka_resultative]
   source: audit-corpus
   loan: SPANISH
 
@@ -212,6 +263,7 @@
   gloss: boastful, always the hero of the story
   affix_class: [ka_adj]
   source: audit-corpus
+  loan: SPANISH
 
 # Phase 10.J.post-8.5.1: ``baluktot`` ADJ — "crooked, bent". Used
 # as the bare predicative form (``Baluktot ang kahoy.`` "The wood
@@ -250,6 +302,13 @@
   feats: {SEM_CLASS: STATE}
   source: audit-corpus
 
+- citation: bastos
+  pos: ADJ
+  gloss: rude
+  affix_class: [bare_adj]
+  source: audit-corpus
+  loan: SPANISH
+
 - citation: bigat
   pos: ADJ
   gloss: heavy
@@ -283,7 +342,7 @@
 - citation: bilog
   pos: ADJ
   gloss: round
-  affix_class: []
+  affix_class: [bare_adj]
   source: audit-corpus
 
 - citation: bingi
@@ -322,11 +381,25 @@
   gloss: blind
   affix_class: [ma_adj]
 
+- citation: bulok
+  pos: ADJ
+  gloss: rotten
+  affix_class: [bare_adj]
+  source: audit-corpus
+
 - citation: busog
   pos: ADJ
   gloss: full, having eaten enough
   affix_class: []
   feats: {SEM_CLASS: STATE}
+
+# Kroeger 1991 writes *mabute*.
+- citation: bute
+  pos: ADJ
+  gloss: goodness
+  affix_class: [ma_adj]
+  feats: {LEMMA: buti}
+  source: audit-corpus
 
 - citation: buti
   pos: ADJ
@@ -377,6 +450,13 @@
   affix_class: [ma_adj]
   source: audit-corpus
 
+- citation: dami
+  pos: ADJ
+  gloss: many
+  affix_class: [ka_adj]
+  sandhi_flags: [d_to_r]
+  source: audit-corpus
+
 - citation: dapa
   pos: ADJ
   gloss: flat (of a nose)
@@ -400,7 +480,13 @@
 - citation: dilaw
   pos: ADJ
   gloss: yellow
-  affix_class: []
+  affix_class: [bare_adj]
+
+- citation: dilaw
+  pos: ADJ
+  gloss: dressed in yellow
+  affix_class: [naka_resultative]
+  source: audit-corpus
 
 - citation: dilim
   pos: ADJ
@@ -409,10 +495,24 @@
   feats: {SEM_CLASS: AMBIENT}
   source: audit-corpus
 
+- citation: direkta
+  pos: ADJ
+  gloss: direct
+  affix_class: []
+  source: audit-corpus
+  loan: SPANISH
+
 - citation: dulas
   pos: ADJ
   gloss: slippery, smooth
   affix_class: [ma_adj]
+  source: audit-corpus
+
+- citation: dumi
+  pos: ADJ
+  gloss: dirty
+  affix_class: [ma_adj]
+  sandhi_flags: [d_to_r, also_no_d_to_r]
   source: audit-corpus
 
 - citation: espesyal
@@ -482,6 +582,12 @@
   gloss: cold (feeling cold)
   affix_class: [ma_adj, adj_redup]
 
+- citation: gising
+  pos: ADJ
+  gloss: awake
+  affix_class: []
+  source: Ramos-1971
+
 - citation: gugol
   pos: ADJ
   gloss: costly, needing much spending
@@ -512,6 +618,23 @@
   gloss: liked, wanted (predicate "gusto ko X" = "I want / like X")
   affix_class: []
   feats: {STATIVE_PRED: true}
+  loan: SPANISH
+
+- citation: gustonggusto
+  pos: ADJ
+  gloss: liked very much
+  affix_class: []
+  feats: {STATIVE_PRED: true, REDUP: FULL, REDUP_SEM: INTENS, LEMMA: gusto}
+  source: audit-corpus
+  loan: SPANISH
+
+- citation: gustunggusto
+  pos: ADJ
+  gloss: liked very much
+  affix_class: []
+  feats: {STATIVE_PRED: true, REDUP: FULL, REDUP_SEM: INTENS, LEMMA: gusto}
+  source: audit-corpus
+  loan: SPANISH
 
 - citation: gutom
   pos: ADJ
@@ -596,7 +719,8 @@
 - citation: hinog
   pos: ADJ
   gloss: ripe (of fruit)
-  affix_class: [ma_adj]
+  affix_class: [bare_adj]
+  feats: {SEM_CLASS: STATE}
   source: audit-corpus
 
 - citation: hirap
@@ -656,6 +780,12 @@
   pos: ADJ
   gloss: short (in length)
   affix_class: [ma_adj]
+
+- citation: iksi
+  pos: ADJ
+  gloss: short
+  affix_class: [ma_adj]
+  source: audit-corpus
 
 - citation: ilap
   pos: ADJ
@@ -764,6 +894,13 @@
   gloss: strange, peculiar
   affix_class: []
 
+- citation: kalbo
+  pos: ADJ
+  gloss: bald
+  affix_class: [bare_adj]
+  source: audit-corpus
+  loan: SPANISH
+
 - citation: kalma
   pos: ADJ
   gloss: calm, composed
@@ -830,6 +967,12 @@
   pos: ADJ
   gloss: rather old
   affix_class: []
+  source: audit-corpus
+
+- citation: kati
+  pos: ADJ
+  gloss: itchy
+  affix_class: [ma_adj]
   source: audit-corpus
 
 - citation: katulad
@@ -946,6 +1089,12 @@
   gloss: big, large
   affix_class: [ma_adj, ka_adj]
 
+- citation: lala
+  pos: ADJ
+  gloss: serious, grave (of an illness)
+  affix_class: [ma_adj]
+  source: audit-corpus
+
 - citation: lalim
   pos: ADJ
   gloss: deep
@@ -954,8 +1103,20 @@
 - citation: lamig
   pos: ADJ
   gloss: cold
-  affix_class: [ma_adj]
+  affix_class: [ma_adj, ka_adj]
   feats: {SEM_CLASS: AMBIENT}
+
+- citation: lansa
+  pos: ADJ
+  gloss: fishy (of a smell or taste)
+  affix_class: [ma_adj]
+  source: audit-corpus
+
+- citation: lantad
+  pos: ADJ
+  gloss: exposed, in full view
+  affix_class: []
+  source: Ramos-1971
 
 - citation: lantik
   pos: ADJ
@@ -968,6 +1129,13 @@
   gloss: bright, light
   affix_class: [ma_adj]
   feats: {SEM_CLASS: AMBIENT}
+
+- citation: lokal
+  pos: ADJ
+  gloss: local
+  affix_class: []
+  source: audit-corpus
+  loan: SPANISH
 
 - citation: lubog
   pos: ADJ
@@ -1007,6 +1175,18 @@
   feats: {SEM_CLASS: STATE}
   source: audit-corpus
 
+- citation: lawak
+  pos: ADJ
+  gloss: wide, extensive
+  affix_class: [ma_adj]
+  source: audit-corpus
+
+- citation: laya
+  pos: ADJ
+  gloss: free
+  affix_class: [ma_adj]
+  source: audit-corpus
+
 - citation: layo
   pos: ADJ
   gloss: far, distant
@@ -1027,6 +1207,12 @@
   source: audit-corpus
   loan: SPANISH
 
+- citation: ligamgam
+  pos: ADJ
+  gloss: lukewarm
+  affix_class: [ma_adj]
+  source: audit-corpus
+
 - citation: lihim
   pos: ADJ
   gloss: secret, hidden
@@ -1046,6 +1232,19 @@
 - citation: liksi
   pos: ADJ
   gloss: quick, agile
+  affix_class: [ma_adj]
+  source: audit-corpus
+
+- citation: lila
+  pos: ADJ
+  gloss: purple, lilac
+  affix_class: []
+  source: audit-corpus
+  loan: SPANISH
+
+- citation: linaw
+  pos: ADJ
+  gloss: clear
   affix_class: [ma_adj]
   source: audit-corpus
 
@@ -1076,9 +1275,21 @@
   affix_class: [ma_adj]
   source: audit-corpus
 
+- citation: lutong
+  pos: ADJ
+  gloss: crisp
+  affix_class: [ma_adj]
+  source: audit-corpus
+
 - citation: luwag
   pos: ADJ
   gloss: loose; roomy; easy
+  affix_class: [ma_adj]
+  source: audit-corpus
+
+- citation: luwang
+  pos: ADJ
+  gloss: wide, roomy, loose
   affix_class: [ma_adj]
   source: audit-corpus
 
@@ -1086,6 +1297,13 @@
   pos: ADJ
   gloss: thoughtful
   affix_class: []
+  source: audit-corpus
+
+- citation: maga
+  pos: ADJ
+  gloss: swollen
+  affix_class: []
+  feats: {SEM_CLASS: STATE}
   source: audit-corpus
 
 - citation: maginoo
@@ -1132,6 +1350,12 @@
   affix_class: [bare_adj, adj_redup, ka_redup_an]
   feats: {STATIVE_PRED: true}
 
+- citation: makaluma
+  pos: ADJ
+  gloss: old-fashioned
+  affix_class: [bare_adj]
+  source: audit-corpus
+
 # ``ma-`` + ``kasaysayan`` "history", entered whole: *napaka-* goes
 # before the ``ma-`` here instead of replacing it.
 - citation: makasaysayan
@@ -1151,6 +1375,7 @@
   gloss: oily, greasy
   affix_class: [ma_adj]
   source: audit-corpus
+  loan: SPANISH
 
 - citation: mapag-alis
   pos: ADJ
@@ -1164,6 +1389,12 @@
   affix_class: []
   source: audit-corpus
 
+- citation: mapagmahal
+  pos: ADJ
+  gloss: loving, affectionate
+  affix_class: [bare_adj]
+  source: audit-corpus
+
 - citation: mapanghiya
   pos: ADJ
   gloss: in the habit of putting others to shame
@@ -1173,6 +1404,12 @@
 - citation: marahan
   pos: ADJ
   gloss: slow, gentle
+  affix_class: []
+  source: audit-corpus
+
+- citation: nag-iisa
+  pos: ADJ
+  gloss: alone; only, sole
   affix_class: []
   source: audit-corpus
 
@@ -1191,6 +1428,12 @@
   pos: ADJ
   gloss: careless, negligent
   affix_class: [bare_adj]
+  source: audit-corpus
+
+- citation: pabilog
+  pos: ADJ
+  gloss: round
+  affix_class: []
   source: audit-corpus
 
 - citation: pabiro
@@ -1218,6 +1461,12 @@
   gloss: wrong, incorrect
   affix_class: []
   feats: {SEM_CLASS: STATE}
+  source: audit-corpus
+
+- citation: malilimutin
+  pos: ADJ
+  gloss: forgetful
+  affix_class: []
   source: audit-corpus
 
 # Phase 9.X.post-1: stopwords-iso/stopwords-tl probe — marapat is the
@@ -1251,6 +1500,12 @@
   source: audit-corpus
   loan: SPANISH
 
+- citation: munti
+  pos: ADJ
+  gloss: small, little
+  affix_class: []
+  source: audit-corpus
+
 # Phase 10.H.post-1: scalar ADJ ``mura`` "cheap" (the price
 # antonym of ``mahal``) and "young / tender / unripe / immature".
 # Phase 10.final.pre-1: a homophonous but semantically unrelated
@@ -1281,7 +1536,7 @@
 - citation: paborito
   pos: ADJ
   gloss: favorite, preferred
-  affix_class: []
+  affix_class: [bare_adj]
   source: audit-corpus
   loan: SPANISH
 
@@ -1306,6 +1561,12 @@
   pos: ADJ
   gloss: with a sneer
   affix_class: []
+  source: audit-corpus
+
+- citation: pait
+  pos: ADJ
+  gloss: bitter
+  affix_class: [ma_adj]
   source: audit-corpus
 
 - citation: pakendengkendeng
@@ -1363,6 +1624,18 @@
   affix_class: []
   source: audit-corpus
 
+- citation: paluhod
+  pos: ADJ
+  gloss: kneeling, on one's knees
+  affix_class: []
+  source: audit-corpus
+
+- citation: pambansa
+  pos: ADJ
+  gloss: national
+  affix_class: []
+  source: audit-corpus
+
 - citation: pambata
   pos: ADJ
   gloss: for children
@@ -1380,6 +1653,13 @@
   gloss: opening, introductory
   affix_class: []
   source: audit-corpus
+
+- citation: pan-down
+  pos: ADJ
+  gloss: for a down payment
+  affix_class: []
+  source: audit-corpus
+  loan: ENGLISH
 
 - citation: panay
   pos: ADJ
@@ -1402,6 +1682,12 @@
   pos: ADJ
   gloss: for the office
   affix_class: []
+  source: audit-corpus
+
+- citation: panganib
+  pos: ADJ
+  gloss: dangerous
+  affix_class: [ma_adj]
   source: audit-corpus
 
 - citation: pangit
@@ -1514,6 +1800,13 @@
   affix_class: [naka_resultative]
   source: audit-corpus
 
+- citation: pink
+  pos: ADJ
+  gloss: pink
+  affix_class: []
+  source: audit-corpus
+  loan: ENGLISH
+
 - citation: pino
   pos: ADJ
   gloss: fine, refined
@@ -1526,6 +1819,13 @@
   gloss: painted
   affix_class: []
   feats: {SEM_CLASS: STATE}
+  source: audit-corpus
+  loan: SPANISH
+
+- citation: pogi
+  pos: ADJ
+  gloss: handsome
+  affix_class: [bare_adj]
   source: audit-corpus
   loan: SPANISH
 
@@ -1544,7 +1844,7 @@
 - citation: ayos
   pos: ADJ
   gloss: arranged, neat
-  affix_class: [naka_resultative]
+  affix_class: [naka_resultative, ma_adj]
 
 - citation: ayos
   pos: ADJ
@@ -1616,6 +1916,11 @@
   gloss: lying on top
   affix_class: [naka_resultative]
 
+- citation: patuloy
+  pos: ADJ
+  gloss: continuing, continuous
+  source: audit-corpus
+
 - citation: patungpatong
   pos: ADJ
   gloss: one on top of the other, in layers
@@ -1623,10 +1928,23 @@
   feats: {LEMMA: patung-patong, REDUP: FULL}
   source: audit-corpus
 
+- citation: payag
+  pos: ADJ
+  gloss: willing, in agreement
+  affix_class: []
+  feats: {SEM_CLASS: STATE}
+  source: audit-corpus
+
 - citation: sara
   pos: ADJ
   gloss: closed
   affix_class: [naka_resultative]
+
+- citation: tabang
+  pos: ADJ
+  gloss: bland, tasteless
+  affix_class: [ma_adj]
+  source: audit-corpus
 
 - citation: tago
   pos: ADJ
@@ -1693,6 +2011,27 @@
   feats: {SEM_CLASS: STATE}
   source: audit-corpus
 
+- citation: ramdam
+  pos: ADJ
+  gloss: felt
+  affix_class: []
+  feats: {SEM_CLASS: STATE}
+  source: audit-corpus
+
+- citation: regular
+  pos: ADJ
+  gloss: regular
+  affix_class: []
+  source: audit-corpus
+  loan: SPANISH
+
+- citation: relihiyoso
+  pos: ADJ
+  gloss: religious
+  affix_class: [bare_adj]
+  source: audit-corpus
+  loan: SPANISH
+
 - citation: responsable
   pos: ADJ
   gloss: responsible
@@ -1743,6 +2082,12 @@
   gloss: wise, knowledgeable
   affix_class: [ma_adj, ka_adj]
 
+- citation: sabaysabay
+  pos: ADJ
+  gloss: all at the same time
+  affix_class: []
+  source: audit-corpus
+
 - citation: sabik
   pos: ADJ
   gloss: eager
@@ -1764,6 +2109,13 @@
   pos: ADJ
   gloss: painful, sore
   affix_class: [ma_adj]
+  source: audit-corpus
+
+- citation: salat
+  pos: ADJ
+  gloss: lacking, in want
+  affix_class: []
+  feats: {SEM_CLASS: STATE}
   source: audit-corpus
 
 - citation: salbahe
@@ -1823,7 +2175,13 @@
 - citation: sikat
   pos: ADJ
   gloss: famous, popular
-  affix_class: []
+  affix_class: [bare_adj]
+  source: audit-corpus
+
+- citation: sikip
+  pos: ADJ
+  gloss: tight, narrow, crowded
+  affix_class: [ma_adj]
   source: audit-corpus
 
 - citation: siksikan
@@ -1914,6 +2272,15 @@
   gloss: nourishing
   affix_class: [ma_adj]
   source: audit-corpus
+  loan: SPANISH
+
+- citation: sustansya
+  pos: ADJ
+  gloss: nourishing
+  affix_class: [ma_adj]
+  feats: {LEMMA: sustansiya}
+  source: audit-corpus
+  loan: SPANISH
 
 - citation: taas
   pos: ADJ
@@ -1987,6 +2354,18 @@
   affix_class: [ma_adj, ka_adj]
   source: audit-corpus
 
+- citation: tali
+  pos: ADJ
+  gloss: tied
+  affix_class: [naka_resultative]
+  source: audit-corpus
+
+- citation: talik
+  pos: ADJ
+  gloss: close, intimate
+  affix_class: [ma_adj]
+  source: audit-corpus
+
 - citation: talino
   pos: ADJ
   gloss: intelligent
@@ -2012,7 +2391,7 @@
 - citation: tamis
   pos: ADJ
   gloss: sweet
-  affix_class: [ma_adj]
+  affix_class: [ma_adj, ka_adj]
 
 - citation: tampok
   pos: ADJ
@@ -2049,6 +2428,12 @@
   affix_class: [ma_adj]
   source: audit-corpus
 
+- citation: tao
+  pos: ADJ
+  gloss: crowded, full of people
+  affix_class: [ma_adj]
+  source: audit-corpus
+
 - citation: taos
   pos: ADJ
   gloss: heartfelt, sincere
@@ -2070,6 +2455,12 @@
   gloss: finished, over
   affix_class: []
   feats: {SEM_CLASS: STATE}
+  source: audit-corpus
+
+- citation: tatag
+  pos: ADJ
+  gloss: firm, stable
+  affix_class: [ma_adj]
   source: audit-corpus
 
 - citation: tayo
@@ -2099,6 +2490,13 @@
   gloss: thrifty
   affix_class: [ma_adj]
   source: audit-corpus
+
+- citation: tipikal
+  pos: ADJ
+  gloss: typical
+  affix_class: []
+  source: audit-corpus
+  loan: SPANISH
 
 # Phase 9.X.c32: ``tiwala`` is polysemous. nouns.yaml carries the
 # NOUN entry ("trust, confidence"). This bare ADJ entry covers
@@ -2137,6 +2535,12 @@
   feats: {SEM_CLASS: STATE}
   source: audit-corpus
 
+- citation: tiis
+  pos: ADJ
+  gloss: patient, long-suffering
+  affix_class: [ma_X_in]
+  source: audit-corpus
+
 - citation: tira
   pos: ADJ
   gloss: living, residing (in a place)
@@ -2152,6 +2556,14 @@
   source: audit-corpus
   loan: SPANISH
   affix_class: []
+
+- citation: tradisyunal
+  pos: ADJ
+  gloss: traditional
+  affix_class: []
+  feats: {LEMMA: tradisyonal}
+  source: audit-corpus
+  loan: SPANISH
 
 - citation: tropiko
   pos: ADJ
@@ -2215,6 +2627,12 @@
   affix_class: [ma_adj]
   source: audit-corpus
 
+- citation: labo
+  pos: ADJ
+  gloss: unclear, blurred
+  affix_class: [ma_adj]
+  source: Ramos-1971
+
 - citation: totoo
   pos: ADJ
   gloss: true, real, genuine
@@ -2269,6 +2687,14 @@
   affix_class: [ma_adj]
   feats: {SEM_CLASS: AMBIENT}
 
+- citation: umido
+  pos: ADJ
+  gloss: humid
+  affix_class: []
+  feats: {SEM_CLASS: AMBIENT}
+  source: audit-corpus
+  loan: SPANISH
+
 - citation: uhaw
   pos: ADJ
   gloss: thirsty
@@ -2280,10 +2706,22 @@
   gloss: sitting, seated
   affix_class: [naka_resultative]
 
+- citation: yabang
+  pos: ADJ
+  gloss: boastful, proud
+  affix_class: [ma_adj]
+  source: audit-corpus
+
 - citation: yaman
   pos: ADJ
   gloss: wealthy, rich
   affix_class: [ma_adj]
+
+- citation: yapak
+  pos: ADJ
+  gloss: barefoot
+  affix_class: [naka_resultative]
+  source: audit-corpus
 
 - citation: yari
   pos: ADJ

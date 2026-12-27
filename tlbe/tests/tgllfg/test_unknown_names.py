@@ -124,6 +124,7 @@ class TestSeveralWords:
         "G. Santos",
         "Mr. Patrick",           # "mr" is in the lexicon
         "Dr. Juan Zorblat",
+        "Dr. Magpayo",  # also a verb, "give advice"
         "Jose P. Rizal",
         "Juan dela Cruz",
         "Juan de la Cruz",

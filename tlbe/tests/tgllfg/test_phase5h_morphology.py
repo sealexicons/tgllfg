@@ -247,7 +247,7 @@ class TestFullInventoryProductivity:
             adj_analyses = [a for a in out if a.pos == "ADJ"]
             assert any(
                 a.feats.get("COMP_DEGREE") == "SUPERLATIVE"
-                and a.lemma == root.citation
+                and a.lemma == root.feats.get("LEMMA", root.citation)
                 for a in adj_analyses
             ), (
                 f"expected SUPERLATIVE analysis for {pinaka_surface!r} "
@@ -268,7 +268,7 @@ class TestFullInventoryProductivity:
             assert any(
                 a.feats.get("COMP_DEGREE") == "INTENSIVE"
                 and a.feats.get("INTENSIFIER") is True
-                and a.lemma == root.citation
+                and a.lemma == root.feats.get("LEMMA", root.citation)
                 for a in adj_analyses
             ), (
                 f"expected INTENSIVE analysis for {napaka_surface!r} "

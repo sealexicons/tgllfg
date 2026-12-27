@@ -24,6 +24,7 @@
   PART[COORD=AND] lex entry.
 * :func:`split_apostrophe_ng` turns the ``'ng`` of ``Sino'ng`` into the
   same ``-ng`` token as in ``Sinong`` (#290).
+* :func:`join_contractions` gives ``p'ano`` the norm of ``paano`` (#319).
 """
 
 import re
@@ -91,6 +92,40 @@ def _is_apostrophe(host: Token, mark: Token, letter: Token) -> bool:
         and mark.start == host.end
         and letter.start == mark.end
     )
+
+# Words shortened in the middle: what is on each side of the apostrophe, and
+# the full word. *'Yun* and *'wag* have lost their first letters, so the
+# lexicon has them as words of their own.
+CONTRACTIONS = {
+    ("p", "ano"): "paano",
+    ("ganu", "n"): "ganoon",
+    ("gano", "n"): "ganoon",
+}
+
+
+def join_contractions(tokens: list[Token]) -> list[Token]:
+    """Make one token of the three in ``p'ano`` and ``ganu'n`` (#319), with
+    the full word (``paano``, ``ganoon``) as its surface and norm."""
+    out: list[Token] = []
+    i = 0
+    while i < len(tokens):
+        host = tokens[i]
+        if (
+            i + 2 < len(tokens)
+            and _is_apostrophe(*tokens[i:i + 3])
+            and tokens[i + 1].start == host.end
+            and tokens[i + 2].start == tokens[i + 1].end
+        ):
+            word = CONTRACTIONS.get((host.norm, tokens[i + 2].norm))
+            if word is not None:
+                surface = word.capitalize() if host.surface[0].isupper() else word
+                out.append(Token(surface, word, host.start, tokens[i + 2].end))
+                i += 3
+                continue
+        out.append(host)
+        i += 1
+    return out
+
 
 # Phase 10.J.post-8.4: explicit map of <host> norm → canonical
 # <host>ng full form for the apostrophe-variant collapse path in
@@ -282,8 +317,10 @@ def split_apostrophe_y(tokens: list[Token]) -> list[Token]:
                 ))
             else:
                 out.append(host)
+            # The *y* of *kuwarenta'y singko* "45" is Spanish "and" (#319).
+            word = "y" if _is_spanish_tens(host) else "ay"
             out.append(Token(
-                surface="ay", norm="ay",
+                surface=word, norm=word,
                 start=ap_start, end=y_end,
             ))
             i += 3
@@ -291,6 +328,17 @@ def split_apostrophe_y(tokens: list[Token]) -> list[Token]:
             out.append(host)
             i += 1
     return out
+
+
+def _is_spanish_tens(token: Token) -> bool:
+    """True for *beynte*, *treynta*, *kuwarenta* and *singkuwenta*."""
+    from ..morph.analyzer import _get_default
+
+    return any(
+        a.feats.get("SPANISH") is True
+        and a.feats.get("CARDINAL_VALUE") in ("20", "30", "40", "50")
+        for a in _get_default().analyze_one(token)
+    )
 
 
 def split_apostrophe_ng(tokens: list[Token]) -> list[Token]:
@@ -329,6 +377,27 @@ def _follows_question_word(tokens: list[Token]) -> bool:
     return ends_with_question_word([analyzer.analyze_one(t) for t in tokens])
 
 
+def _is_adjective_and_linker(tokens: list[Token], i: int) -> bool:
+    """True if the adjective at ``i`` is a shorter one with *-ng*, because
+    the word after it is what it describes: ``matabang bata`` "fat child",
+    but ``Matabang ang pakwan.`` "The watermelon is bland." (#319)."""
+    from ..morph.analyzer import _get_default
+
+    analyzer = _get_default()
+    word = tokens[i]
+    stem = word.surface.removesuffix("ng")
+    shorter = Token(stem, stem.lower(), word.start, word.start + len(stem))
+    if not all(
+        any(a.pos == "ADJ" for a in analyzer.analyze_one(t))
+        for t in (word, shorter)
+    ):
+        return False
+    return any(
+        a.pos in ("NOUN", "ADJ", "VERB", "NUM", "_UNK")
+        for t in tokens[i + 1:i + 2] for a in analyzer.analyze_one(t)
+    )
+
+
 def split_linker_ng(tokens: list[Token]) -> list[Token]:
     """Split the bound linker ``-ng`` from vowel-final hosts.
 
@@ -364,7 +433,9 @@ def split_linker_ng(tokens: list[Token]) -> list[Token]:
         if m is None:
             out.append(t)
             continue
-        if analyzer.is_known_surface(t.norm):
+        if analyzer.is_known_surface(t.norm) and not _is_adjective_and_linker(
+            tokens, i
+        ):
             out.append(t)
             continue
         # Phase 8.L Commit 4 left-flanker carve-out: when this
@@ -383,7 +454,8 @@ def split_linker_ng(tokens: list[Token]) -> list[Token]:
             and tokens[i + 1].surface == "-"
             and tokens[i + 2].surface.isalpha()
             and any(
-                analyzer.is_known_surface((t.surface + right).lower())
+                analyzer.is_known_surface((t.surface + hyphen + right).lower())
+                for hyphen in ("", "-")
                 for right in (
                     tokens[i + 2].surface,
                     tokens[i + 2].surface.removesuffix("ng"),

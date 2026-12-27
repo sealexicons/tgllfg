@@ -6,12 +6,12 @@
 Adds 4 ``PART[COMP_PHRASE=...]`` lex entries (``higit``,
 ``kulang``, ``bababa``, ``hihigit``) and 4 new grammar frame
 rules wrapping a NUM[CARDINAL=YES] standard via the DAT marker
-``sa`` and modifying a NUM head with COMP feature:
+``sa`` and modifying a NUM head with a NUM_COMP feature:
 
-  higit sa N         "more than N"        COMP=GT
-  kulang sa N        "less than N"        COMP=LT
-  hindi bababa sa N  "no less than N"     COMP=GE
-  hindi hihigit sa N "no more than N"     COMP=LE
+  higit sa N         "more than N"        NUM_COMP=GT
+  kulang sa N        "less than N"        NUM_COMP=LT
+  hindi bababa sa N  "no less than N"     NUM_COMP=GE
+  hindi hihigit sa N "no more than N"     NUM_COMP=LE
 
 Per plan §11.1 Group H item 3: "These compose existing
 constituents (negation hindi, the NEG-headed copula in
@@ -39,7 +39,7 @@ Grammar (src/tgllfg/cfg/nominal.py):
     NUM → PART[POLARITY=NEG] PART[COMP_PHRASE]
           ADP[CASE=DAT] NUM[CARDINAL=YES]
 
-Each rule sets ``COMP`` to GT / LT / GE / LE on the wrapped
+Each rule sets ``NUM_COMP`` to GT / LT / GE / LE on the wrapped
 NUM. Output is NUM (preserving CARDINAL=YES, CARDINAL_VALUE,
 NUM=PL/SG via shared-fstruct ``(↑) = ↓N`` on the inner NUM
 daughter), so the matrix-NP cardinal-modifier rule (Phase 5f
@@ -78,11 +78,8 @@ Out of scope (deferred follow-on commits):
   half") — extending the frame rules to admit FRACTION /
   PERCENTAGE / MULTIPLIER daughters; additive but out of
   Group H1 scope.
-* COMP percolation to the matrix NP — same NP-from-N
-  projection limitation as APPROX (Commit 16) and CARDINAL_-
-  VALUE (Commit 1). Tests walk down to verify CARDINAL_VALUE
-  preservation; COMP is set on the inner NUM and rides
-  unchanged.
+* NUM_COMP on the matrix NP. It lifts there since #319; see
+  test_missing_words_other_waves.py.
 """
 
 from tgllfg.core.common import FStructure

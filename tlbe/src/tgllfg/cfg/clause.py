@@ -2541,6 +2541,10 @@ def register_rules(rules: list[Rule]) -> None:
                 "(↑ PRED) = 'BE-TIME'",
                 "(↑ TIME_VALUE) = ↓1 TIME_VALUE",
                 "(↑ TIME_N) = ↓1 TIME_N",  # alas otso ng gabi
+                # alas otso y singko, alas otso y medya (#319)
+                "(↑ MINUTE_OP) = ↓1 MINUTE_OP",
+                "(↑ MINUTE_VALUE) = ↓1 MINUTE_VALUE",
+                "(↑ MINUTE_FRACTION) = ↓1 MINUTE_FRACTION",
                 "(↑ PREDICATIVE) = true",
             ],
         ))

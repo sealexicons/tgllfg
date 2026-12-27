@@ -258,5 +258,5 @@ samples:
 - wave: 4
   source: kroeger1991
   locator: page-210/ex-70b
-  text: Gusto ko si Maria ng tumawag kay Juan.
+  text: Gusto ko si Mariang tumawag kay Juan.
   expected_parses_ge: 1

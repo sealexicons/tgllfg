@@ -1137,4 +1137,19 @@
 {"source": "rg-conversational", "locator": "page-161/prose/sent-653", "was": "May payncta pa siya ... uy!", "raw": "May payneta pa siya ... uy!"}
 {"source": "rg-conversational", "locator": "page-161/prose/sent-655", "was": "At saka lalakad nang pakcndengkcndeng.", "raw": "At saka lalakad nang pakendengkendeng."}
 {"source": "rg-conversational", "locator": "page-161/prose/sent-658", "was": "Ang lahat ng ito'y dahll sa iyo.", "raw": "Ang lahat ng ito'y dahil sa iyo."}
-{"source": "kroeger1991", "locator": "page-126/ex-25a", "was": "Linutu at kinain ko ang isda.", "new_locator": "page-126/fn-58a"}
+{"source": "kroeger1991", "locator": "page-126/ex-25a", "was": "Linutu at kinain ko ang isda.", "new_locator": "page-126/fn-58a", "normalized": "Linuto at kinain ko ang isda."}
+{"source": "zamar2023", "locator": "page-63/sent-2", "was": "Manonod sina Martin at Tina ng konsiyerto sa Sabado.", "normalized": "Manonood sina Martin at Tina ng konsiyerto sa Sabado."}
+{"source": "zamar2023", "locator": "page-112/sent-3", "was": "Na:tatakpan ng babae ang bata.", "normalized": "Natatakpan ng babae ang bata."}
+{"source": "zamar2023", "locator": "page-112/sent-5", "was": "Na:tapakan ng lalaki ang pusa.", "normalized": "Natapakan ng lalaki ang pusa."}
+{"source": "zamar2023", "locator": "page-112/sent-7", "was": "Ma:uupuan ni Mila ang lobo.", "normalized": "Mauupuan ni Mila ang lobo."}
+{"source": "zamar2023", "locator": "page-125/sent-2", "was": "Magpapaka saya kami sa bakasyon namin sa probinsya.", "normalized": "Magpapakasaya kami sa bakasyon namin sa probinsya."}
+{"source": "kroeger1991", "locator": "page-118/ex-7a", "was": "Binsita ni Juan ang hari sa palasyo.", "normalized": "Binisita ni Juan ang hari sa palasyo."}
+{"source": "kroeger1991", "locator": "page-118/ex-7b", "was": "Binsita sa palasyo ni Juan ang hari.", "normalized": "Binisita sa palasyo ni Juan ang hari."}
+{"source": "kroeger1991", "locator": "page-174/ex-3b", "was": "Kailangang nagaaral nang mabuti si Armand.", "normalized": "Kailangang nag-aaral nang mabuti si Armand."}
+{"source": "kroeger1991", "locator": "page-47/ex-42a", "was": "Binisita ni Juan ang hari nang nagiisa.", "normalized": "Binisita ni Juan ang hari nang nag-iisa."}
+{"source": "kroeger1991", "locator": "page-52/ex-51", "was": "Bumisita si Juan sa hari nang nagiisa.", "normalized": "Bumisita si Juan sa hari nang nag-iisa."}
+{"source": "kroeger1991", "locator": "page-38/ex-24b", "was": "Ang kalabaw, pinutul ng magsasaka ang sungay.", "normalized": "Ang kalabaw, pinutol ng magsasaka ang sungay."}
+{"source": "kroeger1991", "locator": "page-86/ex-17a", "was": "Nakainum siya ng lasun.", "normalized": "Nakainom siya ng lason."}
+{"source": "kroeger1991", "locator": "page-201/ex-57c", "was": "Sinubuk niya akong hulihin.", "normalized": "Sinubok niya akong hulihin."}
+{"source": "kroeger1991", "locator": "page-219/ex-9", "was": "Si Juan, linutu niya ang pansit.", "normalized": "Si Juan, linuto niya ang pansit."}
+{"source": "domigpe2012", "locator": "page-186/key/sent-10", "was": "Hindi ako nagkabulutong tubig noong bata ako.", "normalized": "Hindi ako nagkabulutong-tubig noong bata ako."}

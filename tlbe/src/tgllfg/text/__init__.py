@@ -4,6 +4,7 @@
 # tgllfg/text/__init__.py
 
 from .clitics import (
+    join_contractions,
     split_apostrophe_ng,
     split_apostrophe_t,
     split_apostrophe_y,
@@ -20,6 +21,7 @@ from .quotes import normalize_quoted_spans
 from .tokenizer import normalize_parens, tokenize
 
 __all__ = [
+    "join_contractions",
     "merge_hyphen_compounds",
     "merge_multiword_compounds",
     "merge_names",

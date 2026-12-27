@@ -43,7 +43,7 @@ Subsequent phases extended the inventory: 9.O.3 (+1), 9.O.4 (+1),
 9.X.post-2 (+1), 10.E.1 (+1), 10.G (+1), 10.J.post-8.5.2 (+1),
 10.J.post-8.5.5 (+1), 10.J.post-12.2 (+2), 10.K.2 (+1),
 10.J.post-12.6 (+2), 11.B.1 (+1), #283 (+1), #284 (+1), #288
-(+1), #318 (+1) → 79 total. Each extension is documented inline below.
+(+1), #318 (+1), #319 (+1) → 80 total. Each extension is documented inline below.
 
 Every entry below is migrated from string-sentinel `YES`/`NO` to
 Python `True`/`False`. Grammar rule patterns use the `[X]` shorthand
@@ -129,6 +129,7 @@ negative.
 | `RESULTATIVE` | ADJ is resultative |
 | `SAY_CLASS` | verb of saying, thinking or perceiving: takes a clause |
 | `SEQUENCE` | clause is in a temporal sequence |
+| `SPANISH` | NUM is a Spanish number (`singko`), which can be minutes (#319) |
 | `STATIVE_PRED` | predicate is stative / non-actor-changing (Phase 9.O.3) |
 | `SUBJ_GAP` | category-level marker: SUBJ-gap variant of `S_XCOMP` (Phase 11.B.1 — gap-category split; L47 RC wrap consumes `S_XCOMP[SUBJ_GAP=true]`) |
 | `SYMBOLIC` | particle is symbolic (mathematical operator) |

@@ -14,6 +14,9 @@
 # companion NOUN entries in nouns.yaml. The inventory is small and static, so
 # both lex backends read it from disk (it is not DB-seeded).
 #
+# `loan` names the language that an expression was borrowed from, with the same
+# values as in nouns.yaml.
+#
 # Lexicalize the minimal fixed core only: a string belongs here *iff* it is
 # non-compositional / conventionalized as a unit. Independently-productive
 # material is parsed compositionally (e.g. `ang bilis ng panahon` is a
@@ -63,42 +66,79 @@
   pos: NOUN
   gloss: leche flan (caramel custard)
   feats: {LEMMA: leche flan}
+  loan: SPANISH
 
 - surface: post office
   pos: NOUN
   gloss: post office
   feats: {LEMMA: post office}
+  loan: ENGLISH
 
 - surface: babol gam
   pos: NOUN
   gloss: bubble gum
   feats: {LEMMA: bubble gum}
+  loan: ENGLISH
 
 - surface: bubble gum
   pos: NOUN
   gloss: bubble gum
   feats: {LEMMA: bubble gum}
+  loan: ENGLISH
+
+- surface: ice cream
+  pos: NOUN
+  gloss: ice cream
+  feats: {LEMMA: ice cream}
+  loan: ENGLISH
+
+- surface: hot spring
+  pos: NOUN
+  gloss: hot spring
+  feats: {LEMMA: hot spring}
+  loan: ENGLISH
+
+- surface: alta presyon
+  pos: NOUN
+  gloss: high blood pressure
+  feats: {LEMMA: alta presyon}
+  loan: SPANISH
+
+- surface: krismas tri
+  pos: NOUN
+  gloss: Christmas tree
+  feats: {LEMMA: krismas tri}
+  loan: ENGLISH
+
+- surface: pusoy dos
+  pos: NOUN
+  gloss: pusoy dos (a card game)
+  feats: {LEMMA: pusoy dos}
 
 - surface: long distance
   pos: NOUN
   gloss: long-distance call
   feats: {LEMMA: long distance}
+  loan: ENGLISH
 
 - surface: tape recorder
   pos: NOUN
   gloss: tape recorder
   feats: {LEMMA: tape recorder}
+  loan: ENGLISH
 
 - surface: tour guide
   pos: NOUN
   gloss: tour guide
   feats: {LEMMA: tour guide, SEM_CLASS: PERSON}
+  loan: ENGLISH
 
 # One o'clock has the singular *ala* where the other hours have *alas*.
 - surface: ala una
   pos: NOUN
   gloss: one o'clock
   feats: {LEMMA: alauna, SEM_CLASS: TIME, TIME_VALUE: "1"}
+  loan: SPANISH
 
 # *Kung tutuusin* "to sum it all up" (R&C 1990, "Conjoining"): said by no
 # one in particular, so it isn't a clause with *tuos* "reckon".
@@ -120,3 +160,43 @@
   pos: ADJ
   gloss: completely wrapped up
   feats: {LEMMA: balot, PREDICATIVE: true, REDUP_SEM: INTENS, SEM_CLASS: STATE}
+
+# *Eh, di* "so then": ``Eh, di huli na tayo.`` "So then we're late." This *di*
+# isn't the short *hindi* "not". The comma is a token too.
+- surface: eh di
+  pos: PART
+  gloss: so then, in that case
+  feats: {DISCOURSE: THEN, DISCOURSE_POS: SENTENCE_INITIAL, LEMMA: eh di}
+
+- surface: "eh , di"
+  pos: PART
+  gloss: so then, in that case
+  feats: {DISCOURSE: THEN, DISCOURSE_POS: SENTENCE_INITIAL, LEMMA: eh di}
+
+- surface: e di
+  pos: PART
+  gloss: so then, in that case
+  feats: {DISCOURSE: THEN, DISCOURSE_POS: SENTENCE_INITIAL, LEMMA: eh di}
+
+- surface: "e , di"
+  pos: PART
+  gloss: so then, in that case
+  feats: {DISCOURSE: THEN, DISCOURSE_POS: SENTENCE_INITIAL, LEMMA: eh di}
+
+# *Maya't maya* "every now and then" (Domigpe & Domingo 2012). The keys here
+# have *at*, because *'t* is split off first.
+- surface: maya at maya
+  pos: ADV
+  gloss: every now and then
+  feats: {ADV_TYPE: FREQUENCY, FREQ_VALUE: HIGH, LEMMA: maya at maya}
+
+# *Isa't isa* "each other", also written with a hyphen.
+- surface: isa at isa
+  pos: NOUN
+  gloss: each other
+  feats: {LEMMA: isa at isa}
+
+- surface: isa at - isa
+  pos: NOUN
+  gloss: each other
+  feats: {LEMMA: isa at isa}

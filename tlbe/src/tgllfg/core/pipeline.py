@@ -55,6 +55,7 @@ from ..text import (
     split_taga_prefix,
     normalize_parens,
     normalize_quoted_spans,
+    join_contractions,
     split_apostrophe_ng,
     split_apostrophe_t,
     split_apostrophe_y,
@@ -304,6 +305,9 @@ def parse_text_with_fragments(
     # single-word-gloss vs multi-word discrimination.
     text = normalize_parens(text)
     toks = tokenize(text)
+    # *P'ano* and *ganu'n* lose their apostrophe before it can be read as
+    # a clitic (#319).
+    toks = join_contractions(toks)
     # Phase 5k Commit 2: merge the post-vowel bound clitic ``'t`` (=
     # contracted ``at`` "and") into a synthetic ``at`` token so it
     # routes to the Phase 5k Commit 1 PART[COORD=AND] lex entry.
@@ -935,6 +939,7 @@ def _parse_segment_as(
         return []
 
     toks = tokenize(text)
+    toks = join_contractions(toks)
     toks = split_apostrophe_t(toks)
     toks = split_apostrophe_y(toks)
     toks = split_apostrophe_ng(toks)
@@ -2477,7 +2482,12 @@ def _has_verb(clause: CNode) -> bool:
 
 def _nouns_as_relatives(f: FStructure, lex_items: LexItems) -> int:
     """How many phrases such as *ang laruan mo* are read as "what you will
-    play with", though the word is a noun too, "your toy" (#318)."""
+    play with", though the word is a noun too, "your toy" (#318).
+
+    The same goes for *ang balutang dala ng bata*, "the bundle that the
+    child carries": before another noun, the verb must have a voice other
+    than the actor's and say nothing about who acts (#319).
+    """
     preds = {
         (entry.pred, ma.feats.get("VOICE"), ma.feats.get("ASPECT"))
         for cands in lex_items
@@ -2491,10 +2501,18 @@ def _nouns_as_relatives(f: FStructure, lex_items: LexItems) -> int:
         (clause.feats.get("PRED"), clause.feats.get("VOICE"),
          clause.feats.get("ASPECT")) in preds
         for node, _ in walk_fstructures(f)
-        if node.feats.get("PRED") == "PRO"
         for clause in members(node, "ADJ")
-        if "REL-PRO" in clause.feats
+        if (
+            "REL-PRO" in clause.feats
+            if node.feats.get("PRED") == "PRO"
+            else _has_no_overt_agent(clause)
+        )
     )
+
+
+def _has_no_overt_agent(clause: FStructure) -> bool:
+    agent = clause.feats.get("OBJ-AGENT")
+    return isinstance(agent, FStructure) and "CASE" not in agent.feats
 
 
 def _ilan_questions(f: FStructure, lex_items: LexItems) -> int:

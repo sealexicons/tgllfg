@@ -116,6 +116,10 @@
 - surface: huwag
   pos: PART
   feats: {POLARITY: NEG, MOOD: IMP}
+# *'Wag*, short for *huwag* (#319).
+- surface: wag
+  pos: PART
+  feats: {POLARITY: NEG, MOOD: IMP, LEMMA: huwag}
 
 # === Linker ==============================================================
 # `na` is the standalone linker (after consonant-final hosts and as the
@@ -146,6 +150,10 @@
 - surface: lahat
   pos: Q
   feats: {QUANT: ALL}
+# *Lahat-lahat* "all in all" (#319).
+- surface: lahatlahat
+  pos: Q
+  feats: {QUANT: ALL, LEMMA: lahat}
 - surface: iba
   pos: Q
   feats: {QUANT: OTHER}
@@ -280,24 +288,24 @@
 
 # === Phase 5f Commit 17: numeric comparatives (Group H1 item 3) ===========
 # Numeric comparators that wrap a NUM[CARDINAL=YES] standard via
-# the DAT marker ``sa`` and modify a NUM head with COMP feature.
-# Four idiomatic phrase patterns, all with a frame rule per plan
+# the DAT marker ``sa`` and modify a NUM head with NUM_COMP feature.
+# Idiomatic phrase patterns, all with a frame rule per plan
 # §11.1 Group H item 3: "These compose existing constituents
 # (negation hindi, the NEG-headed copula in bababa / hihigit,
 # DAT-NP sa NUM) plus a small frame rule for the NUM modifier."
 #
-#   higit sa N        "more than N"        COMP=GT
-#   kulang sa N       "less than N"        COMP=LT
-#   hindi bababa sa N "no less than N /    COMP=GE
+#   higit sa N        "more than N"        NUM_COMP=GT
+#   kulang sa N       "less than N"        NUM_COMP=LT
+#   hindi bababa sa N "no less than N /    NUM_COMP=GE
 #                      at least N"
-#   hindi hihigit sa N "no more than N /   COMP=LE
+#   hindi hihigit sa N "no more than N /   NUM_COMP=LE
 #                       at most N"
 #
 # Each comparator carries a ``COMP_PHRASE`` tag identifying which
-# of the four frame rules it gates. The ``COMP`` value on the
+# of the four frame rules it gates. The ``NUM_COMP`` value on the
 # wrapped matrix NUM is set by the rule itself (not the lex)
 # because ``hindi bababa`` and ``hindi hihigit`` flip the
-# semantics of the underlying head — the rule's literal ``COMP``
+# semantics of the underlying head — the rule's literal ``NUM_COMP``
 # is the "after-composition" value (GE / LE), not the lex's
 # intrinsic semantics.
 #
@@ -334,6 +342,11 @@
 - surface: hihigit
   pos: PART
   feats: {COMP_PHRASE: HIHIGIT}
+# ``Mahigit na sampung bata`` "more than ten children" (#319). Unlike
+# *higit*, it needs no *sa*, and can take a linker.
+- surface: mahigit
+  pos: PART
+  feats: {COMP_PHRASE: MAHIGIT, LEMMA: mahigit}
 
 # === Phase 5f Commit 19: distributive tig- (Group H2 item 5) ===============
 # Phase 5n.C.3 Commit 3 (§18 L31): migrated to productive
@@ -500,6 +513,13 @@
 - surface: gusto
   pos: VERB
   feats: {CTRL_CLASS: PSYCH}
+# *Gustong-gusto* "like very much", also spelled *gustung-gusto* (#319).
+- surface: gustonggusto
+  pos: VERB
+  feats: {CTRL_CLASS: PSYCH, REDUP: FULL, REDUP_SEM: INTENS, LEMMA: gusto}
+- surface: gustunggusto
+  pos: VERB
+  feats: {CTRL_CLASS: PSYCH, REDUP: FULL, REDUP_SEM: INTENS, LEMMA: gusto}
 - surface: ayaw
   pos: VERB
   feats: {CTRL_CLASS: PSYCH}
@@ -715,7 +735,15 @@
 - surface: bukas
   pos: ADV
   feats: {ADV_TYPE: TIME, DEIXIS_TIME: FUT}
+# *Maya-maya* "a little later" may be in the past too (#319).
+- surface: mayamaya
+  pos: ADV
+  feats: {ADV_TYPE: TIME, LEMMA: maya-maya}
 - surface: mamaya
+  pos: ADV
+  feats: {ADV_TYPE: TIME, DEIXIS_TIME: FUT}
+# "The day after tomorrow" (#319).
+- surface: samakalawa
   pos: ADV
   feats: {ADV_TYPE: TIME, DEIXIS_TIME: FUT}
 
@@ -863,46 +891,92 @@
 # tres, sais, dies) take the standalone ``na`` linker.
 - surface: uno
   pos: NUM
-  feats: {CARDINAL: true, CARDINAL_VALUE: "1", NUM: SG}
+  feats: {CARDINAL: true, SPANISH: true, CARDINAL_VALUE: "1", NUM: SG}
 - surface: dos
   pos: NUM
-  feats: {CARDINAL: true, CARDINAL_VALUE: "2", NUM: PL}
+  feats: {CARDINAL: true, SPANISH: true, CARDINAL_VALUE: "2", NUM: PL}
 - surface: tres
   pos: NUM
-  feats: {CARDINAL: true, CARDINAL_VALUE: "3", NUM: PL}
+  feats: {CARDINAL: true, SPANISH: true, CARDINAL_VALUE: "3", NUM: PL}
 - surface: kuwatro
   pos: NUM
-  feats: {CARDINAL: true, CARDINAL_VALUE: "4", NUM: PL}
+  feats: {CARDINAL: true, SPANISH: true, CARDINAL_VALUE: "4", NUM: PL}
 - surface: singko
   pos: NUM
-  feats: {CARDINAL: true, CARDINAL_VALUE: "5", NUM: PL}
+  feats: {CARDINAL: true, SPANISH: true, CARDINAL_VALUE: "5", NUM: PL}
 - surface: sais
   pos: NUM
-  feats: {CARDINAL: true, CARDINAL_VALUE: "6", NUM: PL}
+  feats: {CARDINAL: true, SPANISH: true, CARDINAL_VALUE: "6", NUM: PL}
 - surface: siyete
   pos: NUM
-  feats: {CARDINAL: true, CARDINAL_VALUE: "7", NUM: PL}
+  feats: {CARDINAL: true, SPANISH: true, CARDINAL_VALUE: "7", NUM: PL}
 - surface: otso
   pos: NUM
-  feats: {CARDINAL: true, CARDINAL_VALUE: "8", NUM: PL}
+  feats: {CARDINAL: true, SPANISH: true, CARDINAL_VALUE: "8", NUM: PL}
 - surface: nuwebe
   pos: NUM
-  feats: {CARDINAL: true, CARDINAL_VALUE: "9", NUM: PL}
+  feats: {CARDINAL: true, SPANISH: true, CARDINAL_VALUE: "9", NUM: PL}
 - surface: dies
   pos: NUM
-  feats: {CARDINAL: true, CARDINAL_VALUE: "10", NUM: PL}
-# Phase 8.R additions: Spanish-borrowed numerals 11 / 12, used only
+  feats: {CARDINAL: true, SPANISH: true, CARDINAL_VALUE: "10", NUM: PL, LEMMA: diyes}
+# Phase 8.R additions: Spanish-borrowed numerals 11 / 12, used
 # in clock-time expressions (``alas onse`` "11 o'clock", ``alas dose``
-# "12 o'clock"). The teen / dozen forms aren't otherwise used in
-# Tagalog — productive Tagalog numerals (``labing-isa``, ``labindalawa``)
-# take over for non-clock contexts. NUM=PL follows the Phase 5f
+# "12 o'clock"), dates and prices. Productive Tagalog numerals
+# (``labing-isa``, ``labindalawa``) take over elsewhere. NUM=PL follows the Phase 5f
 # Commit 2 pattern for consonant-final Spanish borrowings.
 - surface: onse
   pos: NUM
-  feats: {CARDINAL: true, CARDINAL_VALUE: "11", NUM: PL}
+  feats: {CARDINAL: true, SPANISH: true, CARDINAL_VALUE: "11", NUM: PL}
 - surface: dose
   pos: NUM
-  feats: {CARDINAL: true, CARDINAL_VALUE: "12", NUM: PL}
+  feats: {CARDINAL: true, SPANISH: true, CARDINAL_VALUE: "12", NUM: PL}
+# The rest of the Spanish numbers that a clock needs (#319), as Zamar 2023
+# and R&G 1981 (*Conversational Tagalog*) list them: ``alas diyes kinse``
+# "10:15", ``alas dose treynta y singko`` "12:35". *Diyes* is the usual
+# spelling of *dies* now. ``SPANISH`` tells these numbers from *lima* and
+# the like, which can't be minutes.
+- surface: diyes
+  pos: NUM
+  feats: {CARDINAL: true, SPANISH: true, CARDINAL_VALUE: "10", NUM: PL}
+- surface: trese
+  pos: NUM
+  feats: {CARDINAL: true, SPANISH: true, CARDINAL_VALUE: "13", NUM: PL}
+- surface: katorse
+  pos: NUM
+  feats: {CARDINAL: true, SPANISH: true, CARDINAL_VALUE: "14", NUM: PL}
+- surface: kinse
+  pos: NUM
+  feats: {CARDINAL: true, SPANISH: true, CARDINAL_VALUE: "15", NUM: PL}
+- surface: disisais
+  pos: NUM
+  feats: {CARDINAL: true, SPANISH: true, CARDINAL_VALUE: "16", NUM: PL}
+- surface: disisiyete
+  pos: NUM
+  feats: {CARDINAL: true, SPANISH: true, CARDINAL_VALUE: "17", NUM: PL}
+- surface: disiotso
+  pos: NUM
+  feats: {CARDINAL: true, SPANISH: true, CARDINAL_VALUE: "18", NUM: PL}
+- surface: disinuwebe
+  pos: NUM
+  feats: {CARDINAL: true, SPANISH: true, CARDINAL_VALUE: "19", NUM: PL}
+- surface: beynte
+  pos: NUM
+  feats: {CARDINAL: true, SPANISH: true, CARDINAL_VALUE: "20", NUM: PL, LEMMA: bente}
+- surface: bente
+  pos: NUM
+  feats: {CARDINAL: true, SPANISH: true, CARDINAL_VALUE: "20", NUM: PL}
+- surface: treynta
+  pos: NUM
+  feats: {CARDINAL: true, SPANISH: true, CARDINAL_VALUE: "30", NUM: PL, LEMMA: trenta}
+- surface: trenta
+  pos: NUM
+  feats: {CARDINAL: true, SPANISH: true, CARDINAL_VALUE: "30", NUM: PL}
+- surface: kuwarenta
+  pos: NUM
+  feats: {CARDINAL: true, SPANISH: true, CARDINAL_VALUE: "40", NUM: PL}
+- surface: singkuwenta
+  pos: NUM
+  feats: {CARDINAL: true, SPANISH: true, CARDINAL_VALUE: "50", NUM: PL}
 
 # === Phase 5f Commit 3: compound cardinals 11-1000 =======================
 # Hand-authored single-token lex for the high-frequency compound
@@ -994,6 +1068,9 @@
 - surface: sanlibo
   pos: NUM
   feats: {CARDINAL: true, CARDINAL_VALUE: "1000", NUM: PL}
+- surface: isanlibo
+  pos: NUM
+  feats: {CARDINAL: true, CARDINAL_VALUE: "1000", NUM: PL, LEMMA: sanlibo}
 
 # === Phase 5f Commit 5: maka- multiplicative adverbials 1-10 =============
 # Productive ``maka-`` + cardinal stem yields a frequency / multi-
@@ -1135,6 +1212,40 @@
 - surface: ikasampu
   pos: NUM
   feats: {ORDINAL: true, ORDINAL_VALUE: "10"}
+# The other days of the month and hours (#319).
+- surface: ikalabingisa
+  pos: NUM
+  feats: {ORDINAL: true, ORDINAL_VALUE: "11"}
+- surface: ikalabindalawa
+  pos: NUM
+  feats: {ORDINAL: true, ORDINAL_VALUE: "12"}
+- surface: ikalabintatlo
+  pos: NUM
+  feats: {ORDINAL: true, ORDINAL_VALUE: "13"}
+- surface: ikalabingapat
+  pos: NUM
+  feats: {ORDINAL: true, ORDINAL_VALUE: "14"}
+- surface: ikalabinlima
+  pos: NUM
+  feats: {ORDINAL: true, ORDINAL_VALUE: "15"}
+- surface: ikalabinganim
+  pos: NUM
+  feats: {ORDINAL: true, ORDINAL_VALUE: "16"}
+- surface: ikalabimpito
+  pos: NUM
+  feats: {ORDINAL: true, ORDINAL_VALUE: "17"}
+- surface: ikalabingwalo
+  pos: NUM
+  feats: {ORDINAL: true, ORDINAL_VALUE: "18"}
+- surface: ikalabinsiyam
+  pos: NUM
+  feats: {ORDINAL: true, ORDINAL_VALUE: "19"}
+- surface: ikadalawampu
+  pos: NUM
+  feats: {ORDINAL: true, ORDINAL_VALUE: "20"}
+- surface: ikatatlumpu
+  pos: NUM
+  feats: {ORDINAL: true, ORDINAL_VALUE: "30"}
 
 # === Phase 5f Commit 9: arithmetic operators (Group D) ===================
 # Word-form arithmetic: ``Dalawa dagdag tatlo ay lima`` "2+3=5",
@@ -1518,6 +1629,11 @@
 - surface: ilan
   pos: Q
   feats: {WH: true, QUANT: HOW_MANY, VAGUE: true, LEMMA: ilan}
+# ``Pang-ilan ka sa magkakapatid?`` asks for a number like *pangatlo* "third"
+# (Zamar 2023, #319).
+- surface: pangilan
+  pos: Q
+  feats: {WH: true, QUANT: HOW_MANYTH, VAGUE: true, LEMMA: pang-ilan}
 
 # (c) Complementizer for indirect questions
 - surface: kung
@@ -1720,6 +1836,9 @@
 - surface: subalit
   pos: PART
   feats: {COORD: BUT, LEMMA: subalit}
+- surface: datapwat
+  pos: PART
+  feats: {COORD: BUT, LEMMA: datapwat}
 - surface: kaya
   pos: PART
   feats: {COORD: SO, LEMMA: kaya}
@@ -2284,6 +2403,10 @@
 - surface: uli
   pos: ADV
   feats: {ADV_TYPE: FREQUENCY, LEMMA: uli}
+# *Ulit* means the same, but is a word of its own (#319).
+- surface: ulit
+  pos: ADV
+  feats: {ADV_TYPE: FREQUENCY, LEMMA: ulit}
 
 - surface: gaya
   pos: PART
@@ -2362,6 +2485,10 @@
 # leading apostrophe is elision; the OOV TSV reports the
 # apostrophe-stripped surface ``yon``.
 - surface: yon
+  pos: DET
+  feats: {CASE: NOM, DEIXIS: DIST, DEM: true, LEMMA: iyon}
+# *'Yun*, as it is often said and written (#319).
+- surface: yun
   pos: DET
   feats: {CASE: NOM, DEIXIS: DIST, DEM: true, LEMMA: iyon}
 
@@ -2446,6 +2573,19 @@
 - surface: tena
   pos: PART
   feats: {INTERJ: true, LEMMA: tena}
+# The same in the other waves (#319).
+- surface: ah
+  pos: PART
+  feats: {INTERJ: true, LEMMA: ah}
+- surface: nako
+  pos: PART
+  feats: {INTERJ: true, LEMMA: naku}
+- surface: tara
+  pos: PART
+  feats: {INTERJ: true, LEMMA: tara}
+- surface: wow
+  pos: PART
+  feats: {INTERJ: true, LEMMA: wow}
 # *Ere* is like *heto* "here is" (S&O 1972 §4.6: *Ere at biyuda na siya*).
 - surface: ere
   pos: PART
@@ -2488,6 +2628,10 @@
 # It isn't an interjection here, because *eh, di* means "so then": as one
 # it would leave *di* as the negative in ``Eh, di huli na tayo.``
 - surface: eh
+  pos: PART
+  feats: {LEMMA: eh}
+# Also spelled *e*, mostly at the start: ``E ano ang sinabi mo?`` (#319).
+- surface: e
   pos: PART
   feats: {LEMMA: eh}
 # *Kako* "I said" and *kamo* "you said" take the second place, like *daw*.

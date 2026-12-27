@@ -413,3 +413,48 @@
     - {op: prefix, value: "ka"}
   feats: {COMP_DEGREE: INTENSIVE, INTENSIFIER: true, GEN_SUBJ: true}
   notes: ganda → kaganda, liit → kaliit
+
+# *Kasing-* and its relatives before a consonant that changes the *ng*:
+# *kasimputi*, *magkasinlaki* beside *kasingputi*, *magkasinglaki*
+# (Zamar 2023 writes the prefix *kasiN-*).
+- affix_class: ma_adj
+  operations:
+    - {op: nasal_assim_prefix, value: "kasing"}
+  feats: {COMP_DEGREE: EQUATIVE}
+
+- affix_class: ma_adj
+  operations:
+    - {op: nasal_assim_prefix, value: "sing"}
+  feats: {COMP_DEGREE: EQUATIVE}
+
+- affix_class: ma_adj
+  operations:
+    - {op: nasal_assim_prefix, value: "magkasing"}
+  feats: {COMP_DEGREE: EQUATIVE, DISTRIB: true}
+
+- affix_class: ma_adj
+  operations:
+    - {op: nasal_assim_prefix, value: "magkakasing"}
+  feats: {COMP_DEGREE: EQUATIVE, DISTRIB: true, INTENS: STRONG}
+
+
+# The same on an adjective without *ma-*: *magkasinsariwa*, *kasingsariwa*.
+- affix_class: bare_adj
+  operations:
+    - {op: prefix, value: "kasing"}
+  feats: {COMP_DEGREE: EQUATIVE}
+
+- affix_class: bare_adj
+  operations:
+    - {op: nasal_assim_prefix, value: "kasing"}
+  feats: {COMP_DEGREE: EQUATIVE}
+
+- affix_class: bare_adj
+  operations:
+    - {op: prefix, value: "magkasing"}
+  feats: {COMP_DEGREE: EQUATIVE, DISTRIB: true}
+
+- affix_class: bare_adj
+  operations:
+    - {op: nasal_assim_prefix, value: "magkasing"}
+  feats: {COMP_DEGREE: EQUATIVE, DISTRIB: true}

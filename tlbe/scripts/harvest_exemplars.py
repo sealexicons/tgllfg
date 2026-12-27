@@ -1276,11 +1276,11 @@ def extract_rg_conversational() -> Iterator[Exemplar]:
 # and other cross-linguistic data).
 #
 # PK91 morpheme conventions to strip:
-#   * ``=`` separates clitics (``ang=mga=bata``) → replace with space
+#   * ``=`` separates clitics (``ang=mga=bata``) → replace with space,
+#     but the linker (``mo=ng kumain``) joins its word (``mong kumain``)
 #   * ``-`` separates affixes (``B-um-ili``, ``b-in-igy-an``,
-#     ``Ma-ta-talino``) → remove between alphabetic chars
-# The analyzer's ``merge_hyphen_compounds`` tokenizer handles the rare
-# genuine orthographic hyphens (``araw-araw``, ``mag-isa``) downstream.
+#     ``Ma-ta-talino``) → remove between alphabetic chars, unless the
+#     spelling has a hyphen there (``Pinag-usapan``, ``unti-unti``)
 
 # Block label: ``(N)`` opens an example; ``(N) a.`` or ``a.``-indented
 # lines enumerate sub-examples within the block.
@@ -1354,6 +1354,29 @@ def _pk91_strip_subscripts(text: str) -> str:
     return " ".join(_strip(w) for w in words)
 
 
+# The linker: ``=ng`` after a word, or after the bracket that closes a
+# phrase. ``ng=`` is the genitive marker instead.
+_PK91_LINKER_RE = re.compile(r"(n?)(\]*)=ng\b(?!=)", re.IGNORECASE)
+
+# A hyphen that the spelling has too: after *mag-*, *nag-* or *pag-* before
+# a vowel (also inside *pinag-* etc.), and between the halves of a doubled
+# word.
+_PK91_SPELLED_HYPHEN_RE = re.compile(
+    r"(?<=[mnp]ag)-(?=[aeiou])|(?<![a-z-])([a-z]{2,})-(?=\1(?![a-z]))",
+    re.IGNORECASE,
+)
+_PK91_KEPT_HYPHEN = "\N{NON-BREAKING HYPHEN}"
+
+
+def _pk91_strip_morpheme_hyphens(text: str) -> str:
+    """Remove the hyphens that only mark morpheme boundaries."""
+    text = _PK91_SPELLED_HYPHEN_RE.sub(
+        lambda m: (m.group(1) or "") + _PK91_KEPT_HYPHEN, text,
+    )
+    text = re.sub(r"(?<=[a-zA-Z])-(?=[a-zA-Z])", "", text)
+    return text.replace(_PK91_KEPT_HYPHEN, "-")
+
+
 def _clean_pk91_surface(text: str) -> str:
     """Strip PK91 linguistic notation to recover the orthographic
     surface form. Order of operations:
@@ -1366,10 +1389,13 @@ def _clean_pk91_surface(text: str) -> str:
        allomorph where the stem's final ``n`` is already in place;
        join the ``g`` directly to the prior word (``Mayroong`` /
        ``mayamang``).
-    3. ``=`` clitic boundaries → space (general case after the
-       ``=g`` fold).
+    3. ``=ng`` linker → part of the word before it (``mo=ng`` →
+       ``mong``); a final ``n`` and the linker give ``ng``
+       (``Kailangan=ng`` → ``Kailangang``). Other ``=`` clitic
+       boundaries → space.
     4. ``-Ø`` / ``Ø`` zero-morpheme markers → dropped.
-    5. ``-`` morpheme boundaries between alphabetic chars → removed.
+    5. ``-`` morpheme boundaries between alphabetic chars → removed,
+       unless the spelling has a hyphen there.
     6. ``[...]`` constituent brackets → stripped (content preserved).
     7. Medial ``.`` between letters → space — handles PK91's
        compound-marker convention (``pambansang.awit`` =
@@ -1379,9 +1405,10 @@ def _clean_pk91_surface(text: str) -> str:
     9. Pronoun-triggered subscript co-indexing removed."""
     text = re.sub(r"\s*\([^)]*\)\s*", " ", text)
     text = re.sub(r"=g\b", "g", text)
+    text = _PK91_LINKER_RE.sub(r"\2ng", text)
     text = text.replace("=", " ")
     text = text.replace("-Ø", "").replace("Ø", "")
-    text = re.sub(r"(?<=[a-zA-Z])-(?=[a-zA-Z])", "", text)
+    text = _pk91_strip_morpheme_hyphens(text)
     text = text.replace("[", "").replace("]", "")
     text = re.sub(r"(?<=[a-zA-Z])\.(?=[a-zA-Z])", " ", text)
     text = re.sub(r"\s+", " ", text).strip()
