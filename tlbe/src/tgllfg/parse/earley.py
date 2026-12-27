@@ -322,14 +322,18 @@ class _Earley:
         self._agenda: deque[tuple[int, StateInfo]] = deque()
         # Index completed states for retroactive COMPLETE during PREDICT.
         self._completed_by_start: dict[tuple[str, int], list[StateInfo]] = {}
+        # What has been predicted at each column. Predicting it again
+        # would only find states that are already in the chart.
+        self._predicted: list[set[CategoryPattern]] = [
+            set() for _ in range(n + 1)
+        ]
 
     def run(self) -> PackedForest:
         # Seed: every rule with an LHS compatible with the start symbol.
         # Phase 10.J.post-1: ``self.start_symbol`` may override
         # ``self.grammar.start`` (e.g., parse a bare post-colon segment
         # as ``NP[CASE=NOM]``).
-        for r in self.grammar.rules_for(self.start_symbol):
-            self._add(0, StateInfo(rule=r, dot=0, start=0, end=0, advances=[]))
+        self._predict(0, self.start_symbol)
         while self._agenda:
             # Phase 9.X.c35: bail out of chart construction when the
             # chart-state cap is exhausted. Whatever roots have been
@@ -387,6 +391,9 @@ class _Earley:
             self._complete(state)
 
     def _predict(self, col: int, expected: CategoryPattern) -> None:
+        if expected in self._predicted[col]:
+            return
+        self._predicted[col].add(expected)
         for r in self.grammar.rules_for(expected):
             self._add(
                 col,

@@ -1,7 +1,8 @@
 # Copyright (c) 2025-2026 G & R Associates LLC
 # SPDX-License-Identifier: MIT OR Apache-2.0
 
-"""Postgres testcontainer fixtures for the lexicon backend.
+"""Shared YAML lexicon, and Postgres testcontainer fixtures for the
+lexicon backend.
 
 The session-scoped ``postgres_container`` fixture lazily spins a single
 Postgres 17 container (one per xdist worker); tests that don't request it (or anything derived
@@ -17,6 +18,8 @@ Tests that need any of these fixtures should also be marked
 without Docker (``pytest -m "not postgres"``).
 """
 
+import functools
+import os
 from collections.abc import AsyncIterator, Iterator
 from pathlib import Path
 
@@ -29,6 +32,63 @@ from fastapi import FastAPI
 
 from tgllfg.api import create_app
 from tgllfg.api.settings import Settings
+from tgllfg.lex.loader import BACKEND_ENV
+from tgllfg.morph import Analyzer, MorphData, load_morph_data
+
+# --- one YAML lexicon per test process --------------------------------
+# Loading the lexicon takes about half a second, and hundreds of tests
+# ask for it. The default YAML lexicon and its analyzer are therefore
+# loaded once and shared. Loading another directory, or using the
+# database backend, works as usual, and so does a direct call of
+# ``resolve_morph_data``. Pytest imports this file before the test
+# modules, so their ``from tgllfg.morph import load_morph_data`` gets the
+# shared version. A test that changes the lexicon needs its own
+# ``copy.deepcopy``; ``_shared_lexicon_unchanged`` checks that.
+_load_uncached = load_morph_data
+_analyzer_uncached = Analyzer.from_default
+
+
+@functools.cache
+def _shared_data() -> MorphData:
+    return _load_uncached()
+
+
+@functools.cache
+def _shared_analyzer() -> Analyzer:
+    return Analyzer(_shared_data())
+
+
+def _load_shared(data_dir: Path | None = None) -> MorphData:
+    return _shared_data() if data_dir is None else _load_uncached(data_dir)
+
+
+def _analyzer_shared() -> Analyzer:
+    if os.environ.get(BACKEND_ENV, "yaml").lower() == "yaml":
+        return _shared_analyzer()
+    return _analyzer_uncached()
+
+
+_patch = pytest.MonkeyPatch()
+_patch.setattr("tgllfg.morph.load_morph_data", _load_shared)
+_patch.setattr("tgllfg.morph.loader.load_morph_data", _load_shared)
+_patch.setattr(Analyzer, "from_default", staticmethod(_analyzer_shared))
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _shared_lexicon_unchanged() -> Iterator[None]:
+    """Fail at the end of the run if a test changed the shared lexicon.
+    Pytest reports this for the last test that the process ran, which is
+    not necessarily the one that changed it."""
+    yield
+    if _shared_data.cache_info().currsize:
+        fresh = _load_uncached()
+        advice = (
+            "a test in this process (not necessarily this one) changed the "
+            "shared lexicon; it must use its own copy.deepcopy"
+        )
+        assert _shared_data() == fresh, advice
+        if _shared_analyzer.cache_info().currsize:
+            assert _shared_analyzer()._index == Analyzer(fresh)._index, advice
 
 
 @pytest.fixture(scope="session")
