@@ -160,3 +160,25 @@
   pos: ADJ
   gloss: completely wrapped up
   feats: {LEMMA: balot, PREDICATIVE: true, REDUP_SEM: INTENS, SEM_CLASS: STATE}
+
+# *Eh, di* "so then": ``Eh, di huli na tayo.`` "So then we're late." This *di*
+# isn't the short *hindi* "not". The comma is a token too.
+- surface: eh di
+  pos: PART
+  gloss: so then, in that case
+  feats: {DISCOURSE: THEN, DISCOURSE_POS: SENTENCE_INITIAL, LEMMA: eh di}
+
+- surface: "eh , di"
+  pos: PART
+  gloss: so then, in that case
+  feats: {DISCOURSE: THEN, DISCOURSE_POS: SENTENCE_INITIAL, LEMMA: eh di}
+
+- surface: e di
+  pos: PART
+  gloss: so then, in that case
+  feats: {DISCOURSE: THEN, DISCOURSE_POS: SENTENCE_INITIAL, LEMMA: eh di}
+
+- surface: "e , di"
+  pos: PART
+  gloss: so then, in that case
+  feats: {DISCOURSE: THEN, DISCOURSE_POS: SENTENCE_INITIAL, LEMMA: eh di}

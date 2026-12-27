@@ -746,6 +746,26 @@ def register_rules(rules: list[Rule]) -> None:
         ),
     ))
 
+    # *Eh* or *e* may come between them (#319): ``Dapat e hindi na sumayaw
+    # pa si Ana.`` "Ana shouldn't have danced any more."
+    rules.append(Rule(
+        "S",
+        [
+            "V[CTRL_CLASS=MODAL]",
+            "PART[LEMMA=eh]",
+            "S",
+        ],
+        _eqs(
+            "(↑ XCOMP) = ↓3",
+            "(↑ SUBJ) = (↑ XCOMP SUBJ)",
+            "(↓1 CTRL_CLASS) =c 'MODAL'",
+            "(↓1 MODAL) =c true",
+            "(↑ REGISTER) = 'COLLOQUIAL'",
+            "↓2 ∈ (↑ ADJUNCT)",
+            "(↓2 LEMMA) =c 'eh'",
+        ),
+    ))
+
     # Phase 5i Commit 8: indirect-question embedding under KNOW-
     # class predicates (``alam``). The matrix predicate takes a
     # CLOSED sentential complement (COMP), not an open XCOMP — the

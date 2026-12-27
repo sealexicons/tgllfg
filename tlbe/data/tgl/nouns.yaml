@@ -6963,6 +6963,12 @@
   source: audit-corpus
   loan: SPANISH
 
+- citation: pre-med
+  pos: NOUN
+  gloss: premedical course
+  source: audit-corpus
+  loan: ENGLISH
+
 - citation: premyo
   pos: NOUN
   gloss: prize, award
@@ -9055,6 +9061,19 @@
 - citation: wika
   pos: NOUN
   gloss: language
+
+- citation: x-ray
+  pos: NOUN
+  gloss: X-ray
+  source: audit-corpus
+  loan: ENGLISH
+
+- citation: x-rays
+  pos: NOUN
+  gloss: X-rays
+  feats: {LEMMA: x-ray}
+  source: audit-corpus
+  loan: ENGLISH
 
 - citation: yaman
   pos: NOUN

@@ -116,6 +116,10 @@
 - surface: huwag
   pos: PART
   feats: {POLARITY: NEG, MOOD: IMP}
+# *'Wag*, short for *huwag* (#319).
+- surface: wag
+  pos: PART
+  feats: {POLARITY: NEG, MOOD: IMP, LEMMA: huwag}
 
 # === Linker ==============================================================
 # `na` is the standalone linker (after consonant-final hosts and as the
@@ -505,6 +509,13 @@
 - surface: gusto
   pos: VERB
   feats: {CTRL_CLASS: PSYCH}
+# *Gustong-gusto* "like very much", also spelled *gustung-gusto* (#319).
+- surface: gustonggusto
+  pos: VERB
+  feats: {CTRL_CLASS: PSYCH, REDUP: FULL, REDUP_SEM: INTENS, LEMMA: gusto}
+- surface: gustunggusto
+  pos: VERB
+  feats: {CTRL_CLASS: PSYCH, REDUP: FULL, REDUP_SEM: INTENS, LEMMA: gusto}
 - surface: ayaw
   pos: VERB
   feats: {CTRL_CLASS: PSYCH}
@@ -720,6 +731,10 @@
 - surface: bukas
   pos: ADV
   feats: {ADV_TYPE: TIME, DEIXIS_TIME: FUT}
+# *Maya-maya* "a little later" may be in the past too (#319).
+- surface: mayamaya
+  pos: ADV
+  feats: {ADV_TYPE: TIME, LEMMA: maya-maya}
 - surface: mamaya
   pos: ADV
   feats: {ADV_TYPE: TIME, DEIXIS_TIME: FUT}
@@ -2385,6 +2400,10 @@
 - surface: uli
   pos: ADV
   feats: {ADV_TYPE: FREQUENCY, LEMMA: uli}
+# *Ulit* means the same, but is a word of its own (#319).
+- surface: ulit
+  pos: ADV
+  feats: {ADV_TYPE: FREQUENCY, LEMMA: ulit}
 
 - surface: gaya
   pos: PART
@@ -2463,6 +2482,10 @@
 # leading apostrophe is elision; the OOV TSV reports the
 # apostrophe-stripped surface ``yon``.
 - surface: yon
+  pos: DET
+  feats: {CASE: NOM, DEIXIS: DIST, DEM: true, LEMMA: iyon}
+# *'Yun*, as it is often said and written (#319).
+- surface: yun
   pos: DET
   feats: {CASE: NOM, DEIXIS: DIST, DEM: true, LEMMA: iyon}
 
@@ -2602,6 +2625,10 @@
 # It isn't an interjection here, because *eh, di* means "so then": as one
 # it would leave *di* as the negative in ``Eh, di huli na tayo.``
 - surface: eh
+  pos: PART
+  feats: {LEMMA: eh}
+# Also spelled *e*, mostly at the start: ``E ano ang sinabi mo?`` (#319).
+- surface: e
   pos: PART
   feats: {LEMMA: eh}
 # *Kako* "I said" and *kamo* "you said" take the second place, like *daw*.

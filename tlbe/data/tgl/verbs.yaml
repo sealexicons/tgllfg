@@ -1854,6 +1854,14 @@
   source: audit-corpus
   loan: SPANISH
 
+- citation: emergency
+  pos: VERB
+  gloss: have an emergency
+  transitivity: INTR
+  affix_class: [magka]
+  source: audit-corpus
+  loan: ENGLISH
+
 # Phase 10.E.4 iterative-affective redup
 - citation: emote
   pos: VERB
@@ -3676,6 +3684,13 @@
   affix_class: [um]
   source: Ramos-1971
 
+- citation: laboy
+  pos: VERB
+  gloss: wander about
+  transitivity: INTR
+  affix_class: [v_pa_redup]
+  source: audit-corpus
+
 - citation: ladlad
   pos: VERB
   gloss: spread out, unfurl
@@ -3722,7 +3737,7 @@
   pos: VERB
   gloss: walk
   transitivity: INTR
-  affix_class: [um, mag, in_oblig, an_oblig, maka, v_casual_redup, pag_gerund]
+  affix_class: [um, mag, in_oblig, an_oblig, maka, v_casual_redup, pag_gerund, v_pa_redup]
   sandhi_flags: [d_to_r]
 
 - citation: lakas
@@ -5698,7 +5713,7 @@
   gloss: dance
   transitivity: TR
   feats: {AV_ABSOL: true}
-  affix_class: [um, mag, in_oblig, an_oblig, i_oblig, maka, pag_gerund, mag_an, makipag, pagka_gerund]
+  affix_class: [um, mag, in_oblig, an_oblig, i_oblig, maka, pag_gerund, mag_an, makipag, pagka_gerund, v_pa_redup]
   # Phase 9.W: switched from INTR to TR + AV_ABSOL. ``sumayaw ng
   # pandanggo`` "dance the pandanggo" is a cognate-OBJ construction
   # admitting GEN-NP as OBJ; the AV_ABSOL flag preserves the
@@ -5916,6 +5931,14 @@
   transitivity: INTR
   affix_class: [mag]
   feats: {LEMMA: syaping}
+  source: audit-corpus
+  loan: ENGLISH
+
+- citation: spray
+  pos: VERB
+  gloss: spray
+  transitivity: TR
+  affix_class: [mag]
   source: audit-corpus
   loan: ENGLISH
 
@@ -6696,7 +6719,7 @@
   pos: VERB
   gloss: stand up
   transitivity: INTR
-  affix_class: [um, pag_gerund, v_infl_redup]
+  affix_class: [um, pag_gerund, v_infl_redup, v_pa_redup]
   sandhi_flags: [redup_o_raise]
   source: audit-corpus
 
@@ -6716,6 +6739,14 @@
   affix_class: [um]
   source: audit-corpus
   loan: SPANISH
+
+- citation: text
+  pos: VERB
+  gloss: send a text message
+  transitivity: INTR
+  affix_class: [mag, makapag]
+  source: audit-corpus
+  loan: ENGLISH
 
 - citation: tigdas
   pos: VERB
@@ -6786,7 +6817,7 @@
   pos: VERB
   gloss: look at
   transitivity: TR
-  affix_class: [um, an_oblig, maka, pag_gerund, v_casual_redup]
+  affix_class: [um, an_oblig, maka, pag_gerund, v_casual_redup, v_pa_redup]
   feats: {AV_ABSOL: true}
 
 - citation: tingin
@@ -7195,7 +7226,7 @@
   pos: VERB
   gloss: sit
   transitivity: INTR
-  affix_class: [um, ma, ma_inf, maka, magpa_an, mapa, pa_in, an_dir, ma_an]
+  affix_class: [um, ma, ma_inf, maka, magpa_an, mapa, pa_in, an_dir, ma_an, v_pa_redup]
   sandhi_flags: [no_h_epenthesis]
 
 - citation: urong
@@ -7302,6 +7333,14 @@
   transitivity: INTR
   affix_class: [mag]
   source: audit-corpus
+
+- citation: window-shopping
+  pos: VERB
+  gloss: go window-shopping
+  transitivity: INTR
+  affix_class: [mag]
+  source: audit-corpus
+  loan: ENGLISH
 
 - citation: worry
   pos: VERB

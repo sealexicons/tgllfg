@@ -1092,6 +1092,19 @@
   operations:
     - {op: redup_root}
   notes: lakadlakad / kainkain / inominom (CASUAL — low-intensity leisurely activity)
+# *Pa-* and the doubled root, for what is done off and on: *Palakad-lakad si
+# Ben sa labas* "Ben is pacing around outside" (Zamar 2023 §5.3.2, #319).
+- base_pos: VERB
+  pos: ADJ
+  voice: ''
+  aspect: ''
+  affix_class: v_pa_redup
+  lemma_redup_hyphen: true
+  feats: {PREDICATIVE: true, REDUP: FULL, REDUP_SEM: CASUAL}
+  operations:
+    - {op: prefix, value: "pa"}
+    - {op: redup_root}
+  notes: palakad-lakad, paupo-upo
 - base_pos: VERB
   pos: ADJ
   voice: ''

@@ -618,7 +618,11 @@ def register_rules(rules: list[Rule]) -> None:
                 "N",
             ],
             [
-                "(↑) = ↓1",
+                # Not `(↑) = ↓1`: *'yong* has a LEMMA of its own, *iyon*,
+                # which would clash with the noun's (#319).
+                "(↑ CASE) = ↓1 CASE",
+                "(↑ DEM) = ↓1 DEM",
+                "(↑ DEIXIS) = ↓1 DEIXIS",
                 "(↑ PRED) = ↓3 PRED",
                 "(↑ LEMMA) = ↓3 LEMMA",
                 "(↑ GUESS) = ↓3 GUESS",

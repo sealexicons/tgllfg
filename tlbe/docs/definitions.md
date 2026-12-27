@@ -387,6 +387,7 @@ extends the same machinery to PART (via `Particle.affix_class`).
 | pagka_gerund | VERB→NOUN | #318 — `pagka-` and `pagkaka-` for a finished action (*pagkagawa*, *pagkakagawa*). |
 | pag_redup_gerund | VERB→NOUN | #318 — `pag-X-X` for doing it again and again (*ang pag-iyak-iyak ni Amanda*). |
 | v_infl_redup | VERB | #318 — doubled inflected forms, in the object voice too (*tatayu-tayo*, *amuy-amuyin*, *pinagdugtung-dugtong*). Such a root doesn't have the bare doubled adjective of `v_casual_redup` and `v_iter_redup`. No `REDUP_SEM`: the meaning depends on the root. |
+| v_pa_redup | VERB→ADJ | #319 — `pa-` and the doubled root, for what is done off and on (*palakad-lakad* "pacing around", *paupo-upo*). |
 | ma_soc | VERB | Phase 9.X.pre-4 — `ma-` + SOC (`mauna`). Per-root opt-in; clean alternative to global `ma_adj` cross-POS ambiguity. |
 | pag_gerund | VERB→NOUN | Phase 9.X.pre-4 — `pag-` gerund nominalization with VERB→NOUN POS-flip routing (`pagdating` / `pag-aaral` / `pagtulong`). Per-root opt-in on 10 audit-attested verbs. |
 | pa_direct | ADJ→ADV | Phase 9.X.post-1 — `pa-`-prefixed directional ADV from a directional ADJ root (`pa + baba` → `pababa` "downward"). Per-root opt-in (`baba`, `taas`). |

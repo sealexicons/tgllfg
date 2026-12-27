@@ -612,6 +612,22 @@
   affix_class: []
   feats: {STATIVE_PRED: true}
 
+- citation: gustonggusto
+  pos: ADJ
+  gloss: liked very much
+  affix_class: []
+  feats: {STATIVE_PRED: true, REDUP: FULL, REDUP_SEM: INTENS, LEMMA: gusto}
+  source: audit-corpus
+  loan: SPANISH
+
+- citation: gustunggusto
+  pos: ADJ
+  gloss: liked very much
+  affix_class: []
+  feats: {STATIVE_PRED: true, REDUP: FULL, REDUP_SEM: INTENS, LEMMA: gusto}
+  source: audit-corpus
+  loan: SPANISH
+
 - citation: gutom
   pos: ADJ
   gloss: hungry
@@ -1623,6 +1639,13 @@
   affix_class: []
   source: audit-corpus
 
+- citation: pan-down
+  pos: ADJ
+  gloss: for a down payment
+  affix_class: []
+  source: audit-corpus
+  loan: ENGLISH
+
 - citation: panay
   pos: ADJ
   gloss: constant, continuous, all-the-time
@@ -2037,6 +2060,12 @@
   pos: ADJ
   gloss: wise, knowledgeable
   affix_class: [ma_adj, ka_adj]
+
+- citation: sabaysabay
+  pos: ADJ
+  gloss: all at the same time
+  affix_class: []
+  source: audit-corpus
 
 - citation: sabik
   pos: ADJ

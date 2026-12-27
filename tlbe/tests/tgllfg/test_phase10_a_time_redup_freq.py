@@ -92,17 +92,15 @@ def test_time_redup_freq_indexed_with_hyphenated_lemma(
 def test_taon_o_raising_only_on_first_copy() -> None:
     """The ``redup_o_raise`` sandhi flag raises the first copy's
     stem-final /o/ to /u/ but leaves the second copy (the appended
-    ``root.citation``) unchanged. Confirms the joined surface is
-    ``tauntaon`` (not ``taontaon`` and not ``tauntaun``)."""
+    ``root.citation``) unchanged. The joined surface is ``tauntaon``
+    and never ``tauntaun``. *Taon-taon* (S&O 1972) is another spelling
+    of it, with the same lemma (#319)."""
     idx = _get_default()._index
     assert "tauntaon" in idx.particles, (
         "expected productive 'tauntaon' (raised first copy + "
         "unraised second copy) in particles index"
     )
-    assert "taontaon" not in idx.particles, (
-        "did NOT expect unraised 'taontaon' — the redup_o_raise "
-        "flag on taon should rewrite the first copy"
-    )
+    assert {a.lemma for a in idx.particles["taontaon"]} == {"taun-taon"}
     assert "tauntaun" not in idx.particles, (
         "did NOT expect double-raised 'tauntaun' — the second copy "
         "is the literal citation, not subject to the raising rule"
@@ -115,7 +113,6 @@ def test_taon_o_raising_only_on_first_copy() -> None:
 @pytest.mark.parametrize("surface", [
     "umagaumaga",     # umaga "morning" — no opt-in
     "hapunhapon",     # hapon "afternoon" — no opt-in (and no raising)
-    "linggolinggo",   # linggo "week, Sunday" — no opt-in
     "buwanbuwan",     # buwan "moon, month" — no opt-in
     "sandalisandali", # sandali "moment" — no opt-in
     "minutominuto",   # minuto "minute" — no opt-in

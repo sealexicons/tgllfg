@@ -71,6 +71,8 @@ untouched, preserving baseline parse coverage.
 
 import re
 
+from .clitics import CONTRACTIONS
+
 _ASCII_SINGLE = "'"
 _ASCII_DOUBLE = '"'
 _CURLY_OPEN_SINGLE = "‘"
@@ -93,6 +95,13 @@ _ASCII_DOUBLE_PAIR = re.compile(r'"([^"\n]{1,200})"')
 # a terminator when it appears in quoted-inner content — the chart
 # will reject ungrammatical inners.
 _TERMINATORS = re.compile(r"[.?!]")
+
+# A curly one between two letters is an apostrophe.
+_CLOSING_SINGLE = re.compile(r"’(?![^\W_])")
+
+# The letters on either side of an apostrophe.
+_WORD_END = re.compile(r"[^\W_]+$")
+_WORD_START = re.compile(r"[^\W_]+")
 
 # The clitics that follow an apostrophe, up to the end of the word.
 _CLITIC_AFTER_APOSTROPHE = re.compile(r"(t|y|ng)(?![^\W_]|-)", re.IGNORECASE)
@@ -126,7 +135,8 @@ def _classify_inner(inner: str) -> str:
 
 def _is_clitic_apostrophe(text: str, idx: int) -> bool:
     """Detect ``'`` at position ``idx`` that's part of a clitic
-    contraction (``Xt``, ``Xy`` or ``Xng`` where X ends in a vowel).
+    contraction (``Xt``, ``Xy`` or ``Xng`` where X ends in a vowel), or
+    inside a shortened word (``p'ano``).
 
     Matches the surface patterns consumed by
     :func:`tgllfg.text.clitics.split_apostrophe_t`,
@@ -136,6 +146,11 @@ def _is_clitic_apostrophe(text: str, idx: int) -> bool:
     """
     if idx <= 0 or idx + 1 >= len(text):
         return False
+    before, after = _WORD_END.search(text[:idx]), _WORD_START.match(text, idx + 1)
+    if before and after:
+        sides = (before.group().lower(), after.group().lower())
+        if sides in CONTRACTIONS:
+            return True
     if text[idx - 1] not in _VOWELS:
         return False
     clitic = _CLITIC_AFTER_APOSTROPHE.match(text, idx + 1)
@@ -151,6 +166,15 @@ def normalize_quoted_spans(text: str) -> str:
 
     See module docstring for the full classification rules.
     """
+    # Word processors curl the apostrophe of *'yung* as an opening quotation
+    # mark. With no closing one after it, it is an apostrophe (#319).
+    last_close = max(
+        (m.start() for m in _CLOSING_SINGLE.finditer(text)), default=-1
+    )
+    text = text[:last_close + 1] + text[last_close + 1:].replace(
+        _CURLY_OPEN_SINGLE, _ASCII_SINGLE
+    )
+
     # Process double quotes first (they don't collide with clitics).
     def _replace_double(m: re.Match[str]) -> str:
         inner = m.group(1)

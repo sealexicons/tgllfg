@@ -24,6 +24,7 @@
   PART[COORD=AND] lex entry.
 * :func:`split_apostrophe_ng` turns the ``'ng`` of ``Sino'ng`` into the
   same ``-ng`` token as in ``Sinong`` (#290).
+* :func:`join_contractions` gives ``p'ano`` the norm of ``paano`` (#319).
 """
 
 import re
@@ -91,6 +92,40 @@ def _is_apostrophe(host: Token, mark: Token, letter: Token) -> bool:
         and mark.start == host.end
         and letter.start == mark.end
     )
+
+# Words shortened in the middle: what is on each side of the apostrophe, and
+# the full word. *'Yun* and *'wag* have lost their first letters, so the
+# lexicon has them as words of their own.
+CONTRACTIONS = {
+    ("p", "ano"): "paano",
+    ("ganu", "n"): "ganoon",
+    ("gano", "n"): "ganoon",
+}
+
+
+def join_contractions(tokens: list[Token]) -> list[Token]:
+    """Make one token of the three in ``p'ano`` and ``ganu'n`` (#319), with
+    the full word (``paano``, ``ganoon``) as its surface and norm."""
+    out: list[Token] = []
+    i = 0
+    while i < len(tokens):
+        host = tokens[i]
+        if (
+            i + 2 < len(tokens)
+            and _is_apostrophe(*tokens[i:i + 3])
+            and tokens[i + 1].start == host.end
+            and tokens[i + 2].start == tokens[i + 1].end
+        ):
+            word = CONTRACTIONS.get((host.norm, tokens[i + 2].norm))
+            if word is not None:
+                surface = word.capitalize() if host.surface[0].isupper() else word
+                out.append(Token(surface, word, host.start, tokens[i + 2].end))
+                i += 3
+                continue
+        out.append(host)
+        i += 1
+    return out
+
 
 # Phase 10.J.post-8.4: explicit map of <host> norm → canonical
 # <host>ng full form for the apostrophe-variant collapse path in

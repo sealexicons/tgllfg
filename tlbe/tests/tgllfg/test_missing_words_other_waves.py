@@ -8,7 +8,12 @@ import pytest
 from tgllfg.core.common import FStructure, MorphAnalysis
 from tgllfg.core.pipeline import parse_text
 from tgllfg.morph import analyze_tokens
-from tgllfg.text import merge_hyphen_compounds, split_linker_ng, tokenize
+from tgllfg.text import (
+    join_contractions,
+    merge_hyphen_compounds,
+    split_linker_ng,
+    tokenize,
+)
 
 ASPECTS = ("PFV", "IPFV", "CTPL", "CTPL")
 
@@ -370,7 +375,6 @@ NEW_NUMBERS = [
     ("ikatatlumpu", "ORDINAL_VALUE", "30"),
 ]
 
-# Kroeger 1991 has *u* where *o* is usual now: form, root, voice and aspect.
 def _analyses(word: str) -> list[MorphAnalysis]:
     tokens = merge_hyphen_compounds(split_linker_ng(tokenize(word)))
     assert [token.surface for token in tokens[1:]] in ([], ["-ng"]), word
@@ -759,3 +763,193 @@ def test_modern_spelling_in_a_clause(
     [top, *_] = _parses(text)
     assert top.feats["PRED"] == pred
     assert {name: _lemma(top, name) for name in lemmas} == lemmas
+
+
+def _norms(text: str) -> list[str]:
+    tokens = split_linker_ng(join_contractions(tokenize(text)))
+    return [t.norm for t in merge_hyphen_compounds(tokens)]
+
+
+@pytest.mark.parametrize(
+    ("text", "lemma"),
+    [
+        ("Palakad-lakad si Ben sa labas.", "palakad-lakad"),
+        ("Palaboy-laboy sa kalye ang mga estudyante kahapon.", "palaboy-laboy"),
+        ("Patingin-tingin ang bata sa mga bisita.", "patingin-tingin"),
+        ("Paupo-upo na lang ang mga tagalinis.", "paupo-upo"),
+        ("Pasayaw-sayaw si Ana ngayon.", "pasayaw-sayaw"),
+        ("Patayu-tayo ang mga bata.", "patayu-tayo"),
+        ("Patayo-tayo ang mga bata.", "patayu-tayo"),
+    ],
+)
+def test_done_off_and_on(text: str, lemma: str) -> None:
+    """*Pa-* and the doubled root (Zamar 2023 §5.3.2)."""
+    [top, *_] = _parses(text)
+    assert (top.feats["ADJ_LEMMA"], top.feats["REDUP_SEM"]) == (lemma, "CASUAL")
+
+
+@pytest.mark.parametrize("word", ["gustong-gusto", "gustung-gusto"])
+def test_doubled_gusto(word: str) -> None:
+    """It takes the same objects and clauses as *gusto*."""
+    [top, *_] = _parses(f"{word.capitalize()} niyang maglaro sa kalsada.")
+    assert top.feats["PRED"] == "WANT <SUBJ, XCOMP>"
+    [top, *_] = _parses(f"{word.capitalize()} ko ang sarsa.")
+    [plain, *_] = _parses("Gusto ko ang sarsa.")
+    assert top.feats["PRED"] == plain.feats["PRED"]
+    assert _lemma(top, "SUBJ") == "sarsa"
+
+
+@pytest.mark.parametrize("text", [
+    "Sabay-sabay silang kumain.",
+    "Sabay-sabay ang mga bata.",
+    "Maya-maya, narinig ko si Juan na sumigaw.",
+    "Dumating siya maya-maya.",
+])
+def test_sentence_with_a_doubled_word_parses(text: str) -> None:
+    assert _parses(text)
+
+
+def test_maya_maya_is_a_time() -> None:
+    assert _pos_and_lemma("maya-maya") == {("ADV", "maya-maya")}
+
+
+@pytest.mark.parametrize(
+    ("text", "norms"),
+    [
+        ("p'ano ba", ["paano", "ba"]),
+        ("P’ano ba", ["paano", "ba"]),
+        ("ganu'n lang", ["ganoon", "lang"]),
+        ("gano'n lang", ["ganoon", "lang"]),
+        ("'yung sine", ["'", "yun", "-ng", "sine"]),
+        # Only when nothing is between the letters and the apostrophe
+        ("ganu 'n lang", ["ganu", "'", "n", "lang"]),
+    ],
+)
+def test_contraction(text: str, norms: list[str]) -> None:
+    assert _norms(text) == norms
+
+
+def test_contraction_keeps_its_place_in_the_text() -> None:
+    [token, _] = join_contractions(tokenize("P'ano ba"))
+    assert (token.surface, token.start, token.end) == ("Paano", 0, 5)
+
+
+def test_apostrophes_of_two_contractions_are_not_quotation_marks() -> None:
+    [top, *_] = _parses("P'ano ba iluto 'yan?")
+    [full, *_] = _parses("Paano ba iluto iyan?")
+    assert top.feats["PRED"] == full.feats["PRED"]
+    assert top.feats["WH_LEMMA"] == "paano"
+
+
+@pytest.mark.parametrize(
+    ("word", "deixis"),
+    [
+        ("'yong", "DIST"), ("‘yung", "DIST"), ("yung", "DIST"),
+        ("'yang", "MED"),
+    ],
+)
+def test_short_demonstrative_before_a_noun(word: str, deixis: str) -> None:
+    [top, *_] = _parses(f"Napanood mo na ba {word} sine?")
+    assert top.feats["PRED"] == "NOOD <SUBJ, OBJ-AGENT>"
+    subj = top.feats["SUBJ"]
+    assert isinstance(subj, FStructure)
+    assert (subj.feats["LEMMA"], subj.feats["DEIXIS"]) == ("sine", deixis)
+
+
+@pytest.mark.parametrize("text", [
+    "Oo, ito nga 'yun.",
+    "'Wag kang matulog diyan.",
+    "Wag mong kainin 'yan.",
+    "Hindi sila nakapag-text sa akin.",
+    "Kung kailangan mo ang tulong ko, mag-text ka lang sa akin!",
+    "Mag-spray ka nang alas tres.",
+    "Kailan nagka-emergency si Dr. Dancel?",
+    "Mag-window-shopping tayo.",
+    "Makakapag-retiro na ako sa trabaho.",
+    "Kumuha ng mga x-rays ang mga doktor.",
+    "Nag-aaral ako ng pre-med.",
+])
+def test_sentence_with_a_short_or_hyphenated_word_parses(text: str) -> None:
+    assert _parses(text)
+
+
+@pytest.mark.parametrize(
+    ("word", "pos", "lemma"),
+    [
+        ("wag", "PART", "huwag"),
+        ("yun", "DET", "iyon"),
+        ("e", "PART", "eh"),
+        ("mag-window-shopping", "VERB", "window-shopping"),
+        ("nagwi-window-shopping", "VERB", "window-shopping"),
+        ("magte-text", "VERB", "text"),
+        ("nagka-emergency", "VERB", "emergency"),
+        ("pan-down", "ADJ", "pan-down"),
+        ("x-ray", "NOUN", "x-ray"),
+        ("x-rays", "NOUN", "x-ray"),
+        ("pre-med", "NOUN", "pre-med"),
+    ],
+)
+def test_short_or_hyphenated_word(word: str, pos: str, lemma: str) -> None:
+    assert (pos, lemma) in _pos_and_lemma(word)
+
+
+def test_quotation_marks_are_still_quotation_marks() -> None:
+    [top, *_] = _parses("Ano ang ‘bata’?")
+    [ascii_, *_] = _parses("Ano ang 'bata'?")
+    assert top.feats["PRED"] == ascii_.feats["PRED"]
+    assert _parses("‘Kumain ako.’")
+
+
+def _adjunct_lemmas(f: FStructure) -> set[object]:
+    adjuncts = f.feats.get("ADJUNCT", ())
+    assert isinstance(adjuncts, (set, frozenset, tuple, list))
+    return {a.feats.get("LEMMA") for a in adjuncts if isinstance(a, FStructure)}
+
+
+@pytest.mark.parametrize("eh", ["E", "Eh", "E,", "Eh,"])
+def test_eh_opens_a_sentence(eh: str) -> None:
+    """*E* is a spelling of *eh*."""
+    [top, *_] = _parses(f"{eh} ano ang sinabi mo?")
+    assert (top.feats["Q_TYPE"], top.feats["WH_LEMMA"]) == ("WH", "ano")
+    assert "eh" in _adjunct_lemmas(top)
+    [top, *_] = _parses(f"{eh} hindi umalis si Ana.")
+    assert (top.feats["PRED"], top.feats["POLARITY"]) == ("ALIS <SUBJ>", "NEG")
+
+
+@pytest.mark.parametrize("eh", ["e", "eh"])
+def test_eh_after_dapat_and_at_the_end(eh: str) -> None:
+    [top, *_] = _parses(f"Dapat {eh} hindi na sumayaw pa si Ana.")
+    assert top.feats["PRED"] == "DAPAT <SUBJ, XCOMP>"
+    assert _lemma(top, "SUBJ") == "ana"
+    assert "eh" in _adjunct_lemmas(top)
+    [top, *_] = _parses(f"Masakit ang ulo ko, {eh}.")
+    assert "eh" in _adjunct_lemmas(top)
+
+
+@pytest.mark.parametrize("eh_di", ["Eh, di", "Eh di", "E di", "E, di"])
+def test_eh_di_is_so_then(eh_di: str) -> None:
+    """Its *di* isn't the negative."""
+    parses = _parses(f"{eh_di} umalis si Ana.")
+    assert parses
+    for f in parses:
+        assert f.feats["PRED"] == "ALIS <SUBJ>"
+        assert "POLARITY" not in f.feats
+        assert "eh di" in _adjunct_lemmas(f)
+
+
+@pytest.mark.parametrize(
+    ("word", "lemma"),
+    [("tulong-tulong", "tulung-tulong"), ("linggo-linggo", "linggu-linggo")],
+)
+def test_doubled_word_that_keeps_its_o(word: str, lemma: str) -> None:
+    assert _pos_and_lemma(word) == _pos_and_lemma(lemma)
+    assert lemma in {found for _, found in _pos_and_lemma(word)}
+
+
+@pytest.mark.parametrize("text", [
+    "Kumain ka ulit.", "Umalis si Ana ulit.",
+    "Mag-spray ka ulit nang alas tres.",
+])
+def test_ulit_is_again(text: str) -> None:
+    [top, *_] = _parses(text)
+    assert "ulit" in _adjunct_lemmas(top)

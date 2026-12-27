@@ -217,6 +217,9 @@ def _generate_form_variants(root: Root, cell: ParadigmCell) -> list[str]:
     ``also_high_vowel_deletion`` (#285) does it for ``bilihin`` and
     ``bilhin``, and ``also_no_o_raise`` (#319) for ``suutan`` and ``suotan``.
 
+    A doubled root whose first copy ends in a raised *o* (``redup_o_raise``)
+    may keep the *o* too (#319): ``tulung-tulong``, ``tulong-tulong``.
+
     A loan with several ``redup_syllables`` (#285) gets one variant for
     each in a ``cv_redup`` cell: ``nagdya-jogging``, ``nagjo-jogging``.
 
@@ -252,6 +255,15 @@ def _generate_form_variants(root: Root, cell: ParadigmCell) -> list[str]:
     # *Pagkadating*, usual in speech, beside *pagkarating*.
     if "also_no_d_to_r" in flags:
         alt = _generate_one(root, cell, flags - {"d_to_r"})
+        if alt not in variants:
+            variants.append(alt)
+
+    # *Patayo-tayo* (Zamar 2023 §5.3.2) and *taon-taon* (S&O 1972) beside
+    # *patayu-tayo* and *taun-taon*, whose spelling is the lemma of both.
+    if "redup_o_raise" in flags and any(
+        op.op == "redup_root" for op in cell.operations
+    ):
+        alt = _generate_one(root, cell, flags - {"redup_o_raise"})
         if alt not in variants:
             variants.append(alt)
 

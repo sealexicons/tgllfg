@@ -129,12 +129,13 @@ def test_milyon_no_first_copy_raise() -> None:
 
 def test_libo_raises_milyon_does_not() -> None:
     """Contrast within the same cell: native vowel-final ``libo``
-    raises (``libulibo``), Spanish-loan ``milyon`` does not
-    (``milyonmilyon``). The raising is the per-root
+    raises (``libulibo``, also spelled ``libolibo``: #319), Spanish-loan
+    ``milyon`` does not (``milyonmilyon``). The raising is the per-root
     ``redup_o_raise`` flag, not a property of the cell/op."""
     idx = _get_default()._index
     assert "libulibo" in idx.nouns
-    assert "libolibo" not in idx.nouns      # libo DID raise
+    [spelled_with_o] = idx.nouns["libolibo"]
+    assert spelled_with_o.lemma == idx.nouns["libulibo"][0].lemma
     assert "milyonmilyon" in idx.nouns
     assert "milyunmilyon" not in idx.nouns  # milyon did NOT raise
 

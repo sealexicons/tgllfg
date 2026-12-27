@@ -55,6 +55,7 @@ from ..text import (
     split_taga_prefix,
     normalize_parens,
     normalize_quoted_spans,
+    join_contractions,
     split_apostrophe_ng,
     split_apostrophe_t,
     split_apostrophe_y,
@@ -311,6 +312,7 @@ def parse_text_with_fragments(
     # so all downstream pre-passes see the canonical ``at``
     # surface; ``at`` doesn't end in vowel + ``-ng`` so there is
     # no interaction with :func:`split_linker_ng`.
+    toks = join_contractions(toks)
     toks = split_apostrophe_t(toks)
     # Phase 9.X.c4: bound clitic ``'y`` (post-vowel contracted ``ay``
     # topic-comment particle) gets the same triple-collapse: any
@@ -935,6 +937,7 @@ def _parse_segment_as(
         return []
 
     toks = tokenize(text)
+    toks = join_contractions(toks)
     toks = split_apostrophe_t(toks)
     toks = split_apostrophe_y(toks)
     toks = split_apostrophe_ng(toks)

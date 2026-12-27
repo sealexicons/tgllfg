@@ -264,6 +264,18 @@ def merge_hyphen_compounds(tokens: list[Token]) -> list[Token]:
         ):
             x = tokens[i]
             y = tokens[i + 2]
+            # The root of *mag-window-shopping* has a hyphen itself (#319).
+            if (
+                i + 4 < n
+                and tokens[i + 3].surface == "-"
+                and tokens[i + 4].surface.isalpha()
+            ):
+                z = tokens[i + 4]
+                whole = _known_compound(x.surface, f"{y.surface}-{z.surface}")
+                if whole is not None:
+                    out.append(Token(whole, whole.lower(), x.start, z.end))
+                    i += 5
+                    continue
             # *Patong* was split into *pato* "duck" and the linker, but
             # *patung-patong* is one word (#318).
             if (
