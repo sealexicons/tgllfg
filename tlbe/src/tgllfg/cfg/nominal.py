@@ -2407,7 +2407,7 @@ def register_rules(rules: list[Rule]) -> None:
     # ``higit sa sampu`` "more than ten", ``kulang sa sampu``
     # "less than ten", ``hindi bababa sa sampu`` "no less than
     # ten / at least ten", ``hindi hihigit sa sampu`` "no more
-    # than ten / at most ten". Four idiomatic phrase patterns
+    # than ten / at most ten". Idiomatic phrase patterns
     # that wrap a NUM[CARDINAL] standard via the DAT marker
     # ``sa`` and modify a NUM head with a ``NUM_COMP`` feature (``COMP`` until
     # #319, which is also the name of a clausal argument).
@@ -2416,7 +2416,7 @@ def register_rules(rules: list[Rule]) -> None:
     # constituents (negation hindi, the NEG-headed copula in
     # bababa / hihigit, DAT-NP sa NUM) plus a small frame rule
     # for the NUM modifier." The "small frame rule" is realised
-    # here as four parallel rules each gated on a specific
+    # here as parallel rules each gated on a specific
     # COMP_PHRASE lex tag.
     #
     # Each rule's output is NUM (preserving CARDINAL=YES,

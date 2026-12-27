@@ -7862,10 +7862,10 @@ bata.`` "The child will descend."), the VERB analyses fire
 via the existing intransitive-AV S rule. Both paths coexist
 without interference.
 
-### Why ``COMP_PHRASE`` tags rather than COMP values directly
+### Why ``COMP_PHRASE`` tags rather than NUM_COMP values directly
 
-A simpler-looking design would put COMP=GT on ``higit`` lex,
-COMP=LT on ``kulang``, etc., and have rules read the COMP
+A simpler-looking design would put NUM_COMP=GT on ``higit`` lex,
+NUM_COMP=LT on ``kulang``, etc., and have rules read the NUM_COMP
 value off the daughter. But the negated patterns flip
 semantics: ``bababa sa N`` alone (uncompounded with hindi)
 means "less than N" (LT), but ``hindi bababa sa N`` means "no
@@ -7875,13 +7875,13 @@ choice creates inconsistencies for the other rule (solo vs
 negated).
 
 The chosen design — ``COMP_PHRASE`` as an opaque lex tag,
-``COMP`` set explicitly by each frame rule — keeps the lex
+``NUM_COMP`` (``COMP`` until #319) set explicitly by each frame rule — keeps the lex
 neutral on the comparator's compositional behaviour and
-collects the COMP=value decision into the rule that has full
+collects the NUM_COMP=value decision into the rule that has full
 context (with or without ``hindi``). The four rules become
 pleasingly symmetric:
 
-| Rule | Daughters | COMP value |
+| Rule | Daughters | NUM_COMP value |
 | ------ | ----------- | ------------ |
 | 1 | ``PART[HIGIT] ADP[DAT] NUM[CARDINAL=YES]`` | GT |
 | 2 | ``PART[KULANG] ADP[DAT] NUM[CARDINAL=YES]`` | LT |

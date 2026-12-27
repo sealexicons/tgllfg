@@ -269,7 +269,6 @@ VARIANTS = [
     ("kwento", "kuwento"),
     ("kwintas", "kuwintas"),
     ("lemonada", "limonada"),
-    ("lason", "lason"),
     ("museyo", "museo"),
     ("polis", "pulis"),
     ("raan", "daan"),
@@ -443,7 +442,7 @@ def test_word_of_a_new_verb_root(word: str, pos: str, lemma: str) -> None:
 
 
 @pytest.mark.parametrize("word", ["gadgadin", "ampunan", "tugunin"])
-def test_form_without_a_source_is_unknown(word: str) -> None:
+def test_verb_form_without_a_source_is_unknown(word: str) -> None:
     assert "VERB" not in {a.pos for a in _analyses(word)}
 
 
@@ -560,7 +559,7 @@ def test_old_spelling_of_mabuti() -> None:
     assert ("ADJ", good.lemma) in _pos_and_lemma("mabute")
 
 
-@pytest.mark.parametrize("word", ["takipan", "tuyuhin", "patawadin"])
+@pytest.mark.parametrize("word", ["tuyuhin", "patawadin"])
 def test_wrong_form_is_unknown(word: str) -> None:
     assert [a.pos for a in _analyses(word)] == ["_UNK"]
 
@@ -580,7 +579,7 @@ def test_wrong_form_is_unknown(word: str) -> None:
         ("Nagbunga ang halaman ng isang prutas.", "BUNGA <SUBJ, OBJ>",
          {"SUBJ": "halaman", "OBJ": "prutas"}),
         ("Malaki ang balutang dala ng bata.", "ADJ <SUBJ>", {"SUBJ": "balutan"}),
-        ("Dumating si Dr. Magpayo.", "DATING <SUBJ>", {"SUBJ": "magpayo"}),
+        ("Dumating si Dr. Magpayo.", "DATING <SUBJ>", {"SUBJ": "dr. magpayo"}),
         ("Basain mo ang damit.", "BASAIN <SUBJ, OBJ-AGENT>", {"SUBJ": "damit"}),
         ("Patawarin mo ako.", "PATAWAD <SUBJ, OBJ-AGENT>", {}),
         ("Tumama ang aking tuhod sa mesa.", "TAMA <SUBJ>", {"SUBJ": "tuhod"}),
@@ -953,3 +952,81 @@ def test_doubled_word_that_keeps_its_o(word: str, lemma: str) -> None:
 def test_ulit_is_again(text: str) -> None:
     [top, *_] = _parses(text)
     assert "ulit" in _adjunct_lemmas(top)
+
+
+@pytest.mark.parametrize("text", [
+    "E di siya umalis.", "E, di siya umalis.", "Eh di ko kinain ang isda.",
+])
+def test_di_before_a_pronoun_is_not(text: str) -> None:
+    """The short *hindi* pulls the pronoun after it."""
+    parses = _parses(text)
+    assert parses
+    for f in parses:
+        assert f.feats["POLARITY"] == "NEG"
+        assert "eh" in _adjunct_lemmas(f)
+
+
+def test_mag_isa_is_only_an_adverb() -> None:
+    assert _pos_and_lemma("mag-isa") == {("ADV", "mag-isa")}
+    [top] = _parses("Mag-isa siya.")
+    assert top.feats["ADV_LEMMA"] == "mag-isa"
+
+
+def test_nag_iisa_is_an_adjective() -> None:
+    assert _pos_and_lemma("nag-iisa") == {("ADJ", "nag-iisa")}
+    [top, *_] = _parses("Hindi ka nag-iisa.")
+    assert top.feats["ADJ_LEMMA"] == "nag-iisa"
+
+
+@pytest.mark.parametrize("word", ["takpan", "takipan", "tinakpan", "tinakipan"])
+def test_takip_may_keep_its_vowel(word: str) -> None:
+    """R&G, *Intermediate*, calls the loss optional."""
+    assert ("VERB", "takip") in _pos_and_lemma(word)
+
+
+def test_gising_is_awake() -> None:
+    [top, *_] = _parses("Gising siya.")
+    assert top.feats["ADJ_LEMMA"] == "gising"
+
+
+@pytest.mark.parametrize("text", [
+    "Matabang ang pakwan.", "Matabang na matabang ang pakwan.", "Matabang ito.",
+])
+def test_matabang_is_bland(text: str) -> None:
+    [top, *_] = _parses(text)
+    assert top.feats["ADJ_LEMMA"] == "tabang"
+
+
+def test_matabang_before_a_noun_is_fat() -> None:
+    [top, *_] = _parses("Kumain ang matabang bata.")
+    assert "taba" in str(top.feats["SUBJ"])
+    assert "tabang" not in str(top.feats["SUBJ"])
+
+
+@pytest.mark.parametrize(("text", "lemma"), [
+    ("Malaki ang barong-barong.", "barong-barong"),
+    ("Malaki ang dami-dami ng isda.", "dami"),
+    ("Mahal nila ang isa't isa.", "isa at isa"),
+    ("Mahal nila ang isa't-isa.", "isa at isa"),
+])
+def test_doubled_noun(text: str, lemma: str) -> None:
+    [top, *_] = _parses(text)
+    assert _lemma(top, "SUBJ") == lemma
+
+
+def test_lahat_lahat_is_all() -> None:
+    [word] = _analyses("lahat-lahat")
+    assert (word.pos, word.feats["LEMMA"]) == ("Q", "lahat")
+
+
+def test_mayat_maya_is_every_now_and_then() -> None:
+    [top, *_] = _parses("Kumakain siya maya't maya.")
+    assert "maya at maya" in _adjunct_lemmas(top)
+
+
+@pytest.mark.parametrize(("variant", "lemma"), [
+    ("dies", "diyes"), ("beynte", "bente"), ("treynta", "trenta"),
+    ("isanlibo", "sanlibo"),
+])
+def test_other_spelling_of_a_number(variant: str, lemma: str) -> None:
+    assert {a.feats.get("LEMMA") for a in _analyses(variant)} == {lemma}

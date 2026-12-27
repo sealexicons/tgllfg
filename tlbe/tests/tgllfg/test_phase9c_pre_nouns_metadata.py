@@ -321,7 +321,7 @@ class TestNoRegression:
 class TestMultiwordLoan:
     """``mwe.yaml`` entries say where they come from too (#319)."""
 
-    def test_each_borrowed_expression_has_its_language(self) -> None:
+    def test_languages_of_the_borrowed_expressions(self) -> None:
         loans = {m.surface: m.loan for m in load_mwes() if m.loan}
         assert loans == {
             "ala una": "SPANISH",

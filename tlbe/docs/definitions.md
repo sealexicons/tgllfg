@@ -338,9 +338,10 @@ links back here for glosses. Type column: `Binary` (`true` / absent),
 | mapag | #318 — `mapag-` OV forms for coming to know (*napagtanto* "realized"; MOOD=NVOL). |
 | mapag_an | #318 — ability or accident for a `pag-...-an` verb (*napagsabihan* "was told off"). |
 | pagka_an | #318 — `pagka-...-an` DV forms (*pinagkakatiwalaan* "trust"). |
-| pa_an_plain | #318 — `pa-...-an` DV forms with no one made to act (*pakinggan* "listen to", *pabayaan* "neglect"). Contrast `pa_an`, a causative. |
+| pa_an_plain | #318 — `pa-...-an` DV forms with no one made to act (*pakinggan* "listen to", *pabayaan* "neglect"). Also without meaning to (*napakinggan*, MOOD=NVOL, #319). Contrast `pa_an`, a causative. |
 | pang_an | #318 — `pang-...-an` DV forms of a `mang-` verb (*pinaniniwalaan* "believes"). |
 | pang_in | #318 — `pang-...-in` OV forms of a `mang-` verb (*pamutulin* "cut off"). |
+| pag_in | `pag-...-in` make someone do what a `mag-` verb says (*pinagluto niya si Juan* "he had Juan cook", #319; CAUS=DIRECT). Also the bare form after a control word (*pag-aralin*; MOOD=SOC). |
 | papag_in | #318 — `papag-...-in` direct causative of a `mag-` verb (*papagtrabahuhin* "make work"; CAUS=DIRECT). |
 | papag_an | #319 — `papag-...-an`, have someone do it at a place (*Papaglutuan mo kay Ben ang kaserola*; CAUS=DIRECT). |
 | ipapang | #319 — `ipapang-`, have someone do it with something (*ipapambili*; APPL=INSTR, CAUS=INDIRECT). |
@@ -365,7 +366,7 @@ extends the same machinery to PART (via `Particle.affix_class`).
 | Label | Base | Notes |
 | -------------------- | ------ | ---------------------------------------------------------------------------------------------- |
 | adv_redup | ADV | Phase 6.I (§18.1.2 L105) — productive `pa-X-X` ADV-FREQUENCY reduplication. `[prefix pa, redup_root]`; LEMMA computed as pre-redup base + `-` + root citation. |
-| bare_adj | ADJ | #284, in `adj_paradigms.yaml` — `napaka-` and `pinaka-` on an adjective without `ma-` (`sariwa` → `napakasariwa`, `pinakasariwa`). Per-root opt-in. |
+| bare_adj | ADJ | #284, in `adj_paradigms.yaml` — `napaka-`, `pinaka-`, and since #319 `kasing-` and `magkasing-` on an adjective without `ma-` (`sariwa` → `napakasariwa`, `pinakasariwa`, `magkasinsariwa`). Per-root opt-in. |
 | card_redup | NOUN | Phase 5n.C.3 — cardinal-NUM reduplication for `libulibo` (`libo` "1000" → "thousands"). |
 | kani_redup | PRON | Phase 5n.C.3 Commit 5 — distributive-possessive 3rd-DAT pronoun → Q (`kanya` → `kanyakanya`). |
 | kasing_redup_adj | ADJ | Phase 5n.C.3 Commit 8 (§18 L38) — CV-redup equative variant (`kasinggaganda`). |
@@ -382,7 +383,7 @@ extends the same machinery to PART (via `Particle.affix_class`).
 | just_past_redup | ADV | #318 — a time that has only just passed (*kani-kanina*, *kaha-kahapon*). |
 | naka_n | NOUN→ADJ | #318 — `naka-` wearing or going in what the noun names (*nakadamit*, *nakakotse*). |
 | nakaka_adj | VERB→ADJ | #318 — `nakaka-` causing the feeling (*nakakahiya* "embarrassing"). Such a root has no `maka` class, whose *nakaka-* means "able to". |
-| pa_incip | VERB→ADJ | #318 — `pa-` on a verb of moving, about to do it (*pauwi*, *paakyat*, *palubog*). Per-root opt-in, because `pa-` also makes nouns and requests. |
+| pa_incip | VERB→ADJ | #318 — `pa-` on a verb of moving, about to do it (*pauwi*, *paakyat*, *palubog*), and `papa-` (*papaalis*, #319). Per-root opt-in, because `pa-` also makes nouns and requests. |
 | ka_gerund | VERB→NOUN | #318 — `ka-` with the first syllable repeated, for doing it all the time (*sa kabibilad* "from always being in the sun"). |
 | pagka_gerund | VERB→NOUN | #318 — `pagka-` and `pagkaka-` for a finished action (*pagkagawa*, *pagkakagawa*). |
 | pag_redup_gerund | VERB→NOUN | #318 — `pag-X-X` for doing it again and again (*ang pag-iyak-iyak ni Amanda*). |
@@ -418,6 +419,7 @@ extends the same machinery to PART (via `Particle.affix_class`).
 | high_vowel_deletion | Delete a stem-final /i/ or /u/ before a vowel-initial suffix (e.g. *bili* + *-in* → *bilhin*). |
 | also_high_vowel_deletion | Accept the form with the vowel and the one without it (*bilihin*, *bilhin*). |
 | also_no_o_raise | Accept the form with *u* and the one that keeps the *o* (*suutan*, *suotan*). |
+| redup_o_raise | In a doubled root, the first copy's last *o* becomes *u* (*tulung-tulong*), and the spelling with *o* is accepted too (*tulong-tulong*, #319). The lemma has the *u*. |
 | no_h_epenthesis | Join a vowel-final stem and a vowel-initial suffix without /h/ (e.g. *hiwa* + *-in* → *hiwain*). |
 
 When no flag derives the right stem, the root gives it in `suffix_stem:`. Every form with a suffix is

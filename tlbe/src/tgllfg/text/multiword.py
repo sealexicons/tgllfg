@@ -54,7 +54,8 @@ def merge_multiword_compounds(tokens: list[Token]) -> list[Token]:
     """
     from ..morph.analyzer import _get_default
 
-    norms = _get_default().multiword_norms()
+    analyzer = _get_default()
+    norms = analyzer.multiword_norms()
     if not norms:
         return tokens
     max_n = max(len(s.split()) for s in norms)
@@ -68,7 +69,10 @@ def merge_multiword_compounds(tokens: list[Token]) -> list[Token]:
         for k in range(min(max_n, n - i), 1, -1):
             window = tokens[i:i + k]
             joined_norm = " ".join(t.norm for t in window)
-            if joined_norm in norms:
+            if joined_norm in norms and not (
+                window[-1].norm == "di"
+                and _is_clitic_pronoun(tokens[i + k:i + k + 1])
+            ):
                 out.append(Token(
                     surface=" ".join(t.surface for t in window),
                     norm=joined_norm,
@@ -82,6 +86,18 @@ def merge_multiword_compounds(tokens: list[Token]) -> list[Token]:
             out.append(tokens[i])
             i += 1
     return out
+
+
+def _is_clitic_pronoun(tokens: list[Token]) -> bool:
+    """True for *ko*, *siya* and the like, which come right after the short
+    *hindi*: in ``E di siya umalis.`` "So he didn't leave", *e di* isn't
+    "so then" (#319)."""
+    from ..morph.analyzer import _get_default
+
+    return any(
+        a.pos == "PRON" and a.feats.get("is_clitic") is True
+        for t in tokens for a in _get_default().analyze_one(t)
+    )
 
 
 _TAGA = "taga"

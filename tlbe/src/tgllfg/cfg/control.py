@@ -731,40 +731,22 @@ def register_rules(rules: list[Rule]) -> None:
     # form of `Dapat na kumain si Maria.`. Structure-shares
     # matrix SUBJ with embedded S's SUBJ (raising-style; matches
     # the §3.5 linker variant minus the linker daughter).
-    rules.append(Rule(
-        "S",
-        [
-            "V[CTRL_CLASS=MODAL]",
-            "S",
-        ],
-        _eqs(
-            "(↑ XCOMP) = ↓2",
-            "(↑ SUBJ) = (↑ XCOMP SUBJ)",
-            "(↓1 CTRL_CLASS) =c 'MODAL'",
-            "(↓1 MODAL) =c true",
-            "(↑ REGISTER) = 'COLLOQUIAL'",
-        ),
-    ))
-
     # *Eh* or *e* may come between them (#319): ``Dapat e hindi na sumayaw
     # pa si Ana.`` "Ana shouldn't have danced any more."
-    rules.append(Rule(
-        "S",
-        [
-            "V[CTRL_CLASS=MODAL]",
-            "PART[LEMMA=eh]",
+    for eh in ([], ["PART[LEMMA=eh]"]):
+        clause = len(eh) + 2
+        rules.append(Rule(
             "S",
-        ],
-        _eqs(
-            "(↑ XCOMP) = ↓3",
-            "(↑ SUBJ) = (↑ XCOMP SUBJ)",
-            "(↓1 CTRL_CLASS) =c 'MODAL'",
-            "(↓1 MODAL) =c true",
-            "(↑ REGISTER) = 'COLLOQUIAL'",
-            "↓2 ∈ (↑ ADJUNCT)",
-            "(↓2 LEMMA) =c 'eh'",
-        ),
-    ))
+            ["V[CTRL_CLASS=MODAL]", *eh, "S"],
+            _eqs(
+                f"(↑ XCOMP) = ↓{clause}",
+                "(↑ SUBJ) = (↑ XCOMP SUBJ)",
+                "(↓1 CTRL_CLASS) =c 'MODAL'",
+                "(↓1 MODAL) =c true",
+                "(↑ REGISTER) = 'COLLOQUIAL'",
+                *(["↓2 ∈ (↑ ADJUNCT)", "(↓2 LEMMA) =c 'eh'"] if eh else []),
+            ),
+        ))
 
     # Phase 5i Commit 8: indirect-question embedding under KNOW-
     # class predicates (``alam``). The matrix predicate takes a

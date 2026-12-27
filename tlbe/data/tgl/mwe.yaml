@@ -182,3 +182,21 @@
   pos: PART
   gloss: so then, in that case
   feats: {DISCOURSE: THEN, DISCOURSE_POS: SENTENCE_INITIAL, LEMMA: eh di}
+
+# *Maya't maya* "every now and then" (Domigpe & Domingo 2012). The keys here
+# have *at*, because *'t* is split off first.
+- surface: maya at maya
+  pos: ADV
+  gloss: every now and then
+  feats: {ADV_TYPE: FREQUENCY, FREQ_VALUE: HIGH, LEMMA: maya at maya}
+
+# *Isa't isa* "each other", also written with a hyphen.
+- surface: isa at isa
+  pos: NOUN
+  gloss: each other
+  feats: {LEMMA: isa at isa}
+
+- surface: isa at - isa
+  pos: NOUN
+  gloss: each other
+  feats: {LEMMA: isa at isa}

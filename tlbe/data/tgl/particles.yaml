@@ -150,6 +150,10 @@
 - surface: lahat
   pos: Q
   feats: {QUANT: ALL}
+# *Lahat-lahat* "all in all" (#319).
+- surface: lahatlahat
+  pos: Q
+  feats: {QUANT: ALL, LEMMA: lahat}
 - surface: iba
   pos: Q
   feats: {QUANT: OTHER}
@@ -285,7 +289,7 @@
 # === Phase 5f Commit 17: numeric comparatives (Group H1 item 3) ===========
 # Numeric comparators that wrap a NUM[CARDINAL=YES] standard via
 # the DAT marker ``sa`` and modify a NUM head with NUM_COMP feature.
-# Four idiomatic phrase patterns, all with a frame rule per plan
+# Idiomatic phrase patterns, all with a frame rule per plan
 # §11.1 Group H item 3: "These compose existing constituents
 # (negation hindi, the NEG-headed copula in bababa / hihigit,
 # DAT-NP sa NUM) plus a small frame rule for the NUM modifier."
@@ -914,12 +918,11 @@
   feats: {CARDINAL: true, SPANISH: true, CARDINAL_VALUE: "9", NUM: PL}
 - surface: dies
   pos: NUM
-  feats: {CARDINAL: true, SPANISH: true, CARDINAL_VALUE: "10", NUM: PL}
-# Phase 8.R additions: Spanish-borrowed numerals 11 / 12, used only
+  feats: {CARDINAL: true, SPANISH: true, CARDINAL_VALUE: "10", NUM: PL, LEMMA: diyes}
+# Phase 8.R additions: Spanish-borrowed numerals 11 / 12, used
 # in clock-time expressions (``alas onse`` "11 o'clock", ``alas dose``
-# "12 o'clock"). The teen / dozen forms aren't otherwise used in
-# Tagalog — productive Tagalog numerals (``labing-isa``, ``labindalawa``)
-# take over for non-clock contexts. NUM=PL follows the Phase 5f
+# "12 o'clock"), dates and prices. Productive Tagalog numerals
+# (``labing-isa``, ``labindalawa``) take over elsewhere. NUM=PL follows the Phase 5f
 # Commit 2 pattern for consonant-final Spanish borrowings.
 - surface: onse
   pos: NUM
@@ -958,13 +961,13 @@
   feats: {CARDINAL: true, SPANISH: true, CARDINAL_VALUE: "19", NUM: PL}
 - surface: beynte
   pos: NUM
-  feats: {CARDINAL: true, SPANISH: true, CARDINAL_VALUE: "20", NUM: PL}
+  feats: {CARDINAL: true, SPANISH: true, CARDINAL_VALUE: "20", NUM: PL, LEMMA: bente}
 - surface: bente
   pos: NUM
   feats: {CARDINAL: true, SPANISH: true, CARDINAL_VALUE: "20", NUM: PL}
 - surface: treynta
   pos: NUM
-  feats: {CARDINAL: true, SPANISH: true, CARDINAL_VALUE: "30", NUM: PL}
+  feats: {CARDINAL: true, SPANISH: true, CARDINAL_VALUE: "30", NUM: PL, LEMMA: trenta}
 - surface: trenta
   pos: NUM
   feats: {CARDINAL: true, SPANISH: true, CARDINAL_VALUE: "30", NUM: PL}
@@ -1067,7 +1070,7 @@
   feats: {CARDINAL: true, CARDINAL_VALUE: "1000", NUM: PL}
 - surface: isanlibo
   pos: NUM
-  feats: {CARDINAL: true, CARDINAL_VALUE: "1000", NUM: PL}
+  feats: {CARDINAL: true, CARDINAL_VALUE: "1000", NUM: PL, LEMMA: sanlibo}
 
 # === Phase 5f Commit 5: maka- multiplicative adverbials 1-10 =============
 # Productive ``maka-`` + cardinal stem yields a frequency / multi-

@@ -527,6 +527,7 @@
   pos: NOUN
   gloss: running (of a machine)
   source: audit-corpus
+  loan: SPANISH
 
 # Phase 10.D.post-1: ``angaw`` "million" — the native primary "millions"
 # form (``angaw-angaw``), per S&O 1972 p.224, which lists
@@ -999,6 +1000,11 @@
   gloss: dress, upper garment
   source: audit-corpus
 
+- citation: barong-barong
+  pos: NOUN
+  gloss: shanty
+  source: audit-corpus
+
 - citation: barya
   pos: NOUN
   gloss: loose change, coins
@@ -1343,6 +1349,7 @@
 - citation: bisikleta
   pos: NOUN
   gloss: bicycle
+  loan: SPANISH
 
 - citation: bisita
   pos: NOUN
@@ -1609,6 +1616,7 @@
 - citation: bus
   pos: NOUN
   gloss: bus
+  loan: ENGLISH
 
 - citation: butas
   pos: NOUN
@@ -1794,6 +1802,12 @@
   pos: NOUN
   gloss: quantity, large number
   feats: {SEM_CLASS: QUALITY}
+  source: audit-corpus
+
+- citation: dami-dami
+  pos: NOUN
+  gloss: great number
+  feats: {LEMMA: dami, SEM_CLASS: QUALITY}
   source: audit-corpus
 
 - citation: damit
@@ -1986,6 +2000,7 @@
   pos: NOUN
   gloss: doctor
   feats: {SEM_CLASS: PERSON}
+  loan: SPANISH
 
 - citation: dolyar
   pos: NOUN
@@ -2090,6 +2105,7 @@
 - citation: dyip
   pos: NOUN
   gloss: jeepney
+  loan: ENGLISH
 
 - citation: dyus
   pos: NOUN
@@ -2177,6 +2193,7 @@
 - citation: eroplano
   pos: NOUN
   gloss: airplane
+  loan: SPANISH
 
 - citation: eskuelahan
   pos: NOUN
@@ -2188,6 +2205,7 @@
   pos: NOUN
   gloss: school
   feats: {LEMMA: eskwela}
+  loan: SPANISH
 
 - citation: eskuwelahan
   pos: NOUN
@@ -2201,6 +2219,7 @@
   gloss: school
   feats: {REGISTER: COLLOQUIAL}
   synonyms: [paaralan]
+  loan: SPANISH
 
 - citation: eskwelahan
   pos: NOUN
@@ -4125,6 +4144,7 @@
   pos: NOUN
   gloss: car
   affix_class: [naka_n]
+  loan: SPANISH
 
 - citation: kriminal
   pos: NOUN
@@ -4210,6 +4230,7 @@
   pos: NOUN
   gloss: regards, greetings
   feats: {FRAGMENT_HOST: true}
+  loan: SPANISH
 
 - citation: kuna
   pos: NOUN
@@ -5420,7 +5441,7 @@
 - citation: miting
   pos: NOUN
   gloss: meeting
-  loan: SPANISH
+  loan: ENGLISH
 
 - citation: miyembro
   pos: NOUN
@@ -5439,6 +5460,7 @@
   pos: NOUN
   gloss: Wednesday
   feats: {DAY_VALUE: "3", SEM_CLASS: DAY}
+  loan: SPANISH
 
 - citation: moda
   pos: NOUN
@@ -5752,6 +5774,7 @@
 - citation: ospital
   pos: NOUN
   gloss: hospital
+  loan: SPANISH
 
 - citation: otel
   pos: NOUN
@@ -6823,6 +6846,7 @@
   gloss: feast, festival
   feats: {LEMMA: piyesta}
   source: audit-corpus
+  loan: SPANISH
 
 - citation: pito
   pos: NOUN
@@ -6840,7 +6864,7 @@
   pos: NOUN
   gloss: piano
   source: audit-corpus
-  loan: ENGLISH
+  loan: SPANISH
 
 - citation: piyesa
   pos: NOUN
@@ -7085,6 +7109,7 @@
   pos: NOUN
   gloss: police officer
   feats: {SEM_CLASS: PERSON}
+  loan: SPANISH
 
 - citation: pulitiko
   pos: NOUN
@@ -8099,6 +8124,7 @@
   pos: NOUN
   gloss: luck, fortune
   source: audit-corpus
+  loan: SPANISH
 
 - citation: sweldo
   pos: NOUN

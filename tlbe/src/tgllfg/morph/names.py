@@ -19,10 +19,10 @@ A name is a run of parts:
 * a lower-case link between two other parts: ``Juan dela Cruz``
 
 A word that the lexicon has as something else is a name right after a
-marker for persons (``si Lalo``), unless it is a day, month or the like,
-or a linker follows (``si Mahal na Ana``). ``Nina`` is one anywhere
-inside a sentence, except before another capital (``Bahay Nina Juan``),
-because lower-case *nina* is only a marker.
+marker for persons (``si Lalo``) or a title (``Dr. Magpayo``), unless it
+is a day, month or the like, or a linker follows (``si Mahal na Ana``).
+``Nina`` is one anywhere inside a sentence, except before another capital
+(``Bahay Nina Juan``), because lower-case *nina* is only a marker.
 """
 
 import re
@@ -115,13 +115,20 @@ def _is_linked_to_next(tokens: list[Token], i: int) -> bool:
     )
 
 
+def _follows_title(tokens: list[Token], i: int) -> bool:
+    """True right after a title with its period: ``Dr. Magpayo``."""
+    return (
+        i > 1 and tokens[i - 1].surface == "." and tokens[i - 2].norm in _TITLES
+    )
+
+
 def _is_word_used_as_name(
     tokens: list[Token], analyses: list[list[MorphAnalysis]], i: int
 ) -> bool:
     """True if the capitalized word at ``i``, inside a sentence, is a name
     even though the lexicon has another word with its spelling."""
     if (
-        _marks_person(analyses[i - 1])
+        (_marks_person(analyses[i - 1]) or _follows_title(tokens, i))
         and not _has_special_noun(analyses[i])
         and not _is_linked_to_next(tokens, i)
     ):

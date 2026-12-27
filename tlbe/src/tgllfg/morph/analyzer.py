@@ -230,51 +230,43 @@ def _generate_form_variants(root: Root, cell: ParadigmCell) -> list[str]:
     In other cells, a root without a variant flag has one variant.
     """
     flags = set(root.sandhi_flags)
-    primary = _generate_one(root, cell, flags)
-    variants: list[str] = [primary]
+    variants: list[str] = [_generate_one(root, cell, flags)]
+
+    def add(flags: set[str], syllable: str = "") -> None:
+        variant = _generate_one(root, cell, flags, syllable)
+        if variant not in variants:
+            variants.append(variant)
 
     for syllable in root.redup_syllables[1:]:
-        alt = _generate_one(root, cell, flags, syllable)
-        if alt not in variants:
-            variants.append(alt)
+        add(flags, syllable)
 
     if "cluster_redup" in flags and any(
         op.op == "cv_redup" for op in cell.operations
     ):
-        alt = _generate_one(root, cell, flags - {"cluster_redup"})
-        if alt != primary and alt not in variants:
-            variants.append(alt)
+        add(flags - {"cluster_redup"})
 
     # *Linaktawan* beside *nilaktawan*, and *nginitian*, the usual form,
     # beside *ningitian*.
     if any(op.op == "infix" and op.value == "in" for op in cell.operations):
-        alt = _generate_one(root, cell, flags | {_INFIX_IN})
-        if alt not in variants:
-            variants.append(alt)
+        add(flags | {_INFIX_IN})
 
     # *Pagkadating*, usual in speech, beside *pagkarating*.
     if "also_no_d_to_r" in flags:
-        alt = _generate_one(root, cell, flags - {"d_to_r"})
-        if alt not in variants:
-            variants.append(alt)
+        add(flags - {"d_to_r"})
 
     # *Patayo-tayo* (Zamar 2023 §5.3.2) and *taon-taon* (S&O 1972) beside
     # *patayu-tayo* and *taun-taon*, whose spelling is the lemma of both.
     if "redup_o_raise" in flags and any(
         op.op == "redup_root" for op in cell.operations
     ):
-        alt = _generate_one(root, cell, flags - {"redup_o_raise"})
-        if alt not in variants:
-            variants.append(alt)
+        add(flags - {"redup_o_raise"})
 
     # Each other ``also_`` flag adds the variant made with its per-call
     # flag and keeps the default form.
     if _has_suffix(cell):
         for also_flag, call_flag in _SUFFIX_VARIANT_FLAGS.items():
             if also_flag in flags:
-                alt = _generate_one(root, cell, flags | {call_flag})
-                if alt not in variants:
-                    variants.append(alt)
+                add(flags | {call_flag})
 
     return variants
 

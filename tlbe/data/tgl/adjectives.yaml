@@ -263,6 +263,7 @@
   gloss: boastful, always the hero of the story
   affix_class: [ka_adj]
   source: audit-corpus
+  loan: SPANISH
 
 # Phase 10.J.post-8.5.1: ``baluktot`` ADJ — "crooked, bent". Used
 # as the bare predicative form (``Baluktot ang kahoy.`` "The wood
@@ -581,6 +582,12 @@
   gloss: cold (feeling cold)
   affix_class: [ma_adj, adj_redup]
 
+- citation: gising
+  pos: ADJ
+  gloss: awake
+  affix_class: []
+  source: Ramos-1971
+
 - citation: gugol
   pos: ADJ
   gloss: costly, needing much spending
@@ -611,6 +618,7 @@
   gloss: liked, wanted (predicate "gusto ko X" = "I want / like X")
   affix_class: []
   feats: {STATIVE_PRED: true}
+  loan: SPANISH
 
 - citation: gustonggusto
   pos: ADJ
@@ -1367,6 +1375,7 @@
   gloss: oily, greasy
   affix_class: [ma_adj]
   source: audit-corpus
+  loan: SPANISH
 
 - citation: mapag-alis
   pos: ADJ
@@ -1395,6 +1404,12 @@
 - citation: marahan
   pos: ADJ
   gloss: slow, gentle
+  affix_class: []
+  source: audit-corpus
+
+- citation: nag-iisa
+  pos: ADJ
+  gloss: alone; only, sole
   affix_class: []
   source: audit-corpus
 
@@ -1925,6 +1940,12 @@
   gloss: closed
   affix_class: [naka_resultative]
 
+- citation: tabang
+  pos: ADJ
+  gloss: bland, tasteless
+  affix_class: [ma_adj]
+  source: audit-corpus
+
 - citation: tago
   pos: ADJ
   gloss: hidden
@@ -2251,6 +2272,7 @@
   gloss: nourishing
   affix_class: [ma_adj]
   source: audit-corpus
+  loan: SPANISH
 
 - citation: sustansya
   pos: ADJ

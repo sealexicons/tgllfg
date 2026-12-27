@@ -12,7 +12,7 @@ grouped by base non-terminal. The grammar is V-initial; see
 rationale and [`architecture.md`](architecture.md) for where
 c-structure sits in the pipeline.
 
-**1275 rules across 97 labelled non-terminals (41 base categories).** Equations use `↑` (the mother
+**1367 rules across 98 labelled non-terminals (42 base categories).** Equations use `↑` (the mother
 f-structure) and `↓i` (the *i*-th daughter, 1-based); `=c` is a
 constraining equation, `¬` negation / absence, `∈` set membership.
 A trailing `[budget=N]` is a Phase 10.I per-span CNode-emission cap.
@@ -28,14 +28,15 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `ADV` | 2 |
 | `AdvP` | 7 |
 | `AmbientAdj` | 9 |
-| `ClockTime` | 20 |
+| `ClockMinutes` | 73 |
+| `ClockTime` | 21 |
 | `DayP` | 7 |
-| `N` | 67 |
+| `N` | 79 |
 | `NP` | 200 |
 | `NP_LONG_LIST_DAT` | 2 |
 | `NP_LONG_LIST_GEN` | 2 |
 | `NP_LONG_LIST_NOM` | 2 |
-| `NUM` | 9 |
+| `NUM` | 12 |
 | `N_LONG_LIST` | 2 |
 | `N_LONG_LIST_3PLUS` | 2 |
 | `PART` | 12 |
@@ -43,7 +44,7 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `PRON` | 14 |
 | `Q` | 2 |
 | `QualityN` | 1 |
-| `S` | 633 |
+| `S` | 636 |
 | `S_AY_COMMENT` | 2 |
 | `S_CLOCK` | 1 |
 | `S_DECL_COMP` | 1 |
@@ -65,7 +66,7 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `SubordClause` | 22 |
 | `TimeAdv` | 1 |
 | `WeatherPred` | 2 |
-| **Total** | **1275** |
+| **Total** | **1367** |
 
 ## ADJ
 
@@ -363,6 +364,518 @@ AmbientAdj → ADJ[SEM_CLASS=AMBIENT] PART[LINK=NG] PUNCT[PUNCT_CLASS=HYPHEN] AD
     (↓4 LEMMA) = ↓1 LEMMA
 ```
 
+## ClockMinutes
+
+```text
+ClockMinutes → NUM[SPANISH=true]
+    (↑ CARDINAL_VALUE) = ↓1 CARDINAL_VALUE
+    (↓1 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=20] NUM[SPANISH=true, CARDINAL_VALUE=1]
+    (↑ CARDINAL_VALUE) = '21'
+    (↓1 CARDINAL_VALUE) =c '20'
+    (↓2 CARDINAL_VALUE) =c '1'
+    (↓1 SPANISH) =c true
+    (↓2 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=20] PART[MINUTE_OP=Y] NUM[SPANISH=true, CARDINAL_VALUE=1]
+    (↑ CARDINAL_VALUE) = '21'
+    (↓1 CARDINAL_VALUE) =c '20'
+    (↓3 CARDINAL_VALUE) =c '1'
+    (↓1 SPANISH) =c true
+    (↓3 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=20] NUM[SPANISH=true, CARDINAL_VALUE=2]
+    (↑ CARDINAL_VALUE) = '22'
+    (↓1 CARDINAL_VALUE) =c '20'
+    (↓2 CARDINAL_VALUE) =c '2'
+    (↓1 SPANISH) =c true
+    (↓2 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=20] PART[MINUTE_OP=Y] NUM[SPANISH=true, CARDINAL_VALUE=2]
+    (↑ CARDINAL_VALUE) = '22'
+    (↓1 CARDINAL_VALUE) =c '20'
+    (↓3 CARDINAL_VALUE) =c '2'
+    (↓1 SPANISH) =c true
+    (↓3 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=20] NUM[SPANISH=true, CARDINAL_VALUE=3]
+    (↑ CARDINAL_VALUE) = '23'
+    (↓1 CARDINAL_VALUE) =c '20'
+    (↓2 CARDINAL_VALUE) =c '3'
+    (↓1 SPANISH) =c true
+    (↓2 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=20] PART[MINUTE_OP=Y] NUM[SPANISH=true, CARDINAL_VALUE=3]
+    (↑ CARDINAL_VALUE) = '23'
+    (↓1 CARDINAL_VALUE) =c '20'
+    (↓3 CARDINAL_VALUE) =c '3'
+    (↓1 SPANISH) =c true
+    (↓3 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=20] NUM[SPANISH=true, CARDINAL_VALUE=4]
+    (↑ CARDINAL_VALUE) = '24'
+    (↓1 CARDINAL_VALUE) =c '20'
+    (↓2 CARDINAL_VALUE) =c '4'
+    (↓1 SPANISH) =c true
+    (↓2 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=20] PART[MINUTE_OP=Y] NUM[SPANISH=true, CARDINAL_VALUE=4]
+    (↑ CARDINAL_VALUE) = '24'
+    (↓1 CARDINAL_VALUE) =c '20'
+    (↓3 CARDINAL_VALUE) =c '4'
+    (↓1 SPANISH) =c true
+    (↓3 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=20] NUM[SPANISH=true, CARDINAL_VALUE=5]
+    (↑ CARDINAL_VALUE) = '25'
+    (↓1 CARDINAL_VALUE) =c '20'
+    (↓2 CARDINAL_VALUE) =c '5'
+    (↓1 SPANISH) =c true
+    (↓2 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=20] PART[MINUTE_OP=Y] NUM[SPANISH=true, CARDINAL_VALUE=5]
+    (↑ CARDINAL_VALUE) = '25'
+    (↓1 CARDINAL_VALUE) =c '20'
+    (↓3 CARDINAL_VALUE) =c '5'
+    (↓1 SPANISH) =c true
+    (↓3 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=20] NUM[SPANISH=true, CARDINAL_VALUE=6]
+    (↑ CARDINAL_VALUE) = '26'
+    (↓1 CARDINAL_VALUE) =c '20'
+    (↓2 CARDINAL_VALUE) =c '6'
+    (↓1 SPANISH) =c true
+    (↓2 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=20] PART[MINUTE_OP=Y] NUM[SPANISH=true, CARDINAL_VALUE=6]
+    (↑ CARDINAL_VALUE) = '26'
+    (↓1 CARDINAL_VALUE) =c '20'
+    (↓3 CARDINAL_VALUE) =c '6'
+    (↓1 SPANISH) =c true
+    (↓3 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=20] NUM[SPANISH=true, CARDINAL_VALUE=7]
+    (↑ CARDINAL_VALUE) = '27'
+    (↓1 CARDINAL_VALUE) =c '20'
+    (↓2 CARDINAL_VALUE) =c '7'
+    (↓1 SPANISH) =c true
+    (↓2 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=20] PART[MINUTE_OP=Y] NUM[SPANISH=true, CARDINAL_VALUE=7]
+    (↑ CARDINAL_VALUE) = '27'
+    (↓1 CARDINAL_VALUE) =c '20'
+    (↓3 CARDINAL_VALUE) =c '7'
+    (↓1 SPANISH) =c true
+    (↓3 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=20] NUM[SPANISH=true, CARDINAL_VALUE=8]
+    (↑ CARDINAL_VALUE) = '28'
+    (↓1 CARDINAL_VALUE) =c '20'
+    (↓2 CARDINAL_VALUE) =c '8'
+    (↓1 SPANISH) =c true
+    (↓2 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=20] PART[MINUTE_OP=Y] NUM[SPANISH=true, CARDINAL_VALUE=8]
+    (↑ CARDINAL_VALUE) = '28'
+    (↓1 CARDINAL_VALUE) =c '20'
+    (↓3 CARDINAL_VALUE) =c '8'
+    (↓1 SPANISH) =c true
+    (↓3 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=20] NUM[SPANISH=true, CARDINAL_VALUE=9]
+    (↑ CARDINAL_VALUE) = '29'
+    (↓1 CARDINAL_VALUE) =c '20'
+    (↓2 CARDINAL_VALUE) =c '9'
+    (↓1 SPANISH) =c true
+    (↓2 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=20] PART[MINUTE_OP=Y] NUM[SPANISH=true, CARDINAL_VALUE=9]
+    (↑ CARDINAL_VALUE) = '29'
+    (↓1 CARDINAL_VALUE) =c '20'
+    (↓3 CARDINAL_VALUE) =c '9'
+    (↓1 SPANISH) =c true
+    (↓3 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=30] NUM[SPANISH=true, CARDINAL_VALUE=1]
+    (↑ CARDINAL_VALUE) = '31'
+    (↓1 CARDINAL_VALUE) =c '30'
+    (↓2 CARDINAL_VALUE) =c '1'
+    (↓1 SPANISH) =c true
+    (↓2 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=30] PART[MINUTE_OP=Y] NUM[SPANISH=true, CARDINAL_VALUE=1]
+    (↑ CARDINAL_VALUE) = '31'
+    (↓1 CARDINAL_VALUE) =c '30'
+    (↓3 CARDINAL_VALUE) =c '1'
+    (↓1 SPANISH) =c true
+    (↓3 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=30] NUM[SPANISH=true, CARDINAL_VALUE=2]
+    (↑ CARDINAL_VALUE) = '32'
+    (↓1 CARDINAL_VALUE) =c '30'
+    (↓2 CARDINAL_VALUE) =c '2'
+    (↓1 SPANISH) =c true
+    (↓2 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=30] PART[MINUTE_OP=Y] NUM[SPANISH=true, CARDINAL_VALUE=2]
+    (↑ CARDINAL_VALUE) = '32'
+    (↓1 CARDINAL_VALUE) =c '30'
+    (↓3 CARDINAL_VALUE) =c '2'
+    (↓1 SPANISH) =c true
+    (↓3 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=30] NUM[SPANISH=true, CARDINAL_VALUE=3]
+    (↑ CARDINAL_VALUE) = '33'
+    (↓1 CARDINAL_VALUE) =c '30'
+    (↓2 CARDINAL_VALUE) =c '3'
+    (↓1 SPANISH) =c true
+    (↓2 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=30] PART[MINUTE_OP=Y] NUM[SPANISH=true, CARDINAL_VALUE=3]
+    (↑ CARDINAL_VALUE) = '33'
+    (↓1 CARDINAL_VALUE) =c '30'
+    (↓3 CARDINAL_VALUE) =c '3'
+    (↓1 SPANISH) =c true
+    (↓3 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=30] NUM[SPANISH=true, CARDINAL_VALUE=4]
+    (↑ CARDINAL_VALUE) = '34'
+    (↓1 CARDINAL_VALUE) =c '30'
+    (↓2 CARDINAL_VALUE) =c '4'
+    (↓1 SPANISH) =c true
+    (↓2 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=30] PART[MINUTE_OP=Y] NUM[SPANISH=true, CARDINAL_VALUE=4]
+    (↑ CARDINAL_VALUE) = '34'
+    (↓1 CARDINAL_VALUE) =c '30'
+    (↓3 CARDINAL_VALUE) =c '4'
+    (↓1 SPANISH) =c true
+    (↓3 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=30] NUM[SPANISH=true, CARDINAL_VALUE=5]
+    (↑ CARDINAL_VALUE) = '35'
+    (↓1 CARDINAL_VALUE) =c '30'
+    (↓2 CARDINAL_VALUE) =c '5'
+    (↓1 SPANISH) =c true
+    (↓2 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=30] PART[MINUTE_OP=Y] NUM[SPANISH=true, CARDINAL_VALUE=5]
+    (↑ CARDINAL_VALUE) = '35'
+    (↓1 CARDINAL_VALUE) =c '30'
+    (↓3 CARDINAL_VALUE) =c '5'
+    (↓1 SPANISH) =c true
+    (↓3 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=30] NUM[SPANISH=true, CARDINAL_VALUE=6]
+    (↑ CARDINAL_VALUE) = '36'
+    (↓1 CARDINAL_VALUE) =c '30'
+    (↓2 CARDINAL_VALUE) =c '6'
+    (↓1 SPANISH) =c true
+    (↓2 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=30] PART[MINUTE_OP=Y] NUM[SPANISH=true, CARDINAL_VALUE=6]
+    (↑ CARDINAL_VALUE) = '36'
+    (↓1 CARDINAL_VALUE) =c '30'
+    (↓3 CARDINAL_VALUE) =c '6'
+    (↓1 SPANISH) =c true
+    (↓3 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=30] NUM[SPANISH=true, CARDINAL_VALUE=7]
+    (↑ CARDINAL_VALUE) = '37'
+    (↓1 CARDINAL_VALUE) =c '30'
+    (↓2 CARDINAL_VALUE) =c '7'
+    (↓1 SPANISH) =c true
+    (↓2 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=30] PART[MINUTE_OP=Y] NUM[SPANISH=true, CARDINAL_VALUE=7]
+    (↑ CARDINAL_VALUE) = '37'
+    (↓1 CARDINAL_VALUE) =c '30'
+    (↓3 CARDINAL_VALUE) =c '7'
+    (↓1 SPANISH) =c true
+    (↓3 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=30] NUM[SPANISH=true, CARDINAL_VALUE=8]
+    (↑ CARDINAL_VALUE) = '38'
+    (↓1 CARDINAL_VALUE) =c '30'
+    (↓2 CARDINAL_VALUE) =c '8'
+    (↓1 SPANISH) =c true
+    (↓2 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=30] PART[MINUTE_OP=Y] NUM[SPANISH=true, CARDINAL_VALUE=8]
+    (↑ CARDINAL_VALUE) = '38'
+    (↓1 CARDINAL_VALUE) =c '30'
+    (↓3 CARDINAL_VALUE) =c '8'
+    (↓1 SPANISH) =c true
+    (↓3 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=30] NUM[SPANISH=true, CARDINAL_VALUE=9]
+    (↑ CARDINAL_VALUE) = '39'
+    (↓1 CARDINAL_VALUE) =c '30'
+    (↓2 CARDINAL_VALUE) =c '9'
+    (↓1 SPANISH) =c true
+    (↓2 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=30] PART[MINUTE_OP=Y] NUM[SPANISH=true, CARDINAL_VALUE=9]
+    (↑ CARDINAL_VALUE) = '39'
+    (↓1 CARDINAL_VALUE) =c '30'
+    (↓3 CARDINAL_VALUE) =c '9'
+    (↓1 SPANISH) =c true
+    (↓3 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=40] NUM[SPANISH=true, CARDINAL_VALUE=1]
+    (↑ CARDINAL_VALUE) = '41'
+    (↓1 CARDINAL_VALUE) =c '40'
+    (↓2 CARDINAL_VALUE) =c '1'
+    (↓1 SPANISH) =c true
+    (↓2 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=40] PART[MINUTE_OP=Y] NUM[SPANISH=true, CARDINAL_VALUE=1]
+    (↑ CARDINAL_VALUE) = '41'
+    (↓1 CARDINAL_VALUE) =c '40'
+    (↓3 CARDINAL_VALUE) =c '1'
+    (↓1 SPANISH) =c true
+    (↓3 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=40] NUM[SPANISH=true, CARDINAL_VALUE=2]
+    (↑ CARDINAL_VALUE) = '42'
+    (↓1 CARDINAL_VALUE) =c '40'
+    (↓2 CARDINAL_VALUE) =c '2'
+    (↓1 SPANISH) =c true
+    (↓2 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=40] PART[MINUTE_OP=Y] NUM[SPANISH=true, CARDINAL_VALUE=2]
+    (↑ CARDINAL_VALUE) = '42'
+    (↓1 CARDINAL_VALUE) =c '40'
+    (↓3 CARDINAL_VALUE) =c '2'
+    (↓1 SPANISH) =c true
+    (↓3 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=40] NUM[SPANISH=true, CARDINAL_VALUE=3]
+    (↑ CARDINAL_VALUE) = '43'
+    (↓1 CARDINAL_VALUE) =c '40'
+    (↓2 CARDINAL_VALUE) =c '3'
+    (↓1 SPANISH) =c true
+    (↓2 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=40] PART[MINUTE_OP=Y] NUM[SPANISH=true, CARDINAL_VALUE=3]
+    (↑ CARDINAL_VALUE) = '43'
+    (↓1 CARDINAL_VALUE) =c '40'
+    (↓3 CARDINAL_VALUE) =c '3'
+    (↓1 SPANISH) =c true
+    (↓3 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=40] NUM[SPANISH=true, CARDINAL_VALUE=4]
+    (↑ CARDINAL_VALUE) = '44'
+    (↓1 CARDINAL_VALUE) =c '40'
+    (↓2 CARDINAL_VALUE) =c '4'
+    (↓1 SPANISH) =c true
+    (↓2 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=40] PART[MINUTE_OP=Y] NUM[SPANISH=true, CARDINAL_VALUE=4]
+    (↑ CARDINAL_VALUE) = '44'
+    (↓1 CARDINAL_VALUE) =c '40'
+    (↓3 CARDINAL_VALUE) =c '4'
+    (↓1 SPANISH) =c true
+    (↓3 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=40] NUM[SPANISH=true, CARDINAL_VALUE=5]
+    (↑ CARDINAL_VALUE) = '45'
+    (↓1 CARDINAL_VALUE) =c '40'
+    (↓2 CARDINAL_VALUE) =c '5'
+    (↓1 SPANISH) =c true
+    (↓2 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=40] PART[MINUTE_OP=Y] NUM[SPANISH=true, CARDINAL_VALUE=5]
+    (↑ CARDINAL_VALUE) = '45'
+    (↓1 CARDINAL_VALUE) =c '40'
+    (↓3 CARDINAL_VALUE) =c '5'
+    (↓1 SPANISH) =c true
+    (↓3 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=40] NUM[SPANISH=true, CARDINAL_VALUE=6]
+    (↑ CARDINAL_VALUE) = '46'
+    (↓1 CARDINAL_VALUE) =c '40'
+    (↓2 CARDINAL_VALUE) =c '6'
+    (↓1 SPANISH) =c true
+    (↓2 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=40] PART[MINUTE_OP=Y] NUM[SPANISH=true, CARDINAL_VALUE=6]
+    (↑ CARDINAL_VALUE) = '46'
+    (↓1 CARDINAL_VALUE) =c '40'
+    (↓3 CARDINAL_VALUE) =c '6'
+    (↓1 SPANISH) =c true
+    (↓3 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=40] NUM[SPANISH=true, CARDINAL_VALUE=7]
+    (↑ CARDINAL_VALUE) = '47'
+    (↓1 CARDINAL_VALUE) =c '40'
+    (↓2 CARDINAL_VALUE) =c '7'
+    (↓1 SPANISH) =c true
+    (↓2 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=40] PART[MINUTE_OP=Y] NUM[SPANISH=true, CARDINAL_VALUE=7]
+    (↑ CARDINAL_VALUE) = '47'
+    (↓1 CARDINAL_VALUE) =c '40'
+    (↓3 CARDINAL_VALUE) =c '7'
+    (↓1 SPANISH) =c true
+    (↓3 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=40] NUM[SPANISH=true, CARDINAL_VALUE=8]
+    (↑ CARDINAL_VALUE) = '48'
+    (↓1 CARDINAL_VALUE) =c '40'
+    (↓2 CARDINAL_VALUE) =c '8'
+    (↓1 SPANISH) =c true
+    (↓2 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=40] PART[MINUTE_OP=Y] NUM[SPANISH=true, CARDINAL_VALUE=8]
+    (↑ CARDINAL_VALUE) = '48'
+    (↓1 CARDINAL_VALUE) =c '40'
+    (↓3 CARDINAL_VALUE) =c '8'
+    (↓1 SPANISH) =c true
+    (↓3 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=40] NUM[SPANISH=true, CARDINAL_VALUE=9]
+    (↑ CARDINAL_VALUE) = '49'
+    (↓1 CARDINAL_VALUE) =c '40'
+    (↓2 CARDINAL_VALUE) =c '9'
+    (↓1 SPANISH) =c true
+    (↓2 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=40] PART[MINUTE_OP=Y] NUM[SPANISH=true, CARDINAL_VALUE=9]
+    (↑ CARDINAL_VALUE) = '49'
+    (↓1 CARDINAL_VALUE) =c '40'
+    (↓3 CARDINAL_VALUE) =c '9'
+    (↓1 SPANISH) =c true
+    (↓3 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=50] NUM[SPANISH=true, CARDINAL_VALUE=1]
+    (↑ CARDINAL_VALUE) = '51'
+    (↓1 CARDINAL_VALUE) =c '50'
+    (↓2 CARDINAL_VALUE) =c '1'
+    (↓1 SPANISH) =c true
+    (↓2 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=50] PART[MINUTE_OP=Y] NUM[SPANISH=true, CARDINAL_VALUE=1]
+    (↑ CARDINAL_VALUE) = '51'
+    (↓1 CARDINAL_VALUE) =c '50'
+    (↓3 CARDINAL_VALUE) =c '1'
+    (↓1 SPANISH) =c true
+    (↓3 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=50] NUM[SPANISH=true, CARDINAL_VALUE=2]
+    (↑ CARDINAL_VALUE) = '52'
+    (↓1 CARDINAL_VALUE) =c '50'
+    (↓2 CARDINAL_VALUE) =c '2'
+    (↓1 SPANISH) =c true
+    (↓2 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=50] PART[MINUTE_OP=Y] NUM[SPANISH=true, CARDINAL_VALUE=2]
+    (↑ CARDINAL_VALUE) = '52'
+    (↓1 CARDINAL_VALUE) =c '50'
+    (↓3 CARDINAL_VALUE) =c '2'
+    (↓1 SPANISH) =c true
+    (↓3 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=50] NUM[SPANISH=true, CARDINAL_VALUE=3]
+    (↑ CARDINAL_VALUE) = '53'
+    (↓1 CARDINAL_VALUE) =c '50'
+    (↓2 CARDINAL_VALUE) =c '3'
+    (↓1 SPANISH) =c true
+    (↓2 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=50] PART[MINUTE_OP=Y] NUM[SPANISH=true, CARDINAL_VALUE=3]
+    (↑ CARDINAL_VALUE) = '53'
+    (↓1 CARDINAL_VALUE) =c '50'
+    (↓3 CARDINAL_VALUE) =c '3'
+    (↓1 SPANISH) =c true
+    (↓3 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=50] NUM[SPANISH=true, CARDINAL_VALUE=4]
+    (↑ CARDINAL_VALUE) = '54'
+    (↓1 CARDINAL_VALUE) =c '50'
+    (↓2 CARDINAL_VALUE) =c '4'
+    (↓1 SPANISH) =c true
+    (↓2 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=50] PART[MINUTE_OP=Y] NUM[SPANISH=true, CARDINAL_VALUE=4]
+    (↑ CARDINAL_VALUE) = '54'
+    (↓1 CARDINAL_VALUE) =c '50'
+    (↓3 CARDINAL_VALUE) =c '4'
+    (↓1 SPANISH) =c true
+    (↓3 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=50] NUM[SPANISH=true, CARDINAL_VALUE=5]
+    (↑ CARDINAL_VALUE) = '55'
+    (↓1 CARDINAL_VALUE) =c '50'
+    (↓2 CARDINAL_VALUE) =c '5'
+    (↓1 SPANISH) =c true
+    (↓2 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=50] PART[MINUTE_OP=Y] NUM[SPANISH=true, CARDINAL_VALUE=5]
+    (↑ CARDINAL_VALUE) = '55'
+    (↓1 CARDINAL_VALUE) =c '50'
+    (↓3 CARDINAL_VALUE) =c '5'
+    (↓1 SPANISH) =c true
+    (↓3 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=50] NUM[SPANISH=true, CARDINAL_VALUE=6]
+    (↑ CARDINAL_VALUE) = '56'
+    (↓1 CARDINAL_VALUE) =c '50'
+    (↓2 CARDINAL_VALUE) =c '6'
+    (↓1 SPANISH) =c true
+    (↓2 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=50] PART[MINUTE_OP=Y] NUM[SPANISH=true, CARDINAL_VALUE=6]
+    (↑ CARDINAL_VALUE) = '56'
+    (↓1 CARDINAL_VALUE) =c '50'
+    (↓3 CARDINAL_VALUE) =c '6'
+    (↓1 SPANISH) =c true
+    (↓3 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=50] NUM[SPANISH=true, CARDINAL_VALUE=7]
+    (↑ CARDINAL_VALUE) = '57'
+    (↓1 CARDINAL_VALUE) =c '50'
+    (↓2 CARDINAL_VALUE) =c '7'
+    (↓1 SPANISH) =c true
+    (↓2 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=50] PART[MINUTE_OP=Y] NUM[SPANISH=true, CARDINAL_VALUE=7]
+    (↑ CARDINAL_VALUE) = '57'
+    (↓1 CARDINAL_VALUE) =c '50'
+    (↓3 CARDINAL_VALUE) =c '7'
+    (↓1 SPANISH) =c true
+    (↓3 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=50] NUM[SPANISH=true, CARDINAL_VALUE=8]
+    (↑ CARDINAL_VALUE) = '58'
+    (↓1 CARDINAL_VALUE) =c '50'
+    (↓2 CARDINAL_VALUE) =c '8'
+    (↓1 SPANISH) =c true
+    (↓2 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=50] PART[MINUTE_OP=Y] NUM[SPANISH=true, CARDINAL_VALUE=8]
+    (↑ CARDINAL_VALUE) = '58'
+    (↓1 CARDINAL_VALUE) =c '50'
+    (↓3 CARDINAL_VALUE) =c '8'
+    (↓1 SPANISH) =c true
+    (↓3 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=50] NUM[SPANISH=true, CARDINAL_VALUE=9]
+    (↑ CARDINAL_VALUE) = '59'
+    (↓1 CARDINAL_VALUE) =c '50'
+    (↓2 CARDINAL_VALUE) =c '9'
+    (↓1 SPANISH) =c true
+    (↓2 SPANISH) =c true
+
+ClockMinutes → NUM[SPANISH=true, CARDINAL_VALUE=50] PART[MINUTE_OP=Y] NUM[SPANISH=true, CARDINAL_VALUE=9]
+    (↑ CARDINAL_VALUE) = '59'
+    (↓1 CARDINAL_VALUE) =c '50'
+    (↓3 CARDINAL_VALUE) =c '9'
+    (↓1 SPANISH) =c true
+    (↓3 SPANISH) =c true
+```
+
 ## ClockTime
 
 ```text
@@ -412,6 +925,12 @@ ClockTime → ClockTime PART N
     (↑ MINUTE_OP) = 'MENOS'
     (↓2 MINUTE_OP) =c 'MENOS'
     (↓3 SEM_CLASS) =c 'FRACTION'
+
+ClockTime → ClockTime ClockMinutes
+    (↑) = ↓1
+    (↑ MINUTE_VALUE) = ↓2 CARDINAL_VALUE
+    (↑ MINUTE_OP) = 'Y'
+    (↓1 TIME_VALUE)
 
 ClockTime → ClockTime ADP[CASE=GEN, MARKER=NG] NOUN[SEM_CLASS=TIME]
     (↑) = ↓1
@@ -558,6 +1077,7 @@ N → NUM[CARDINAL] PART[LINK=NA] N
     (↑ COORD_OP) = ↓1 COORD_OP
     (↑ OPERAND_1) = ↓1 OPERAND_1
     (↑ OPERAND_2) = ↓1 OPERAND_2
+    (↑ NUM_COMP) = ↓1 NUM_COMP
     ¬ (↓3 CARDINAL_VALUE)
     (↓1 CARDINAL) =c true
     ¬ (↓3 MEASURE)
@@ -572,6 +1092,7 @@ N → NUM[CARDINAL] PART[LINK=NG] N
     (↑ COORD_OP) = ↓1 COORD_OP
     (↑ OPERAND_1) = ↓1 OPERAND_1
     (↑ OPERAND_2) = ↓1 OPERAND_2
+    (↑ NUM_COMP) = ↓1 NUM_COMP
     ¬ (↓3 CARDINAL_VALUE)
     (↓1 CARDINAL) =c true
     ¬ (↓3 MEASURE)
@@ -743,12 +1264,125 @@ N[SEM_CLASS=TIME] → N[SEM_CLASS=TIME] PART N
     (↓2 MINUTE_OP) =c 'MENOS'
     (↓3 SEM_CLASS) =c 'FRACTION'
 
+N[SEM_CLASS=TIME] → N[SEM_CLASS=TIME] ClockMinutes
+    (↑) = ↓1
+    (↑ MINUTE_VALUE) = ↓2 CARDINAL_VALUE
+    (↑ MINUTE_OP) = 'Y'
+    (↓1 TIME_VALUE)
+
 N[SEM_CLASS=TIME] → N[SEM_CLASS=TIME] ADP[CASE=GEN, MARKER=NG] NOUN[SEM_CLASS=TIME]
     (↑) = ↓1
     (↑ TIME_N) = ↓3
     (↑ TIME_N PRED) = 'NOUN(↑ FORM)'
     (↓1 TIME_VALUE)
     ¬ (↓3 TIME_VALUE)
+
+N → NUM[ORDINAL] ADP[CASE=GEN, MARKER=NG] NOUN[SEM_CLASS=MONTH]
+    (↑) = ↓3
+    (↑ PRED) = 'NOUN(↑ FORM)'
+    (↑ DAY_OF_MONTH) = ↓1 ORDINAL_VALUE
+    (↓1 ORDINAL) =c true
+    (↓3 SEM_CLASS) =c 'MONTH'
+
+N → NUM[ORDINAL, ORDINAL_VALUE=20] PART[COORD=AND] NUM[CARDINAL, CARDINAL_VALUE=1] ADP[CASE=GEN, MARKER=NG] NOUN[SEM_CLASS=MONTH]
+    (↑) = ↓5
+    (↑ PRED) = 'NOUN(↑ FORM)'
+    (↑ DAY_OF_MONTH) = '21'
+    (↓1 ORDINAL_VALUE) =c '20'
+    (↓2 COORD) =c 'AND'
+    (↓3 CARDINAL_VALUE) =c '1'
+    (↓1 ORDINAL) =c true
+    (↓5 SEM_CLASS) =c 'MONTH'
+
+N → NUM[ORDINAL, ORDINAL_VALUE=20] PART[COORD=AND] NUM[CARDINAL, CARDINAL_VALUE=2] ADP[CASE=GEN, MARKER=NG] NOUN[SEM_CLASS=MONTH]
+    (↑) = ↓5
+    (↑ PRED) = 'NOUN(↑ FORM)'
+    (↑ DAY_OF_MONTH) = '22'
+    (↓1 ORDINAL_VALUE) =c '20'
+    (↓2 COORD) =c 'AND'
+    (↓3 CARDINAL_VALUE) =c '2'
+    (↓1 ORDINAL) =c true
+    (↓5 SEM_CLASS) =c 'MONTH'
+
+N → NUM[ORDINAL, ORDINAL_VALUE=20] PART[COORD=AND] NUM[CARDINAL, CARDINAL_VALUE=3] ADP[CASE=GEN, MARKER=NG] NOUN[SEM_CLASS=MONTH]
+    (↑) = ↓5
+    (↑ PRED) = 'NOUN(↑ FORM)'
+    (↑ DAY_OF_MONTH) = '23'
+    (↓1 ORDINAL_VALUE) =c '20'
+    (↓2 COORD) =c 'AND'
+    (↓3 CARDINAL_VALUE) =c '3'
+    (↓1 ORDINAL) =c true
+    (↓5 SEM_CLASS) =c 'MONTH'
+
+N → NUM[ORDINAL, ORDINAL_VALUE=20] PART[COORD=AND] NUM[CARDINAL, CARDINAL_VALUE=4] ADP[CASE=GEN, MARKER=NG] NOUN[SEM_CLASS=MONTH]
+    (↑) = ↓5
+    (↑ PRED) = 'NOUN(↑ FORM)'
+    (↑ DAY_OF_MONTH) = '24'
+    (↓1 ORDINAL_VALUE) =c '20'
+    (↓2 COORD) =c 'AND'
+    (↓3 CARDINAL_VALUE) =c '4'
+    (↓1 ORDINAL) =c true
+    (↓5 SEM_CLASS) =c 'MONTH'
+
+N → NUM[ORDINAL, ORDINAL_VALUE=20] PART[COORD=AND] NUM[CARDINAL, CARDINAL_VALUE=5] ADP[CASE=GEN, MARKER=NG] NOUN[SEM_CLASS=MONTH]
+    (↑) = ↓5
+    (↑ PRED) = 'NOUN(↑ FORM)'
+    (↑ DAY_OF_MONTH) = '25'
+    (↓1 ORDINAL_VALUE) =c '20'
+    (↓2 COORD) =c 'AND'
+    (↓3 CARDINAL_VALUE) =c '5'
+    (↓1 ORDINAL) =c true
+    (↓5 SEM_CLASS) =c 'MONTH'
+
+N → NUM[ORDINAL, ORDINAL_VALUE=20] PART[COORD=AND] NUM[CARDINAL, CARDINAL_VALUE=6] ADP[CASE=GEN, MARKER=NG] NOUN[SEM_CLASS=MONTH]
+    (↑) = ↓5
+    (↑ PRED) = 'NOUN(↑ FORM)'
+    (↑ DAY_OF_MONTH) = '26'
+    (↓1 ORDINAL_VALUE) =c '20'
+    (↓2 COORD) =c 'AND'
+    (↓3 CARDINAL_VALUE) =c '6'
+    (↓1 ORDINAL) =c true
+    (↓5 SEM_CLASS) =c 'MONTH'
+
+N → NUM[ORDINAL, ORDINAL_VALUE=20] PART[COORD=AND] NUM[CARDINAL, CARDINAL_VALUE=7] ADP[CASE=GEN, MARKER=NG] NOUN[SEM_CLASS=MONTH]
+    (↑) = ↓5
+    (↑ PRED) = 'NOUN(↑ FORM)'
+    (↑ DAY_OF_MONTH) = '27'
+    (↓1 ORDINAL_VALUE) =c '20'
+    (↓2 COORD) =c 'AND'
+    (↓3 CARDINAL_VALUE) =c '7'
+    (↓1 ORDINAL) =c true
+    (↓5 SEM_CLASS) =c 'MONTH'
+
+N → NUM[ORDINAL, ORDINAL_VALUE=20] PART[COORD=AND] NUM[CARDINAL, CARDINAL_VALUE=8] ADP[CASE=GEN, MARKER=NG] NOUN[SEM_CLASS=MONTH]
+    (↑) = ↓5
+    (↑ PRED) = 'NOUN(↑ FORM)'
+    (↑ DAY_OF_MONTH) = '28'
+    (↓1 ORDINAL_VALUE) =c '20'
+    (↓2 COORD) =c 'AND'
+    (↓3 CARDINAL_VALUE) =c '8'
+    (↓1 ORDINAL) =c true
+    (↓5 SEM_CLASS) =c 'MONTH'
+
+N → NUM[ORDINAL, ORDINAL_VALUE=20] PART[COORD=AND] NUM[CARDINAL, CARDINAL_VALUE=9] ADP[CASE=GEN, MARKER=NG] NOUN[SEM_CLASS=MONTH]
+    (↑) = ↓5
+    (↑ PRED) = 'NOUN(↑ FORM)'
+    (↑ DAY_OF_MONTH) = '29'
+    (↓1 ORDINAL_VALUE) =c '20'
+    (↓2 COORD) =c 'AND'
+    (↓3 CARDINAL_VALUE) =c '9'
+    (↓1 ORDINAL) =c true
+    (↓5 SEM_CLASS) =c 'MONTH'
+
+N → NUM[ORDINAL, ORDINAL_VALUE=30] PART[COORD=AND] NUM[CARDINAL, CARDINAL_VALUE=1] ADP[CASE=GEN, MARKER=NG] NOUN[SEM_CLASS=MONTH]
+    (↑) = ↓5
+    (↑ PRED) = 'NOUN(↑ FORM)'
+    (↑ DAY_OF_MONTH) = '31'
+    (↓1 ORDINAL_VALUE) =c '30'
+    (↓2 COORD) =c 'AND'
+    (↓3 CARDINAL_VALUE) =c '1'
+    (↓1 ORDINAL) =c true
+    (↓5 SEM_CLASS) =c 'MONTH'
 
 N → N NUM[CARDINAL]
     (↑) = ↓1
@@ -1141,7 +1775,9 @@ NP[CASE=DAT] → NP[CASE=DAT] PART[LINK=NG] DET[CASE=NOM, DEM]
     (↑ DEIXIS) = ↓3 DEIXIS
 
 NP[CASE=NOM] → DET[CASE=NOM, DEM] PART[LINK=NA] N
-    (↑) = ↓1
+    (↑ CASE) = ↓1 CASE
+    (↑ DEM) = ↓1 DEM
+    (↑ DEIXIS) = ↓1 DEIXIS
     (↑ PRED) = ↓3 PRED
     (↑ LEMMA) = ↓3 LEMMA
     (↑ GUESS) = ↓3 GUESS
@@ -1162,7 +1798,9 @@ NP[CASE=DAT] → ADP[CASE=DAT, DEM] PART[LINK=NA] N
     (↑ ORIGIN) = ↓3 ORIGIN
 
 NP[CASE=NOM] → DET[CASE=NOM, DEM] PART[LINK=NG] N
-    (↑) = ↓1
+    (↑ CASE) = ↓1 CASE
+    (↑ DEM) = ↓1 DEM
+    (↑ DEIXIS) = ↓1 DEIXIS
     (↑ PRED) = ↓3 PRED
     (↑ LEMMA) = ↓3 LEMMA
     (↑ GUESS) = ↓3 GUESS
@@ -1215,6 +1853,7 @@ NP[CASE=NOM] → DET[CASE=NOM] NUM[CARDINAL] PART[LINK=NA] N
     (↑ ORIGIN) = ↓4 ORIGIN
     (↑ NUM) = ↓2 NUM
     (↑ CARDINAL_VALUE) = ↓2 CARDINAL_VALUE
+    (↑ NUM_COMP) = ↓2 NUM_COMP
     (↑ APPROX) = ↓2 APPROX
     (↑ DISTRIB) = ↓2 DISTRIB
     ¬ (↓4 CARDINAL_VALUE)
@@ -1231,6 +1870,7 @@ NP[CASE=NOM] → DET[CASE=NOM] NUM[CARDINAL] PART[LINK=NA] N
     (↑ ORIGIN) = ↓4 ORIGIN
     (↑ NUM) = ↓2 NUM
     (↑ CARDINAL_VALUE) = ↓2 CARDINAL_VALUE
+    (↑ NUM_COMP) = ↓2 NUM_COMP
     (↑ APPROX) = ↓2 APPROX
     (↑ DISTRIB) = ↓2 DISTRIB
     ¬ (↓4 CARDINAL_VALUE)
@@ -1245,6 +1885,7 @@ NP[CASE=NOM] → DET[CASE=NOM] NUM[CARDINAL] PART[LINK=NG] N
     (↑ ORIGIN) = ↓4 ORIGIN
     (↑ NUM) = ↓2 NUM
     (↑ CARDINAL_VALUE) = ↓2 CARDINAL_VALUE
+    (↑ NUM_COMP) = ↓2 NUM_COMP
     (↑ APPROX) = ↓2 APPROX
     (↑ DISTRIB) = ↓2 DISTRIB
     ¬ (↓4 CARDINAL_VALUE)
@@ -1261,6 +1902,7 @@ NP[CASE=NOM] → DET[CASE=NOM] NUM[CARDINAL] PART[LINK=NG] N
     (↑ ORIGIN) = ↓4 ORIGIN
     (↑ NUM) = ↓2 NUM
     (↑ CARDINAL_VALUE) = ↓2 CARDINAL_VALUE
+    (↑ NUM_COMP) = ↓2 NUM_COMP
     (↑ APPROX) = ↓2 APPROX
     (↑ DISTRIB) = ↓2 DISTRIB
     ¬ (↓4 CARDINAL_VALUE)
@@ -1275,6 +1917,7 @@ NP[CASE=GEN] → ADP[CASE=GEN] NUM[CARDINAL] PART[LINK=NA] N
     (↑ ORIGIN) = ↓4 ORIGIN
     (↑ NUM) = ↓2 NUM
     (↑ CARDINAL_VALUE) = ↓2 CARDINAL_VALUE
+    (↑ NUM_COMP) = ↓2 NUM_COMP
     (↑ APPROX) = ↓2 APPROX
     (↑ DISTRIB) = ↓2 DISTRIB
     ¬ (↓4 CARDINAL_VALUE)
@@ -1291,6 +1934,7 @@ NP[CASE=GEN] → ADP[CASE=GEN] NUM[CARDINAL] PART[LINK=NA] N
     (↑ ORIGIN) = ↓4 ORIGIN
     (↑ NUM) = ↓2 NUM
     (↑ CARDINAL_VALUE) = ↓2 CARDINAL_VALUE
+    (↑ NUM_COMP) = ↓2 NUM_COMP
     (↑ APPROX) = ↓2 APPROX
     (↑ DISTRIB) = ↓2 DISTRIB
     ¬ (↓4 CARDINAL_VALUE)
@@ -1305,6 +1949,7 @@ NP[CASE=GEN] → ADP[CASE=GEN] NUM[CARDINAL] PART[LINK=NG] N
     (↑ ORIGIN) = ↓4 ORIGIN
     (↑ NUM) = ↓2 NUM
     (↑ CARDINAL_VALUE) = ↓2 CARDINAL_VALUE
+    (↑ NUM_COMP) = ↓2 NUM_COMP
     (↑ APPROX) = ↓2 APPROX
     (↑ DISTRIB) = ↓2 DISTRIB
     ¬ (↓4 CARDINAL_VALUE)
@@ -1321,6 +1966,7 @@ NP[CASE=GEN] → ADP[CASE=GEN] NUM[CARDINAL] PART[LINK=NG] N
     (↑ ORIGIN) = ↓4 ORIGIN
     (↑ NUM) = ↓2 NUM
     (↑ CARDINAL_VALUE) = ↓2 CARDINAL_VALUE
+    (↑ NUM_COMP) = ↓2 NUM_COMP
     (↑ APPROX) = ↓2 APPROX
     (↑ DISTRIB) = ↓2 DISTRIB
     ¬ (↓4 CARDINAL_VALUE)
@@ -1335,6 +1981,7 @@ NP[CASE=DAT] → ADP[CASE=DAT] NUM[CARDINAL] PART[LINK=NA] N
     (↑ ORIGIN) = ↓4 ORIGIN
     (↑ NUM) = ↓2 NUM
     (↑ CARDINAL_VALUE) = ↓2 CARDINAL_VALUE
+    (↑ NUM_COMP) = ↓2 NUM_COMP
     (↑ APPROX) = ↓2 APPROX
     (↑ DISTRIB) = ↓2 DISTRIB
     ¬ (↓4 CARDINAL_VALUE)
@@ -1351,6 +1998,7 @@ NP[CASE=DAT] → ADP[CASE=DAT] NUM[CARDINAL] PART[LINK=NA] N
     (↑ ORIGIN) = ↓4 ORIGIN
     (↑ NUM) = ↓2 NUM
     (↑ CARDINAL_VALUE) = ↓2 CARDINAL_VALUE
+    (↑ NUM_COMP) = ↓2 NUM_COMP
     (↑ APPROX) = ↓2 APPROX
     (↑ DISTRIB) = ↓2 DISTRIB
     ¬ (↓4 CARDINAL_VALUE)
@@ -1365,6 +2013,7 @@ NP[CASE=DAT] → ADP[CASE=DAT] NUM[CARDINAL] PART[LINK=NG] N
     (↑ ORIGIN) = ↓4 ORIGIN
     (↑ NUM) = ↓2 NUM
     (↑ CARDINAL_VALUE) = ↓2 CARDINAL_VALUE
+    (↑ NUM_COMP) = ↓2 NUM_COMP
     (↑ APPROX) = ↓2 APPROX
     (↑ DISTRIB) = ↓2 DISTRIB
     ¬ (↓4 CARDINAL_VALUE)
@@ -1381,6 +2030,7 @@ NP[CASE=DAT] → ADP[CASE=DAT] NUM[CARDINAL] PART[LINK=NG] N
     (↑ ORIGIN) = ↓4 ORIGIN
     (↑ NUM) = ↓2 NUM
     (↑ CARDINAL_VALUE) = ↓2 CARDINAL_VALUE
+    (↑ NUM_COMP) = ↓2 NUM_COMP
     (↑ APPROX) = ↓2 APPROX
     (↑ DISTRIB) = ↓2 DISTRIB
     ¬ (↓4 CARDINAL_VALUE)
@@ -2881,21 +3531,39 @@ NUM[CARDINAL=true] → PART NUM
 
 NUM[CARDINAL=true] → PART ADP NUM
     (↑) = ↓3
-    (↑ COMP) = 'GT'
+    (↑ NUM_COMP) = 'GT'
     (↓1 COMP_PHRASE) =c 'HIGIT'
     (↓2 CASE) =c 'DAT'
     (↓3 CARDINAL) =c true
 
 NUM[CARDINAL=true] → PART ADP NUM
     (↑) = ↓3
-    (↑ COMP) = 'LT'
+    (↑ NUM_COMP) = 'LT'
     (↓1 COMP_PHRASE) =c 'KULANG'
     (↓2 CASE) =c 'DAT'
     (↓3 CARDINAL) =c true
 
+NUM[CARDINAL=true] → PART[COMP_PHRASE=MAHIGIT] NUM
+    (↑) = ↓2
+    (↑ NUM_COMP) = 'GT'
+    (↓1 COMP_PHRASE) =c 'MAHIGIT'
+    (↓2 CARDINAL) =c true
+
+NUM[CARDINAL=true] → PART[COMP_PHRASE=MAHIGIT] PART[LINK=NA] NUM
+    (↑) = ↓3
+    (↑ NUM_COMP) = 'GT'
+    (↓1 COMP_PHRASE) =c 'MAHIGIT'
+    (↓3 CARDINAL) =c true
+
+NUM[CARDINAL=true] → PART[COMP_PHRASE=MAHIGIT] ADP[CASE=DAT, MARKER=SA] NUM
+    (↑) = ↓3
+    (↑ NUM_COMP) = 'GT'
+    (↓1 COMP_PHRASE) =c 'MAHIGIT'
+    (↓3 CARDINAL) =c true
+
 NUM[CARDINAL=true] → PART PART ADP NUM
     (↑) = ↓4
-    (↑ COMP) = 'GE'
+    (↑ NUM_COMP) = 'GE'
     (↓1 POLARITY) =c 'NEG'
     (↓2 COMP_PHRASE) =c 'BABABA'
     (↓3 CASE) =c 'DAT'
@@ -2903,7 +3571,7 @@ NUM[CARDINAL=true] → PART PART ADP NUM
 
 NUM[CARDINAL=true] → PART PART ADP NUM
     (↑) = ↓4
-    (↑ COMP) = 'LE'
+    (↑ NUM_COMP) = 'LE'
     (↓1 POLARITY) =c 'NEG'
     (↓2 COMP_PHRASE) =c 'HIHIGIT'
     (↓3 CASE) =c 'DAT'
@@ -3707,6 +4375,7 @@ S → NUM[CARDINAL] NP[CASE=NOM]
     (↑ COORD_OP) = ↓1 COORD_OP
     (↑ OPERAND_1) = ↓1 OPERAND_1
     (↑ OPERAND_2) = ↓1 OPERAND_2
+    (↑ NUM_COMP) = ↓1 NUM_COMP
     (↑ NUM) = ↓1 NUM
 
 S → NUM[CARDINAL] PART[CLITIC_CLASS=2P, ASPECT_PART=ALREADY] NP[CASE=NOM]
@@ -3716,6 +4385,7 @@ S → NUM[CARDINAL] PART[CLITIC_CLASS=2P, ASPECT_PART=ALREADY] NP[CASE=NOM]
     (↑ COORD_OP) = ↓1 COORD_OP
     (↑ OPERAND_1) = ↓1 OPERAND_1
     (↑ OPERAND_2) = ↓1 OPERAND_2
+    (↑ NUM_COMP) = ↓1 NUM_COMP
     (↑ NUM) = ↓1 NUM
     ↓2 ∈ (↑ ADJ)
 
@@ -4314,6 +4984,7 @@ S → N NP[CASE=NOM]
     (↑ COORD_OP) = ↓1 COORD_OP
     (↑ OPERAND_1) = ↓1 OPERAND_1
     (↑ OPERAND_2) = ↓1 OPERAND_2
+    (↑ NUM_COMP) = ↓1 NUM_COMP
     (↑ PREDICATIVE) = true
     ¬ (↓1 WH)
 
@@ -4327,6 +4998,7 @@ S → N PART[CLITIC_CLASS=2P, ASPECT_PART=ALREADY] NP[CASE=NOM]
     (↑ COORD_OP) = ↓1 COORD_OP
     (↑ OPERAND_1) = ↓1 OPERAND_1
     (↑ OPERAND_2) = ↓1 OPERAND_2
+    (↑ NUM_COMP) = ↓1 NUM_COMP
     (↑ PREDICATIVE) = true
     ¬ (↓1 WH)
     ¬ (↓1 ADJ)
@@ -4462,6 +5134,9 @@ S → N[SEM_CLASS=TIME]
     (↑ PRED) = 'BE-TIME'
     (↑ TIME_VALUE) = ↓1 TIME_VALUE
     (↑ TIME_N) = ↓1 TIME_N
+    (↑ MINUTE_OP) = ↓1 MINUTE_OP
+    (↑ MINUTE_VALUE) = ↓1 MINUTE_VALUE
+    (↑ MINUTE_FRACTION) = ↓1 MINUTE_FRACTION
     (↑ PREDICATIVE) = true
 
 S → NOUN[SEM_CLASS=TIME]
@@ -4602,6 +5277,7 @@ S → NP[CASE=NOM] PART[LINK=AY] N
     (↑ COORD_OP) = ↓3 COORD_OP
     (↑ OPERAND_1) = ↓3 OPERAND_1
     (↑ OPERAND_2) = ↓3 OPERAND_2
+    (↑ NUM_COMP) = ↓3 NUM_COMP
     (↑ N_LEMMA) = ↓3 LEMMA
     (↑ N_GUESS) = ↓3 GUESS
     (↑ N_ORIGIN) = ↓3 ORIGIN
@@ -4616,6 +5292,7 @@ S → SubordClause PART[LINK=AY] N
     (↑ COORD_OP) = ↓3 COORD_OP
     (↑ OPERAND_1) = ↓3 OPERAND_1
     (↑ OPERAND_2) = ↓3 OPERAND_2
+    (↑ NUM_COMP) = ↓3 NUM_COMP
     (↑ N_LEMMA) = ↓3 LEMMA
     (↑ N_GUESS) = ↓3 GUESS
     (↑ N_ORIGIN) = ↓3 ORIGIN
@@ -4645,6 +5322,7 @@ S → NP[CASE=NOM] PART[LINK=AY] N NP[CASE=GEN]
     (↑ COORD_OP) = ↓3 COORD_OP
     (↑ OPERAND_1) = ↓3 OPERAND_1
     (↑ OPERAND_2) = ↓3 OPERAND_2
+    (↑ NUM_COMP) = ↓3 NUM_COMP
     (↑ N_LEMMA) = ↓3 LEMMA
     (↑ N_GUESS) = ↓3 GUESS
     (↑ N_ORIGIN) = ↓3 ORIGIN
@@ -7948,6 +8626,20 @@ S → V[CTRL_CLASS=MODAL] S
     (↓1 MODAL) =c true
     (↑ REGISTER) = 'COLLOQUIAL'
 
+S → V[CTRL_CLASS=MODAL] PART[LEMMA=eh] S
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓3
+    (↑ SUBJ) = (↑ XCOMP SUBJ)
+    (↓1 CTRL_CLASS) =c 'MODAL'
+    (↓1 MODAL) =c true
+    (↑ REGISTER) = 'COLLOQUIAL'
+    ↓2 ∈ (↑ ADJUNCT)
+    (↓2 LEMMA) =c 'eh'
+
 S → V[CTRL_CLASS=KNOW] NP[CASE=GEN] S_INTERROG_COMP
     (↑ PRED) = ↓1 PRED
     (↑ VOICE) = ↓1 VOICE
@@ -9505,10 +10197,20 @@ S → S PART[LEMMA=eh]
     ↓2 ∈ (↑ ADJUNCT)
     (↓2 LEMMA) =c 'eh'
 
+S → PART[LEMMA=eh] S
+    (↑) = ↓2
+    ↓1 ∈ (↑ ADJUNCT)
+    (↓1 LEMMA) =c 'eh'
+
 S → S PUNCT[PUNCT_CLASS=COMMA] PART[LEMMA=eh]
     (↑) = ↓1
     ↓3 ∈ (↑ ADJUNCT)
     (↓3 LEMMA) =c 'eh'
+
+S → PART[LEMMA=eh] PUNCT[PUNCT_CLASS=COMMA] S
+    (↑) = ↓3
+    ↓1 ∈ (↑ ADJUNCT)
+    (↓1 LEMMA) =c 'eh'
 
 S → PP[PREP_TYPE=REASON] PUNCT[PUNCT_CLASS=COMMA] S
     (↑) = ↓3
@@ -9826,6 +10528,9 @@ S_CLOCK → ClockTime
     (↑ PRED) = 'BE-TIME'
     (↑ TIME_VALUE) = ↓1 TIME_VALUE
     (↑ TIME_N) = ↓1 TIME_N
+    (↑ MINUTE_OP) = ↓1 MINUTE_OP
+    (↑ MINUTE_VALUE) = ↓1 MINUTE_VALUE
+    (↑ MINUTE_FRACTION) = ↓1 MINUTE_FRACTION
     (↑ PREDICATIVE) = true
 ```
 

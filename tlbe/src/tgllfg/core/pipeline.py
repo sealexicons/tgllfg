@@ -305,6 +305,9 @@ def parse_text_with_fragments(
     # single-word-gloss vs multi-word discrimination.
     text = normalize_parens(text)
     toks = tokenize(text)
+    # *P'ano* and *ganu'n* lose their apostrophe before it can be read as
+    # a clitic (#319).
+    toks = join_contractions(toks)
     # Phase 5k Commit 2: merge the post-vowel bound clitic ``'t`` (=
     # contracted ``at`` "and") into a synthetic ``at`` token so it
     # routes to the Phase 5k Commit 1 PART[COORD=AND] lex entry.
@@ -312,7 +315,6 @@ def parse_text_with_fragments(
     # so all downstream pre-passes see the canonical ``at``
     # surface; ``at`` doesn't end in vowel + ``-ng`` so there is
     # no interaction with :func:`split_linker_ng`.
-    toks = join_contractions(toks)
     toks = split_apostrophe_t(toks)
     # Phase 9.X.c4: bound clitic ``'y`` (post-vowel contracted ``ay``
     # topic-comment particle) gets the same triple-collapse: any

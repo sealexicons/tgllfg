@@ -331,12 +331,12 @@ def split_apostrophe_y(tokens: list[Token]) -> list[Token]:
 
 
 def _is_spanish_tens(token: Token) -> bool:
-    """True for *treynta*, *kuwarenta* and *singkuwenta*."""
+    """True for *beynte*, *treynta*, *kuwarenta* and *singkuwenta*."""
     from ..morph.analyzer import _get_default
 
     return any(
         a.feats.get("SPANISH") is True
-        and a.feats.get("CARDINAL_VALUE") in ("30", "40", "50")
+        and a.feats.get("CARDINAL_VALUE") in ("20", "30", "40", "50")
         for a in _get_default().analyze_one(token)
     )
 
@@ -377,6 +377,27 @@ def _follows_question_word(tokens: list[Token]) -> bool:
     return ends_with_question_word([analyzer.analyze_one(t) for t in tokens])
 
 
+def _is_adjective_and_linker(tokens: list[Token], i: int) -> bool:
+    """True if the adjective at ``i`` is a shorter one with *-ng*, because
+    the word after it is what it describes: ``matabang bata`` "fat child",
+    but ``Matabang ang pakwan.`` "The watermelon is bland." (#319)."""
+    from ..morph.analyzer import _get_default
+
+    analyzer = _get_default()
+    word = tokens[i]
+    stem = word.surface.removesuffix("ng")
+    shorter = Token(stem, stem.lower(), word.start, word.start + len(stem))
+    if not all(
+        any(a.pos == "ADJ" for a in analyzer.analyze_one(t))
+        for t in (word, shorter)
+    ):
+        return False
+    return any(
+        a.pos in ("NOUN", "ADJ", "VERB", "NUM", "_UNK")
+        for t in tokens[i + 1:i + 2] for a in analyzer.analyze_one(t)
+    )
+
+
 def split_linker_ng(tokens: list[Token]) -> list[Token]:
     """Split the bound linker ``-ng`` from vowel-final hosts.
 
@@ -412,7 +433,9 @@ def split_linker_ng(tokens: list[Token]) -> list[Token]:
         if m is None:
             out.append(t)
             continue
-        if analyzer.is_known_surface(t.norm):
+        if analyzer.is_known_surface(t.norm) and not _is_adjective_and_linker(
+            tokens, i
+        ):
             out.append(t)
             continue
         # Phase 8.L Commit 4 left-flanker carve-out: when this

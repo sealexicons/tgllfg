@@ -311,6 +311,7 @@
   # takes the food eaten as OBJ). The mag- AV form still admits
   # absolutive use (``Nag-almusal siya.`` "He had breakfast").
   affix_class: [mag, in_oblig, maka, makapag]
+  loan: SPANISH
 
 - citation: alok
   pos: VERB
@@ -1171,6 +1172,7 @@
   gloss: visit
   transitivity: TR
   affix_class: [mag, in_oblig, an_oblig, maka, um]
+  loan: SPANISH
 
 - citation: bitay
   pos: VERB
@@ -1196,6 +1198,7 @@
   gloss: travel, journey
   transitivity: INTR
   affix_class: [mag, maka]
+  loan: SPANISH
 
 - citation: bola
   pos: VERB
@@ -2876,13 +2879,6 @@
   transitivity: INTR
   affix_class: [um, maka]
 
-- citation: isa
-  pos: VERB
-  gloss: be alone
-  transitivity: INTR
-  affix_class: [mag]
-  source: audit-corpus
-
 # No `mang`: *mangingisda* is nearly always the noun "fisherman".
 - citation: isda
   pos: VERB
@@ -3153,6 +3149,7 @@
   gloss: sing
   transitivity: INTR
   affix_class: [um, mag, i_oblig, maka, magsi, pag_gerund]
+  loan: SPANISH
 
 - citation: kanta
   pos: VERB
@@ -3160,6 +3157,7 @@
   transitivity: TR
   affix_class: [in_oblig]
   source: audit-corpus
+  loan: SPANISH
 
 - citation: kanulo
   pos: VERB
@@ -3238,6 +3236,7 @@
   gloss: marry, wed
   transitivity: TR
   affix_class: [um, in_oblig, maka]
+  loan: SPANISH
 
 - citation: kasal
   pos: VERB
@@ -4350,6 +4349,7 @@
   gloss: mark, score
   transitivity: TR
   affix_class: [mag, an_oblig, maka]
+  loan: SPANISH
 
 - citation: masama
   pos: VERB
@@ -4808,6 +4808,7 @@
   gloss: parade, march
   transitivity: INTR
   affix_class: [mag, maka]
+  loan: SPANISH
 
 - citation: parada
   pos: VERB
@@ -5096,6 +5097,7 @@
   gloss: paint
   transitivity: TR
   affix_class: [i_oblig, an_oblig, maka, magpa]
+  loan: SPANISH
 
 - citation: pintas
   pos: VERB
@@ -5113,6 +5115,7 @@
   gloss: break into pieces
   transitivity: TR
   affix_class: [um, mag, in_oblig, maka]
+  loan: SPANISH
 
 - citation: pirito
   pos: VERB
@@ -5332,6 +5335,7 @@
   transitivity: TR
   affix_class: [mag, i_oblig, an_oblig, maka]
   feats: {AV_ABSOL: true, GIVE_CLASS: true}
+  loan: SPANISH
 
 # Phase 10.E.4 iterative-affective redup
 - citation: reklamo
@@ -5339,6 +5343,7 @@
   gloss: complain
   transitivity: INTR
   affix_class: [mag, v_iter_redup]
+  loan: SPANISH
 
 - citation: reklamo
   pos: VERB
@@ -6397,7 +6402,7 @@
   gloss: cover
   transitivity: TR
   affix_class: [mag, an_oblig, maka, ipang, ma_an, pag_gerund]
-  sandhi_flags: [medial_vowel_syncope]
+  sandhi_flags: [also_medial_vowel_syncope]
 
 - citation: takot
   pos: VERB
@@ -6806,6 +6811,7 @@
   gloss: sell
   transitivity: TR
   affix_class: [mag, in_oblig, maka, makapag, i_oblig]
+  loan: SPANISH
 
 - citation: tindig
   pos: VERB
@@ -6891,6 +6897,7 @@
   transitivity: INTR
   affix_class: [magka]
   source: audit-corpus
+  loan: SPANISH
 
 - citation: tubo
   pos: VERB
@@ -7173,6 +7180,7 @@
   gloss: start, begin
   transitivity: TR
   affix_class: [mag, an_oblig, maka]
+  loan: SPANISH
 
 - citation: umpog
   pos: VERB
