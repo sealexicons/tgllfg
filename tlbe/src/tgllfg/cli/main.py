@@ -13,10 +13,11 @@ Subcommands:
 * ``tgllfg parse`` — parse a Tagalog sentence and print its
   c-/f-structure summary. With ``--strict`` it suppresses fragment
   output on full-parse failure (Phase 4 §7.9).
-* ``tgllfg audit run|diff|baseline`` — run the naturalistic-tier
-  corpus audit, diff a run against the checked-in baseline (exit 1
-  on regression — the CI gate), or (re)write that baseline
-  (Phase 12.F).
+* ``tgllfg audit run|diff|baseline|curating`` — run the
+  naturalistic-tier corpus audit, diff a run against the checked-in
+  baseline (exit 1 on regression — the CI gate), (re)write that
+  baseline (Phase 12.F), or list the sentences whose reading is
+  doubtful.
 * ``tgllfg docs grammar`` — (re)generate ``docs/grammar.md`` from the
   cfg rule corpus; ``--check`` verifies it is in sync (exit 1 on
   drift) instead of writing (Phase 12.final).
@@ -97,17 +98,11 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     audit_sub = audit.add_subparsers(dest="audit_cmd", required=True)
 
-    def _add_audit_common(p: argparse.ArgumentParser) -> None:
+    def _add_corpus_options(p: argparse.ArgumentParser) -> None:
         p.add_argument(
             "--waves",
             default=None,
-            help="comma-separated wave ids to audit (default: all)",
-        )
-        p.add_argument(
-            "--workers",
-            type=int,
-            default=None,
-            help="worker count (default: min(cpu_count-1, 11); 1 = in-process)",
+            help="comma-separated wave ids (default: all)",
         )
         p.add_argument(
             "--exemplars-dir",
@@ -115,10 +110,24 @@ def _build_parser() -> argparse.ArgumentParser:
             help="corpus dir (default: data/tgl/exemplars or $TGLLFG_EXEMPLARS_DIR)",
         )
 
+    def _add_audit_common(p: argparse.ArgumentParser) -> None:
+        _add_corpus_options(p)
+        p.add_argument(
+            "--workers",
+            type=int,
+            default=None,
+            help="worker count (default: min(cpu_count-1, 11); 1 = in-process)",
+        )
+
     a_run = audit_sub.add_parser(
         "run", help="parse the corpus, writing per-wave parse-results"
     )
     _add_audit_common(a_run)
+
+    a_cur = audit_sub.add_parser(
+        "curating", help="list the audited sentences whose reading is doubtful"
+    )
+    _add_corpus_options(a_cur)
 
     a_diff = audit_sub.add_parser(
         "diff", help="diff current parses against a baseline; exit 1 on regression"
@@ -337,7 +346,8 @@ def _cmd_audit(args: argparse.Namespace) -> None:
     ``run`` parses the corpus and writes per-wave parse-results.
     ``diff`` compares the current parses against a checked-in baseline
     and exits non-zero on any regression (the CI gate). ``baseline``
-    (re)writes the compact, text-free baseline artifact. ``diff`` and
+    (re)writes the compact, text-free baseline artifact. ``curating``
+    lists the sentences whose reading is doubtful. ``diff`` and
     ``baseline`` reuse the per-wave parse-results on disk unless
     ``--run`` parses fresh.
     """
@@ -348,6 +358,7 @@ def _cmd_audit(args: argparse.Namespace) -> None:
         format_diff,
         format_summary,
         load_baseline,
+        load_curating,
         load_results_dir,
         run_audit,
         write_baseline,
@@ -359,6 +370,18 @@ def _cmd_audit(args: argparse.Namespace) -> None:
     )
     waves = args.waves.split(",") if args.waves else None
     wave_set = set(waves) if waves else None
+
+    if args.audit_cmd == "curating":
+        marked = load_curating(exemplars_dir, wave_set)
+        for c in marked:
+            sys.stdout.write(
+                f"{c.wave} {c.locator} ({c.page})\n"
+                f"  text:    {c.text}\n"
+                f"  doubt:   {c.doubt}\n"
+                + (f"  reading: {c.reading}\n" if c.reading else "")
+            )
+        sys.stdout.write(f"{len(marked)} sentences need curating\n")
+        return
 
     if args.audit_cmd == "run":
         run = run_audit(exemplars_dir=exemplars_dir, waves=waves, workers=args.workers)

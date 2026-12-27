@@ -281,3 +281,22 @@ class TestPhase9mEndToEndCorpus:
             assert "§" not in ex.text_raw, (
                 f"§ leaked: {ex.locator} {ex.text_raw!r}"
             )
+
+
+class TestRepeatedPages:
+    """The PDF has pages 402-501 a second time as 502-601 (#314)."""
+
+    def test_second_copy_is_left_out_but_still_counted(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        pages = [
+            (501, "Kumain na ang bata."),
+            (502, "Umalis na ang bata."),
+            (601, "Kumain na ang bata."),
+            (602, "Bumalik na ang bata."),
+        ]
+        monkeypatch.setattr(he, "_pages_from_pdftotext", lambda _path: pages)
+        assert [(x.locator, x.text_raw) for x in he.extract_so1972()] == [
+            ("page-501/sent-1", "Kumain na ang bata."),
+            ("page-602/sent-4", "Bumalik na ang bata."),
+        ]

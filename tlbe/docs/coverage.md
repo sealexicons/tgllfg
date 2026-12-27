@@ -5268,6 +5268,72 @@ kanina.` In `Bunso ba si Nene?`, *Nene* now has `SEM_CLASS=PERSON`.
 
 No forest in the benchmark grew.
 
+## Proofreading waves 2 and 3 (#314)
+
+Every sentence of the five scanned books was read a second time from the page images
+(Tesseract), and the two readings were compared. The sentences that differ (1,372), and those
+with stray symbols or unknown words (1,174), are the candidates. The 1,372 were judged by eye
+against the page. For the others both readings agree, so only odd words were looked up.
+
+| Source | Before | After | Corrected | Left out |
+| ------ | ------ | ----- | --------- | -------- |
+| Ramos 1971 | 102 / 209 (48.8%) | 107 / 206 (51.9%) | 33 | 3 |
+| Ramos & Cena 1990 | 337 / 1,022 (33.0%) | 397 / 981 (40.5%) | 242 | 41 |
+| Ramos & Goulet, *Intermediate* | 670 / 1,919 (34.9%) | 697 / 1,902 (36.6%) | 177 | 17 |
+| Ramos & Goulet, *Conversational* | 395 / 666 (59.3%) | 444 / 648 (68.5%) | 138 | 18 |
+| Schachter & Otanes 1972 | 383 / 1,265 (30.3%) | 384 / 902 (42.6%) | 387 | 73 + 290 repeated |
+| Waves 2 and 3 | 1,887 / 5,081 (37.1%) | 2,029 / 4,639 (43.7%) | 977 | 152 + 290 repeated |
+| All | 3,312 / 7,659 (43.2%) | 3,454 / 7,217 (47.9%) | 977 | 152 + 290 repeated |
+
+The parser didn't change, and no sentence with an unchanged text has a different parse. The
+decisions are in `data/tgl/exemplars/proofreading.jsonl`, and a new harvest applies them.
+
+- **Corrected:** mostly misread letters (*mahuZi*, *mahuli*) and joined words (*niJack*,
+  *ni Jack*). Labels and exercise numbers were removed, and sentences that had been cut at a
+  line break or after *Mr.* were completed.
+- **Misprints in the books** (*Bumila*, *gagwin*): twelve sentences keep them in `text_raw` and
+  are corrected in `text_normalized`.
+- **Left out:** 62 are patterns with alternatives in braces, of which the harvest had only one
+  line: `Umalis { } hindi niya nakita ang prinsipal.` The others are mostly English text,
+  blanks to fill in, halves of matching exercises, and sentences that the book gives as wrong.
+  One more has a star that had been read as a quotation mark, so it is now marked as
+  ungrammatical.
+- **Needs curating:** five rows (`tgllfg audit curating`), where the page is clear but looks like
+  a misprint, as in `Tatalog na siya sa tulay.`
+
+In a random sample of 199 sentences that weren't candidates, no word was misread, but eight
+(4.0%) had other faults: a wrong capital, a label, a cut end, a missing blank, missing braces,
+a stray space and two exercise numbers. All sentences were then searched for these. A second sample of 204
+from the sentences without a decision had one fault, a tail of the sentence before it (0.5%).
+A reviewer then read nearly all of the 3,200 that this sample came from, and found about 25 more
+faults, most of them misprints and sentences that an exercise gives as wrong. Those are fixed.
+
+The PDF of S&O has 100 pages twice: 502 to 601 repeat 402 to 501. The harvest now skips the
+second copy, which held 290 sentences, 86 of them parsed. They still count for the numbers in
+the locators, so that the later ones stay the same.
+
+274 more sentences parse, 18 of those that were left out had parsed, and 28 no longer parse.
+These 28 had parsed only because the parser skips unknown words, or
+because the damage made another sentence. 16 of the 28 have a word that is missing from the
+lexicon: *plano*, *iwan*, *and*, *seguro*, *ipahiwatig*, *laman*, *kamera*, *ipagpagawa*,
+*magiging*, *papayagan* (two), *parti*, *pasyente*, *mismong*, *nagagalak* and *Malao't madali*.
+The other 12 need grammar that is missing:
+
+| Gap | Sentences |
+| --- | --- |
+| Two clauses joined by a comma | `Dumarating na ang mga bisita, maglilinis ka pa ng bahay!` |
+| A place or two times before the verb | `Bukas ng gabi nang alas otso siya aalis.` |
+| A *sa* phrase before the subject | `Kung makikita ko siya, sasabihin ko sa kanya ang nangyari.` |
+| A clause without a subject | `Pinitas niya ang mangga bago mahinog.` |
+| A clause about a noun | `Isinulat ko ang balita na dumating si Jim kay Ben.` |
+| A clause about what was tasted | `Nalasahan ni Marcial na maasim ang sinigang.` |
+| A tag question | `Ang lungkot ng panahon, ano?` |
+| Three joined verbs after *gusto* | `Gusto ni Pedrong matulog, kumain, at magpasyal.` |
+| *Paborito* with an owner | `Isda ang paborito niya.` |
+| *Para sa* as the predicate | `Para sa ano ba ito?` |
+| *Nasa may* | `Nasa may gitna ng silid ang mesa.` |
+| Doubled *tig-* | `Tigi-tigisang kendi ang mga bata.` |
+
 ## How to regenerate
 
 ```sh

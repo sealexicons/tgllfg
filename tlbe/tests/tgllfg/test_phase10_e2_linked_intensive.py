@@ -143,7 +143,7 @@ def test_different_adjectives_no_intensive_constituent() -> None:
     "text",
     [
         "Mabait na mabait ka.",     # kroeger1991 page-126/ex-25a
-        "Mabait na mabait kayo.",   # so1972 page-498/sent-810 + page-598/sent-1100
+        "Mabait na mabait kayo.",   # so1972 page-498/sent-810
     ],
 )
 def test_audit_sentences_close(text: str) -> None:

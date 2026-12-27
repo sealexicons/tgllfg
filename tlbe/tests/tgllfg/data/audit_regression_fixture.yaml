@@ -83,7 +83,7 @@ samples:
 - wave: 2
   source: rc1990
   locator: Ch5-Some Changes/Intensive Sentences/sent-112
-  text: Mahusay ang mekaniko. ... ng mekaniko.
+  text: Mahusay ang mekaniko.
   expected_parses_ge: 1
 - wave: 2
   source: rc1990
@@ -222,7 +222,7 @@ samples:
   expected_parses_ge: 1
 - wave: 3
   source: so1972
-  locator: page-598/sent-1101
+  locator: page-498/sent-811
   text: Ang sulat ay tinanggap ko kahapon.
   expected_parses_ge: 1
 - wave: 3
