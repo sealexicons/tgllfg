@@ -1552,7 +1552,7 @@ def _na_right_context_is_linker_target(
       ``mabilis na tumakbo``).
     * DET / ADP with ``DEM=YES`` — post-modifier demonstrative on
       an adj-modified head (Phase 5g Commit 6: ``ang batang mabait
-      na ito``).
+      na ito``). Not *dito* and the like, which are places (#292).
 
     Plain DET / ADP / PRON / clause-end right contexts are NOT
     linker-admitting; the disambiguator's default-both-readings
@@ -1587,6 +1587,14 @@ def _na_right_context_is_linker_target(
         ):
             look += 1
             continue
+        # ``Mainit na ngayon.``, ``Mainit na dito.``: a time or a place
+        # can't be described by the adjective, so *na* is "already" (#292).
+        if any(
+            ma.feats.get("ADV_TYPE") == "TIME"
+            or (ma.feats.get("DEM") is True and ma.feats.get("CASE") == "DAT")
+            for ma in cands
+        ):
+            return False
         if poss & {"NOUN", "N", "ADJ", "VERB"}:
             return True
         # DEM-DET / DEM-ADP right context: post-modifier dem on

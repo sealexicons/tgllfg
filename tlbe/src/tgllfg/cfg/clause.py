@@ -411,22 +411,68 @@ def register_rules(rules: list[Rule]) -> None:
     # ``Umulan nang malakas sa Maynila.``    "It rained hard in Manila."
     # ``Lumindol kahapon sa Maynila.``
     #
-    # ``S_WEATHER`` is a weather verb with any modifiers before the
+    # ``S_WEATHER`` is a weather predicate with any modifiers before the
     # last place phrase; the ``S`` rule adds that phrase. Modifiers
     # after it attach through the general clause-final rules, so each
     # word order has one tree.
     #
-    # The category starts from a weather verb, so other sentences with
-    # a ``sa`` phrase build nothing here. A general ``S → S
+    # The category starts from a weather predicate, so other sentences
+    # with a ``sa`` phrase build nothing here. A general ``S → S
     # NP[CASE=DAT]`` with an equation to restrict it would build a
     # tree for each of them and reject it later.
     rules.append(Rule(
-        "S_WEATHER",
+        "WeatherPred",
         [weather_v],
         _eqs(
             "(↑ SUBJ PRED) = 'PRO'",
         ),
     ))
+
+    # --- Adjectives for the surroundings or the time (issue #292) ---
+    #
+    # ``Mainit dito.``                        "It's hot here."
+    # ``Mas mainit sa bahay kaysa sa labas.`` "It's hotter in the house
+    #                                         than outside."
+    # ``Madilim na.``                         "It's dark already."
+    #
+    # ``AmbientAdj`` (``cfg/nominal.py``) is an adjective of the class
+    # ``SEM_CLASS=AMBIENT``, with its degree words. It is a predicate
+    # like a weather verb: the subject is the situation.
+    #
+    # It needs a place, a time, *na* or *pa*. ``Mainit.`` alone leaves
+    # out a subject that the context supplies, so it stays unparsed.
+    ambient_eqs = [
+        "(↑ PRED) = 'ADJ <SUBJ>'",
+        "(↑ ADJ_LEMMA) = ↓1 LEMMA",
+        "(↑ PREDICATIVE) = true",
+        "(↑ IMPERSONAL) = true",
+        "(↑ COMP_DEGREE) = ↓1 COMP_DEGREE",
+        "(↑ SUBJ PRED) = 'PRO'",
+    ]
+    rules.append(Rule("WeatherPred", ["AmbientAdj"], ambient_eqs))
+    for aspect in ("ALREADY", "STILL"):
+        rules.append(Rule(
+            "S",
+            ["AmbientAdj", f"PART[CLITIC_CLASS=2P, ASPECT_PART={aspect}]"],
+            [*ambient_eqs, "↓2 ∈ (↑ ADJ)"],
+        ))
+
+    rules.append(Rule("S_WEATHER", ["WeatherPred"], ["(↑) = ↓1"]))
+    # ``Hindi dito umuulan tuwing Marso.``  "It doesn't rain here in
+    # March." *Dito* and the like may come right after *hindi*.
+    for clause in ("S", "S_WEATHER"):
+        rules.append(Rule(
+            clause,
+            ["PART[POLARITY=NEG]", "NP[CASE=DAT]", "WeatherPred"],
+            [
+                "(↑) = ↓3",
+                "↓2 ∈ (↑ ADJUNCT)",
+                "(↓2 DEM) =c true",
+                "(↑ POLARITY) = 'NEG'",
+                "¬ (↓1 MOOD)",
+                "¬ (↓1 EXISTENTIAL)",
+            ],
+        ))
     rules.append(Rule(
         "S_WEATHER",
         ["S_WEATHER", "PART[LINK=NA, LEMMA=nang]", "ADJ[PREDICATIVE]"],
@@ -1463,7 +1509,7 @@ def register_rules(rules: list[Rule]) -> None:
     # marks the affective force (GT renders the bare construction as the
     # plain predication "you are beautiful" — the propositional core).
     #
-    # Quality head, three surface sources — all map to
+    # Quality head, four surface sources — all map to
     # ``PRED='ADJ <SUBJ>'`` with ``ADJ_LEMMA`` = the quality root:
     #   1. ``ADJ[REDUP=FULL]`` — bare-X-X redup (``ganda-ganda`` /
     #      ``payat-payat``) from the adj_redup cell. The ``Ang X-X!``
@@ -1504,7 +1550,11 @@ def register_rules(rules: list[Rule]) -> None:
         ("ADJ[REDUP=FULL]",
          ["(↓2 REDUP) =c 'FULL'", "(↑ REDUP) = ↓2 REDUP",
           "(↑ REDUP_SEM) = 'INTENS'"]),
-        ("ADJ[PREDICATIVE]", ["(↓2 PREDICATIVE) =c true"]),
+        # Without a class, or *tahimik* and the like. Not a state such as
+        # *handa*, which is usually a noun after *ang* (#292).
+        ("ADJ[PREDICATIVE]",
+         ["(↓2 PREDICATIVE) =c true", "¬ (↓2 SEM_CLASS)"]),
+        ("ADJ[SEM_CLASS=AMBIENT]", ["¬ (↓2 REDUP)"]),
         ("QualityN", []),
     ):
         rules.append(Rule(
@@ -1553,18 +1603,14 @@ def register_rules(rules: list[Rule]) -> None:
     #
     # Reference: Schachter & Otanes 1972 §11.4 (verbless temporal
     # predicates); R&G 1981 ANG MANOK sent-21.
+    #
+    # Only for adjectives of the surroundings or the time, like the
+    # place phrases above (#292): *mabait ngayon* "kind now" is about
+    # someone who was mentioned before.
     rules.append(Rule(
         "S",
-        ["ADJ[PREDICATIVE]", "ADV[ADV_TYPE=TIME]"],
-        [
-            "(↑ PRED) = 'ADJ <SUBJ>'",
-            "(↑ ADJ_LEMMA) = ↓1 LEMMA",
-            "(↑ PREDICATIVE) = true",
-            "(↑ IMPERSONAL) = true",
-            "(↓1 PREDICATIVE) =c true",
-            "(↑ SUBJ PRED) = 'PRO'",
-            "↓2 ∈ (↑ ADJUNCT)",
-        ],
+        ["AmbientAdj", "ADV[ADV_TYPE=TIME]"],
+        [*ambient_eqs, "↓2 ∈ (↑ ADJUNCT)"],
     ))
 
 

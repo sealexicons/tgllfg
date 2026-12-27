@@ -34,10 +34,19 @@
 # Citations: R&B 1986, S&O 1972 §5, Ramos dictionary entries for
 # adjective roots.
 
+# ``SEM_CLASS: AMBIENT`` marks the adjectives that can describe the
+# surroundings or the time without a subject: ``Mainit dito.`` "It's hot
+# here.", ``Madilim na.`` "It's dark already." (#292). Without a subject,
+# *mabait* and most others are about someone who was mentioned before.
+#
+# ``SEM_CLASS: STATE`` marks states such as *gutom* and *handa*, which are
+# usually nouns after *ang*. They make no exclamation there: ``Nasaan ang
+# handa mo?`` asks for the food, and doesn't say "how ready you are!".
 - citation: aga
   pos: ADJ
   gloss: early
   affix_class: [ma_adj]
+  feats: {SEM_CLASS: AMBIENT}
 
 # Phase 9.X.c29: ``akay`` is polysemous. nouns.yaml carries the
 # NOUN entries ("offspring of fowl; one led by the hand") and
@@ -53,6 +62,12 @@
   gloss: led, being led (resultative-stative)
   affix_class: []
   source: audit-corpus
+
+- citation: araw
+  pos: ADJ
+  gloss: sunny
+  affix_class: [ma_adj]
+  feats: {SEM_CLASS: AMBIENT}
 
 # Phase 9.O.3 follow-on: ``ayaw`` / ``gusto`` / ``kailangan`` as
 # bare stative-passive ADJ entries with a GEN-actor reading.
@@ -192,6 +207,12 @@
   gloss: blind
   affix_class: [ma_adj]
 
+- citation: busog
+  pos: ADJ
+  gloss: full, having eaten enough
+  affix_class: []
+  feats: {SEM_CLASS: STATE}
+
 - citation: buti
   pos: ADJ
   gloss: goodness, virtue (also NOUN-sense; the ADJ reading underlies the equative `magkakasingbuti` "equally good in grade")
@@ -217,6 +238,7 @@
   pos: ADJ
   gloss: dark
   affix_class: [ma_adj]
+  feats: {SEM_CLASS: AMBIENT}
   source: audit-corpus
 
 - citation: dulas
@@ -252,6 +274,12 @@
   gloss: cold (feeling cold)
   affix_class: [ma_adj]
 
+- citation: gulo
+  pos: ADJ
+  gloss: messy, disorderly
+  affix_class: [ma_adj]
+  feats: {SEM_CLASS: AMBIENT}
+
 - citation: gulat
   pos: ADJ
   gloss: surprised, startled
@@ -269,6 +297,14 @@
   gloss: hungry
   affix_class: [ma_adj]
 
+# The usual word for the state is the bare one: ``Gutom na ako.``
+# Without this entry it would only be the noun "hunger" (#292).
+- citation: gutom
+  pos: ADJ
+  gloss: hungry, in need of food
+  affix_class: []
+  feats: {SEM_CLASS: STATE}
+
 - citation: guwapo
   pos: ADJ
   gloss: handsome, good-looking
@@ -280,6 +316,12 @@
   pos: ADJ
   gloss: long
   affix_class: [ma_adj]
+
+- citation: hangin
+  pos: ADJ
+  gloss: windy
+  affix_class: [ma_adj]
+  feats: {SEM_CLASS: AMBIENT}
 
 - citation: higa
   pos: ADJ
@@ -377,12 +419,19 @@
   pos: ADJ
   gloss: noisy
   affix_class: [ma_adj]
+  feats: {SEM_CLASS: AMBIENT}
 
 - citation: init
   pos: ADJ
   gloss: hot
-  # ``mainitin`` "hot-tempered" (*mainitin ang ulo*)
-  affix_class: [ma_adj, adj_redup, ma_X_in]
+  affix_class: [ma_adj, adj_redup]
+  feats: {SEM_CLASS: AMBIENT}
+
+# ``mainitin`` (*mainitin ang ulo*) describes a person, never a place.
+- citation: init
+  pos: ADJ
+  gloss: hot-tempered
+  affix_class: [ma_X_in]
 
 - citation: kabila
   pos: ADJ
@@ -508,6 +557,13 @@
   pos: ADJ
   gloss: cold
   affix_class: [ma_adj]
+  feats: {SEM_CLASS: AMBIENT}
+
+- citation: liwanag
+  pos: ADJ
+  gloss: bright, light
+  affix_class: [ma_adj]
+  feats: {SEM_CLASS: AMBIENT}
 
 - citation: lambot
   pos: ADJ
@@ -778,6 +834,14 @@
   gloss: ready, prepared
   affix_class: [naka_resultative]
 
+# ``Handa na ba kayo?`` "Are you ready?" The noun *handa* is the food
+# served at a party (#292).
+- citation: handa
+  pos: ADJ
+  gloss: ready, willing
+  affix_class: []
+  feats: {SEM_CLASS: STATE}
+
 - citation: kabit
   pos: ADJ
   gloss: attached, fastened
@@ -951,6 +1015,7 @@
   pos: ADJ
   gloss: quiet, silent, peaceful
   affix_class: []
+  feats: {SEM_CLASS: AMBIENT}
 
 # Phase 10.final.pre-1: ``takot`` ADJ "afraid, scared". Bare-
 # predicative usage in canonical Tagalog (``Huwag kang takot.``
@@ -1101,7 +1166,20 @@
   pos: ADJ
   gloss: rainy
   affix_class: [ma_adj]
+  feats: {SEM_CLASS: AMBIENT}
   source: audit-corpus
+
+- citation: ulap
+  pos: ADJ
+  gloss: cloudy
+  affix_class: [ma_adj]
+  feats: {SEM_CLASS: AMBIENT}
+
+- citation: uhaw
+  pos: ADJ
+  gloss: thirsty
+  affix_class: []
+  feats: {SEM_CLASS: STATE}
 
 - citation: upo
   pos: ADJ

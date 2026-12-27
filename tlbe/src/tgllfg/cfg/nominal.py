@@ -48,6 +48,14 @@ _cardinal_case_marker: dict[str, str] = {
     "DAT": "ADP[CASE=DAT]",
 }
 
+# An adjective such as *mainit*, which can describe the surroundings
+# without a subject (#292): the word, and the category with its degree
+# words. ``_AMBIENT_COPY`` is the parent and the daughter in the copy of a
+# rule that adds a degree word.
+_AMBIENT_WORD = "ADJ[SEM_CLASS=AMBIENT]"
+_AMBIENT_ADJ = "AmbientAdj"
+_AMBIENT_COPY = (_AMBIENT_ADJ, _AMBIENT_ADJ)
+
 
 def register_rules(rules: list[Rule]) -> None:
     """Append the NP-area rules in source order."""
@@ -122,7 +130,8 @@ def register_rules(rules: list[Rule]) -> None:
     ))
     rules.append(Rule(
         "NP[CASE=DAT]",
-        ["ADP[CASE=DAT]", "N"],
+        # *Dito ngayon* is a place and a time, not one phrase (#292).
+        ["ADP[CASE=DAT, DEM=false]", "N"],
         [
             "(↑) = ↓1",
             "(↑) = ↓2",
@@ -762,6 +771,17 @@ def register_rules(rules: list[Rule]) -> None:
                 "↓1 ∈ (↑ ADJUNCT)",
             ],
         ))
+
+    # --- Adjectives for the surroundings or the time (issue #292) -------
+    #
+    # ``mainit``, ``mas mainit``, ``masyadong mainit``, ``mainit na
+    # mainit``: the predicate of a clause without a subject, ``Mainit
+    # dito.`` (``cfg/clause.py``).
+    #
+    # The category keeps other adjectives out of those clauses. The
+    # degree rules below have a copy for it, because a wrapped ``ADJ``
+    # doesn't show which adjective is inside.
+    rules.append(Rule(_AMBIENT_ADJ, [_AMBIENT_WORD], ["(↑) = ↓1"]))
 
 
     # --- Phase 9.X.c24: NUM range expression ``Mula X hanggang Y`` ---
@@ -2971,15 +2991,19 @@ def register_rules(rules: list[Rule]) -> None:
     # so ``(↑) = ↓2`` (which shares the inner ADJ's f-structure)
     # always produces a wrapped ADJ with PREDICATIVE=true on the
     # f-graph; the LHS advertisement matches that runtime state.
-    rules.append(Rule(
-        "ADJ[PREDICATIVE=true, COMP_DEGREE=COMPARATIVE]",
-        ["PART[COMP_DEGREE=COMPARATIVE]", "ADJ"],
-        [
-            "(↑) = ↓2",
-            "(↑ COMP_DEGREE) = 'COMPARATIVE'",
-            "(↓1 COMP_DEGREE) =c 'COMPARATIVE'",
-        ],
-    ))
+    for lhs, adj in (
+        ("ADJ[PREDICATIVE=true, COMP_DEGREE=COMPARATIVE]", "ADJ"),
+        _AMBIENT_COPY,
+    ):
+        rules.append(Rule(
+            lhs,
+            ["PART[COMP_DEGREE=COMPARATIVE]", adj],
+            [
+                "(↑) = ↓2",
+                "(↑ COMP_DEGREE) = 'COMPARATIVE'",
+                "(↓1 COMP_DEGREE) =c 'COMPARATIVE'",
+            ],
+        ))
 
 
     # --- Phase 9.X.c47: ``gaano`` degree-ADV + linker + ADJ wrapper -
@@ -3167,22 +3191,27 @@ def register_rules(rules: list[Rule]) -> None:
     # so the wrapped output reliably has PREDICATIVE=true on the
     # f-graph.
     for link in ("NA", "NG"):
-        rules.append(Rule(
-            "ADJ[PREDICATIVE=true, INTENSIFIER=true, COMP_DEGREE=INTENSIVE]",
-            [
-                "PART[INTENSIFIER]",
-                f"PART[LINK={link}]",
-                "ADJ",
-            ],
-            [
-                "(↑) = ↓3",
-                "(↑ INTENSIFIER) = true",
-                "(↑ COMP_DEGREE) = 'INTENSIVE'",
-                "(↑ INTENSITY) = ↓1 INTENSITY",
-                "(↓1 INTENSIFIER) =c true",
-                f"(↓2 LINK) =c '{link}'",
-            ],
-        ))
+        for lhs, adj in (
+            ("ADJ[PREDICATIVE=true, INTENSIFIER=true, COMP_DEGREE=INTENSIVE]",
+             "ADJ"),
+            _AMBIENT_COPY,
+        ):
+            rules.append(Rule(
+                lhs,
+                [
+                    "PART[INTENSIFIER]",
+                    f"PART[LINK={link}]",
+                    adj,
+                ],
+                [
+                    "(↑) = ↓3",
+                    "(↑ INTENSIFIER) = true",
+                    "(↑ COMP_DEGREE) = 'INTENSIVE'",
+                    "(↑ INTENSITY) = ↓1 INTENSITY",
+                    "(↓1 INTENSIFIER) =c true",
+                    f"(↓2 LINK) =c '{link}'",
+                ],
+            ))
 
     # --- Phase 10.E.2: ``ma-X na ma-X`` linked-intensive adjective ----
     #
@@ -3235,23 +3264,27 @@ def register_rules(rules: list[Rule]) -> None:
     # it between the conjuncts — PK91's A° diagnostic ``*Mabait ka=ng
     # mabait``.
     for link in ("NA", "NG"):
-        rules.append(Rule(
-            "ADJ[PREDICATIVE=true, COMP_DEGREE=INTENSIVE]",
-            [
-                "ADJ",
-                f"PART[LINK={link}]",
-                "ADJ",
-            ],
-            [
-                "(↑) = ↓1",
-                "(↑ LEMMA) = ↓3 LEMMA",
-                "(↑ COMP_DEGREE) = 'INTENSIVE'",
-                "(↑ REDUP_SEM) = 'INTENS'",
-                "(↓1 PREDICATIVE) =c true",
-                "(↓3 PREDICATIVE) =c true",
-                f"(↓2 LINK) =c '{link}'",
-            ],
-        ))
+        for lhs, adj in (
+            ("ADJ[PREDICATIVE=true, COMP_DEGREE=INTENSIVE]", "ADJ"),
+            (_AMBIENT_ADJ, _AMBIENT_WORD),
+        ):
+            rules.append(Rule(
+                lhs,
+                [
+                    adj,
+                    f"PART[LINK={link}]",
+                    adj,
+                ],
+                [
+                    "(↑) = ↓1",
+                    "(↑ LEMMA) = ↓3 LEMMA",
+                    "(↑ COMP_DEGREE) = 'INTENSIVE'",
+                    "(↑ REDUP_SEM) = 'INTENS'",
+                    "(↓1 PREDICATIVE) =c true",
+                    "(↓3 PREDICATIVE) =c true",
+                    f"(↓2 LINK) =c '{link}'",
+                ],
+            ))
 
     # --- 9.X.c17: N-level intensifier wrap (parallel to ADJ form) ----
     #
@@ -3308,19 +3341,24 @@ def register_rules(rules: list[Rule]) -> None:
     # ``medyo`` only at the equation layer; the category pattern
     # ``PART[INTENSITY=MODERATE]`` filters at the matcher layer
     # (belt-and-braces).
-    rules.append(Rule(
+    for lhs, adj in (
         # Same LHS advertise as the with-linker variant above.
-        "ADJ[PREDICATIVE=true, INTENSIFIER=true, COMP_DEGREE=INTENSIVE]",
-        ["PART[INTENSITY=MODERATE]", "ADJ"],
-        [
-            "(↑) = ↓2",
-            "(↑ INTENSIFIER) = true",
-            "(↑ COMP_DEGREE) = 'INTENSIVE'",
-            "(↑ INTENSITY) = ↓1 INTENSITY",
-            "(↓1 INTENSITY) =c 'MODERATE'",
-            "(↓1 INTENSIFIER) =c true",
-        ],
-    ))
+        ("ADJ[PREDICATIVE=true, INTENSIFIER=true, COMP_DEGREE=INTENSIVE]",
+         "ADJ"),
+        _AMBIENT_COPY,
+    ):
+        rules.append(Rule(
+            lhs,
+            ["PART[INTENSITY=MODERATE]", adj],
+            [
+                "(↑) = ↓2",
+                "(↑ INTENSIFIER) = true",
+                "(↑ COMP_DEGREE) = 'INTENSIVE'",
+                "(↑ INTENSITY) = ↓1 INTENSITY",
+                "(↓1 INTENSITY) =c 'MODERATE'",
+                "(↓1 INTENSIFIER) =c true",
+            ],
+        ))
 
 
     # --- Phase 9.X.c50: intensive ADJ reduplication ----------------
@@ -3353,26 +3391,31 @@ def register_rules(rules: list[Rule]) -> None:
     # Reference: S&O 1972 §3.13 (intensive reduplication on
     # adjectives); R&G 1981 PANAHON sent-16.
     for link in ("NA", "NG"):
-        rules.append(Rule(
-            "ADJ[PREDICATIVE=true, INTENSIFIER=true, COMP_DEGREE=INTENSIVE]",
-            [
-                "ADJ",
-                f"PART[LINK={link}]",
-                "PUNCT[PUNCT_CLASS=HYPHEN]",
-                "ADJ",
-            ],
-            [
-                "(↑) = ↓1",
-                "(↑ INTENSIFIER) = true",
-                "(↑ COMP_DEGREE) = 'INTENSIVE'",
-                "(↑ PREDICATIVE) = true",
-                "(↓1 PREDICATIVE) =c true",
-                f"(↓2 LINK) =c '{link}'",
-                "(↓3 PUNCT_CLASS) =c 'HYPHEN'",
-                "(↓4 PREDICATIVE) =c true",
-                "(↓4 LEMMA) = ↓1 LEMMA",
-            ],
-        ))
+        for lhs, adj in (
+            ("ADJ[PREDICATIVE=true, INTENSIFIER=true, COMP_DEGREE=INTENSIVE]",
+             "ADJ"),
+            (_AMBIENT_ADJ, _AMBIENT_WORD),
+        ):
+            rules.append(Rule(
+                lhs,
+                [
+                    adj,
+                    f"PART[LINK={link}]",
+                    "PUNCT[PUNCT_CLASS=HYPHEN]",
+                    adj,
+                ],
+                [
+                    "(↑) = ↓1",
+                    "(↑ INTENSIFIER) = true",
+                    "(↑ COMP_DEGREE) = 'INTENSIVE'",
+                    "(↑ PREDICATIVE) = true",
+                    "(↓1 PREDICATIVE) =c true",
+                    f"(↓2 LINK) =c '{link}'",
+                    "(↓3 PUNCT_CLASS) =c 'HYPHEN'",
+                    "(↓4 PREDICATIVE) =c true",
+                    "(↓4 LEMMA) = ↓1 LEMMA",
+                ],
+            ))
 
 
     # --- Phase 5h Commit 7: comparative Q-wrapper ---------------

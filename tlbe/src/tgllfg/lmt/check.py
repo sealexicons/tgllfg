@@ -21,8 +21,9 @@ Diagnostic policy:
   :data:`tgllfg.fstruct.NON_BLOCKING_KINDS`. So is
   ``object-read-as-owner``, from
   :mod:`tgllfg.lmt.unclaimed_object`, and so are the kinds from
-  :func:`tgllfg.lmt.wanting.check_wanting` and
-  :func:`tgllfg.lmt.commands.check_commands`.
+  :func:`tgllfg.lmt.wanting.check_wanting`,
+  :func:`tgllfg.lmt.commands.check_commands` and
+  :func:`tgllfg.lmt.surroundings.check_surroundings`.
 
 * **Informational** — non-SUBJ GF set differences (e.g., the
   Phase 4 grammar emits bare ``OBJ`` while the engine predicts
@@ -52,6 +53,7 @@ from .common import intrinsics_for, stipulated_gfs_for
 from .legacy import apply_lmt
 from .oblique_classifier import classify_oblique_slots
 from .principles import compute_mapping
+from .surroundings import check_surroundings
 from .unclaimed_object import check_unclaimed_object, check_unclaimed_place
 from .wanting import check_wanting
 
@@ -296,13 +298,16 @@ def apply_lmt_with_check(
     hides a verb's object as the owner of a pronoun or a person,
     :func:`check_unclaimed_place` does the same for a place that is
     left, :func:`check_wanting` rejects one that confuses who wants
-    what, and :func:`check_commands` one that joins unlike commands.
+    what, :func:`check_commands` one that joins unlike commands, and
+    :func:`check_surroundings` one that wrongly reads an adjective as
+    "it is ...".
     """
     misreadings = [
         *check_unclaimed_object(f, lex_items),
         *check_unclaimed_place(f, lex_items),
         *check_wanting(f, lex_items),
         *check_commands(f),
+        *check_surroundings(f, lex_items),
     ]
     le = find_matrix_lex_entry(f, lex_items)
     if le is None:

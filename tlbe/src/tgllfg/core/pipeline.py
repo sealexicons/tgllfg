@@ -39,6 +39,7 @@ from .lexicon import lookup_lexicon
 from ..lmt import (
     LexItems,
     apply_lmt_with_check,
+    check_surroundings,
     relatives_without_object,
     unlikely_owners,
 )
@@ -497,6 +498,7 @@ def parse_text_with_fragments(
     if "," in text and "fronted_subord_comma" not in splits_applied:
         split_result = _try_fronted_subord_comma_split(
             text,
+            lex_items,
             n_best=n_best,
             chart_state_cap=chart_state_cap,
             max_candidates=max_candidates,
@@ -1542,6 +1544,7 @@ _FRONTED_SUBORD_HEADS: frozenset[str] = frozenset({
 
 def _try_fronted_subord_comma_split(
     text: str,
+    lex_items: LexItems,
     *,
     n_best: int,
     chart_state_cap: int | None,
@@ -1604,7 +1607,9 @@ def _try_fronted_subord_comma_split(
     glued: list[_GluedParse] = []
     for pre_parse in pre_parses:
         for post_parse in post_parses:
-            g = _glue_fronted_subord_comma(pre_parse, post_parse)
+            g = _glue_fronted_subord_comma(
+                pre_parse, post_parse, lex_items
+            )
             if g is not None:
                 glued.append(g)
                 if len(glued) >= n_best:
@@ -1619,6 +1624,7 @@ def _try_fronted_subord_comma_split(
 def _glue_fronted_subord_comma(
     pre_parse: _GluedParse,
     post_parse: _GluedParse,
+    lex_items: LexItems,
 ) -> _GluedParse | None:
     """Synthesize ``S → SubordClause PUNCT[COMMA] S`` from two parsed
     halves, mirroring subordination.py's chart rule: ``(↑) = ↓3``,
@@ -1629,10 +1635,15 @@ def _glue_fronted_subord_comma(
     not the ADJ set).
 
     Returns ``None`` if the assembled f-structure fails the
-    well-formedness check.
+    well-formedness check, or a half fails :func:`check_surroundings`:
+    only the whole sentence, ``lex_items``, shows what an adjective is
+    about. Each half is checked by itself, because the two were solved
+    separately and share node ids.
     """
     pre_ctree, pre_fs, _pre_a, pre_diags, pre_corr = pre_parse
     post_ctree, post_fs, post_a, post_diags, post_corr = post_parse
+    if any(check_surroundings(half, lex_items) for half in (pre_fs, post_fs)):
+        return None
     comma_leaf = CNode(
         label="PUNCT[PUNCT_CLASS=COMMA]", children=[], equations=[],
     )

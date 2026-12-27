@@ -327,6 +327,7 @@ surface as `lmt-mismatch` diagnostics.
 | The same with *gusto*, *ayaw* or *kailangan*: the *ng* object owns the person (*Gusto ko ng isda ng bata*; `wanting.py`) | `object-read-as-owner` | **Blocking** |
 | With *umalis* or *lumabas*, the *ng* phrase owns the one who leaves (*Lumabas ka ng bahay*; `unclaimed_object.py`) | `object-read-as-owner` | **Blocking** |
 | *Huwag* with a bare and a future verb form (*Huwag kayong kumain ng kendi at matatamis* as "don't eat candy and will be sweet"; `commands.py`) | `mixed-command` | **Blocking** |
+| An adjective is read as "it is ..." although it describes something that is mentioned elsewhere, a person, or how something is done (*Masarap ang kape at mainit pa*, *Mainit kay Maria*, *Kumain siya nang tahimik sa bahay*; `surroundings.py`) | `adjective-read-as-it-is` | **Blocking** |
 | What is wanted is a clause, but it is read as a relative clause (*Gusto kong kumain ng isda* as "I, who ate, want fish") | `wanted-clause-read-as-relative` | **Blocking** |
 | The *ng* object of *gusto*, *ayaw* or *kailangan* is a personal pronoun or is marked as a person's name (*ni*) | `person-as-ng-object` | **Blocking** |
 | GF-set differences (OBJ ⇄ OBJ-θ, OBL classification leftovers) | `lmt-mismatch` | Informational (in `NON_BLOCKING_KINDS`) |
