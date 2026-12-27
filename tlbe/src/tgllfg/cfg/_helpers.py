@@ -66,6 +66,7 @@ def _cannot_be_owned(daughter: str) -> tuple[list[str], ...]:
             f"¬ ({daughter} COORD)",
             f"¬ ({daughter} HUMAN)",
             f"¬ ({daughter} DEIXIS)",
+            f"¬ ({daughter} TIME_VALUE)",  # alas otso has no PRED either
         ],
         # ito, dito
         [f"({daughter} DEIXIS)", f"¬ ({daughter} HUMAN)"],

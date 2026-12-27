@@ -2387,6 +2387,7 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑ POSS) = ↓2",
             "(↑ PREDICATIVE) = true",
             "¬ (↓1 WH)",
+            "¬ (↓1 TIME_VALUE)",  # Alas otso ng gabi ang miting (#291)
         ],
     ))
 
@@ -2540,15 +2541,21 @@ def register_rules(rules: list[Rule]) -> None:
     # — bypasses the ``N`` projection because the base
     # ``N[N_CORE] → NOUN`` rule doesn't propagate SEM_CLASS to its
     # chart-symbol output.
-    rules.append(Rule(
-        "S",
-        ["N[SEM_CLASS=TIME]"],
-        [
-            "(↑ PRED) = 'BE-TIME'",
-            "(↑ TIME_VALUE) = ↓1 TIME_VALUE",
-            "(↑ PREDICATIVE) = true",
-        ],
-    ))
+    # ``S_CLOCK`` is the same for a clock time only, for ``nang alas otso
+    # o alas nuwebe`` in cfg/coordination.py (#291).
+    for clause, time in (
+        ("S", "N[SEM_CLASS=TIME]"), ("S_CLOCK", "ClockTime"),
+    ):
+        rules.append(Rule(
+            clause,
+            [time],
+            [
+                "(↑ PRED) = 'BE-TIME'",
+                "(↑ TIME_VALUE) = ↓1 TIME_VALUE",
+                "(↑ TIME_N) = ↓1 TIME_N",  # alas otso ng gabi
+                "(↑ PREDICATIVE) = true",
+            ],
+        ))
     rules.append(Rule(
         "S",
         ["NOUN[SEM_CLASS=TIME]"],

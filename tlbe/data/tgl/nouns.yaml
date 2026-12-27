@@ -301,6 +301,7 @@
 - citation: araw
   pos: NOUN
   gloss: day, sun
+  feats: {SEM_CLASS: PERIOD}
   affix_class: [tag_season, time_redup_freq]
 
 - citation: arkitekto
@@ -866,6 +867,7 @@
 - citation: buwan
   pos: NOUN
   gloss: moon, month
+  feats: {SEM_CLASS: PERIOD}
 
 - citation: carmen
   pos: NOUN
@@ -3192,6 +3194,7 @@
 - citation: oras
   pos: NOUN
   gloss: hour, time
+  feats: {SEM_CLASS: PERIOD}
   affix_class: [time_redup_freq]
 
 - citation: orasan
@@ -4446,6 +4449,7 @@
 - citation: taon
   pos: NOUN
   gloss: year
+  feats: {SEM_CLASS: PERIOD}
   affix_class: [time_redup_freq]
   sandhi_flags: [redup_o_raise]
 
