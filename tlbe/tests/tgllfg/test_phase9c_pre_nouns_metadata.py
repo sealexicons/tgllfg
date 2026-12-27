@@ -45,10 +45,10 @@ class TestSchemaValidation:
         roots = self._load_from_yaml_text(
             "- citation: foo\n"
             "  pos: NOUN\n"
-            "  subclass: [PERSON, MALE]\n"
+            "  subclass: [NATIONAL, FEMALE]\n"
         )
         assert len(roots) == 1
-        assert roots[0].subclass == ["PERSON", "MALE"]
+        assert roots[0].subclass == ["NATIONAL", "FEMALE"]
 
     def test_bad_subclass_atom_raises(self) -> None:
         with pytest.raises(ValueError, match="unknown subclass atom"):
@@ -63,7 +63,7 @@ class TestSchemaValidation:
             self._load_from_yaml_text(
                 "- citation: foo\n"
                 "  pos: NOUN\n"
-                "  subclass: [PERSON, PLACE]\n"
+                "  subclass: [LANGUAGE, NATIONAL]\n"
             )
 
     def test_two_gender_tags_raises(self) -> None:
@@ -123,7 +123,7 @@ class TestSchemaValidation:
             self._load_from_yaml_text(
                 "- citation: foo\n"
                 "  pos: NOUN\n"
-                "  subclass: 'PERSON'\n"
+                "  subclass: 'NATIONAL'\n"
             )
 
     def test_empty_new_fields_load_as_defaults(self) -> None:
@@ -152,38 +152,11 @@ class TestRealEntryFields:
             idx.setdefault(r.citation, []).append(r)
         return idx
 
-    def test_ben_subclass_and_source(self, roots_by_cit) -> None:
-        ben = roots_by_cit["ben"][0]
-        assert ben.subclass == ["PERSON", "MALE"]
-        assert ben.source == "S&O-1972"
-        assert ben.gloss == "Ben"  # bare, no parenthetical
-
-    def test_pilipinas_place(self, roots_by_cit) -> None:
-        r = roots_by_cit["pilipinas"][0]
-        assert r.subclass == ["PLACE"]
-        assert r.source == "audit-corpus"
-        assert r.gloss == "Philippines"
-
     def test_relos_loan(self, roots_by_cit) -> None:
         r = roots_by_cit["relos"][0]
         assert r.loan == "SPANISH"
         assert r.source == "S&O-1972"
         assert "loan" not in r.gloss.lower()
-
-    def test_blas_subclass_and_no_ocr_variant(self, roots_by_cit) -> None:
-        """``blas`` subclass / gloss check. The original
-        ``orth_variants: [bias]`` annotation from 9.C.pre was
-        dropped in Phase 9.H after user-verified PDF eyeball
-        (``data/tgl/references/scans/blas.png``) confirmed
-        ``Bias`` is an OCR artifact, not a real spelling
-        variant — the fix landed at-source in the R&C 1990
-        extracted text rather than in lex. Phase 9.X.pre-1.21
-        removed the ``orth_variants`` field entirely (was loader-
-        validated dead code; canonical mechanism is per-variant
-        root with ``feats: {LEMMA: <canonical>}``)."""
-        b = roots_by_cit["blas"][0]
-        assert b.subclass == ["PERSON", "MALE"]
-        assert "OCR" not in b.gloss
 
     def test_ama_register_formal(self, roots_by_cit) -> None:
         r = roots_by_cit["ama"][0]

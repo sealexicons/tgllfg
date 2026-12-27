@@ -34,7 +34,7 @@ rule:
       (↓3 LINK)      =c 'NA'
 
 Lex additions per the OOV-resolve-in-subPR directive:
-* ``gina`` / ``emmanuel`` proper-name NOUNs (R&C 1990 corpus)
+* ``gina`` / ``emmanuel`` proper-name NOUNs (R&C 1990 corpus; removed in #294)
 * ``hapunan`` "dinner" common-noun
 * ``boss`` (English loan)
 * ``party`` (English loan)
@@ -136,7 +136,7 @@ class TestPhase8oLexLoadable:
     """Each new lex add is loadable + indexed correctly."""
 
     @pytest.mark.parametrize("name", [
-        "gina", "emmanuel", "hapunan", "boss", "party",
+        "hapunan", "boss", "party",
     ])
     def test_lex_indexed(self, name: str) -> None:
         from tgllfg.morph.analyzer import _get_default

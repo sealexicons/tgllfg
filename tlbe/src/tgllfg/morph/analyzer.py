@@ -46,7 +46,7 @@ import re
 from dataclasses import dataclass, field
 
 from ..core.common import MorphAnalysis, Token
-from .names import find_names, is_unknown
+from .names import find_names
 from .paradigms import (
     MorphData,
     Operation,
@@ -453,12 +453,12 @@ class Analyzer:
         return out
 
     def analyze(self, tokens: list[Token]) -> list[list[MorphAnalysis]]:
-        """Return the analyses of each token. An unknown word whose
-        capital marks a name is guessed to be one (ADR-0029); ``GUESS``
-        tells it from a lexicon entry."""
+        """Return the analyses of each token. A word whose capital marks
+        a name is guessed to be one if the lexicon doesn't have it as a
+        noun (ADR-0029); ``GUESS`` tells it from a lexicon entry."""
         out = [self.analyze_one(t) for t in tokens]
         for start, end in find_names(tokens, out):
-            if end - start == 1 and is_unknown(out[start]):
+            if end - start == 1 and all(a.pos != "NOUN" for a in out[start]):
                 name = tokens[start].surface.lower()
                 out[start] = [MorphAnalysis(
                     lemma=name,
@@ -597,6 +597,14 @@ class Analyzer:
             # looked up via the pronouns table.
             if pn.affix_class:
                 self._index_pronoun_paradigms(pn)
+        for name in self._data.names:
+            norm = name.name.lower()
+            self._index.nouns.setdefault(norm, []).append(MorphAnalysis(
+                lemma=norm,
+                pos="NOUN",
+                feats={"LEMMA": norm},
+                gloss=name.gloss or name.name,
+            ))
         for r in self._data.roots:
             if r.pos == "VERB":
                 self._index_verb_paradigms(r)

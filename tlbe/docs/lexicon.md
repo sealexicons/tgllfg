@@ -8,7 +8,7 @@ SPDX-License-Identifier: MIT OR Apache-2.0
 The Phase 3 lexicon is a Postgres 17 database authored from two
 sources:
 
-- **Project-owned YAML** under `data/tgl/`: roots, paradigms,
+- **Project-owned YAML** under `data/tgl/`: roots, names, paradigms,
   particles, pronouns, sandhi rules, affix inventory. Loaded into
   the DB by `tgllfg lex seed`. The YAML is the source of truth for
   these tables; re-seeding overwrites them, and deletes the lemmas
@@ -25,7 +25,7 @@ sources:
 <!-- markdownlint-disable MD013 -->
 | Module | Purpose |
 | --------------------------- | ------------------------------------------------------------------ |
-| `alembic/` | Schema migrations. Migration 0001 is the §6.2 baseline; 0002 adds `paradigm_cell` and `lemma.transitivity` / `lemma.affix_class`; 0004 adds `lemma_sense`; 0008 adds the fields that seeding used to drop. |
+| `alembic/` | Schema migrations. Migration 0001 is the §6.2 baseline; 0002 adds `paradigm_cell` and `lemma.transitivity` / `lemma.affix_class`; 0004 adds `lemma_sense`; 0008 adds the fields that seeding used to drop; 0009 adds `proper_name`. |
 | `src/tgllfg/lex/models.py` | SQLAlchemy 2.x ORM mirroring the migrations. |
 | `src/tgllfg/lex/cache.py` | Frozen-dataclass `LexCache` + `build_cache(session)`. Parser-facing, no SQLAlchemy types leak. |
 | `src/tgllfg/lex/repo.py` | `AsyncLexRepository` for ad-hoc reads. |
@@ -117,7 +117,7 @@ same order, and so the same words with the same analyses.
 `test_lex_adapter.py` compares the two in full, and `uv run poe
 test-gate`, the final gate before a commit, always runs it.
 
-A new field on a root, cell, particle or pronoun
+A new field on a root, name, cell, particle or pronoun
 (`morph/paradigms.py`) therefore needs a column (`lex/models.py` and a
 migration), a value in `lex/seed.py`, and a line in `lex/cache.py` and
 `lex/adapter.py`. Once an entry in the YAML uses the field, the
@@ -141,6 +141,24 @@ When introducing a breaking change to the seed shape:
    to match.
 3. Run `tgllfg lex migrate` and `tgllfg lex seed` to update existing
    databases.
+
+## Names of people and places
+
+Proper names are in a file of their own, `names.yaml`, and in the table
+`proper_name`, apart from the nouns. The loader rejects a name in
+`nouns.yaml`. Most names need no entry
+([ADR-0029](../../docs/adr/0029-guess-names-from-capitals.md)).
+
+| Field | Values |
+| --- | --- |
+| `name` | With its capital: `Juan` |
+| `kind` | `PERSON`, `SURNAME` or `PLACE` |
+| `gender` | `MALE` or `FEMALE` (optional) |
+| `gloss` | If it isn't the name itself: *Manila* for *Maynila* (optional) |
+| `source` | As for roots (optional) |
+
+The parser treats a name as a noun, and so does the search
+(`/api/v1/lex/search`), which looks in both tables.
 
 ## Adding a lemma end-to-end
 

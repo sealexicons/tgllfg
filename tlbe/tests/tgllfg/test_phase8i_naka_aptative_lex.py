@@ -134,16 +134,6 @@ class TestPhase8iAuditClosures:
 class TestPhase8iLexLoadable:
     """Each lex add is loadable + indexed correctly."""
 
-    @pytest.mark.parametrize("name", [
-        "betty", "blas", "flor", "jonathan", "minda", "nancy",
-    ])
-    def test_proper_name_indexed(self, name: str) -> None:
-        from tgllfg.morph.analyzer import _get_default
-        a = _get_default()
-        assert a.is_known_surface(name), (
-            f"proper name {name!r} not indexed"
-        )
-
     def test_miting_indexed(self) -> None:
         from tgllfg.morph.analyzer import _get_default
         a = _get_default()

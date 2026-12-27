@@ -53,6 +53,18 @@ class LemmaEntry:
 
 
 @dataclass(frozen=True)
+class ProperNameEntry:
+    id: UUID
+    language_id: UUID
+    name: str
+    kind: str
+    ordering: int
+    gender: str | None = None
+    gloss: str | None = None
+    source: str | None = None
+
+
+@dataclass(frozen=True)
 class LemmaSenseEntry:
     """One sense of a lemma, carrying per-sense ``feats`` JSONB.
 
@@ -178,6 +190,7 @@ class LexCache:
     sources: tuple[SourceEntry, ...] = ()
     lemmas: tuple[LemmaEntry, ...] = ()
     lemma_senses: tuple[LemmaSenseEntry, ...] = ()
+    names: tuple[ProperNameEntry, ...] = ()
     lex_entries: tuple[LexEntryRow, ...] = ()
     affixes: tuple[AffixEntry, ...] = ()
     paradigms: tuple[ParadigmEntry, ...] = ()
@@ -271,6 +284,19 @@ async def build_cache(session: AsyncSession) -> LexCache:
             ordering=r.ordering,
         )
         for r in (await session.scalars(select(m.LemmaSense))).all()
+    ]
+    names = [
+        ProperNameEntry(
+            id=r.id,
+            language_id=r.language_id,
+            name=r.name,
+            kind=r.kind,
+            ordering=r.ordering,
+            gender=r.gender,
+            gloss=r.gloss,
+            source=r.source,
+        )
+        for r in (await session.scalars(select(m.ProperName))).all()
     ]
     lex_entries = [
         LexEntryRow(
@@ -370,6 +396,7 @@ async def build_cache(session: AsyncSession) -> LexCache:
         sources=tuple(sources),
         lemmas=tuple(lemmas),
         lemma_senses=tuple(lemma_senses),
+        names=tuple(names),
         lex_entries=tuple(lex_entries),
         affixes=tuple(affixes),
         paradigms=tuple(paradigms),
@@ -398,6 +425,7 @@ __all__ = [
     "ParadigmSlotEntry",
     "ParticleEntry",
     "PronounEntry",
+    "ProperNameEntry",
     "SandhiRuleEntry",
     "SourceEntry",
     "VoiceAliasEntry",

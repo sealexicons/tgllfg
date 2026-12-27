@@ -15,6 +15,7 @@ import asyncio
 from collections.abc import AsyncIterator
 from dataclasses import fields, replace
 from itertools import zip_longest
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -29,6 +30,7 @@ from tgllfg.lex import (
     build_alembic_config,
     cache_to_morph_data,
 )
+from tgllfg.lex.import_csv import import_lemmas_csv
 from tgllfg.lex.loader import (
     BACKEND_ENV,
     DATABASE_URL_ENV,
@@ -119,13 +121,32 @@ async def test_db_equals_yaml_after_seeding_twice(
     assert db_data == _yaml_as_seeded()
 
 
+async def test_listed_name_comes_before_an_imported_noun(
+    postgres_container: PostgresContainer, seeded_engine: AsyncEngine, tmp_path: Path
+) -> None:
+    """The parser uses the YAML entry of a word that was also imported."""
+    url = postgres_container.get_connection_url()
+    csv_path = tmp_path / "lemmas.csv"
+    csv_path.write_text(
+        "citation_form,pos,gloss,transitivity,affix_class\njuan,NOUN,John,,\n",
+        encoding="utf-8",
+    )
+    await import_lemmas_csv(url, csv_path, source_short_name="S", source_full_citation="C")
+
+    assert await aload_morph_data_from_url(url) == _yaml_as_seeded()
+
+
 async def test_upgrading_a_seeded_database(
     postgres_container: PostgresContainer, seeded_engine: AsyncEngine
 ) -> None:
-    """A database seeded before revision 0008 must be seeded again
+    """A database seeded before revision 0009 must be seeded again
     before the parser accepts it, and then equals the YAML."""
     url = postgres_container.get_connection_url()
     cfg = build_alembic_config(url)
+
+    await asyncio.to_thread(command.downgrade, cfg, "0008")
+    with pytest.raises(IncompatibleDataVersionError, match="lex migrate"):
+        await aload_morph_data_from_url(url)
 
     await asyncio.to_thread(command.downgrade, cfg, "0007")
     async with seeded_engine.connect() as conn:

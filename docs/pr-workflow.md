@@ -104,7 +104,8 @@ If nothing needs a rebuild, stop here. Otherwise, from the updated `main`:
    1. `docker compose up -d --wait postgres`, and back up with `pg_dump` into
       `tlbe/tmp/`.
    2. Seeding deletes words that are no longer in the YAML, and has no preview.
-      Compare the `lemma` table with the roots in the YAML first. If a word
+      Compare the `lemma` table with the roots in the YAML first, and
+      `proper_name` with `names.yaml`. If a word
       would be deleted that nobody removed on purpose, stop and ask.
 3. `docker compose up -d --wait tlbe tlfe`. This always migrates and seeds. If
    the database changed, check that its lexicon equals the YAML one.

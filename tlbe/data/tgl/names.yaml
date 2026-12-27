@@ -1,0 +1,84 @@
+# Copyright (c) 2025-2026 G & R Associates LLC
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# data/tgl/names.yaml
+#
+# Names of people and places (proper nouns). The parser treats each as a
+# noun without features of its own.
+#
+# Most names need no entry, because a capital is enough to recognize them
+# (ADR-0029). List one only if a sentence needs what a capital can't do;
+# the comment at each entry says what that is.
+#
+# Days, months, languages and nationalities are vocabulary: nouns.yaml.
+#
+# Fields: name, kind (PERSON, SURNAME or PLACE), and optionally gender
+# (MALE or FEMALE), gloss (if it isn't the name itself) and source.
+
+# Used in all-capitals text (``SA AMERIKA``).
+- name: Amerika
+  kind: PLACE
+  gloss: America
+  source: R&G-Conversational
+
+# Starts a sentence (``Bob, basta ...``).
+- name: Bob
+  kind: PERSON
+  gender: MALE
+  source: R&C-1990
+
+# Starts a sentence (``Juan ang pangalan ko.``).
+- name: Juan
+  kind: PERSON
+  gender: MALE
+
+# Starts a sentence (``Karla, saan ba ...``).
+- name: Karla
+  kind: PERSON
+  gender: FEMALE
+  source: R&C-1990
+
+# Takes the linker (``si Mariang magluto``).
+- name: Maria
+  kind: PERSON
+  gender: FEMALE
+
+# Starts a sentence (``Maynila ang bayan ko.``).
+- name: Maynila
+  kind: PLACE
+  gloss: Manila
+  source: audit-corpus
+
+# Starts a sentence (``Mike, pakikuha mo ...``).
+- name: Mike
+  kind: PERSON
+  gender: MALE
+  source: audit-corpus
+
+# Starts a sentence (``Nettie, galing si ...``).
+- name: Nettie
+  kind: PERSON
+  gender: FEMALE
+  source: audit-corpus
+
+# Takes the linker (``ni Pedrong matulog``).
+- name: Pedro
+  kind: PERSON
+  gender: MALE
+
+# Starts a sentence (``Rudy, ito ang ...``).
+- name: Rudy
+  kind: PERSON
+  gender: MALE
+  source: audit-corpus
+
+# Starts a sentence (``Santos pala ang ...``).
+- name: Santos
+  kind: SURNAME
+  source: R&G-Conversational
+
+# Used in all-capitals text (``SI STEVE``).
+- name: Steve
+  kind: PERSON
+  gender: MALE
+  source: audit-corpus

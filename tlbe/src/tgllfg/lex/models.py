@@ -91,6 +91,27 @@ class Lemma(Base):
     )
 
 
+class ProperName(Base):
+    """The name of a person or place, from ``names.yaml``."""
+
+    __tablename__ = "proper_name"
+    __table_args__ = (
+        UniqueConstraint("language_id", "name", name="uq_proper_name_lang_name"),
+    )
+    id: Mapped[UUID] = mapped_column(
+        PG_UUID(as_uuid=True), primary_key=True, server_default=_UUID_PK_DEFAULT
+    )
+    language_id: Mapped[UUID] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("language.id"), nullable=False
+    )
+    name: Mapped[str] = mapped_column(Text, nullable=False)
+    kind: Mapped[str] = mapped_column(Text, nullable=False)
+    gender: Mapped[str | None] = mapped_column(Text)
+    gloss: Mapped[str | None] = mapped_column(Text)
+    source: Mapped[str | None] = mapped_column(Text)
+    ordering: Mapped[int] = mapped_column(Integer, nullable=False)
+
+
 class LemmaSense(Base):
     """One linguistically distinct sense of a Lemma.
 

@@ -3,7 +3,8 @@
 
 """``GET /api/v1/lex/search`` — fuzzy lemma lookup (Phase 13.C.2).
 
-Trigram (pg_trgm) similarity search over lemma citation forms, served
+Trigram (pg_trgm) similarity search over lemma citation forms and the
+names of people and places, served
 through the async lexicon repository (:class:`AsyncLexRepository`). The
 first DB-backed route — it consumes the ``get_repo`` dependency, which in
 turn yields a request-scoped ``AsyncSession`` (:mod:`tgllfg.api.deps`).

@@ -16,7 +16,7 @@ editing. The database serves fuzzy search and the API.
 
 ## Consequences
 
-- The `db` setting covers roots, particles, pronouns and paradigms. Predicate entries in
+- The `db` setting covers roots, names, particles, pronouns and paradigms. Predicate entries in
   `data/tgl/lexicon/` always load from YAML.
 
 Details: [lexicon.md](../../tlbe/docs/lexicon.md);

@@ -14,6 +14,7 @@ strict about per-record shape: a malformed entry raises
 ``ValueError`` with the file path and record index in the message.
 """
 
+from dataclasses import fields
 from pathlib import Path
 from typing import Any
 
@@ -26,6 +27,7 @@ from .paradigms import (
     Operation,
     Particle,
     Pronoun,
+    ProperName,
     Root,
     SandhiRule,
     VerbalCell,
@@ -43,13 +45,13 @@ _DEFAULT_DATA_DIR = (
 #
 # Subclass: named-entity axis + optional gender axis. Each entry's
 # ``subclass`` list may carry one named-entity tag and at most one
-# gender tag; combinations like ``[PERSON, MALE]`` or ``[NATIONAL,
-# FEMALE]`` are legal.
-_SUBCLASS_NAMED_ENTITY = frozenset({
-    "PERSON", "SURNAME", "PLACE", "LANGUAGE", "NATIONAL",
-})
-_SUBCLASS_GENDER = frozenset({"MALE", "FEMALE"})
-_SUBCLASS_ALLOWED = _SUBCLASS_NAMED_ENTITY | _SUBCLASS_GENDER
+# gender tag, as in ``[NATIONAL, FEMALE]``. Names of people and places
+# have a file of their own, ``names.yaml``, with one of ``_NAME_KINDS``.
+_SUBCLASS_NAMED_ENTITY = frozenset({"LANGUAGE", "NATIONAL"})
+_GENDERS = frozenset({"MALE", "FEMALE"})
+_SUBCLASS_ALLOWED = _SUBCLASS_NAMED_ENTITY | _GENDERS
+_NAME_KINDS = frozenset({"PERSON", "SURNAME", "PLACE"})
+_NAME_FIELDS = frozenset(f.name for f in fields(ProperName))
 
 # Source: short-code citations matching the reference grammars
 # loaded under ``data/tgl/references/`` plus a generic ``audit-
@@ -102,6 +104,7 @@ def load_morph_data(data_dir: Path | None = None) -> MorphData:
             # only — they are NOT indexed as bare surfaces.
             + _load_roots(base / "numerals.yaml")
         ),
+        names=_load_names(base / "names.yaml"),
         paradigm_cells=_load_paradigm_cells(base / "paradigms.yaml"),
         adjective_cells=_load_adjective_cells(base / "adj_paradigms.yaml"),
         particles=_load_particles(base / "particles.yaml"),
@@ -141,6 +144,40 @@ def _require(record: dict[str, Any], key: str, where: str) -> Any:
     return record[key]
 
 
+def _check_value(
+    field: str, value: str, allowed: frozenset[str], where: str
+) -> None:
+    """Reject a ``value`` that isn't ``allowed``. Empty means not given."""
+    if value and value not in allowed:
+        raise ValueError(
+            f"{where}: unknown {field} {value!r}; allowed: {sorted(allowed)}"
+        )
+
+
+def _load_names(path: Path) -> list[ProperName]:
+    out: list[ProperName] = []
+    seen: set[str] = set()
+    for i, rec in enumerate(_read_yaml(path)):
+        where = f"{path}[{i}]"
+        name = _require(rec, "name", where)
+        _require(rec, "kind", where)
+        if unknown := rec.keys() - _NAME_FIELDS:
+            raise ValueError(f"{where}: unknown field {sorted(unknown)}")
+        for field, value in rec.items():
+            if not (isinstance(value, str) and value):
+                raise ValueError(f"{where}: {field!r} must be text, not {value!r}")
+        _check_value("kind", rec["kind"], _NAME_KINDS, where)
+        _check_value("gender", rec.get("gender", ""), _GENDERS, where)
+        _check_value("source", rec.get("source", ""), _SOURCE_ALLOWED, where)
+        if not name[:1].isupper():
+            raise ValueError(f"{where}: the name {name!r} needs a capital")
+        if name.lower() in seen:
+            raise ValueError(f"{where}: the name {name!r} is listed twice")
+        seen.add(name.lower())
+        out.append(ProperName(**rec))
+    return out
+
+
 def _load_roots(path: Path) -> list[Root]:
     out: list[Root] = []
     for i, rec in enumerate(_read_yaml(path)):
@@ -170,6 +207,11 @@ def _load_roots(path: Path) -> list[Root]:
         if not isinstance(subclass_raw, list):
             raise ValueError(f"{where}: 'subclass' must be a list")
         for atom in subclass_raw:
+            if atom in _NAME_KINDS:
+                raise ValueError(
+                    f"{where}: subclass {atom!r} is for a name; "
+                    "names belong in names.yaml"
+                )
             if atom not in _SUBCLASS_ALLOWED:
                 raise ValueError(
                     f"{where}: unknown subclass atom {atom!r}; "
@@ -179,7 +221,7 @@ def _load_roots(path: Path) -> list[Root]:
             a for a in subclass_raw if a in _SUBCLASS_NAMED_ENTITY
         ]
         gender_tags = [
-            a for a in subclass_raw if a in _SUBCLASS_GENDER
+            a for a in subclass_raw if a in _GENDERS
         ]
         if len(named_entity_tags) > 1:
             raise ValueError(
@@ -192,17 +234,9 @@ def _load_roots(path: Path) -> list[Root]:
                 f"got {gender_tags!r}"
             )
         source_raw = rec.get("source", "")
-        if source_raw and source_raw not in _SOURCE_ALLOWED:
-            raise ValueError(
-                f"{where}: unknown source {source_raw!r}; "
-                f"allowed: {sorted(_SOURCE_ALLOWED)}"
-            )
+        _check_value("source", source_raw, _SOURCE_ALLOWED, where)
         loan_raw = rec.get("loan", "")
-        if loan_raw and loan_raw not in _LOAN_ALLOWED:
-            raise ValueError(
-                f"{where}: unknown loan {loan_raw!r}; "
-                f"allowed: {sorted(_LOAN_ALLOWED)}"
-            )
+        _check_value("loan", loan_raw, _LOAN_ALLOWED, where)
         # 9.X.pre-1.21: reject lingering ``orth_variants`` YAML
         # usage — the field was removed; variants must now declare
         # a separate root entry with ``feats: {LEMMA: <canonical>}``.

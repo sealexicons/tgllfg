@@ -7,7 +7,8 @@ Bucket B1.A of the Phase 9 plan — the highest-yield-per-effort lex
 pass (proper-name registration is mechanically simple and unlocks
 many audit-corpus rows whose only blocker is the OOV name).
 
-21 new NOUN entries (per `data/tgl/nouns.yaml` 273 → 294):
+21 new NOUN entries (per `data/tgl/nouns.yaml` 273 → 294; most of the
+names were removed again in #294):
 
 Personal names (Western, audit-corpus): ``bob``, ``damian``,
 ``david``, ``derek``, ``fred``, ``jasmine``, ``joe``, ``lisa``,
@@ -37,16 +38,16 @@ from tgllfg.core.common import FStructure
 
 
 class TestPhase9bLexLoadable:
-    """Each new name is indexed by the morphology analyzer."""
+    """The names that still have an entry (#294) are indexed by the
+    morphology analyzer."""
 
     @pytest.mark.parametrize("name", [
         # Personal names
-        "david", "rosa", "bob", "joe", "derek", "marvin", "manuel",
-        "fred", "manny", "damian", "jasmine", "lisa",
+        "bob",
         # Surname
         "santos",
         # Place names
-        "pilipinas", "maynila", "amerika",
+        "maynila", "amerika",
         # Nationality / language
         "pilipino", "tagalog", "amerikano", "amerikana", "ingles",
     ])

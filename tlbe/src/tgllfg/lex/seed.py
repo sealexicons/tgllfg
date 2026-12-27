@@ -7,7 +7,7 @@ Reads the existing ``data/tgl/`` YAML files (the same source the
 in-process morphology engine consumes) and upserts them into the
 Postgres-backed schema. Idempotent: re-running produces zero diffs.
 
-Seeded tables: ``language``, ``lemma``, ``lemma_sense``, ``affix``,
+Seeded tables: ``language``, ``lemma``, ``lemma_sense``, ``proper_name``, ``affix``,
 ``paradigm_cell``, ``sandhi_rule``, ``particle``, ``pronoun``,
 ``voice_alias``, plus a ``data_version`` row in ``lex_metadata``. The
 richer ``lex_entry`` / ``paradigm`` / ``paradigm_slot`` mappings (which require deriving
@@ -41,9 +41,9 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 
 from tgllfg.lex import models as m
 from tgllfg.morph.loader import load_morph_data
-from tgllfg.morph.paradigms import ParadigmCell, Root, VerbalCell
+from tgllfg.morph.paradigms import ParadigmCell, ProperName, Root, VerbalCell
 
-DATA_VERSION = "0.2.0"
+DATA_VERSION = "0.3.0"
 DEFAULT_LANGUAGE_ISO = "tgl"
 DEFAULT_LANGUAGE_NAME = "Tagalog"
 
@@ -62,6 +62,7 @@ class SeedReport:
 
     languages: int
     lemmas: int
+    names: int
     affixes: int
     paradigm_cells: int
     sandhi_rules: int
@@ -213,6 +214,29 @@ async def _delete_removed_lemmas(session: AsyncSession, lemma_ids: list[UUID]) -
     )
     if words := sorted(deleted):
         logger.info("deleted %d lemmas not in the YAML: %s", len(words), ", ".join(words))
+
+
+async def _replace_names(
+    session: AsyncSession, language_id: UUID, names: list[ProperName]
+) -> None:
+    await session.execute(
+        delete(m.ProperName).where(m.ProperName.language_id == language_id)
+    )
+    if not names:
+        return
+    rows = [
+        {
+            "language_id": language_id,
+            "name": n.name,
+            "kind": n.kind,
+            "gender": n.gender or None,
+            "gloss": n.gloss or None,
+            "source": n.source or None,
+            "ordering": i,
+        }
+        for i, n in enumerate(names)
+    ]
+    await session.execute(pg_insert(m.ProperName).values(rows))
 
 
 async def _replace_particles(
@@ -423,6 +447,7 @@ async def seed_database(
             async with session.begin():
                 language_id = await _upsert_language(session, iso_code, language_name)
                 await _upsert_lemmas(session, language_id, morph.roots)
+                await _replace_names(session, language_id, morph.names)
                 await _replace_affixes(session, language_id, affix_records)
                 await _replace_paradigm_cells(
                     session, language_id, [*morph.paradigm_cells, *morph.adjective_cells]
@@ -437,6 +462,7 @@ async def seed_database(
                 report = SeedReport(
                     languages=await _count(session, "language"),
                     lemmas=await _count(session, "lemma"),
+                    names=await _count(session, "proper_name"),
                     affixes=await _count(session, "affix"),
                     paradigm_cells=await _count(session, "paradigm_cell"),
                     sandhi_rules=await _count(session, "sandhi_rule"),

@@ -272,7 +272,7 @@ links back here for glosses. Type column: `Binary` (`true` / absent),
 | GAPPING | Binary | Matrix carries a gapping coordination. |
 | GEN_SUBJ | Binary | *Napaka-* adjective, whose subject is a *ng* phrase when it follows the adjective (*Napakasariwa ng isda*; S&O §4.12). Set by the *napaka-* cells. |
 | GIVE_CLASS | Binary | Verb of giving or getting something (`bigay`, `abot`, `hiram`): a *ng* phrase after its *sa* phrase is the object (*Nagbigay siya sa bata ng libro*), not the owner. |
-| GUESS | Enum | `NAME` on a noun that is not in the lexicon and was guessed to be a name from its capital, or on a name of several words such as *Jose Rizal* (ADR-0029). Absent on lexicon entries. |
+| GUESS | Enum | `NAME` on a word that the lexicon doesn't have as a noun and that was guessed to be a name from its capital, or on a name of several words such as *Jose Rizal* (ADR-0029). Absent on lexicon entries. |
 | HAVE | Binary | Possessive-predicate marker. |
 | IDIOM_NEG_INDEF | Binary | NP is the `wh + pa + man` idiomatic NEG-indefinite (`ano pa man` "whatever"); marker stays on the matrix NP — Phase 10.J.post-12.16. |
 | IMPERSONAL | Binary | Predicate licenses a bare clause with a synthesized PRO SUBJ (weather `umulan`; atmospheric ADJ `mainit`; Phase 9.X.c49). |
