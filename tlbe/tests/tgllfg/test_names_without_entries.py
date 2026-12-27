@@ -15,8 +15,8 @@ from tgllfg.text import merge_names, split_linker_ng, tokenize
 
 # The names that keep an entry. Reasons: comments in names.yaml.
 KEPT = {
-    "Amerika", "Bob", "Juan", "Karla", "Maria", "Maynila", "Mike", "Nettie",
-    "Pedro", "Rudy", "Santos", "Steve",
+    "Amerika", "Bob", "Juan", "Karla", "Mabini", "Maria", "Maynila", "Mike",
+    "Nettie", "Pedro", "Rudy", "Santos", "Steve",
 }
 
 

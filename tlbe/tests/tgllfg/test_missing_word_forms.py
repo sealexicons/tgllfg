@@ -148,6 +148,36 @@ manliligaw mapa maraton maybahay milya museo nars opisyal paanyaya pabrika pag-a
 pakipot paligsahan pangako pasigan pasyal pison plano programa prusisyon pugad
 puhunan pulubi resulta rosaryo sako salas salu-salo sastre sigarilyo sikmura
 solar summer supot tiket tinda tsinelas tubo tugtog uwi
+abala abono ahente hain album alila alimango alis alon amo andar antiques apelyido
+ari-arian arko aspirina aswang badminton baho bakante bakuran bakya balabal balak balon
+banda bangos barbel barbero barkada baseball basket bilin bilingguwalismo binggo
+binyag birthday biro bisnes bitamina biyuda blow-out boksingero bote buko bulilit
+chlorine classroom clip coke customer dalanghita dalas dalaw dami darak
+dekorasyon deposito diborsiyo direksiyon diyalogo diyeta donya dormitoryo dulang
+eksamen ekskursiyon ektarya gas gasolina gatang ginatan gobernador golp goma
+groseri gulok gumamela guwantes halaya hardinero heneral hilig hiling hitsura
+huwaran isno istroberi kaban kabilugan kagipitan kakayahan kalaguyo kalukohan
+kaluluwa kambal kamisadentro kamote kampanya kampus kapareha kapote karamdaman
+karetela kariton karnabal karpintero kartolina kayod kilos kinis kombinasyon
+komersiyante konsiyensiya konsiyerto kontak kontrabida kriminal kuru-kuro
+kusinera kuwarto labi lagay lambot lamok lana langgam lantik larawan lathalain
+layaw layunin leeg ligawan likodbahay likuran lingkod lipat lipstick lisensiya
+lobo lugi luha lumpiya luya madre madyong madyungan maintenance make-up makopa maleta manedyer
+mangingibig manghaharana manlalaro mantsa martilyo maruya medyas meyor moda
+modelo monumento mungkahi musiko ngiti ningning ninong ninuno nobena okasyon
+onsa opera pabor padron pag-ingit pakay pakete pakialam pakpak
+palaka palamuti palasyo pamahiin pampaganda pampang pampatulog pamuri
+panaginip panalangin pananahi pananamit panghimagas pangingisda paninigaw
+paninilbihan paniwala panlaban papaya parte parusa pasahe pasahero passport
+patis patron peyneta piknik pilay pildoras pilikmata pinagmulan pinamili pinta
+pintura pinya pisngi pitsel plaka planeta plorera ponograpo porselana posporo
+poste preno politiko punerarya rebolusyon recorder rekord renta repolyo retrato
+rikado rosas ruwisenyor sadya salabat salawikain sanaysay sandwits sarhento
+sarsa saya sayaw seguro sekreto silong sinta sisiw sitaw sitwasyon sombrero
+sopas stereo strike sugal sugpo sulyap sumpa suso tabako tagal tagapamahala
+tagumpay takaw taksi tali talim talino tambakan tangos tari tawa terno tibay
+tikling tindero tipan tokador tolda transper tropa tuksuhan tutol tuwa tuwalya
+ube ukelele umpisa uod upa usbong uwak walanghiya walis zoo
 """.split()
 
 # Spelling variants, and the word that they stand for.
@@ -162,6 +192,32 @@ VARIANTS = [
     ("parti", "party"),
     ("probinsya", "probinsiya"),
     ("sala", "salas"),
+    ("akuwarium", "akwaryum"),
+    ("direksyon", "direksiyon"),
+    ("duktor", "doktor"),
+    ("dyeta", "diyeta"),
+    ("iksamin", "eksamen"),
+    ("iskarsyon", "ekskursiyon"),
+    ("itsura", "hitsura"),
+    ("kalulwa", "kaluluwa"),
+    ("komersyante", "komersiyante"),
+    ("concerto", "konsiyerto"),
+    ("kuarto", "kuwarto"),
+    ("kwarto", "kuwarto"),
+    ("lumpya", "lumpiya"),
+    ("plaza", "plasa"),
+    ("restauran", "restawran"),
+    ("restaurant", "restawran"),
+    ("situwasyon", "sitwasyon"),
+    ("sweldo", "suweldo"),
+    ("taxi", "taksi"),
+    ("pulitiko", "politiko"),
+    ("ubi", "ube"),
+    ("payneta", "peyneta"),
+    ("bisnis", "bisnes"),
+    ("bilinggwalismo", "bilingguwalismo"),
+    ("ahin", "hain"),
+    ("a-sais", "a-seis"),
 ]
 
 # Word and lemma of the new adjectives.
@@ -178,6 +234,123 @@ NEW_ADJECTIVES = [
     ("pangit", "pangit"),
     ("takda", "takda"),
     ("tubo", "tubo"),
+    ("abala", "abala"),
+    ("aksayado", "aksayado"),
+    ("bakante", "bakante"),
+    ("bakya", "bakya"),
+    ("bantog", "bantog"),
+    ("berde", "berde"),
+    ("bilib", "bilib"),
+    ("daig", "daig"),
+    ("delikado", "delikado"),
+    ("espesyal", "espesyal"),
+    ("gawa", "gawa"),
+    ("gulat", "gulat"),
+    ("hubad", "hubad"),
+    ("interesado", "interesado"),
+    ("isahan", "isahan"),
+    ("itim", "itim"),
+    ("kagaya", "kagaya"),
+    ("kahambing", "kahambing"),
+    ("kahiya-hiya", "kahiya-hiya"),
+    ("bale", "bale"),
+    ("bitbit", "bitbit"),
+    ("pambinyag", "pambinyag"),
+    ("pambungad", "pambungad"),
+    ("part-time", "part-time"),
+    ("kapurol", "purol"),
+    ("kabida", "bida"),
+    ("komportable", "kumportable"),
+    ("labis", "labis"),
+    ("libre", "libre"),
+    ("lubog", "lubog"),
+    ("lugi", "lugi"),
+    ("mabini", "bini"),
+    ("magaan", "gaan"),
+    ("mahimbing", "himbing"),
+    ("malabnaw", "labnaw"),
+    ("malantik", "lantik"),
+    ("malupit", "lupit"),
+    ("malulupit", "lupit"),
+    ("maluwag", "luwag"),
+    ("mapurol", "purol"),
+    ("maramdamin", "damdam"),
+    ("marahan", "marahan"),
+    ("masustansiya", "sustansiya"),
+    ("matagtag", "tagtag"),
+    ("matakaw", "takaw"),
+    ("matangkad", "tangkad"),
+    ("matangos", "tangos"),
+    ("matinik", "tinik"),
+    ("matulis", "tulis"),
+    ("makinis", "kinis"),
+    ("mature", "mature"),
+    ("moderno", "moderno"),
+    ("nakabikini", "bikini"),
+    ("nakakulong", "kulong"),
+    ("nakarosas", "rosas"),
+    ("nakasabit", "sabit"),
+    ("pabalang", "pabalang"),
+    ("paismid", "paismid"),
+    ("palabiro", "palabiro"),
+    ("palakain", "palakain"),
+    ("patay", "patay"),
+    ("pino", "pino"),
+    ("pintado", "pintado"),
+    ("popular", "popular"),
+    ("pulido", "pulido"),
+    ("responsable", "responsable"),
+    ("rosas", "rosas"),
+    ("salbahe", "salbahe"),
+    ("sigurado", "sigurado"),
+    ("sikat", "sikat"),
+    ("simple", "simple"),
+    ("sinungaling", "sinungaling"),
+    ("sugatan", "sugatan"),
+    ("suko", "suko"),
+    ("talo", "talo"),
+    ("tanga", "tanga"),
+    ("taos", "taos"),
+    ("tapos", "tapos"),
+    ("tigib", "tigib"),
+    ("kulay-berde", "kulay-berde"),
+    ("pinakatampok", "tampok"),
+    ("pakendengkendeng", "pakendengkendeng"),
+]
+
+# Word, part of speech and lemma of the new closed-class words.
+NEW_PLAIN_WORDS = [
+    ("a-dos", "NOUN", "a-dos"),
+    ("a-katorse", "NOUN", "a-katorse"),
+    ("a-kinse", "NOUN", "a-kinse"),
+    ("alang-alang", "PREP", "alang-alang"),
+    ("aruy", "PART", "aruy"),
+    ("ayan", "PART", "ayan"),
+    ("ayon", "PREP", "ayon"),
+    ("ayun", "PART", "ayun"),
+    ("basta", "PART", "basta"),
+    ("bilyon", "NOUN", "bilyon"),
+    ("buhat", "PREP", "buhat"),
+    ("dili", "PART", "dili"),
+    ("eh", "PART", "eh"),
+    ("ewan", "VERB", "ewan"),
+    ("ganiyan", "PART", "ganiyan"),
+    ("ganyan", "PART", "ganiyan"),
+    ("hayan", "PART", "ayan"),
+    ("hayun", "PART", "ayun"),
+    ("imbis", "PART", "imbis"),
+    ("ispesyal", "ADJ", "espesyal"),
+    ("kaanu-ano", "PRON", "kaano-ano"),
+    ("kako", "PART", "kako"),
+    ("kamo", "PART", "kamo"),
+    ("kangino", "PRON", "kanino"),
+    ("maari", "VERB", "maaari"),
+    ("manawari", "PART", "manawari"),
+    ("muntik", "PART", "muntik"),
+    ("nino", "PRON", "nino"),
+    ("niyo", "PRON", "ninyo"),
+    ("tapos", "PART", "tapos"),
+    ("uy", "PART", "uy"),
 ]
 
 
@@ -235,7 +408,16 @@ def test_new_noun(word: str, lemma: str) -> None:
 
 @pytest.mark.parametrize(("word", "lemma"), NEW_ADJECTIVES)
 def test_new_adjective(word: str, lemma: str) -> None:
-    assert ("ADJ", lemma) in {(a.pos, a.lemma) for a in _analyses(word)}
+    assert ("ADJ", lemma) in {
+        (a.pos, a.feats.get("LEMMA", a.lemma)) for a in _analyses(word)
+    }
+
+
+@pytest.mark.parametrize(("word", "pos", "lemma"), NEW_PLAIN_WORDS)
+def test_new_plain_word(word: str, pos: str, lemma: str) -> None:
+    assert (pos, lemma) in {
+        (a.pos, a.feats.get("LEMMA", a.lemma)) for a in _analyses(word)
+    }
 
 
 @pytest.mark.parametrize("word", ["batihin", "turuhan", "iwanin", "iiwanin"])
@@ -330,21 +512,121 @@ def test_top_reading(text: str, pred: str) -> None:
         ("Mabagal ang takbo ng kalesa.", "takbo"),
         ("Pangit ang sine.", "sine"),
         ("Nahulog ang bata sa kuna.", "bata"),
+        ("Itinanim ng hardinero ang halaman.", "halaman"),
+        ("Tapos na ang programa.", "programa"),
+        ("Hindi ba delikado ang daan?", "daan"),
     ],
 )
 def test_subject_of_top_reading(text: str, subject: str) -> None:
     assert _lemma(_parses(text)[0], "SUBJ") == subject
 
 
-@pytest.mark.parametrize("text", ["Ang bagal ng kotse!", "Ang gara ng kotse mo!"])
+@pytest.mark.parametrize("text", [
+    "Ang bagal ng kotse!", "Ang gara ng kotse mo!", "Ang kinis ng kutis mo.",
+    "Ang tagal ninyo!", "Ang lambot ng baka!",
+])
 def test_how_exclamation(text: str) -> None:
     assert any(f.feats.get("EXCLAM") is True for f in _parses(text))
 
 
-@pytest.mark.parametrize("text", ["Nagpunta ako sa post office.", "Masarap ang leche flan."])
+@pytest.mark.parametrize("text", [
+    "Nagpunta ako sa post office.", "Masarap ang leche flan.",
+    "Tumawag ka ng long distance.", "Umalis siya nang ala una.",
+])
 def test_compound_noun(text: str) -> None:
     assert _parses(text)
 
 
 def test_wrapped_up_is_not_an_egg() -> None:
     assert _parses("Balut na balot sila.")[0].feats["PRED"] == "ADJ <SUBJ>"
+
+
+def _adjuncts(text: str, name: str = "ADJUNCT") -> list[FStructure]:
+    found = _parses(text)[0].feats.get(name)
+    assert isinstance(found, (set, frozenset, list, tuple)), text
+    return [f for f in found if isinstance(f, FStructure)]
+
+
+@pytest.mark.parametrize(
+    ("text", "feat", "value"),
+    [
+        ("Aalis siya ayon kay Juan.", "PREP_TYPE", "ACCORDING"),
+        ("Naglakbay kami sa Cebu buhat sa Maynila.", "PREP_TYPE", "SOURCE"),
+        ("Umalis siya, buhat nang dumating si Ana.", "SUBORD_TYPE", "TEMP_SINCE"),
+        ("Basta mag-ipon ka, makabibili ka ng bahay.", "SUBORD_TYPE", "COND"),
+        ("Basta dadaanan ko kayo.", "DISCOURSE", "JUST"),
+        ("Tapos, umalis siya.", "DISCOURSE", "THEN"),
+        ("Masakit ang ulo ko, eh.", "LEMMA", "eh"),
+        ("Gusto ko ang bahay mo eh.", "LEMMA", "eh"),
+        ("Uy, ang ganda ng buhok mo.", "LEMMA", "uy"),
+    ],
+)
+def test_adjunct_of_plain_word(text: str, feat: str, value: str) -> None:
+    assert value in [f.feats.get(feat) for f in _adjuncts(text)]
+
+
+def test_i_said_and_you_said() -> None:
+    """*Kako* and *kamo* take the second place, like *daw*."""
+    for text, word in (
+        ("Susulatan ko 'kamo sila.", "kamo"),
+        ("Mayayaman ba 'kako sila.", "kako"),
+    ):
+        assert word in [f.feats.get("LEMMA") for f in _adjuncts(text, "ADJ")]
+
+
+def test_eh_di_is_not_negative() -> None:
+    """*Eh, di* means "so then"."""
+    assert all(
+        f.feats.get("POLARITY") != "NEG" for f in _parses("Eh, di huli na tayo.")
+    )
+
+
+def test_according_to_the_news() -> None:
+    top = _parses("Ayon sa balita, aaraw bukas.")[0]
+    topic = top.feats["TOPIC"]
+    assert isinstance(topic, FStructure)
+    assert topic.feats["LEMMA"] == "ayon"
+
+
+@pytest.mark.parametrize(
+    ("text", "subject"),
+    [
+        ("Buhat sa Maynila ang drayber.", "drayber"),
+        ("Mula sa Maynila si Ben.", "ben"),
+        ("Para sa bata ang libro.", "libro"),
+    ],
+)
+def test_prepositional_predicate(text: str, subject: str) -> None:
+    top = _parses(text)[0]
+    assert (top.feats["PRED"], _lemma(top, "SUBJ")) == ("BE-PP <SUBJ>", subject)
+
+
+@pytest.mark.parametrize("text", ["Para kanino ba ang regalo?", "Para sa ano ba ito?"])
+def test_prepositional_question(text: str) -> None:
+    assert {f.feats.get("Q_TYPE") for f in _parses(text)} == {"WH"}
+
+
+def test_eleven_is_not_a_lip() -> None:
+    """The first part of *labing-isang* isn't *labi* with a linker."""
+    assert "labi" not in {
+        a.lemma
+        for token in analyze_tokens(merge_hyphen_compounds(
+            split_linker_ng(tokenize("labing-isang taon"))
+        ))
+        for a in token
+    }
+
+
+def test_whose_question() -> None:
+    top = _parses("Ninakaw nino ang kotse mo?")[0]
+    assert (_lemma(top, "OBJ-AGENT"), top.feats["Q_TYPE"]) == ("nino", "WH")
+
+
+def test_never_mind() -> None:
+    top = _parses("Di bale na lang.")[0]
+    assert (top.feats["ADJ_LEMMA"], top.feats["POLARITY"]) == ("bale", "NEG")
+
+
+def test_mabini_is_also_a_name() -> None:
+    """The adjective *mabini* "modest" doesn't hide the name."""
+    assert _parses("Bumaba ka sa kalye ng Mabini.")

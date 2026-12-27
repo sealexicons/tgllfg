@@ -2953,6 +2953,32 @@ def register_rules(rules: list[Rule]) -> None:
     ))
 
 
+    # --- Issue #318: a prepositional phrase as the predicate ---
+    #
+    # ``Buhat sa Maynila siya.``   "He is from Manila." (Kroeger 1991)
+    # ``Para sa bata ang libro.``  "The book is for the child."
+    #
+    # ``Para kanino ang regalo?``  "Who is the present for?"
+    #
+    # The other prepositions wait for examples.
+    for prep_type in ("SOURCE", "BENEFICIARY"):
+        for lhs, question in (
+            ("S", ["¬ (↓1 OBJ WH)"]),
+            ("S[Q_TYPE=WH]", ["(↓1 OBJ WH) =c true", "(↑ Q_TYPE) = 'WH'"]),
+        ):
+            rules.append(Rule(
+                lhs,
+                [f"PP[PREP_TYPE={prep_type}]", "NP[CASE=NOM]"],
+                [
+                    "(↑ PRED) = 'BE-PP <SUBJ>'",
+                    "(↑ SUBJ) = ↓2",
+                    "(↑ PRED-PP) = ↓1",
+                    "(↑ PREDICATIVE) = true",
+                    *question,
+                ],
+            ))
+
+
     # --- Phase 9.Q: NEG'd locative cleft + sentence-medial kundi-PP correction ---
     #
     # ``Hindi dito kundi sa bayan ang pulong.``  (8.T pin, S&O 1972

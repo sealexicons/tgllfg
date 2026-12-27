@@ -344,12 +344,17 @@ def split_linker_ng(tokens: list[Token]) -> list[Token]:
         # The right-flanker case (``kani-kaniyang``) is
         # unaffected because the right flanker doesn't see the
         # next-`-` lookahead.
+        # The right flanker can have a linker itself: ``labing-isang``.
         if (
             i + 2 < n
             and tokens[i + 1].surface == "-"
             and tokens[i + 2].surface.isalpha()
-            and analyzer.is_known_surface(
-                (t.surface + tokens[i + 2].surface).lower()
+            and any(
+                analyzer.is_known_surface((t.surface + right).lower())
+                for right in (
+                    tokens[i + 2].surface,
+                    tokens[i + 2].surface.removesuffix("ng"),
+                )
             )
         ):
             out.append(t)

@@ -1512,6 +1512,9 @@ def _try_fronted_pp_comma_split(
 _FRONTED_PP_LEMMA_TYPES: dict[str, str] = {
     "dahil": "REASON",
     "dahilan": "REASON",
+    "alang-alang": "REASON",
+    "ayon": "ACCORDING",
+    "buhat": "SOURCE",
     "mula": "SOURCE",
     "tungo": "GOAL",
     "papunta": "GOAL",
@@ -1534,7 +1537,7 @@ _FRONTED_PP_LEMMA_TYPES: dict[str, str] = {
 _FRONTED_SUBORD_HEADS: frozenset[str] = frozenset({
     "dahil",
     "palibhasa",       # Phase 10.J.post-7.1
-    "bago", "kapag", "habang", "noong",
+    "bago", "basta", "buhat", "kapag", "habang", "noong",
     "pagkatapos", "matapos",
     "mula",
     "kahit",

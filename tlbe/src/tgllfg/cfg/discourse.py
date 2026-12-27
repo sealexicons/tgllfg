@@ -301,6 +301,20 @@ def register_rules(rules: list[Rule]) -> None:
         budget=_SS_PP_BUDGET,
     ))
 
+    # Sentence-final *eh* (#318): ``Masakit ang ulo ko, eh.`` "(Because)
+    # my head hurts", ``Gusto ko nga ang bahay mo eh.``
+    for comma in ([], ["PUNCT[PUNCT_CLASS=COMMA]"]):
+        eh = len(comma) + 2
+        rules.append(Rule(
+            "S",
+            ["S", *comma, "PART[LEMMA=eh]"],
+            [
+                "(↑) = ↓1",
+                f"↓{eh} ∈ (↑ ADJUNCT)",
+                f"(↓{eh} LEMMA) =c 'eh'",
+            ],
+        ))
+
     # --- 9.X.c13: sentence-initial REASON PP fronted with comma -----
     #
     # ``Dahil sa init ng araw, panay ang tulo ng pawis ng tao.``
@@ -369,7 +383,8 @@ def register_rules(rules: list[Rule]) -> None:
     # (the fronted counterpart of PANAHON sent-39's clause-final
     # ``... tungkol sa oras.`` which was the original c12-TOPIC
     # closure target).
-    for prep_type in ("REASON", "SOURCE", "GOAL", "TOPIC"):
+    # *Ayon sa balita, …* "according to the news" (#318) has the same shape.
+    for prep_type in ("REASON", "SOURCE", "GOAL", "TOPIC", "ACCORDING"):
         rules.append(Rule(
             "S",
             [f"PP[PREP_TYPE={prep_type}]", "PUNCT[PUNCT_CLASS=COMMA]", "S"],
@@ -457,7 +472,7 @@ def register_rules(rules: list[Rule]) -> None:
     # and zamar2023 page-184/sent-3's ``... trabaho bilang katulong, ...``
     # (the latter via the existing fronted-comma-Kahit-S structure).
     for prep_type in ("BENEFICIARY", "TOPIC", "GOAL", "REASON", "SOURCE",
-                       "ROLE", "NEAR"):
+                       "ROLE", "NEAR", "ACCORDING"):
         rules.append(Rule(
             "S",
             ["S", f"PP[PREP_TYPE={prep_type}]"],

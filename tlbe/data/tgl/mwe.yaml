@@ -68,3 +68,29 @@
   pos: NOUN
   gloss: post office
   feats: {LEMMA: post office}
+
+- surface: babol gam
+  pos: NOUN
+  gloss: bubble gum
+  feats: {LEMMA: bubble gum}
+
+- surface: bubble gum
+  pos: NOUN
+  gloss: bubble gum
+  feats: {LEMMA: bubble gum}
+
+- surface: long distance
+  pos: NOUN
+  gloss: long-distance call
+  feats: {LEMMA: long distance}
+
+- surface: tape recorder
+  pos: NOUN
+  gloss: tape recorder
+  feats: {LEMMA: tape recorder}
+
+# One o'clock has the singular *ala* where the other hours have *alas*.
+- surface: ala una
+  pos: NOUN
+  gloss: one o'clock
+  feats: {LEMMA: alauna, SEM_CLASS: TIME, TIME_VALUE: "1"}

@@ -43,6 +43,11 @@
   kind: PERSON
   gender: FEMALE
 
+# Also an adjective, "modest" (``sa kalye ng Mabini``).
+- name: Mabini
+  kind: SURNAME
+  source: R&G-Conversational
+
 # Starts a sentence (``Maynila ang bayan ko.``).
 - name: Maynila
   kind: PLACE
