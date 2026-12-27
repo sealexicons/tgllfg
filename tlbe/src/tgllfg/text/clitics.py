@@ -46,10 +46,19 @@ def split_enclitics(tokens: list[Token]) -> list[Token]:
     as a symbolic equality PART for arithmetic) and against the
     pre-2026-05-04 silent drop of the post-``=`` portion when it
     wasn't a recognised enclitic.
+
+    *Ayoko* "I don't like" is *ayaw ko* said fast, so it becomes two tokens
+    too, and *ayokong* three (#318).
     """
     out: list[Token] = []
     for t in tokens:
-        if "=" in t.surface:
+        if t.norm in ("ayoko", "ayokong"):
+            host = "Ayaw" if t.surface[0].isupper() else "ayaw"
+            out.append(Token(host, "ayaw", t.start, t.start + 3))
+            out.append(Token("ko", "ko", t.start + 3, t.start + 5))
+            if t.norm == "ayokong":
+                out.append(Token("-ng", "-ng", t.start + 5, t.end))
+        elif "=" in t.surface:
             base, after = t.surface.split("=", 1)
             if base and after in ENCLITICS:
                 out.append(Token(base, base.lower(), t.start, t.start+len(base)))

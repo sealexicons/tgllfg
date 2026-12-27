@@ -2962,8 +2962,10 @@ def register_rules(rules: list[Rule]) -> None:
     #
     # ``Para kanino ang regalo?``  "Who is the present for?"
     #
+    # ``Hinggil sa negosyo ang usapan nila.``  "Their talk is about business."
+    #
     # The other prepositions wait for examples.
-    for prep_type in ("SOURCE", "BENEFICIARY"):
+    for prep_type in ("SOURCE", "BENEFICIARY", "TOPIC"):
         for lhs, question in (
             ("S", ["¬ (↓1 OBJ WH)"]),
             ("S[Q_TYPE=WH]", ["(↓1 OBJ WH) =c true", "(↑ Q_TYPE) = 'WH'"]),

@@ -112,7 +112,9 @@ def first_cv(s: str, *, cluster_redup: bool = False) -> str:
     return s  # all consonants — degenerate
 
 
-def infix_after_first_consonant(base: str, infix: str) -> str:
+def infix_after_first_consonant(
+    base: str, infix: str, *, always_infix: bool = False,
+) -> str:
     """Insert ``infix`` after the first consonant of ``base``.
 
     Four structural exceptions:
@@ -135,6 +137,9 @@ def infix_after_first_consonant(base: str, infix: str) -> str:
       attested across the four m-initial in_oblig/an_oblig VERB
       roots in the lex. /l/, /n/, /r/, /w/, /y/ still take the
       ni- prefix variant.
+
+    With ``always_infix``, ``-in-`` is an infix in a sonorant-initial base
+    too: ``laktawan`` → ``linaktawan``, ``ngitian`` → ``nginitian`` (#318).
     """
     if not base:
         return infix
@@ -142,6 +147,7 @@ def infix_after_first_consonant(base: str, infix: str) -> str:
         return infix + base
     if (
         infix == "in"
+        and not always_infix
         and is_sonorant_initial(base)
         and base[0].lower() != "m"
     ):

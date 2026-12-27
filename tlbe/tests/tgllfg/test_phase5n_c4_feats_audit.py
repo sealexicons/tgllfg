@@ -90,10 +90,11 @@ def test_binary_feats_count_matches_audit() -> None:
     #283 adds ``GIVE_CLASS`` → 76 (verbs of giving or getting).
     #284 adds ``GEN_SUBJ`` → 77 (*napaka-* adjectives).
     #288 adds ``LEAVE_CLASS`` → 78 (*umalis*, *lumabas*).
+    #318 adds ``INCIPIENT`` → 79 (*pauwi*).
     Drift means update both the doc and this assertion together."""
-    assert len(BINARY_FEATS) == 78, (
+    assert len(BINARY_FEATS) == 79, (
         f"BINARY_FEATS has {len(BINARY_FEATS)} entries; "
-        f"docs/feats-binary-audit.md says 78. "
+        f"docs/feats-binary-audit.md says 79. "
         f"Update both together if the audit changes."
     )
 

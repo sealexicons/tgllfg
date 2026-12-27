@@ -12,6 +12,7 @@ from tgllfg.text import (
     merge_hyphen_compounds,
     split_apostrophe_t,
     split_apostrophe_y,
+    split_enclitics,
     split_linker_ng,
     tokenize,
 )
@@ -105,6 +106,37 @@ PARADIGMS = [
      "pinapagtrabaho pinapagtatrabaho papagtatrabahuhin papagtrabahuhin"),
     # manga-: of several
     ("bulok", "AV", "nangabulok nangabubulok mangabubulok mangabulok"),
+    # Words that begin a sentence (commit 6 of #318)
+    ("bukas", "DV", "binuksan binubuksan bubuksan buksan"),
+    ("tikim", "DV", "tinikman tinitikman titikman tikman"),
+    ("tingin", "DV", "tiningnan tinitingnan titingnan tingnan"),
+    ("dinig", "OV", "dininig dinirinig diringgin dinggin"),
+    ("laba", "DV", "nilabhan nilalabhan lalabhan labhan"),
+    ("sakit", "DV", "sinaktan sinasaktan sasaktan saktan"),
+    ("sakit", "DV", "nasaktan nasasaktan masasaktan masaktan"),
+    ("tawid", "OV", "tinawid tinatawid tatawirin tawirin"),
+    ("hubad", "OV", "hinubad hinuhubad huhubarin hubarin"),
+    ("ihip", "DV", "hinipan hinihipan hihipan hipan"),
+    ("galit", "DV", "pinagalitan pinapagalitan papagalitan pagalitan"),
+    ("galit", "DV", "napagalitan napapagalitan mapapagalitan mapagalitan"),
+    ("panalo", "DV", "pinanalunan pinapanalunan papanalunan panalunan"),
+    ("kailangan", "OV",
+     "kinailangan kinakailangan kakailanganin kailanganin"),
+    ("nood", "AV", "nakapanood nakakapanood makakapanood makapanood"),
+    ("pangako", "AV", "nangako nangangako mangangako mangako"),
+    ("dilaw", "AV", "nanilaw naninilaw maninilaw manilaw"),
+    ("suot", "AV", "nanuot nanunuot manunuot manuot"),
+    ("bangka", "DV",
+     "pinamangkaan pinamamangkaan pamamangkaan pamangkaan"),
+    # Overtaken or struck by it: the one affected is the subject.
+    ("gabi", "AV", "ginabi ginagabi gagabihin gabihin"),
+    ("malas", "AV", "minalas minamalas mamalasin malasin"),
+    # pag-...-in and pang-...-in: to do it to one thing after another
+    ("suntok", "OV",
+     "pinagsuntok pinagsusuntok pagsusuntukin pagsuntukin"),
+    ("putol", "OV", "pinamutol pinamumutol pamumutulin pamutulin"),
+    # The bare form of ipang-
+    ("hiwa", "IV", "ipinanghiwa ipinanghihiwa ipanghihiwa ipanghiwa"),
 ]
 
 # Word, part of speech, lemma, and a feature that it has.
@@ -161,6 +193,13 @@ WORDS = [
     ("dahan-dahan", "ADJ", "dahan-dahan", "PREDICATIVE"),
     # Again and again
     ("pag-iyak-iyak", "NOUN", "iyak", "NOMINALIZED"),
+    # pa-: about to do it (S&O 1972 §4.7)
+    ("pauwi", "ADJ", "uwi", "INCIPIENT"),
+    ("paakyat", "ADJ", "akyat", "INCIPIENT"),
+    ("palubog", "ADJ", "lubog", "INCIPIENT"),
+    ("paalis", "ADJ", "alis", "INCIPIENT"),
+    # tig- with the first syllable repeated is the same as without
+    ("tigsasampu", "NUM", "sampu", "DISTRIB"),
 ]
 
 # Doubled verb forms: lemma, voice, aspect and form.
@@ -263,6 +302,53 @@ umingos umitim umunlad
 """.split()
 
 
+# Words that begin a sentence, apart from those above.
+INITIAL_FORMS = """
+sinakyan sinasakyan sakyan lumaki lumalaki aawitan agarin alisan amuin bagalan bagayan balikan baltakin banlawan batakin
+bayaan bihisan binalikan binangga binibigla bumangon bunuin dinadayo dumito
+ginambala hinahaluan hinahangaan hinapon hinawakan humalili humanga iakma
+ibabad ibilad ibinaba igisa ihalal iinitin ikinaila ikinalat ikumusta ikuskos
+ilalakip iliko ilulon inabala inambaan inamin iniba inihulog iniyakan inubo
+inulan inumaga ipagpaalam ipagpalagay ipagpapaalam ipaliwanag ipanhik ipasyal
+ipinaalis ipinaligo isadula isalin isinga isusi itagilid itanan itinatabi
+itinatwa itinulak itulak iuwi kakandidato kakapalan kantahin kapalan
+kasusuweldo kinaawaan kinagagalitan kinamatayan kinawayan kinukunsulta
+kinukwaltahan kinulayan kinupkop kulungin kumayod kumukulo lalakipan
+linaktawan lumangitngit lumusong maaabala mabubuhat mag-aapat mag-iwi
+magbukod magdadalawa magdyip maghimagas magkabati magkakasundo maglalakip
+magmadyong magmiting magmumug magpabigay magpabili magpalakpakan magpaluto
+magpapakamatay magpapalabas magpapatulong magpapaturo magpaturo magpitpit
+magputol magsasawa magsiga magtiyaga magwawalo makapagdala makibasa makibili
+makikibili makikikain makikiluto makikipagsayaw makikuha makiputol makitawag
+malulusaw manghingi mangilag mapapahiyaw minasama na-approve naaalangan naalis
+naamoy naanghangan nabali nabalitaan nabangga nabinat nabuwal nadestino
+nag-aagawan nag-atubili nag-iiba nag-iinuman nag-panic nag-uunahan
+nag-volunteer nag-worry nagagalak nagamit nagbatay nagbili nagdaraan nagduktor
+naghihilamos nagkahiwalay nagkakahalaga nagkakotse nagkamot nagkanulo
+nagkasala nagkasalubong nagkasunog naglambing nagmatigas nagpabili nagpahiram
+nagpaiyak nagpaluto nagpapaayos nagpapalabas nagpasulat nagpatigil nagpatulong
+nagpilit nagpiprisinta nagsimba nagsisilbi nagsisimba nagsisipilyo nagsuka
+nagustuhan nahahanda naimbita naiwanan nakagalitan nakakapagluto
+nakakapagmaneho nakapagluto nakapagtatrabaho nakapagturo nakaramdam nakasulit
+nakikipagkontest nakikituloy nalasahan nalito nalulunod nalumpo nalusaw
+nalutas namana namayat nambola namigay namumulaklak namutla nanakal nangalap
+nangamot nangapa nanggulat nanghihiya nanghingi nangiinggit nangingimi
+nangingintab nanglamas nangungwalta nangutang nangutngot nanlaki nanlambot
+naoperahan napag-alaman napangiti naparami napatid napatihaya napawi napilit
+napilitan napipiho nasamid nasanay natabunan natanggal natapilok natawa
+natukso naumpog nauntog nauukol nauunawaan nginatngat nginitian nilagyan
+paarawan pagbutihan pagpuputulan pagpuputulin pagsasabihan pakakasal pakuluin
+paliguan pamutulan papagtuturuin pasulatan patutuyuin paupuin pinabalik
+pinabuksan pinagbatayan pinagbilhan pinagpasyahan pinakyaw pinasalamatan
+pinasaya pinasulatan pinasuntok pinunit pinuwersa pitpitin prituhin pumili
+pumutok sinabayan sinala sinalpok sinasabik sinisita sinubukan sinundot sinupin
+sumabay sumang-ayon tadtarin tawaran teteleponohan tinakasan tinalon tinalupan
+tipunin tumagal tumahimik tumapat tumatagaktak tumilaok tuparin umaasim umahon
+umakbay umalalay umalkila umalma umani umarkila umiikot walisan winawalisan
+kaliit kalaki kataas katahimik katalas kakapal napakapabaya
+""".split()
+
+
 # New nouns, and nouns whose root was only a verb or an adjective.
 NEW_NOUNS = """
 sagot negosyo suot baro drayber kaibahan marka bagay ispeling pasok payo piyesa
@@ -306,6 +392,10 @@ sopas stereo strike sugal sugpo sulyap sumpa suso tabako tagal tagapamahala
 tagumpay takaw taksi tali talim talino tambakan tangos tari tawa terno tibay
 tikling tindero tipan tokador tolda transper tropa tuksuhan tutol tuwa tuwalya
 ube ukelele umpisa uod upa usbong uwak walanghiya walis zoo
+aruga batay buwal dula fellow gambala gisa halal halili hanga hubog insik kalat
+kausap konsulta kontest labandera lasa milagro pagkakataon palabas paliwanag
+palakpak panalo panghabi panghukay puwersa retaso saksi siga simba singa sipilyo
+suki sutla tagatalop
 """.split()
 
 # Spelling variants, and the word that they stand for.
@@ -346,6 +436,9 @@ VARIANTS = [
     ("bilinggwalismo", "bilingguwalismo"),
     ("ahin", "hain"),
     ("a-sais", "a-seis"),
+    ("miyerkoles", "miyerkules"),
+    ("pasensya", "pasensiya"),
+    ("kunsulta", "konsulta"),
 ]
 
 # Word and lemma of the new adjectives.
@@ -444,6 +537,50 @@ NEW_ADJECTIVES = [
     ("kulay-berde", "kulay-berde"),
     ("pinakatampok", "tampok"),
     ("pakendengkendeng", "pakendengkendeng"),
+    ("basa", "basa"),
+    ("bilog", "bilog"),
+    ("dakila", "dakila"),
+    ("dapa", "dapa"),
+    ("depende", "depende"),
+    ("galante", "galante"),
+    ("importante", "importante"),
+    ("kaawaawa", "kaawa-awa"),
+    ("karapatdapat", "karapat-dapat"),
+    ("kawawa", "kawawa"),
+    ("kulot", "kulot"),
+    ("kulubot", "kulubot"),
+    ("kuripot", "kuripot"),
+    ("maalalahanin", "maalalahanin"),
+    ("magkasama", "magkasama"),
+    ("magugol", "gugol"),
+    ("mainam", "inam"),
+    ("mainggitin", "inggit"),
+    ("mala-sutla", "mala-sutla"),
+    ("malilikot", "likot"),
+    ("mapagdala", "mapagdala"),
+    ("mapanghiya", "mapanghiya"),
+    ("matalas", "talas"),
+    ("matamig", "lamig"),
+    ("matipid", "tipid"),
+    ("matiyaga", "tiyaga"),
+    ("matumal", "tumal"),
+    ("pabulong", "pabulong"),
+    ("padabog", "padabog"),
+    ("patagilid", "patagilid"),
+    ("pambata", "pambata"),
+    ("pandalawa", "pandalawa"),
+    ("pang-opisina", "pang-opisina"),
+    ("pangkamay", "pangkamay"),
+    ("pangkape", "pangkape"),
+    ("pangkumot", "pangkumot"),
+    ("paos", "paos"),
+    ("puyat", "puyat"),
+    ("sabik", "sabik"),
+    ("sawa", "sawa"),
+    ("siksikan", "siksikan"),
+    ("tangi", "tangi"),
+    ("tuso", "tuso"),
+    ("tutuo", "totoo"),
 ]
 
 # Word, part of speech and lemma of the new closed-class words.
@@ -491,6 +628,28 @@ NEW_PLAIN_WORDS = [
     ("tayu-tayo", "PRON", "tayo"),
     ("kaha-kahapon", "ADV", "kahapon"),
     ("kani-kanina", "ADV", "kanina"),
+    ("akina", "VERB", "akina"),
+    ("ere", "PART", "ere"),
+    ("gayun", "PART", "gayon"),
+    ("hala", "PART", "hala"),
+    ("halika", "PART", "halika"),
+    ("helo", "PART", "helo"),
+    ("hey", "PART", "hey"),
+    ("hinggil", "PREP", "hinggil"),
+    ("hoy", "PART", "hoy"),
+    ("liban", "PREP", "liban"),
+    ("magdamag", "ADV", "magdamag"),
+    ("malimit", "ADV", "malimit"),
+    ("meron", "PART", "mayroon"),
+    ("nakanino", "ADV", "nakanino"),
+    ("oy", "PART", "uy"),
+    ("porke", "PART", "porke"),
+    ("susmaryosep", "PART", "susmaryosep"),
+    ("teka", "PART", "teka"),
+    ("tena", "PART", "tena"),
+    ("tigi-tigisa", "NUM", "isa"),
+    ("tuwi", "PART", "tuwing"),
+    ("ukol", "PREP", "ukol"),
 ]
 
 
@@ -533,7 +692,7 @@ def test_derived_word(word: str, pos: str, lemma: str, feat: str) -> None:
     )
 
 
-@pytest.mark.parametrize("word", KNOWN + NEW_VERB_FORMS)
+@pytest.mark.parametrize("word", KNOWN + NEW_VERB_FORMS + INITIAL_FORMS)
 def test_word_is_known(word: str) -> None:
     assert all(a.pos != "_UNK" for a in _analyses(word))
 
@@ -875,3 +1034,65 @@ def test_doubled_adjective_in_a_clause(text: str, adjective: str) -> None:
 ])
 def test_doubled_word_in_a_clause(text: str) -> None:
     assert _parses(text)
+
+
+@pytest.mark.parametrize("text", [
+    "Halika, maghapunan ka.",
+    "May mga bisita po tayo sa ibaba.",
+    "Tahimik ang mga bata.",
+    "Papunta ako sa Maynila.",
+    "Teka muna, tatawag lang ako sa bahay.",
+    "Pauwi na ako.",
+    "Palubog na ang araw.",
+    "Hinggil sa negosyo ang usapan nila.",
+    "Kausap ko si Amy.",
+    "Pangkape ang asukal na ito.",
+    "Meron ba akong maitutulong sa iyo?",
+    "Tingnan mo ito.",
+    "Nakanino ba ang kotse?",
+    "Ayoko ng gulay.",
+    "Ayokong kumain.",
+    "Tigsasampung libro raw kayo.",
+    "Katunayan, mahusay pa ang kotse.",
+])
+def test_sentence_with_a_new_first_word(text: str) -> None:
+    assert _parses(text)
+
+
+@pytest.mark.parametrize(("text", "expected"), [
+    ("Ayoko", "Ayaw ko"),
+    ("Ayokong", "Ayaw ko -ng"),
+])
+def test_ayoko_is_two_words(text: str, expected: str) -> None:
+    tokens = split_enclitics(split_linker_ng(tokenize(text)))
+    assert " ".join(token.surface for token in tokens) == expected
+
+
+@pytest.mark.parametrize(
+    ("text", "pred", "roles"),
+    [
+        ("Binuksan ni Pedro ang kahon.", "BUKAS <SUBJ, OBJ-AGENT>",
+         {"SUBJ": "kahon", "OBJ-AGENT": "pedro"}),
+        ("Nabangga ng trak ang kotse.", "BANGGA <SUBJ, OBJ-AGENT>",
+         {"SUBJ": "kotse", "OBJ-AGENT": "trak"}),
+        ("Pinasuntok ni Bob si Bill kay John.", "CAUSE-SUNTOK <SUBJ, OBJ-CAUSER>",
+         {"SUBJ": "bill", "OBJ-CAUSER": "bob"}),
+        ("Pakuluin mo ang tubig.", "CAUSE-KULO <SUBJ, OBJ-CAUSER>",
+         {"SUBJ": "tubig"}),
+        ("Kinakailangan namin ang tulong ninyo.", "KAILANGAN <SUBJ, OBJ-AGENT>",
+         {"SUBJ": "tulong"}),
+        ("Ginabi nga ho ako.", "GABI <SUBJ>", {}),
+        ("Akina ang dala mo.", "AKINA <SUBJ>", {"SUBJ": "dala"}),
+        ("Nalutas na ang problema ni Amanda.", "LUTAS <SUBJ>",
+         {"SUBJ": "problema"}),
+        ("Makikuha nga ako ng tubig.", "KUHA <SUBJ, OBJ>", {"OBJ": "tubig"}),
+        ("Nagkakahalaga ito ng sandaang piso.", "HALAGA <SUBJ, OBJ>",
+         {"OBJ": "piso"}),
+        ("Hinggil sa negosyo ang usapan nila.", "BE-PP <SUBJ>", {}),
+        ("Kumukulo na ang tubig.", "KULO <SUBJ>", {"SUBJ": "tubig"}),
+    ],
+)
+def test_first_verb_in_a_clause(text: str, pred: str, roles: dict[str, str]) -> None:
+    [top, *_] = _parses(text)
+    assert top.feats["PRED"] == pred
+    assert {name: _lemma(top, name) for name in roles} == roles

@@ -186,6 +186,9 @@ _SUFFIX_VARIANT_FLAGS = {
     "also_medial_vowel_syncope": "medial_vowel_syncope",
 }
 
+# The per-call flag that keeps *-in-* an infix before a sonorant.
+_INFIX_IN = "infix_in"
+
 
 def _generate_form_variants(root: Root, cell: ParadigmCell) -> list[str]:
     """Return all surface variants for ``(root, cell)``.
@@ -234,6 +237,13 @@ def _generate_form_variants(root: Root, cell: ParadigmCell) -> list[str]:
     ):
         alt = _generate_one(root, cell, flags - {"cluster_redup"})
         if alt != primary and alt not in variants:
+            variants.append(alt)
+
+    # *Linaktawan* beside *nilaktawan* (S&O 1972: *winalisan*, *linalagyan*),
+    # and *nginitian*, the usual form, beside *ningitian* (#318).
+    if any(op.op == "infix" and op.value == "in" for op in cell.operations):
+        alt = _generate_one(root, cell, flags | {_INFIX_IN})
+        if alt not in variants:
             variants.append(alt)
 
     # Each ``also_`` flag adds the variant made with its per-call flag
@@ -310,7 +320,9 @@ def _apply(
         first_copy = raise_final_o(base) if "redup_o_raise" in flags else base
         return first_copy + root_citation
     if op.op == "infix":
-        return infix_after_first_consonant(base, op.value)
+        return infix_after_first_consonant(
+            base, op.value, always_infix=_INFIX_IN in flags,
+        )
     if op.op == "suffix":
         return attach_suffix(
             base,
@@ -1011,14 +1023,17 @@ class Analyzer:
         canonical_lemma = feats.get("LEMMA", root.citation)
         if not isinstance(canonical_lemma, str):
             canonical_lemma = root.citation
-        self._index.adjectives.setdefault(root.citation.lower(), []).append(
-            MorphAnalysis(
-                lemma=canonical_lemma,
-                pos="ADJ",
-                feats=feats,
-                gloss=root.gloss,
-            ),
+        analysis = MorphAnalysis(
+            lemma=canonical_lemma,
+            pos="ADJ",
+            feats=feats,
+            gloss=root.gloss,
         )
+        # The tokenizer may drop the hyphen of *pang-opisina*, as it does in
+        # a noun (#318).
+        citation = root.citation.lower()
+        for key in dict.fromkeys((citation, citation.replace("-", ""))):
+            self._index.adjectives.setdefault(key, []).append(analysis)
 
     def _index_adjective_paradigms(self, root: Root) -> None:
         """Index the surfaces produced by every matching adjective cell.

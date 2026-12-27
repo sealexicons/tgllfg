@@ -1194,6 +1194,29 @@
     - {op: prefix, value: i}
   notes: ipangsusulat
 
+# The bare form, as in *Ipanghiwa mo ito ng karne* (#318).
+- voice: IV
+  aspect: CTPL
+  mood: SOC
+  transitivity: TR
+  affix_class: ipang
+  feats: {APPL: INSTR, MOOD: SOC}
+  operations:
+    - {op: nasal_assim_prefix, value: pang}
+    - {op: prefix, value: i}
+  notes: ipambili
+
+- voice: IV
+  aspect: CTPL
+  mood: SOC
+  transitivity: TR
+  affix_class: ipang
+  feats: {APPL: INSTR, MOOD: SOC}
+  operations:
+    - {op: prefix, value: pang}
+    - {op: prefix, value: i}
+  notes: ipanghiwa
+
 # ipag- and ipang- as the object counterpart of a mag- or mang- verb
 # (S&O 1972: ipagbili "sell", ipanganak "give birth to"). The subject is
 # the plain object, not a beneficiary (class ``ipag``) or an instrument
@@ -1612,6 +1635,29 @@
     - {op: cv_redup}
     - {op: prefix, value: "pag"}
   notes: pagkakasya (LV CTPL — no -in- in irrealis)
+
+# With *-in* (#318): *Pagpuputulin mo ang sanga sa kahoy*.
+- voice: OV
+  aspect: CTPL
+  mood: IND
+  transitivity: TR
+  affix_class: pag_in_ov
+  operations:
+    - {op: cv_redup}
+    - {op: prefix, value: pag}
+    - {op: suffix, value: in}
+  notes: pagpuputulin
+
+- voice: OV
+  aspect: CTPL
+  mood: SOC
+  transitivity: TR
+  affix_class: pag_in_ov
+  feats: {MOOD: SOC}
+  operations:
+    - {op: prefix, value: pag}
+    - {op: suffix, value: in}
+  notes: pagputulin
 
 # --- ma-...-an LF-NVOL: non-volitional locative voice (Phase 9.O B3.B) ---
 #
@@ -2221,6 +2267,15 @@
     - {op: prefix, value: "tig"}
   feats: {DISTRIB: true, CARDINAL: true, NUM: PL}
   notes: tig_distrib — isa → tigisa, dalawa → tigdalawa, ...
+
+# S&O 1972 has *tigsasampu* beside *tigsampu* (#318).
+- base_pos: NUM
+  affix_class: tig_distrib
+  operations:
+    - {op: cv_redup}
+    - {op: prefix, value: tig}
+  feats: {DISTRIB: true, CARDINAL: true, NUM: PL}
+  notes: tigsasampu
 
 # Phase 9.X.c6: approximate-redup CV-reduplication of NUM stems.
 # Productive opt-in via ``affix_class: [approx_redup]`` on numerals.
@@ -3406,7 +3461,7 @@
   mood: IND
   transitivity: ''
   affix_class: maki
-  feats: {INTERACTION: true, TR: INTR}
+  feats: {INTERACTION: true}
   operations:
     - {op: prefix, value: naki}
   notes: nakisama
@@ -3416,7 +3471,7 @@
   mood: IND
   transitivity: ''
   affix_class: maki
-  feats: {INTERACTION: true, TR: INTR}
+  feats: {INTERACTION: true}
   operations:
     - {op: prefix, value: nakiki}
   notes: nakikisama
@@ -3426,7 +3481,7 @@
   mood: IND
   transitivity: ''
   affix_class: maki
-  feats: {INTERACTION: true, TR: INTR}
+  feats: {INTERACTION: true}
   operations:
     - {op: prefix, value: makiki}
   notes: makikisama
@@ -3436,7 +3491,7 @@
   mood: SOC
   transitivity: ''
   affix_class: maki
-  feats: {INTERACTION: true, TR: INTR, MOOD: SOC}
+  feats: {INTERACTION: true, MOOD: SOC}
   operations:
     - {op: prefix, value: maki}
   notes: makisama (bare form)
@@ -3653,6 +3708,18 @@
     - {op: prefix, value: nakaka}
   notes: nakakahiya, nakakatakot
 
+# *Pa-* on a verb of moving: about to do it (S&O 1972 §4.7, incipient-activity
+# adjectives): *Pauwi na ako*, *Palubog na ang araw*.
+- base_pos: VERB
+  pos: ADJ
+  voice: ''
+  aspect: ''
+  affix_class: pa_incip
+  feats: {PREDICATIVE: true, INCIPIENT: true}
+  operations:
+    - {op: prefix, value: pa}
+  notes: pauwi, paakyat, palubog
+
 # *Naka-* on a garment or a vehicle: wearing it, or going in it.
 - base_pos: NOUN
   pos: ADJ
@@ -3763,6 +3830,54 @@
     - {op: prefix, value: pa}
     - {op: suffix, value: an}
   notes: paniwalaan
+
+# *Pang-...-in* on a *mang-* verb (*mamutol*, *pamutulin* "cut off").
+- voice: OV
+  aspect: PFV
+  mood: IND
+  transitivity: TR
+  affix_class: pang_in
+  operations:
+    - {op: nasal_substitute}
+    - {op: prefix, value: pa}
+    - {op: infix, value: in}
+  notes: pinamutol
+
+- voice: OV
+  aspect: IPFV
+  mood: IND
+  transitivity: TR
+  affix_class: pang_in
+  operations:
+    - {op: nasal_substitute}
+    - {op: cv_redup}
+    - {op: prefix, value: pa}
+    - {op: infix, value: in}
+  notes: pinamumutol
+
+- voice: OV
+  aspect: CTPL
+  mood: IND
+  transitivity: TR
+  affix_class: pang_in
+  operations:
+    - {op: nasal_substitute}
+    - {op: cv_redup}
+    - {op: prefix, value: pa}
+    - {op: suffix, value: in}
+  notes: pamumutulin
+
+- voice: OV
+  aspect: CTPL
+  mood: SOC
+  transitivity: TR
+  affix_class: pang_in
+  feats: {MOOD: SOC}
+  operations:
+    - {op: nasal_substitute}
+    - {op: prefix, value: pa}
+    - {op: suffix, value: in}
+  notes: pamutulin
 
 # *Pa-...-an* with no one made to act (*pakinggan* "listen to", *pabayaan*
 # "neglect, leave alone"). Contrast `pa_an`, a causative.

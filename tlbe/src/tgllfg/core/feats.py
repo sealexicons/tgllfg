@@ -61,6 +61,7 @@ BINARY_FEATS: frozenset[str] = frozenset(
         "HUMAN",
         "IDIOM_NEG_INDEF",
         "IMPERSONAL",
+        "INCIPIENT",
         "INTENSIFIER",
         "INTERACTION",
         "INTERJ",

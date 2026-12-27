@@ -276,6 +276,7 @@ links back here for glosses. Type column: `Binary` (`true` / absent),
 | HAVE | Binary | Possessive-predicate marker. |
 | IDIOM_NEG_INDEF | Binary | NP is the `wh + pa + man` idiomatic NEG-indefinite (`ano pa man` "whatever"); marker stays on the matrix NP — Phase 10.J.post-12.16. |
 | IMPERSONAL | Binary | Predicate licenses a bare clause with a synthesized PRO SUBJ (weather `umulan`; atmospheric ADJ `mainit`; Phase 9.X.c49). |
+| INCIPIENT | Binary | Adjective says that something is about to be done (*pauwi na ako* "I'm on my way home", *palubog na ang araw*; S&O 1972 §4.7, incipient-activity adjectives). |
 | INTENSIFIER | Binary | Particle is an intensifier (`talagang`). |
 | INTERACTION | Binary | Verb is a `makipag-` social / participation derivation (S&O 1972 §5.27); distinct from `RECP` (true reciprocal `mag-…-an`) — Phase 10.J.post-12.12. |
 | INTERJ | Binary | Element is an interjection. |
@@ -335,6 +336,7 @@ links back here for glosses. Type column: `Binary` (`true` / absent),
 | pagka_an | #318 — `pagka-...-an` DV forms (*pinagkakatiwalaan* "trust"). |
 | pa_an_plain | #318 — `pa-...-an` DV forms with no one made to act (*pakinggan* "listen to", *pabayaan* "neglect"). Contrast `pa_an`, a causative. |
 | pang_an | #318 — `pang-...-an` DV forms of a `mang-` verb (*pinaniniwalaan* "believes"). |
+| pang_in | #318 — `pang-...-in` OV forms of a `mang-` verb (*pamutulin* "cut off"). |
 | papag_in | #318 — `papag-...-in` direct causative of a `mag-` verb (*papagtrabahuhin* "make work"; CAUS=DIRECT). |
 | paki_an | #318 — `paki-` polite request on an `-an` verb (*pakisabihan*; VOICE=DV). |
 | magka | `magka-` AV class: come to have or get what the root names (*magkasipon* "have a cold"; MOOD=NVOL). Always intransitive. *Magkaroon* "have", which has an object, is `mag-` on *karoon*. |
@@ -370,6 +372,7 @@ extends the same machinery to PART (via `Particle.affix_class`).
 | just_past_redup | ADV | #318 — a time that has only just passed (*kani-kanina*, *kaha-kahapon*). |
 | naka_n | NOUN→ADJ | #318 — `naka-` wearing or going in what the noun names (*nakadamit*, *nakakotse*). |
 | nakaka_adj | VERB→ADJ | #318 — `nakaka-` causing the feeling (*nakakahiya* "embarrassing"). Such a root has no `maka` class, whose *nakaka-* means "able to". |
+| pa_incip | VERB→ADJ | #318 — `pa-` on a verb of moving, about to do it (*pauwi*, *paakyat*, *palubog*). Per-root opt-in, because `pa-` also makes nouns and requests. |
 | ka_gerund | VERB→NOUN | #318 — `ka-` with the first syllable repeated, for doing it all the time (*sa kabibilad* "from always being in the sun"). |
 | pagka_gerund | VERB→NOUN | #318 — `pagka-` and `pagkaka-` for a finished action (*pagkagawa*, *pagkakagawa*). |
 | pag_redup_gerund | VERB→NOUN | #318 — `pag-X-X` for doing it again and again (*ang pag-iyak-iyak ni Amanda*). |

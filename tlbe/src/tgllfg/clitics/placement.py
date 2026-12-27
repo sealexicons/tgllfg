@@ -123,6 +123,20 @@ def _is_verb_token(cands: list[MorphAnalysis]) -> bool:
     return any(ma.pos == "VERB" for ma in cands)
 
 
+def _is_noun_after_sa(analyses: list[list[MorphAnalysis]], i: int) -> bool:
+    """True for a word after *sa* that can be a noun: *ibaba* in *May mga
+    bisita po tayo sa ibaba* is "downstairs", not "take down" (#318)."""
+    return (
+        i > 0
+        and any(
+            ma.pos == "ADP" and ma.feats.get("CASE") == "DAT"
+            and not ma.feats.get("DEM")
+            for ma in analyses[i - 1]
+        )
+        and any(ma.pos == "NOUN" for ma in analyses[i])
+    )
+
+
 def _is_neg_part(cands: list[MorphAnalysis]) -> bool:
     """``PART[POLARITY=NEG]`` — ``hindi`` / ``huwag``. These sit
     pre-predicate and don't serve as the placement anchor."""
@@ -2067,7 +2081,7 @@ def reorder_clitics(
     # *wala* (#289). If none exists, no reordering.
     verb_idx: int | None = None
     for i, cands in enumerate(analyses):
-        if _is_verb_token(cands):
+        if _is_verb_token(cands) and not _is_noun_after_sa(analyses, i):
             verb_idx = i
             break
     anchor_idx: int | None = (
