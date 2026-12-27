@@ -327,8 +327,15 @@ links back here for glosses. Type column: `Binary` (`true` / absent),
 | mang_polite | #318 — the bare *mangyari* of *mangyaring* "please" (POLITE_MARKER). |
 | mang_retain_inf | #318 — the bare `mang-` form of a root that keeps its first consonant (*manghuli*, *manghiram*). |
 | mapa | #318 — `mapa-` involuntary forms (*napamahal* "became expensive"; MOOD=NVOL). |
+| ka_an | #318 — `ka-...-an` DV forms for what a feeling is about (*kinalulugdan* "is pleased with"). |
+| ma_an_exp | #318 — `ma-...-an` forms for being left without something (*nawalan siya ng pera* "he lost his money"; VOICE=AV, MOOD=NVOL). The one who loses it is the subject. |
+| manga | #318 — a `ma-` verb of several subjects (*nangabulok* "(they) rotted"; DISTRIB). |
+| mapag | #318 — `mapag-` OV forms for coming to know (*napagtanto* "realized"; MOOD=NVOL). |
 | mapag_an | #318 — ability or accident for a `pag-...-an` verb (*napagsabihan* "was told off"). |
 | pagka_an | #318 — `pagka-...-an` DV forms (*pinagkakatiwalaan* "trust"). |
+| pa_an_plain | #318 — `pa-...-an` DV forms with no one made to act (*pakinggan* "listen to", *pabayaan* "neglect"). Contrast `pa_an`, a causative. |
+| pang_an | #318 — `pang-...-an` DV forms of a `mang-` verb (*pinaniniwalaan* "believes"). |
+| papag_in | #318 — `papag-...-in` direct causative of a `mag-` verb (*papagtrabahuhin* "make work"; CAUS=DIRECT). |
 | paki_an | #318 — `paki-` polite request on an `-an` verb (*pakisabihan*; VOICE=DV). |
 | magka | `magka-` AV class: come to have or get what the root names (*magkasipon* "have a cold"; MOOD=NVOL). Always intransitive. *Magkaroon* "have", which has an object, is `mag-` on *karoon*. |
 | mang | mang- distributive AV class with nasal substitution. |
@@ -359,6 +366,7 @@ extends the same machinery to PART (via `Particle.affix_class`).
 | ka_adj | ADJ | #318, in `adj_paradigms.yaml` — `ka-` "how ...!" (*kaliit ng mga paa niya*), also after *gaano*. Per-root opt-in, because `ka-` makes nouns too (*kasama*). |
 | naka_n | NOUN→ADJ | #318 — `naka-` wearing or going in what the noun names (*nakadamit*, *nakakotse*). |
 | nakaka_adj | VERB→ADJ | #318 — `nakaka-` causing the feeling (*nakakahiya* "embarrassing"). Such a root has no `maka` class, whose *nakaka-* means "able to". |
+| ka_gerund | VERB→NOUN | #318 — `ka-` with the first syllable repeated, for doing it all the time (*sa kabibilad* "from always being in the sun"). |
 | pagka_gerund | VERB→NOUN | #318 — `pagka-` and `pagkaka-` for a finished action (*pagkagawa*, *pagkakagawa*). |
 | ma_soc | VERB | Phase 9.X.pre-4 — `ma-` + SOC (`mauna`). Per-root opt-in; clean alternative to global `ma_adj` cross-POS ambiguity. |
 | pag_gerund | VERB→NOUN | Phase 9.X.pre-4 — `pag-` gerund nominalization with VERB→NOUN POS-flip routing (`pagdating` / `pag-aaral` / `pagtulong`). Per-root opt-in on 10 audit-attested verbs. |
@@ -383,7 +391,8 @@ extends the same machinery to PART (via `Particle.affix_class`).
 
 | Flag | Effect |
 | ----------------------- | ------------------------------------------------------------------------------------------------------- |
-| d_to_r | Apply intervocalic /d/ → /r/ post-processor (e.g. *dadating* → *darating*). |
+| d_to_r | Apply intervocalic /d/ → /r/ post-processor (e.g. *dadating* → *darating*). A /d/ right after the prefix *i-* stays (*idinaraos*, #318). |
+| ng_to_n | #318 — *mang-* becomes *man-* before the root's /l/ (*manligaw* "court"). |
 | high_vowel_deletion | Delete a stem-final /i/ or /u/ before a vowel-initial suffix (e.g. *bili* + *-in* → *bilhin*). |
 | also_high_vowel_deletion | Accept the form with the vowel and the one without it (*bilihin*, *bilhin*). |
 | no_h_epenthesis | Join a vowel-final stem and a vowel-initial suffix without /h/ (e.g. *hiwa* + *-in* → *hiwain*). |

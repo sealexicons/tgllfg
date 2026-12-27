@@ -63,6 +63,42 @@ PARADIGMS = [
     ("tapat", "IV", "ipinagtapat ipinagtatapat ipagtatapat ipagtapat"),
     ("utos", "IV", "iniutos iniuutos iuutos iutos"),
     ("wala", "IV", "naiwala naiwawala maiwawala maiwala"),
+    # New verb roots (commit 4 of #318)
+    ("puri", "OV", "pinuri pinupuri pupurihin purihin"),
+    ("kumbida", "AV", "nangumbida nangungumbida mangungumbida mangumbida"),
+    ("ligaw", "AV", "nanligaw nanliligaw manliligaw manligaw"),
+    ("tanggol", "IV", "ipinagtanggol ipinagtatanggol ipagtatanggol ipagtanggol"),
+    ("sauli", "IV", "isinauli isinasauli isasauli isauli"),
+    ("daos", "IV", "idinaos idinaraos idaraos idaos"),
+    ("suri", "OV", "sinuri sinusuri susuriin suriin"),
+    ("ligaw", "AV", "nagligawan nagliligawan magliligawan magligawan"),
+    ("palo", "AV", "namalo namamalo mamamalo mamalo"),
+    ("tiwala", "AV", "naniwala naniniwala maniniwala maniwala"),
+    ("panaginip", "AV", "nanaginip nananaginip mananaginip managinip"),
+    ("antok", "AV", "inantok inaantok aantukin antukin"),
+    ("alam", "OV", "nalaman nalalaman malalaman malaman"),
+    ("ramdam", "DV", "naramdaman nararamdaman mararamdaman maramdaman"),
+    ("kamit", "DV", "nakamtan nakakamtan makakamtan makamtan"),
+    ("luha", "OV", "pinaluha pinaluluha paluluhain paluhain"),
+    ("nood", "AV", "nanuod nanunuod manunuod manuod"),
+    # Becoming without something: the one who loses it is the subject.
+    ("wala", "AV", "nawalan nawawalan mawawalan mawalan"),
+    ("ubos", "AV", "naubusan nauubusan mauubusan maubusan"),
+    ("ubos", "AV", "nabusan nabubusan mabubusan mabusan"),
+    ("patay", "AV", "namatayan namamatayan mamamatayan mamatayan"),
+    # pang-...-an, pa-...-an without a causer, and ka-...-an
+    ("tiwala", "DV", "pinaniwalaan pinaniniwalaan paniniwalaan paniwalaan"),
+    ("kinig", "DV", "pinakinggan pinakikinggan pakikinggan pakinggan"),
+    ("baya", "DV", "pinabayaan pinababayaan pababayaan pabayaan"),
+    ("lugod", "DV", "kinalugdan kinalulugdan kalulugdan kalugdan"),
+    # mapag-: to come to know
+    ("tanto", "OV", "napagtanto napagtatanto mapagtatanto mapagtanto"),
+    ("hulo", "OV", "napaghulo napaghuhulo mapaghuhulo mapaghulo"),
+    # papag-...-in: to make someone do a *mag-* action
+    ("trabaho", "OV",
+     "pinapagtrabaho pinapagtatrabaho papagtatrabahuhin papagtrabahuhin"),
+    # manga-: of several
+    ("bulok", "AV", "nangabulok nangabubulok mangabubulok mangabulok"),
 ]
 
 # Word, part of speech, lemma, and a feature that it has.
@@ -92,6 +128,9 @@ WORDS = [
     ("pagkagawa", "NOUN", "gawa", "NOMINALIZED"),
     ("pagkakagawa", "NOUN", "gawa", "NOMINALIZED"),
     ("pakikisama", "NOUN", "sama", "NOMINALIZED"),
+    ("kabibilad", "NOUN", "bilad", "NOMINALIZED"),
+    ("pagkamatay", "NOUN", "patay", "NOMINALIZED"),
+    ("pagtataguyod", "NOUN", "taguyod", "NOMINALIZED"),
 ]
 
 # The words of roots that the lexicon had, apart from those above.
@@ -132,6 +171,35 @@ nakapagtataka sasapitin pinatigil pinag-aawayan pinag-awayan kaaway
 nagpapatahan matunaw kahulugan ipinagtatampo tampuhan pagdaing pagsusugal
 pagsasayaw pinaghahaluan manghiram pinagsusuntok pagbantaan matuluyang
 makakapasok kainit nag-kalma
+""".split()
+
+# The words of new verb roots, apart from those above.
+NEW_VERB_FORMS = """
+nasagasaan masagasaan humahagibis lumigaw abangan aabangang bumangga naibangga
+nagbanggaang dumayo dumayong kumbidahin kinumbida kumumbida lisanin lumingon
+lumilingon magdisko nag-aya ayain nag-complain nahahawig nalaglag namaywang
+nilindol papaksiwin sumaglit sumasala babalibagin binanggit binihag bumagabag
+bumitiw bumubukod diretsuhin hihilingin mahilingan humahagikhik humula manghula iaahin
+ibinaling ikokonekta ilalaga inaaliw maaliw inaanyayahang inihandog
+maihahandog iniuugnay inuna uuna ipahiwatig ipapasuri ipinagbilin isasahog
+kadarating kamtan kanselin kinakarga kinalulugdang kinamot kinontak kinula
+kumbinsihin kumidnap kumindat kumokak kumpunihin lumawit mag-adorno mag-invest
+mag-istrayk magbabad magbaraha magdahan-dahan magdamdam maghilik magiging
+magkumpadreng magkumpare maglibang-libang magpalista magpipiknik nagpiknik
+magtali mahibang makakadalo makakaya makikipag-usap nakulong makulong
+mapapalo paluin pamamalo mamamalagi mangangayayat mangayayat mangharana
+manunood marinig matutulusan matutuwa na-flu nag-aapura nag-iinterbyu
+nag-sirko nagbulakbol nagbulatlat nagdarasal naglalasing paglalasing nagmana
+nagpundar nagsigarilyo nagsiyaping nagsusukli nahahambing naiiba nakiinom
+nakikidalamhati nalugi namamanglaw namula nananaba nangangailangan
+nangangapitbahay nanira nanunukso napapanaginipan napaupo natauhan naulinigan
+nauuwi uuwian nilabanan nilibot umamot paamutin pagbibigyan pagdidisiplina
+pagdidiyeta paghabi paghehersisyo paglayang pagmemeryenda pagpaparaya
+pagsinta pagsubaybay pagsuyong pagtatrabaho pakikipagkapwa-tao pamumuri
+paparito papatol parusahan patatangisin pinanigan pinapanigan
+pinawalang-halaga pupuin sumibad sumingil sumugod tadyakan tinadyakan
+tigalawang kinikilig pumikit nalagas tinitigan tinitirhan tumestigo tumutol umamin umaresto umasta
+umingos umitim umunlad
 """.split()
 
 
@@ -392,7 +460,7 @@ def test_derived_word(word: str, pos: str, lemma: str, feat: str) -> None:
     )
 
 
-@pytest.mark.parametrize("word", KNOWN)
+@pytest.mark.parametrize("word", KNOWN + NEW_VERB_FORMS)
 def test_word_is_known(word: str) -> None:
     assert all(a.pos != "_UNK" for a in _analyses(word))
 
@@ -630,3 +698,36 @@ def test_never_mind() -> None:
 def test_mabini_is_also_a_name() -> None:
     """The adjective *mabini* "modest" doesn't hide the name."""
     assert _parses("Bumaba ka sa kalye ng Mabini.")
+
+
+@pytest.mark.parametrize(
+    ("text", "pred", "roles"),
+    [
+        # The one who is left without something is the subject.
+        ("Nawalan siya ng trabaho.", "WALA <SUBJ, OBJ>", {"OBJ": "trabaho"}),
+        ("Nang mabusan ng tubig si Ben, natauhan siya.", "TAUHAN <SUBJ>", {}),
+        # No one is made to act.
+        ("Pinakinggan ni Ben ang radyo.", "KINIG <SUBJ, OBJ-AGENT>",
+         {"SUBJ": "radyo", "OBJ-AGENT": "ben"}),
+        ("Hindi raw sila pababayaan.", "BAYA <SUBJ, OBJ-AGENT>", {}),
+        ("Nananaginip siya ng artista.", "PANAGINIP <SUBJ, OBJ>",
+         {"OBJ": "artista"}),
+        ("Kanin ninyo ang pinya.", "EAT <SUBJ, OBJ-AGENT>", {"SUBJ": "pinya"}),
+        ("Baka mag-istrayk na naman ang mga drayber.", "MIGHT <XCOMP> SUBJ",
+         {"SUBJ": "drayber"}),
+        ("Isinauli ng estudyante ang libro.", "SAULI <SUBJ, OBJ-AGENT>",
+         {"SUBJ": "libro", "OBJ-AGENT": "estudyante"}),
+        ("Nagiging puti na ang buhok ni Rosa.", "BECOME-ADJ <SUBJ>",
+         {"SUBJ": "buhok"}),
+    ],
+)
+def test_new_verb_in_a_clause(text: str, pred: str, roles: dict[str, str]) -> None:
+    [top, *_] = _parses(text)
+    assert top.feats["PRED"] == pred
+    assert {name: _lemma(top, name) for name in roles} == roles
+
+
+def test_always_being_in_the_sun() -> None:
+    [adjunct] = _adjuncts("Nagkasakit siya sa kabibilad sa araw.")
+    assert adjunct.feats["LEMMA"] == "bilad"
+    assert adjunct.feats["NOMINALIZED"] is True

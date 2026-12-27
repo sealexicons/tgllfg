@@ -498,6 +498,12 @@
   affix_class: [ma_adj]
   feats: {SEM_CLASS: AMBIENT}
 
+- citation: hawig
+  pos: ADJ
+  gloss: similar
+  affix_class: []
+  source: audit-corpus
+
 - citation: higa
   pos: ADJ
   gloss: lying down, recumbent
@@ -879,6 +885,13 @@
   pos: ADJ
   gloss: near, close
   affix_class: [ma_adj]
+  source: audit-corpus
+
+- citation: lasing
+  pos: ADJ
+  gloss: drunk
+  affix_class: []
+  feats: {SEM_CLASS: STATE}
   source: audit-corpus
 
 - citation: layo

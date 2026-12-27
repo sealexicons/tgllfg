@@ -3577,3 +3577,396 @@
   operations:
     - {op: prefix, value: naka}
   notes: nakadamit, naka-amerikana, nakakotse
+
+# *Ma-...-an* for one who is left without something (*nawalan siya ng pera*
+# "he lost his money", *namatayan* "lost someone to death"). The one who
+# loses it is the subject, and what is lost is the object.
+- voice: AV
+  aspect: PFV
+  mood: NVOL
+  transitivity: ''
+  affix_class: ma_an_exp
+  feats: {TR: TR}
+  operations:
+    - {op: prefix, value: na}
+    - {op: suffix, value: an}
+  notes: nawalan, naubusan
+
+- voice: AV
+  aspect: IPFV
+  mood: NVOL
+  transitivity: ''
+  affix_class: ma_an_exp
+  feats: {TR: TR}
+  operations:
+    - {op: cv_redup}
+    - {op: prefix, value: na}
+    - {op: suffix, value: an}
+  notes: nawawalan
+
+- voice: AV
+  aspect: CTPL
+  mood: NVOL
+  transitivity: ''
+  affix_class: ma_an_exp
+  feats: {TR: TR}
+  operations:
+    - {op: cv_redup}
+    - {op: prefix, value: ma}
+    - {op: suffix, value: an}
+  notes: mawawalan
+
+- voice: AV
+  aspect: CTPL
+  mood: NVOL
+  transitivity: ''
+  affix_class: ma_an_exp
+  feats: {TR: TR}
+  operations:
+    - {op: prefix, value: ma}
+    - {op: suffix, value: an}
+  notes: mawalan
+
+# *Pang-...-an* on a *mang-* verb (*maniwala*, *paniwalaan* "believe").
+- voice: DV
+  aspect: PFV
+  mood: IND
+  transitivity: ''
+  affix_class: pang_an
+  feats: {TR: TR}
+  operations:
+    - {op: nasal_substitute}
+    - {op: prefix, value: pa}
+    - {op: infix, value: in}
+    - {op: suffix, value: an}
+  notes: pinaniwalaan
+
+- voice: DV
+  aspect: IPFV
+  mood: IND
+  transitivity: ''
+  affix_class: pang_an
+  feats: {TR: TR}
+  operations:
+    - {op: nasal_substitute}
+    - {op: cv_redup}
+    - {op: prefix, value: pa}
+    - {op: infix, value: in}
+    - {op: suffix, value: an}
+  notes: pinaniniwalaan
+
+- voice: DV
+  aspect: CTPL
+  mood: IND
+  transitivity: ''
+  affix_class: pang_an
+  feats: {TR: TR}
+  operations:
+    - {op: nasal_substitute}
+    - {op: cv_redup}
+    - {op: prefix, value: pa}
+    - {op: suffix, value: an}
+  notes: paniniwalaan
+
+- voice: DV
+  aspect: CTPL
+  mood: SOC
+  transitivity: ''
+  affix_class: pang_an
+  feats: {TR: TR, MOOD: SOC}
+  operations:
+    - {op: nasal_substitute}
+    - {op: prefix, value: pa}
+    - {op: suffix, value: an}
+  notes: paniwalaan
+
+# *Pa-...-an* with no one made to act (*pakinggan* "listen to", *pabayaan*
+# "neglect, leave alone"). Contrast `pa_an`, a causative.
+- voice: DV
+  aspect: PFV
+  mood: IND
+  transitivity: ''
+  affix_class: pa_an_plain
+  feats: {TR: TR}
+  operations:
+    - {op: prefix, value: pa}
+    - {op: infix, value: in}
+    - {op: suffix, value: an}
+  notes: pinakinggan
+
+- voice: DV
+  aspect: IPFV
+  mood: IND
+  transitivity: ''
+  affix_class: pa_an_plain
+  feats: {TR: TR}
+  operations:
+    - {op: cv_redup}
+    - {op: prefix, value: pa}
+    - {op: infix, value: in}
+    - {op: suffix, value: an}
+  notes: pinakikinggan
+
+- voice: DV
+  aspect: IPFV
+  mood: IND
+  transitivity: ''
+  affix_class: pa_an_plain
+  feats: {TR: TR}
+  operations:
+    - {op: prefix, value: pa}
+    - {op: cv_redup}
+    - {op: infix, value: in}
+    - {op: suffix, value: an}
+  notes: pinapakinggan
+
+- voice: DV
+  aspect: CTPL
+  mood: IND
+  transitivity: ''
+  affix_class: pa_an_plain
+  feats: {TR: TR}
+  operations:
+    - {op: cv_redup}
+    - {op: prefix, value: pa}
+    - {op: suffix, value: an}
+  notes: pakikinggan
+
+- voice: DV
+  aspect: CTPL
+  mood: IND
+  transitivity: ''
+  affix_class: pa_an_plain
+  feats: {TR: TR}
+  operations:
+    - {op: prefix, value: pa}
+    - {op: cv_redup}
+    - {op: suffix, value: an}
+  notes: papakinggan
+
+- voice: DV
+  aspect: CTPL
+  mood: SOC
+  transitivity: ''
+  affix_class: pa_an_plain
+  feats: {TR: TR, MOOD: SOC}
+  operations:
+    - {op: prefix, value: pa}
+    - {op: suffix, value: an}
+  notes: pakinggan
+
+# *Ka-...-an* on a verb of feeling: what the feeling is about
+# (*kinalulugdan* "is pleased with").
+- voice: DV
+  aspect: PFV
+  mood: IND
+  transitivity: ''
+  affix_class: ka_an
+  feats: {TR: TR}
+  operations:
+    - {op: prefix, value: ka}
+    - {op: infix, value: in}
+    - {op: suffix, value: an}
+  notes: kinalugdan
+
+- voice: DV
+  aspect: IPFV
+  mood: IND
+  transitivity: ''
+  affix_class: ka_an
+  feats: {TR: TR}
+  operations:
+    - {op: cv_redup}
+    - {op: prefix, value: ka}
+    - {op: infix, value: in}
+    - {op: suffix, value: an}
+  notes: kinalulugdan
+
+- voice: DV
+  aspect: CTPL
+  mood: IND
+  transitivity: ''
+  affix_class: ka_an
+  feats: {TR: TR}
+  operations:
+    - {op: cv_redup}
+    - {op: prefix, value: ka}
+    - {op: suffix, value: an}
+  notes: kalulugdan
+
+- voice: DV
+  aspect: CTPL
+  mood: SOC
+  transitivity: ''
+  affix_class: ka_an
+  feats: {TR: TR, MOOD: SOC}
+  operations:
+    - {op: prefix, value: ka}
+    - {op: suffix, value: an}
+  notes: kalugdan
+
+# *Mapag-*: come to know by thinking (*napagtanto* "realized").
+- voice: OV
+  aspect: PFV
+  mood: NVOL
+  transitivity: ''
+  affix_class: mapag
+  feats: {TR: TR}
+  operations:
+    - {op: prefix, value: pag}
+    - {op: prefix, value: na}
+  notes: napagtanto
+
+- voice: OV
+  aspect: IPFV
+  mood: NVOL
+  transitivity: ''
+  affix_class: mapag
+  feats: {TR: TR}
+  operations:
+    - {op: cv_redup}
+    - {op: prefix, value: pag}
+    - {op: prefix, value: na}
+  notes: napagtatanto
+
+- voice: OV
+  aspect: CTPL
+  mood: NVOL
+  transitivity: ''
+  affix_class: mapag
+  feats: {TR: TR}
+  operations:
+    - {op: cv_redup}
+    - {op: prefix, value: pag}
+    - {op: prefix, value: ma}
+  notes: mapagtatanto
+
+- voice: OV
+  aspect: CTPL
+  mood: NVOL
+  transitivity: ''
+  affix_class: mapag
+  feats: {TR: TR}
+  operations:
+    - {op: prefix, value: pag}
+    - {op: prefix, value: ma}
+  notes: mapagtanto
+
+# *Papag-...-in*: the direct causative of a *mag-* verb (*papagtrabahuhin*
+# "make (someone) work").
+- voice: OV
+  aspect: PFV
+  mood: IND
+  transitivity: ''
+  affix_class: papag_in
+  feats: {CAUS: DIRECT}
+  operations:
+    - {op: prefix, value: pag}
+    - {op: prefix, value: pa}
+    - {op: infix, value: in}
+  notes: pinapagtrabaho
+
+- voice: OV
+  aspect: IPFV
+  mood: IND
+  transitivity: ''
+  affix_class: papag_in
+  feats: {CAUS: DIRECT}
+  operations:
+    - {op: cv_redup}
+    - {op: prefix, value: pag}
+    - {op: prefix, value: pa}
+    - {op: infix, value: in}
+  notes: pinapagtatrabaho
+
+- voice: OV
+  aspect: CTPL
+  mood: IND
+  transitivity: ''
+  affix_class: papag_in
+  feats: {CAUS: DIRECT}
+  operations:
+    - {op: cv_redup}
+    - {op: prefix, value: pag}
+    - {op: prefix, value: pa}
+    - {op: suffix, value: in}
+  notes: papagtatrabahuhin
+
+- voice: OV
+  aspect: CTPL
+  mood: SOC
+  transitivity: ''
+  affix_class: papag_in
+  feats: {CAUS: DIRECT, MOOD: SOC}
+  operations:
+    - {op: prefix, value: pag}
+    - {op: prefix, value: pa}
+    - {op: suffix, value: in}
+  notes: papagtrabahuhin
+
+# *Manga-*: a *ma-* verb of several subjects (*nangabulok* "(they) rotted").
+- voice: AV
+  aspect: PFV
+  mood: NVOL
+  transitivity: ''
+  affix_class: manga
+  feats: {DISTRIB: true}
+  operations:
+    - {op: prefix, value: nanga}
+  notes: nangabulok
+
+- voice: AV
+  aspect: IPFV
+  mood: NVOL
+  transitivity: ''
+  affix_class: manga
+  feats: {DISTRIB: true}
+  operations:
+    - {op: cv_redup}
+    - {op: prefix, value: nanga}
+  notes: nangabubulok
+
+- voice: AV
+  aspect: CTPL
+  mood: NVOL
+  transitivity: ''
+  affix_class: manga
+  feats: {DISTRIB: true}
+  operations:
+    - {op: cv_redup}
+    - {op: prefix, value: manga}
+  notes: mangabubulok
+
+- voice: AV
+  aspect: CTPL
+  mood: NVOL
+  transitivity: ''
+  affix_class: manga
+  feats: {DISTRIB: true}
+  operations:
+    - {op: prefix, value: manga}
+  notes: mangabulok
+
+# The contemplated form of *makipag-*.
+- voice: AV
+  aspect: CTPL
+  mood: IND
+  transitivity: ''
+  affix_class: makipag
+  feats: {INTERACTION: true, TR: INTR}
+  operations:
+    - {op: prefix, value: makikipag}
+  notes: makikipag-usap
+
+# *Ka-* with the first syllable repeated, as a noun: doing it all the time
+# (*nagkasakit sa kabibilad* "got sick from always being in the sun").
+- base_pos: VERB
+  pos: NOUN
+  voice: ''
+  aspect: ''
+  affix_class: ka_gerund
+  feats: {NOMINALIZED: true}
+  operations:
+    - {op: cv_redup}
+    - {op: prefix, value: ka}
+  notes: kabibilad

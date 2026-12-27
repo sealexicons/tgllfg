@@ -166,7 +166,10 @@ def _generate_one(
         else:
             base = _apply(op, base, flags, root.citation)
     if "d_to_r" in flags:
-        base = d_to_r_intervocalic(base)
+        # The /d/ right after *i-* stays: *idinaraos*, not *irinaraos*.
+        last = cell.operations[-1] if cell.operations else None
+        kept = "i" if last and last.op == "prefix" and last.value == "i" else ""
+        base = kept + d_to_r_intervocalic(base.removeprefix(kept))
     return base
 
 
@@ -327,6 +330,8 @@ def _apply(
     if op.op == "nasal_substitute":
         return nasal_substitute(base)
     if op.op == "nasal_assim_prefix":
+        if "ng_to_n" in flags:
+            return op.value.removesuffix("ng") + "n" + base
         return nasal_assim_prefix(op.value, base)
     raise ValueError(f"unknown operation: {op.op!r}")
 
@@ -895,7 +900,6 @@ class Analyzer:
                 continue
             if not _affix_class_match(cell.affix_class, root.affix_class):
                 continue
-            surface = generate_form(root, cell).lower()
             feats: dict[str, object] = {**root.feats}
             for k, v in cell.feats.items():
                 feats[k] = v
@@ -936,40 +940,41 @@ class Analyzer:
                 feats=feats,
                 gloss=root.gloss,
             )
-            if out_pos == "NOUN":
-                _dual_index_surface(self._index.nouns, surface, analysis)
-            elif out_pos == "ADJ":
-                _dual_index_surface(self._index.adjectives, surface, analysis)
-            elif out_pos == "VERB":
-                # Phase 10.J.post-12.12: NOUN → VERB POS-flip cells
-                # (the new ``makipag_n`` AV-INTERACTION cell whose
-                # base is a derived ka-N noun: ``kaibigan`` →
-                # ``makipagkaibigan``; ``kasundo`` → ``makipagkasundo``).
-                # Routes the derived surface into the verb_forms index
-                # so the analyzer's lookup finds it alongside standard
-                # paradigm-generated verb forms.
-                _dual_index_surface(self._index.verb_forms, surface, analysis)
-            elif out_pos == "NUM":
-                # Phase 5n.C.3 Commit 3: derived NUM surfaces are
-                # indexed into the particles table — this is where
-                # ``analyze_one`` looks up NUM particles (cardinal
-                # numerals are loaded from particles.yaml). Mirrors
-                # the existing particles dispatch for bare-numeral
-                # lookup; the derived analyses carry the same
-                # pos="NUM" so grammar consumers see no distinction.
-                self._index.particles.setdefault(surface, []).append(analysis)
-            elif out_pos == "ADV":
-                # Phase 9.X.post-1: ADJ → ADV POS-flip cells (e.g.,
-                # the ``pa_direct`` directional adverb cell for
-                # ``pa + baba → pababa`` / ``pa + taas → pataas``)
-                # route to the particles table — same dispatch as the
-                # closed-class ADV entries loaded directly from
-                # particles.yaml.
-                self._index.particles.setdefault(surface, []).append(analysis)
-            else:
-                # PRON / other POS-bases would extend here; ignored
-                # for now (no PRON-root paradigms in the seed).
-                pass
+            for surface in map(str.lower, _generate_form_variants(root, cell)):
+                if out_pos == "NOUN":
+                    _dual_index_surface(self._index.nouns, surface, analysis)
+                elif out_pos == "ADJ":
+                    _dual_index_surface(self._index.adjectives, surface, analysis)
+                elif out_pos == "VERB":
+                    # Phase 10.J.post-12.12: NOUN → VERB POS-flip cells
+                    # (the new ``makipag_n`` AV-INTERACTION cell whose
+                    # base is a derived ka-N noun: ``kaibigan`` →
+                    # ``makipagkaibigan``; ``kasundo`` → ``makipagkasundo``).
+                    # Routes the derived surface into the verb_forms index
+                    # so the analyzer's lookup finds it alongside standard
+                    # paradigm-generated verb forms.
+                    _dual_index_surface(self._index.verb_forms, surface, analysis)
+                elif out_pos == "NUM":
+                    # Phase 5n.C.3 Commit 3: derived NUM surfaces are
+                    # indexed into the particles table — this is where
+                    # ``analyze_one`` looks up NUM particles (cardinal
+                    # numerals are loaded from particles.yaml). Mirrors
+                    # the existing particles dispatch for bare-numeral
+                    # lookup; the derived analyses carry the same
+                    # pos="NUM" so grammar consumers see no distinction.
+                    self._index.particles.setdefault(surface, []).append(analysis)
+                elif out_pos == "ADV":
+                    # Phase 9.X.post-1: ADJ → ADV POS-flip cells (e.g.,
+                    # the ``pa_direct`` directional adverb cell for
+                    # ``pa + baba → pababa`` / ``pa + taas → pataas``)
+                    # route to the particles table — same dispatch as the
+                    # closed-class ADV entries loaded directly from
+                    # particles.yaml.
+                    self._index.particles.setdefault(surface, []).append(analysis)
+                else:
+                    # PRON / other POS-bases would extend here; ignored
+                    # for now (no PRON-root paradigms in the seed).
+                    pass
 
     def _index_adjective_bare_root(self, root: Root) -> None:
         """Index the bare citation as ADJ for non-productive roots.

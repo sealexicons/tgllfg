@@ -806,6 +806,12 @@
   source: audit-corpus
   loan: ENGLISH
 
+- citation: baraha
+  pos: NOUN
+  gloss: playing cards
+  source: audit-corpus
+  loan: SPANISH
+
 - citation: barangay
   pos: NOUN
   gloss: barangay (smallest administrative unit; village, neighborhood)
@@ -944,6 +950,11 @@
 - citation: bayong
   pos: NOUN
   gloss: large bag woven of palm leaves
+  source: audit-corpus
+
+- citation: baywang
+  pos: NOUN
+  gloss: waist
   source: audit-corpus
 
 - citation: beses
@@ -1422,6 +1433,11 @@
   feats: {SEM_CLASS: PERSON}
   source: audit-corpus
 
+- citation: dalamhati
+  pos: NOUN
+  gloss: grief
+  source: audit-corpus
+
 - citation: dalanghita
   pos: NOUN
   gloss: mandarin orange
@@ -1540,6 +1556,12 @@
   source: audit-corpus
   loan: SPANISH
 
+- citation: disiplina
+  pos: NOUN
+  gloss: discipline
+  source: audit-corpus
+  loan: SPANISH
+
 - citation: disyembre
   pos: NOUN
   gloss: December
@@ -1654,6 +1676,12 @@
   affix_class: [kasing_n_eq]
   loan: SPANISH
 
+- citation: ehersisyo
+  pos: NOUN
+  gloss: exercise
+  source: audit-corpus
+  loan: SPANISH
+
 - citation: eksamen
   pos: NOUN
   gloss: examination
@@ -1763,6 +1791,12 @@
   pos: NOUN
   gloss: student
   feats: {SEM_CLASS: PERSON}
+
+- citation: flu
+  pos: NOUN
+  gloss: flu
+  source: audit-corpus
+  loan: ENGLISH
 
 - citation: gabi
   pos: NOUN
@@ -2115,6 +2149,12 @@
   pos: NOUN
   gloss: dinner, supper
 
+- citation: harana
+  pos: NOUN
+  gloss: serenade
+  source: audit-corpus
+  loan: SPANISH
+
 - citation: harap
   pos: NOUN
   gloss: front
@@ -2153,6 +2193,13 @@
   pos: NOUN
   gloss: general
   feats: {SEM_CLASS: PERSON}
+  source: audit-corpus
+  loan: SPANISH
+
+- citation: hersisyo
+  pos: NOUN
+  gloss: exercise
+  feats: {LEMMA: ehersisyo}
   source: audit-corpus
   loan: SPANISH
 
@@ -2325,6 +2372,12 @@
   gloss: heat
   feats: {SEM_CLASS: QUALITY}
   affix_class: [tag_season]
+
+- citation: interbyu
+  pos: NOUN
+  gloss: interview
+  source: audit-corpus
+  loan: ENGLISH
 
 - citation: interes
   pos: NOUN
@@ -3284,6 +3337,13 @@
   gloss: blanket
   source: audit-corpus
 
+- citation: kumpare
+  pos: NOUN
+  gloss: male friend; godfather of one's child
+  feats: {SEM_CLASS: PERSON}
+  source: audit-corpus
+  loan: SPANISH
+
 - citation: kumusta
   pos: NOUN
   gloss: regards, greetings
@@ -3709,6 +3769,12 @@
   source: audit-corpus
   loan: SPANISH
 
+- citation: lista
+  pos: NOUN
+  gloss: list
+  source: audit-corpus
+  loan: SPANISH
+
 - citation: litrato
   pos: NOUN
   gloss: picture, photograph
@@ -3881,6 +3947,18 @@
   gloss: two siblings
   source: audit-corpus
 
+- citation: magkumpadre
+  pos: NOUN
+  gloss: two who are compadres
+  feats: {SEM_CLASS: PERSON}
+  source: audit-corpus
+
+- citation: magkumpare
+  pos: NOUN
+  gloss: two men who are compadres
+  feats: {SEM_CLASS: PERSON}
+  source: audit-corpus
+
 - citation: magnanakaw
   pos: NOUN
   gloss: thief
@@ -3974,6 +4052,11 @@
 - citation: mamamayan
   pos: NOUN
   gloss: citizen
+  source: audit-corpus
+
+- citation: mana
+  pos: NOUN
+  gloss: inheritance
   source: audit-corpus
 
 - citation: manedyer
@@ -4166,6 +4249,12 @@
 - citation: menudo
   pos: NOUN
   gloss: menudo (diced pork-and-liver stew)
+  loan: SPANISH
+
+- citation: meryenda
+  pos: NOUN
+  gloss: snack
+  source: audit-corpus
   loan: SPANISH
 
 - citation: mesa
@@ -4719,6 +4808,11 @@
   gloss: concern, business (in something)
   source: audit-corpus
 
+- citation: pakikipagkapwa-tao
+  pos: NOUN
+  gloss: getting along well with others
+  source: audit-corpus
+
 - citation: pakinabang
   pos: NOUN
   gloss: benefit, profit
@@ -4742,6 +4836,11 @@
 - citation: pakpak
   pos: NOUN
   gloss: wing
+  source: audit-corpus
+
+- citation: paksiw
+  pos: NOUN
+  gloss: fish or meat cooked in vinegar
   source: audit-corpus
 
 - citation: pakwan
@@ -4854,6 +4953,11 @@
 - citation: pampatulog
   pos: NOUN
   gloss: something that makes one sleep, sleeping pill
+  source: audit-corpus
+
+- citation: pamumuri
+  pos: NOUN
+  gloss: praise, praising
   source: audit-corpus
 
 - citation: pamuri
@@ -5026,6 +5130,11 @@
   feats: {SEM_CLASS: PERSON}
   source: audit-corpus
   loan: SPANISH
+
+- citation: papaksiwin
+  pos: NOUN
+  gloss: fish or meat for cooking as paksiw
+  source: audit-corpus
 
 - citation: papaya
   pos: NOUN
@@ -5844,6 +5953,11 @@
   pos: NOUN
   gloss: banana
 
+- citation: saglit
+  pos: NOUN
+  gloss: a moment
+  source: audit-corpus
+
 - citation: sago
   pos: NOUN
   gloss: sago, tapioca pearls
@@ -5862,6 +5976,11 @@
 - citation: sahig
   pos: NOUN
   gloss: floor
+
+- citation: sahog
+  pos: NOUN
+  gloss: ingredient added to a dish
+  source: audit-corpus
 
 - citation: sakit
   pos: NOUN
@@ -6322,6 +6441,11 @@
   gloss: extreme, peak, summit
   source: audit-corpus
 
+- citation: sukli
+  pos: NOUN
+  gloss: change (from a payment)
+  source: audit-corpus
+
 - citation: sulat
   pos: NOUN
   gloss: letter
@@ -6632,6 +6756,12 @@
   gloss: father
   feats: {SEM_CLASS: PERSON}
 
+- citation: tauhan
+  pos: NOUN
+  gloss: staff member; character in a story
+  feats: {SEM_CLASS: PERSON}
+  source: audit-corpus
+
 - citation: tawa
   pos: NOUN
   gloss: laugh, laughter
@@ -6689,6 +6819,13 @@
 - citation: terno
   pos: NOUN
   gloss: formal dress with butterfly sleeves
+  source: audit-corpus
+  loan: SPANISH
+
+- citation: testigo
+  pos: NOUN
+  gloss: witness
+  feats: {SEM_CLASS: PERSON}
   source: audit-corpus
   loan: SPANISH
 
@@ -7241,6 +7378,11 @@
   pos: NOUN
   gloss: means, intervention (often "sa pamamagitan ng" = "by means of")
   source: stopwords-tl
+
+- citation: pamamalo
+  pos: NOUN
+  gloss: spanking, beating
+  source: audit-corpus
 - citation: pagkakaroon
   pos: NOUN
   feats: {NOMINALIZED: true}

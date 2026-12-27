@@ -2547,6 +2547,12 @@
 - surface: naging
   pos: VERB
   feats: {COPULA: true, ASPECT: PFV, LEMMA: maging}
+- surface: nagiging
+  pos: VERB
+  feats: {COPULA: true, ASPECT: IPFV, LEMMA: maging}
+- surface: magiging
+  pos: VERB
+  feats: {COPULA: true, ASPECT: CTPL, LEMMA: maging}
 # Phase 10.J.post-12.16: ``natili`` / ``manatili`` family STAY/REMAIN
 # copular surfaces. Parallel to maging/naging (BECOME) — same syntactic
 # frame ``V[COPULA] + SUBJ + predicative-XCOMP``, different semantic
@@ -2595,6 +2601,35 @@
 - surface: kakanin
   pos: VERB
   feats: {VOICE: OV, ASPECT: CTPL, MOOD: IND, TR: TR, APPL: NONE, CAUS: NONE, CTRL_CLASS: NONE, LEMMA: kain}
+# kanin: the bare form of the same verb (*Kanin ninyo ang pinya.*). R&B 1986
+# lists kanin beside kainin.
+- surface: kanin
+  pos: VERB
+  feats: {VOICE: OV, ASPECT: CTPL, MOOD: SOC, TR: TR, APPL: NONE, CAUS: NONE, CTRL_CLASS: NONE, LEMMA: kain}
+
+# More irregular verb forms (#318). kadarating "just arrived" changes only
+# the second d of dating; the d_to_r flag gives kararating. Nagdarasal is
+# beside nagdadasal. Manunood is beside manonood.
+- surface: kadarating
+  pos: VERB
+  feats: {VOICE: AV, ASPECT: RECPFV, MOOD: IND, TR: INTR, APPL: NONE, CAUS: NONE, CTRL_CLASS: NONE, LEMMA: dating}
+- surface: nagdarasal
+  pos: VERB
+  feats: {VOICE: AV, ASPECT: IPFV, MOOD: IND, TR: INTR, APPL: NONE, CAUS: NONE, CTRL_CLASS: NONE, LEMMA: dasal}
+- surface: magdarasal
+  pos: VERB
+  feats: {VOICE: AV, ASPECT: CTPL, MOOD: IND, TR: INTR, APPL: NONE, CAUS: NONE, CTRL_CLASS: NONE, LEMMA: dasal}
+- surface: nanunood
+  pos: VERB
+  feats: {VOICE: AV, ASPECT: IPFV, MOOD: IND, TR: TR, APPL: NONE, CAUS: NONE, CTRL_CLASS: NONE, LEMMA: nood}
+- surface: manunood
+  pos: VERB
+  feats: {VOICE: AV, ASPECT: CTPL, MOOD: IND, TR: TR, APPL: NONE, CAUS: NONE, CTRL_CLASS: NONE, LEMMA: nood}
+
+# tigalawa "two each", said beside tigdalawa.
+- surface: tigalawa
+  pos: NUM
+  feats: {CARDINAL: true, CARDINAL_VALUE: "2", NUM: PL, DISTRIB: true, LEMMA: dalawa}
 
 
 # === Phase 10.J.post-12.6: quotation-bracket particles ====================
