@@ -58,8 +58,12 @@ from pathlib import Path
 import yaml
 
 from tgllfg.core.common import MorphAnalysis, Token
+from tgllfg.core.feats import TIME_CLASSES
 
 DEFAULT_PRIORITY: int = 999
+
+# Nouns in a time phrase, with *medya* "half past" (#291)
+_TIME_NOUN_CLASSES = (*TIME_CLASSES, "FRACTION")
 
 _DEFAULT_DATA_DIR = Path(__file__).resolve().parents[3] / "data" / "tgl"
 
@@ -516,6 +520,128 @@ def _is_post_noun_pron(
         return False
     prev_pos = {ma.pos for ma in analyses[i - 1]}
     return "NOUN" in prev_pos or "N" in prev_pos
+
+
+def _verb_after_time_pron(
+    analyses: list[list[MorphAnalysis]], i: int
+) -> int | None:
+    """If ``analyses[i]`` is a pronoun behind a time phrase that starts its
+    clause, the position of the verb that it belongs to (#291)::
+
+        alas otso ng gabi siya kumain       alas otso ng gabi kumain siya
+        umalis si Ana at kahapon ko nakita ang isda
+                    umalis si Ana at kahapon nakita ko ang isda
+
+    Pronouns follow the first phrase, not the first word. So the noun in
+    front of this one doesn't own it, and neither does a verb in an earlier
+    clause.
+    """
+    if not _is_pron_clitic(analyses[i]):
+        return None
+    verb = i + 1
+    while verb < len(analyses) and not _is_verb_token(analyses[verb]) and (
+        _is_clitic_token(analyses[verb]) or _is_neg_part(analyses[verb])
+    ):
+        verb += 1
+    if verb == len(analyses) or not _is_verb_token(analyses[verb]):
+        return None
+    end = i
+    while end and _is_clitic_token(analyses[end - 1]):
+        end -= 1
+    start = end
+    while start and _may_be_in_time_phrase(analyses[start - 1]):
+        start -= 1
+        if (
+            (start == 0 or _opens_clause(analyses[start - 1]))
+            and _is_time_phrase(analyses[start:end])
+        ):
+            return verb
+    return None
+
+
+def _is_time_phrase(words: list[list[MorphAnalysis]]) -> bool:
+    """True if one of `words`, which may all be in a time phrase, shows
+    that they are one. *Gabi* or *Linggo* alone doesn't."""
+    return any(
+        (ma.pos == "ADV" and "DEIXIS_TIME" in ma.feats)
+        or not ma.feats.keys().isdisjoint(
+            ("TIME_FRAME", "CLOCK_MARKER", "TIME_VALUE", "WH")
+        )
+        for cands in words
+        for ma in cands
+    )
+
+
+def _starts_with_time(
+    analyses: list[list[MorphAnalysis]], i: int
+) -> bool:
+    """True if a time phrase and then a verb follow ``analyses[i]``."""
+    end = i + 1
+    while end < len(analyses) and _may_be_in_time_phrase(analyses[end]):
+        end += 1
+    return _is_time_phrase(analyses[i + 1:end]) and _next_content_is_verb(
+        analyses, end - 1
+    )
+
+
+def _is_between_time_and_pron(
+    analyses: list[list[MorphAnalysis]], i: int
+) -> bool:
+    """True for *na* "already" in ``Anong oras na siya kumain?``. No linker
+    stands before a pronoun like this one."""
+    j = i + 1
+    while j < len(analyses) and _is_adv_clitic(analyses[j]):
+        j += 1
+    return (
+        j < len(analyses) and _verb_after_time_pron(analyses, j) is not None
+    )
+
+
+def _is_before_clock_time(
+    analyses: list[list[MorphAnalysis]], i: int
+) -> bool:
+    """True if ``alas otso``, ``alasotso`` or ``mga alas otso`` follows."""
+    after = analyses[i + 1:i + 3]
+    if after and any("PLURAL_MARKER" in ma.feats for ma in after[0]):
+        after = after[1:]
+    return bool(after) and any(
+        "CLOCK_MARKER" in ma.feats or "TIME_VALUE" in ma.feats
+        for ma in after[0]
+    )
+
+
+def _may_be_in_time_phrase(cands: list[MorphAnalysis]) -> bool:
+    """True for each word of ``bukas ng gabi``, ``tuwing Sabado at
+    Linggo``, ``mga alas otso y medya``, ``noong isang taon`` and ``anong
+    oras``. Many of them, such as *ng* and *isa*, are also used elsewhere:
+    see :func:`_is_time_phrase`."""
+    return any(
+        (ma.pos == "NOUN" and ma.feats.get("SEM_CLASS") in _TIME_NOUN_CLASSES)
+        or (ma.pos == "ADV" and "DEIXIS_TIME" in ma.feats)
+        or ma.pos == "NUM"
+        or (ma.pos == "ADP" and ma.feats.get("MARKER") == "NG")
+        or (ma.pos == "PRON" and ma.feats.get("LEMMA") == "ano")
+        or (ma.pos == "PUNCT" and ma.feats.get("PUNCT_CLASS") == "HYPHEN")
+        or (ma.pos == "PART" and (
+            ma.feats.get("LINK") == "NG"
+            or ma.feats.get("COORD") in ("AND", "OR")
+            or not ma.feats.keys().isdisjoint(
+                ("TIME_FRAME", "CLOCK_MARKER", "MINUTE_OP", "PLURAL_MARKER")
+            )
+        ))
+        for ma in cands
+    )
+
+
+def _opens_clause(cands: list[MorphAnalysis]) -> bool:
+    return any(
+        ma.pos == "PUNCT"
+        or "COMP_TYPE" in ma.feats
+        or "COORD" in ma.feats
+        or "LINK" in ma.feats
+        or ma.feats.get("QUOT_ROLE") == "OPEN"
+        for ma in cands
+    )
 
 
 def _is_post_ang_quality_pron(
@@ -1020,6 +1146,27 @@ def disambiguate_homophone_clitics(
     """
     out: list[list[MorphAnalysis]] = []
     for i, cands in enumerate(analyses):
+        if _is_before_clock_time(analyses, i):
+            # ``Kumain ang bata nang alas otso.``: a clock time is no kind
+            # of child, so this *nang* is never the linker (#291).
+            cands = [
+                ma for ma in cands
+                if ma.lemma != "nang" or "COMP_TYPE" in ma.feats
+            ]
+        before = i - 1
+        if before > 0 and _is_comma_token(analyses[before]):
+            before -= 1
+        if i and _may_be_in_time_phrase(analyses[before]):
+            # ``nang alas otso at umuwi ako``, ``nang alas otso kaya umuwi
+            # ako``: these join. They don't start a clause that the time
+            # belongs to (#291). *Kaya* in ``Anong oras kaya kumain ang
+            # bata?`` is "I wonder".
+            asks = any(ma.feats.get("WH") is True for w in out for ma in w)
+            joins = ("at",) if asks else ("at", "kaya")
+            cands = [
+                ma for ma in cands
+                if ma.lemma not in joins or "DISCOURSE_POS" not in ma.feats
+            ]
         has_clitic = any(ma.feats.get("is_clitic") is True for ma in cands)
         has_non_clitic = any(ma.feats.get("is_clitic") is not True for ma in cands)
         if not (has_clitic and has_non_clitic):
@@ -1029,7 +1176,9 @@ def disambiguate_homophone_clitics(
         prev_pos = (
             {ma.pos for ma in prev} if prev is not None else set()
         )
-        if ("NOUN" in prev_pos or "N" in prev_pos) and "ADJ" not in prev_pos:
+        if _is_between_time_and_pron(analyses, i):
+            out.append([ma for ma in cands if ma.feats.get("is_clitic") is True])
+        elif ("NOUN" in prev_pos or "N" in prev_pos) and "ADJ" not in prev_pos:
             # Phase 9.W: when ``na`` after a NOUN is followed by a
             # clause boundary (sentence-final punct or comma), the
             # ALREADY-aspectual reading is the linguistically
@@ -1274,7 +1423,10 @@ def disambiguate_homophone_clitics(
                     and ma.feats.get("SAY_CLASS") is True
                     for ma in prev_prev
                 )
-                and _next_content_is_verb(analyses, i)
+                and (
+                    _next_content_is_verb(analyses, i)
+                    or _starts_with_time(analyses, i)
+                )
             )
             is_post_noun_pron_with_v_following = (
                 "PRON" in prev_pos
@@ -1748,7 +1900,10 @@ def reorder_clitics(
         if i != anchor_idx
         and i not in after_huwag
         and _is_pron_clitic(cands)
-        and not _is_post_noun_pron(analyses, i)
+        and (
+            not _is_post_noun_pron(analyses, i)
+            or _verb_after_time_pron(analyses, i) is not None
+        )
         and not _is_post_ang_quality_pron(analyses, i)
         and not _is_post_doubled_adj_pron(analyses, i)
         and not _is_pre_linker_pron(analyses, i)
@@ -1816,7 +1971,9 @@ def reorder_clitics(
     pron_by_anchor: dict[int, list[int]] = {}
     pron_leave_in_place: set[int] = set()
     for i in pron_indices:
-        anc = _enclosing_anchor_for_clitic(analyses, i, anchor_idx)
+        anc = _verb_after_time_pron(analyses, i)
+        if anc is None:
+            anc = _enclosing_anchor_for_clitic(analyses, i, anchor_idx)
         if anc == -1:
             pron_leave_in_place.add(i)
         else:

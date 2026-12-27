@@ -43,6 +43,7 @@ fifth, after np / clause / clitic / negation, and before control /
 discourse — see the plan's "Migration strategy" §H.
 """
 
+from ..core.feats import TIME_CLASSES
 from ._helpers import _eqs, _object_after_dat
 from .grammar import Rule
 
@@ -2191,7 +2192,7 @@ def register_rules(rules: list[Rule]) -> None:
     #
     # ``bukas ng gabi``      "tomorrow evening"
     # ``kahapon ng gabi``    "yesterday evening"
-    # ``ngayong gabi``       (split-linker; handled by tokenizer)
+    # ``ngayong gabi``       (with the linker; the next rule)
     #
     # Closes S&O 1972 p.441 sent-676 ``Sila rin ay sasayaw ng
     # pandanggo bukas ng gabi.`` "They will also dance the pandango
@@ -2213,21 +2214,49 @@ def register_rules(rules: list[Rule]) -> None:
     # time-N attaches as ``TIME_N`` slot. ADV_TYPE=TIME on the head
     # is the gate; SEM_CLASS=TIME on the N daughter narrows the
     # rule to time-of-day nouns (gabi / umaga / hapon / tanghali).
+    #
+    # ``DayP`` is the ``AdvP`` of a word that points to a day or a part of
+    # one, for the rule in cfg/discourse.py that puts it before a clause
+    # (#291). If that rule took any ``AdvP``, the chart would also build
+    # every tree in which *lagi* or *taun-taon* is a time before a clause,
+    # only to reject them all.
     rules.append(Rule(
-        "AdvP",
-        [
-            "ADV[ADV_TYPE=TIME]",
-            "NP[CASE=GEN]",
-        ],
-        [
-            # Head-share — NOT `_eqs` (head is an ADV, not a verb).
-            "(↑) = ↓1",
-            "(↑ TIME_N) = ↓2",
-            "(↓1 ADV_TYPE) =c 'TIME'",
-            "(↓2 CASE) =c 'GEN'",
-            "(↓2 SEM_CLASS) =c 'TIME'",
-        ],
+        "DayP",
+        ["ADV[ADV_TYPE=TIME]"],
+        ["(↑) = ↓1", "(↓1 DEIXIS_TIME)"],
     ))
+    for adverbial in ("AdvP", "DayP"):
+        rules.append(Rule(
+            adverbial,
+            [
+                "ADV[ADV_TYPE=TIME]",
+                "NP[CASE=GEN]",
+            ],
+            [
+                # Head-share — NOT `_eqs` (head is an ADV, not a verb).
+                "(↑) = ↓1",
+                "(↑ TIME_N) = ↓2",
+                "(↓1 ADV_TYPE) =c 'TIME'",
+                "(↓2 CASE) =c 'GEN'",
+                "(↓2 SEM_CLASS) =c 'TIME'",
+                "¬ (↓2 ADJUNCT)",  # ng gabi sa bahay
+            ],
+        ))
+        # ``mamayang gabi`` "tonight", ``kaninang umaga`` "this morning",
+        # ``ngayong Sabado`` "this Saturday" (#291): with the linker. The
+        # noun is ``TIME_N`` as above. ``DEIXIS_TIME`` leaves out *agad*
+        # and *dati*, which don't point to a day.
+        for sem_class in TIME_CLASSES:
+            rules.append(Rule(
+                adverbial,
+                ["ADV[ADV_TYPE=TIME]", "PART[LINK=NG]", "N"],
+                [
+                    "(↑) = ↓1",
+                    "(↑ TIME_N) = ↓3",
+                    "(↓1 DEIXIS_TIME)",
+                    f"(↓3 SEM_CLASS) =c '{sem_class}'",
+                ],
+            ))
 
     # PP: PREP + NP[CASE=DAT]. The compound prepositions in
     # particles.yaml all subcategorise for a sa-NP complement

@@ -4960,6 +4960,122 @@ The other contracted questions of this kind have no parse in their full form eit
 because of unknown words. No sentence was lost, no top parse changed, and no forest in the
 benchmark grew.
 
+## Common time expressions (#291)
+
+| Corpus | Before | After |
+| ------ | ------ | ----- |
+| Wave 6 | 737 / 1,484 (49.7%) | 783 / 1,484 (52.8%) |
+| All | 3,203 / 7,659 (41.8%) | 3,263 / 7,659 (42.6%) |
+
+- A time can come before the verb without *ay* or a comma: `Kahapon siya kumain.`, `Alas otso
+  ng gabi siya kumain.`, `Noong Lunes ko kinain ang isda.` The analysis is the same as with
+  the time at the end. The pronoun follows the whole first phrase, also in a second clause:
+  `Umalis si Ana at kahapon ko kinain ang isda.`
+- `Anong oras kumain ang bata?` parses like `Kailan kumain ang bata?`, with *anong oras* as a
+  modifier of the clause. *Oras*, *araw*, *buwan* and *taon* now have `SEM_CLASS=PERIOD`.
+- The part of the day belongs to the time, as `TIME_N`: `nang alas otso ng gabi`, `mamayang
+  gabi`, `kaninang umaga`, `ngayong Sabado`.
+- `noong isang linggo` and `tuwing Sabado at Linggo` are time phrases.
+- A place can follow the time: `Kumain ako kahapon sa bahay.`
+- *Nang* before a clock time never links it to a noun. `Kumain ang bata nang alas otso.` was
+  read as "the eight-o'clock child ate".
+- *Na* before a pronoun after a time is "already": `Anong oras na siya kumain?` was read as
+  "what is he, who ate".
+- A bare clock time no longer joins a clause. So `Alas otso at umalis siya.` ("it was eight
+  and he left") has no parse now. The reading made `Pumapasok ako nang alas otso at umuuwi
+  ako kahapon.` mean "I go in when it is eight and I go home".
+
+These 59 sentences now parse:
+
+- `Aaraw daw mamayang hapon.`
+- `Alas dose diyes siya pumunta sa klinika.`
+- `Alas kuwatro y medya siya umuwi sa bahay.`
+- `Alas nuwebe kinse natulog si Ben.`
+- `Alas nuwebe ng gabi siya umuuwi.`
+- `Alas nuwebe ng umaga siya pumapasok sa klase sa Matematika.`
+- `Alas otso ng gabi siya nagpupunta sa gym.`
+- `Ano'ng oras natulog si Benjie?`
+- `Ano'ng oras pumapasok si Jerry sa opisina?`
+- `Ano'ng oras siya pumunta sa klinika?`
+- `Ano'ng oras umuuwi si Jerry sa bahay?`
+- `Anong oras gumigising si Lucy araw-araw?`
+- `Anong oras ka pupunta sa doktor bukas?`
+- `Anong oras mo ininom ang gamot mo?`
+- `Anong oras pumunta sina Ben sa klinika?`
+- `Anong oras siya nag-aalmusal?`
+- `Anong oras siya nagpupunta sa gym?`
+- `Anong oras siya nagtatanghalian?`
+- `Anong oras siya natutulog?`
+- `Anong oras siya pumapasok sa klase sa Matematika?`
+- `Anong oras siya umuuwi?`
+- `Babasahin ko ang libro mamayang gabi.`
+- `Bukas din ng gabi. sasayaw sila.`
+- `Bukas ka na umalis.`
+- `Bukas ng alas otso ng gabi daw siya aalis.`
+- `Bukas ng gabi siya aalis.`
+- `Bukasng gabi nang alas otso siya aalis.`
+- `Dapat kang matulog nang alas nuwebe ng gabi.`
+- `Gusto kong pumunta sa doktor ngayong hapon.`
+- `Hindi ako nagkatrangkaso noong isang taon.`
+- `Hindi ako pumupunta sa pamilihan tuwing Sabado at Linggo?`
+- `Hindi kahapon bumili si David ng motorsiklo.`
+- `Ikaw, ano ang mga ginagawa mo ngayong mga araw?`
+- `Magbabasa ako ng libro mamayang gabi.`
+- `Magdadala ka ba ng pagkain sa bahay mamayang hapon?`
+- `Magluluto ako ng adobo mamayang hapon.`
+- `Magtagpo tayo bukas sa paaralan.`
+- `Magtitinda si Maria ng mga damit ngayong tag-init.`
+- `Manonood kami ng sine mamayang gabi.`
+- `May bagyo sa Cebu noong isang linggo.`
+- `May nobya ba si Rico noong nakaraang taon?`
+- `Nadulas ang batang babae sa kusina kaninang umaga.`
+- `Nag-aalmusal siya nang alas otso ng umaga.`
+- `Nag-aaral sila ngayon sa aklatan.`
+- `Nagkalagnat si Liza noong isang buwan.`
+- `Nagkaroon din ako ng lagnat at sipon noong isang linggo.`
+- `Nagkatrangkaso ako noong isang taon.`
+- `Nagkatrangkaso ka ba noong isang taon?`
+- `Nagsusulat siya tuwing Miyerkules at Sabado.`
+- `Nagtatrabaho ako ngayon dito sa Shoe Mart.`
+- `Nakagat ako ng aso niya kaninang umaga.`
+- `Nakatira ako ngayon sa Maynila.`
+- `Ngayon lang ako nakasakay sa Cadillac.`
+- `Noong isang taon sumakay kami sa eroplano papunta sa Palawan.`
+- `Pumapasok ako nang alas siyete ng umaga at umuuwi ako nang alas singko.`
+- `Pumupunta ako sa pamilihan tuwing Sabado at Linggo.`
+- `Siguro aalis kami nang mga alas singko ng hapon.`
+- `Umuuwi siya nang alas nuwebe ng gabi.`
+- `Wala rin naman 'yan noong araw.`
+
+Three of them are not right yet:
+
+- `Bukasng gabi nang alas otso siya aalis.` has a misprint for *bukas ng*. The parser skips
+  the unknown word and reads "it is evening when he leaves at eight".
+- `May nobya ba si Rico noong nakaraang taon?` and `Alas nuwebe kinse natulog si Ben.` parse
+  without *nakaraang* and *kinse*, which are not in the lexicon.
+
+In `Hindi kahapon bumili si David ng motorsiklo.` the negation covers the whole clause, and
+the f-structure doesn't say that *kahapon* is what is denied.
+
+No sentence was lost. Thirteen have a new top parse, all better:
+
+- Eight had the clock time or its part of the day on a noun: in `Nagpupunta siya sa gym nang
+  alas otso ng gabi.` they belonged to the gym. The others are `Araw-araw, gumigising si Lucy
+  nang alas sais ng umaga.`, `Gumigising ang batang babae nang alas sais ng umaga
+  araw-araw.`, `Natulog si Ben nang alas nuwebe kinse.`, `Pumapasok ang kaibigan ko sa
+  eskwela nang alas siyete ng umaga.`, `Pumapasok siya sa klase sa Matematika nang alas
+  nuwebe ng umaga.`, `Pumunta siya sa klinika nang alas dose diyes.` and `Umuwi siya sa bahay
+  nang alas kuwatro y medya.`
+- Two had the part of the day as the owner of "what they do": `Ano ang ginagawa nila sa alas
+  sais ng umaga?` and `Ano ang ginagawa nila sa alas siyete ng hapon?`
+- Two had it as the owner of the predicate: `Alas onse ng umaga ang klase niya sa Ingles.` and
+  `Alas dos ng hapon ang klase niya sa Microbiology.`
+- `Pang-ilang klase mo ito ngayong araw?` had *ngayong araw* inside the subject.
+
+No forest in the benchmark grew. `Tuwing araw ng mga Ina, …` had no parse and still has none,
+but takes ten seconds to fail instead of a fraction of one: the parser now tries it as a time
+before a clause, and rejects each of those analyses.
+
 ## How to regenerate
 
 ```sh

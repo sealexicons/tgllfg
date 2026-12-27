@@ -13,11 +13,8 @@ Lex-only addition. 5 new entries:
   - ``kanina`` (earlier today), ``kamakalawa`` (day before
     yesterday). Both ADV with ADV_TYPE=TIME, DEIXIS_TIME=PAST.
 
-Time-of-day modifiers compose via the existing Phase 4 §7.8
-NP-internal possessive rule: ``alasotso ng umaga`` "8 in the
-morning" parses as a clock-time NOUN with the time-of-day
-NOUN attached as POSS. Syntactically it's the possessive
-construction; semantically it's time-of-day modification.
+In ``alasotso ng umaga`` "8 in the morning" the time-of-day NOUN
+is the clock time's ``TIME_N`` (#291).
 
 Time-of-day NOUNs also work as DAT-NP adjuncts directly
 (``Pumunta ako sa umaga`` "I went in the morning") via the
@@ -36,7 +33,7 @@ Tests cover:
 
 * Morph: each new entry analyses with the right pos and
   features.
-* Time-of-day modifier composition (POSS construction):
+* Time-of-day modifier composition (``TIME_N``):
   ``alasotso ng umaga``, ``alasotso ng hapon``,
   ``alastres ng tanghali``.
 * Time-of-day NOUN as direct DAT adjunct: ``Pumunta ako sa
@@ -115,54 +112,48 @@ class TestTimeOfDayMorph:
         assert cands[0].feats.get("DEIXIS_TIME") == "PAST"
 
 
-# === Time-of-day modifier (POSS construction) =============================
+# === Time-of-day modifier (TIME_N) ========================================
 
 
 class TestTimeOfDayModifier:
     """``alasotso ng umaga`` "8 in the morning" parses as a
-    clock-time NOUN with the time-of-day NOUN as POSS via the
-    Phase 4 §7.8 NP-internal possessive rule. Syntactically it's
-    the possessive construction; semantically it's time-of-day
-    modification."""
+    clock-time NOUN with the time-of-day NOUN as ``TIME_N``."""
 
     def test_alasotso_ng_umaga(self) -> None:
         adj = _adjunct_with_lemma(
             "Pumunta ako sa alasotso ng umaga.", "alasotso"
         )
         assert adj is not None, "no DAT adjunct"
-        poss = adj.feats.get("POSS")
-        assert isinstance(poss, FStructure)
-        assert poss.feats.get("LEMMA") == "umaga"
+        part = adj.feats.get("TIME_N")
+        assert isinstance(part, FStructure)
+        assert part.feats.get("LEMMA") == "umaga"
 
     def test_alasotso_ng_hapon(self) -> None:
         adj = _adjunct_with_lemma(
             "Pumunta ako sa alasotso ng hapon.", "alasotso"
         )
         assert adj is not None
-        poss = adj.feats.get("POSS")
-        assert isinstance(poss, FStructure)
-        assert poss.feats.get("LEMMA") == "hapon"
+        part = adj.feats.get("TIME_N")
+        assert isinstance(part, FStructure)
+        assert part.feats.get("LEMMA") == "hapon"
 
     def test_alastres_ng_tanghali(self) -> None:
         adj = _adjunct_with_lemma(
             "Pumunta ako sa alastres ng tanghali.", "alastres"
         )
         assert adj is not None
-        poss = adj.feats.get("POSS")
-        assert isinstance(poss, FStructure)
-        assert poss.feats.get("LEMMA") == "tanghali"
+        part = adj.feats.get("TIME_N")
+        assert isinstance(part, FStructure)
+        assert part.feats.get("LEMMA") == "tanghali"
 
     def test_alasdose_ng_gabi(self) -> None:
-        # gabi (night) is an existing NOUN entry without
-        # SEM_CLASS=TIME, but the syntactic POSS construction
-        # still composes — gabi is a valid GEN-NP head.
         adj = _adjunct_with_lemma(
             "Pumunta ako sa alasdose ng gabi.", "alasdose"
         )
         assert adj is not None
-        poss = adj.feats.get("POSS")
-        assert isinstance(poss, FStructure)
-        assert poss.feats.get("LEMMA") == "gabi"
+        part = adj.feats.get("TIME_N")
+        assert isinstance(part, FStructure)
+        assert part.feats.get("LEMMA") == "gabi"
 
 
 # === Time-of-day NOUN as DAT adjunct ======================================

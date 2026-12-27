@@ -37,6 +37,10 @@ group.
 | S_GAP | Subject-gap RC body | Non-terminal for Phase 4 §7.5 SUBJ-only relative clause body — depth-1 RC where the gap is the embedded SUBJ. Consumed by the matrix RC wrap rule with `(↑ REL-PRO) =c (↓3 SUBJ)`. |
 | S_XCOMP | XCOMP-bodied RC body | Non-terminal for Phase 6.D long-distance RC body — RC whose embedded clause has a control chain (XCOMP path) to the gap site. Consumed by the LDD RC wrap rule with FU binding `(↓3 REL-PRO) =c (↓3 XCOMP* SUBJ)`. |
 | S_INTERROG_COMP | Indirect-Q complement | Non-terminal for Phase 5i / 5n.B `kung`-headed wh / yes-no indirect-question complement. Phase 6.E reuses it as the daughter of NP wrap rules to produce free relatives. |
+| S_TIMED | Clause that ends with a time | Non-terminal that lets a place follow a time: `Kumain ako kahapon sa bahay.` It exists so that a *sa* phrase is not tried after every clause, as with `S_WEATHER` (#291). |
+| DayP | Time that points to a day | Non-terminal for *kahapon*, *kagabi*, *bukas ng gabi* and *mamayang gabi*, which are also `AdvP`. It can start a clause: `Kahapon siya kumain.` (#291) |
+| ClockTime | Clock time | Non-terminal for *alas otso*, *alasotso*, *alas otso y medya* and *alas otso ng gabi*, but no other time noun. It can start a clause: `Alas otso siya kumain.` (#291) |
+| S_CLOCK | Clause that is a clock time | Non-terminal for "it is eight", made from `ClockTime`. Only two of them can be joined: `nang alas otso o alas nuwebe` (#291). |
 | NP_LONG_LIST_NOM | Left-recursive coord NP | Non-terminal for Phase 5n.A 4+-conjunct flat NOM coordination. Combined with the 4+-wrap rule produces flat `CONJUNCTS` sets of arbitrary arity; Phase 6.C strict matcher unblocks 5+-conjunct; Phase 6.H stress-tests through 10 conjuncts. |
 | AVM | Attribute-Value Matrix | The shape of an f-structure. |
 | a-structure | Argument structure | The thematic-role list a verb projects (e.g. `[AGENT, PATIENT]`). |
@@ -236,8 +240,9 @@ links back here for glosses. Type column: `Binary` (`true` / absent),
 | REDUP | Enum | `FULL` (whole-base reduplication; Phase 10.A–10.E). Marks the output of full-redup paradigm cells (`adj_redup`, `card_redup`, etc.); cross-cuts with `REDUP_SEM` for productive-vs-lexicalized analysis. |
 | REDUP_SEM | Enum | `DISTR` (10.B place-redup), `FREQ` (10.A time-redup), `QUANT` (10.D card-redup), `ITER` (10.E.3 v-stem productive iter), `ATTEN` (10.E.4 atten-form), `INTENS` (10.E.1 ang-exclamative), `CASUAL` (10.E.3.post-1). Lifts to matrix f-structure via the redup cell's POS-flip path; disambiguates surface-collision cases (e.g. ADJ `mura-mura` "rather cheap" REDUP_SEM=None vs. VERB-iter `mura-mura` "cursing" REDUP_SEM=ITER post-11.Y). |
 | RESULTATIVE | Binary | Phase 5n.A `naka-` resultative stative-locative marker. |
-| SEM_CLASS | Enum | `REFLEXIVE` (`sarili`), `SEASON` (`tag-`-prefixed), `TIME` (clock), `PERSON` (`asawa`, `kaibigan`; #288), etc. Lifts to NP via Phase 6.G SHARE+SHARE. |
+| SEM_CLASS | Enum | `REFLEXIVE` (`sarili`), `SEASON` (`tag-`-prefixed), `TIME` (clock), `PERSON` (`asawa`, `kaibigan`; #288), `PERIOD` (`oras`, `araw`, `buwan`, `taon`; #291), etc. Lifts to NP via Phase 6.G SHARE+SHARE. |
 | SUBJ_GAP | Binary | Phase 11.B.1 — c-structure-level gap-category restriction on S_XCOMP. Tagged on the 15 SUBJ-gap S_XCOMP rules in `cfg/control.py` (4 AV plain + 8 nested PSYCH/INTRANS/MODAL/TRANS + 3 raising); the L47 LDD RC wrap narrows its S_XCOMP daughter to `S_XCOMP[SUBJ_GAP=true]`. Encodes the Kroeger 1993 SUBJ-only relativization restriction at the c-structure level, making the L47 wrap's defining `=` form (post-10.M) safe by construction. |
+| TIME_N | f-structure | What narrows a time: *gabi* in *kahapon ng gabi*, *mamayang gabi* and *alas otso ng gabi*, or *alas otso* in *kaninang alas otso* (Phase 9.W, #291). |
 | UNIV | Binary | Phase 5m universal-quantifier marker (`kahit-X` family). |
 | VAGUE | Binary | Phase 5h vague-Q marker (`marami` / `konti` / `kakaunti`); gates predicative-Q clause rule. |
 | WH | Binary | wh-Q / wh-PRON marker. Phase 5i. |

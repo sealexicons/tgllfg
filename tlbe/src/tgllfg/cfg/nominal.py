@@ -1743,6 +1743,7 @@ def register_rules(rules: list[Rule]) -> None:
                 "(↑ LEMMA) = ↓3 LEMMA",
                 "(↑ GUESS) = ↓3 GUESS",
                 "(↑ ORIGIN) = ↓3 ORIGIN",
+                "(↑ SEM_CLASS) = ↓3 SEM_CLASS",  # anong oras (#291)
                 "(↑ WH) = true",
                 "(↑ WH_LEMMA) = ↓1 LEMMA",
                 "¬ (↓3 VAGUE)",
@@ -2590,6 +2591,51 @@ def register_rules(rules: list[Rule]) -> None:
             ],
         ))
 
+    # --- #291: clock time with the part of the day ------------------
+    #
+    # ``alas otso ng gabi`` "eight in the evening". The part of the day
+    # is ``TIME_N``, as in *kahapon ng gabi* (cfg/extraction.py). The
+    # noun is a daughter without its own phrase, because a general
+    # ``NP[CASE=GEN]`` would also be tried after each noun such as
+    # *pagkaani* "after the harvest", and make long sentences slow.
+    rules.append(Rule(
+        "N[SEM_CLASS=TIME]",
+        [
+            "N[SEM_CLASS=TIME]",
+            "ADP[CASE=GEN, MARKER=NG]",
+            "NOUN[SEM_CLASS=TIME]",
+        ],
+        [
+            "(↑) = ↓1",
+            "(↑ TIME_N) = ↓3",
+            "(↑ TIME_N PRED) = 'NOUN(↑ FORM)'",
+            "(↓1 TIME_VALUE)",
+            "¬ (↓3 TIME_VALUE)",
+        ],
+    ))
+
+    # --- #291: ``ClockTime`` ----------------------------------------
+    #
+    # The clock times among the ``N[SEM_CLASS=TIME]``, for the rules in
+    # cfg/discourse.py that put one before a clause. *Umaga* or
+    # *pagkaani* must not start such a rule: only the equations could
+    # reject it, after the trees of a long sentence have been built twice.
+    # So each rule above that starts from ``alas``, or from another
+    # clock time, gets a copy here.
+    time_n = "N[SEM_CLASS=TIME]"
+    for rule in [r for r in rules if r.lhs == time_n]:
+        if rule.rhs[0] == "PART[CLOCK_MARKER=true]" or time_n in rule.rhs:
+            rules.append(Rule(
+                "ClockTime",
+                ["ClockTime" if d == time_n else d for d in rule.rhs],
+                list(rule.equations),
+            ))
+    for hour in range(1, 13):  # alasotso
+        rules.append(Rule(
+            "ClockTime",
+            [f"NOUN[SEM_CLASS=TIME, TIME_VALUE={hour}]"],
+            ["(↑) = ↓1", "(↑ PRED) = 'NOUN(↑ FORM)'"],
+        ))
 
 
     # --- Phase 5f closing deferral: day-of-month form (Mayo 5) ----
