@@ -11,6 +11,7 @@ artifact's well-formedness.
 """
 
 import json
+from pathlib import Path
 
 import pytest
 
@@ -19,7 +20,9 @@ from tgllfg.audit import (
     default_baseline_path,
     diff_run,
     format_diff,
+    format_summary,
     load_baseline,
+    load_curating,
     load_results_dir,
     load_tasks,
     run_audit,
@@ -28,7 +31,7 @@ from tgllfg.audit import (
     write_results,
 )
 from tgllfg.audit import common as audit_common
-from tgllfg.cli.main import _build_parser
+from tgllfg.cli.main import _build_parser, main
 
 S1 = "parse-success-1"
 SN = "parse-success-N"
@@ -292,3 +295,65 @@ class TestBaselineArtifact:
         for row in rows[:100]:
             assert set(row) >= {"wave", "source", "locator", "text_sha", "bucket"}
             assert len(row["text_sha"]) == 12
+
+
+# --- sentences marked as needing curating (#314) ------------------------
+
+
+def _write_curating_corpus(tmp_path: Path) -> None:
+    mark = {"doubt": "ab or ob?", "reading": "Guess.", "page": "Book, p. 7"}
+    rows = [
+        {"source": "s", "locator": "l1", "text_normalized": "good @1"},
+        {"source": "s", "locator": "l2", "text_normalized": "odd @1", "curate": mark},
+        {"source": "s", "locator": "l3", "text_normalized": "odd", "curate": mark},
+        {
+            "source": "s", "locator": "l4", "text_normalized": "gone",
+            "curate": mark, "ignore": True,
+        },
+    ]
+    (tmp_path / "wave3-so1972.jsonl").write_text(
+        "".join(json.dumps(r) + "\n" for r in rows)
+    )
+
+
+def test_curating_sentences_stay_in_the_audit(tmp_path: Path) -> None:
+    _write_curating_corpus(tmp_path)
+    assert [t[2] for t in load_tasks(tmp_path)] == ["l1", "l2", "l3"]
+
+
+def test_load_curating_lists_the_marked_sentences(tmp_path: Path) -> None:
+    _write_curating_corpus(tmp_path)
+    [first, second] = load_curating(tmp_path)
+    assert (first.wave, first.locator, first.text) == (
+        "wave3-so1972", "l2", "odd @1",
+    )
+    assert (first.doubt, first.reading, first.page) == (
+        "ab or ob?", "Guess.", "Book, p. 7",
+    )
+    assert second.locator == "l3"
+    assert load_curating(tmp_path, {"wave2-rc1990"}) == []
+
+
+def test_summary_counts_curating_sentences_per_source(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _write_curating_corpus(tmp_path)
+    monkeypatch.setattr(audit_common, "_PARSE_FN", _stub_parse)
+    run = run_audit(exemplars_dir=tmp_path, workers=1)
+    [line] = [ln for ln in format_summary(run).splitlines() if "so1972" in ln]
+    assert "2/   3" in line
+    assert "needs curating=1/2" in line
+
+
+def test_cli_lists_curating_sentences(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _write_curating_corpus(tmp_path)
+    main(["audit", "curating", "--exemplars-dir", str(tmp_path)])
+    out = capsys.readouterr().out
+    assert "wave3-so1972" in out
+    assert "odd @1" in out
+    assert "ab or ob?" in out
+    assert "Guess." in out
+    assert "Book, p. 7" in out
+    assert "2 sentences need curating" in out

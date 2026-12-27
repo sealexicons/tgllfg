@@ -31,6 +31,7 @@ import multiprocessing as mp
 import os
 import signal
 import time
+from collections.abc import Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -170,7 +171,51 @@ def load_tasks(
     Skips ``marked_ungrammatical`` / ``ignore`` exemplars and entries
     with empty text. Missing wave files are silently skipped.
     """
-    tasks: list[tuple[str, str, str, str]] = []
+    return [
+        (wave_id, ex.get("source", ""), ex.get("locator", ""), text)
+        for wave_id, ex, text in _audited_exemplars(exemplars_dir, wave_filter)
+    ]
+
+
+@dataclass
+class CuratingSentence:
+    """An audited sentence whose reading is doubtful: ``doubt`` says
+    why, ``reading`` is the likely text (if there is one), and ``page``
+    is where to look it up."""
+
+    wave: str
+    source: str
+    locator: str
+    text: str
+    doubt: str
+    reading: str | None
+    page: str
+
+
+def load_curating(
+    exemplars_dir: Path,
+    wave_filter: set[str] | None = None,
+) -> list[CuratingSentence]:
+    """The audited sentences that are marked as needing curating."""
+    return [
+        CuratingSentence(
+            wave=wave_id,
+            source=ex.get("source", ""),
+            locator=ex.get("locator", ""),
+            text=text,
+            **ex["curate"],
+        )
+        for wave_id, ex, text in _audited_exemplars(exemplars_dir, wave_filter)
+        if ex.get("curate")
+    ]
+
+
+def _audited_exemplars(
+    exemplars_dir: Path,
+    wave_filter: set[str] | None,
+) -> Iterator[tuple[str, dict, str]]:
+    """Yield ``(wave_id, exemplar, text)`` for every exemplar that the
+    audit parses."""
     for wave_id, fn in WAVE_FILES:
         if wave_filter is not None and wave_id not in wave_filter:
             continue
@@ -196,10 +241,7 @@ def load_tasks(
                 )
                 if not text:
                     continue
-                tasks.append(
-                    (wave_id, ex.get("source", ""), ex.get("locator", ""), text)
-                )
-    return tasks
+                yield wave_id, ex, text
 
 
 def default_workers() -> int:
@@ -215,6 +257,7 @@ class AuditRun:
     elapsed_s: float = 0.0
     n_workers: int = 1
     n_tasks: int = 0
+    curating: list[CuratingSentence] = field(default_factory=list)
 
 
 def run_audit(
@@ -247,7 +290,11 @@ def run_audit(
     for r in results:
         by_wave.setdefault(r[0], []).append(r)
     return AuditRun(
-        by_wave=by_wave, elapsed_s=elapsed, n_workers=workers, n_tasks=len(tasks)
+        by_wave=by_wave,
+        elapsed_s=elapsed,
+        n_workers=workers,
+        n_tasks=len(tasks),
+        curating=load_curating(exemplars_dir, wave_filter),
     )
 
 
@@ -475,7 +522,9 @@ def wave_summary(
 
 
 def format_summary(run: AuditRun) -> str:
-    """Human per-wave + grand-total summary of a run."""
+    """Human per-wave + grand-total summary of a run. A wave with
+    sentences that need curating also shows how many of those parse."""
+    marked = {(c.wave, c.source, c.locator, c.text) for c in run.curating}
     lines = [f"workers={run.n_workers}  tasks={run.n_tasks}"]
     grand_ok = 0
     grand_total = 0
@@ -484,6 +533,15 @@ def format_summary(run: AuditRun) -> str:
         lines.append(
             f"  {wave_id:<32}: {ok:>4}/{total:>4} ({pct:5.2f}%)  timeout={timeouts}"
         )
+        buckets = [
+            bucket
+            for wave, source, locator, bucket, text in run.by_wave[wave_id]
+            if (wave, source, locator, text) in marked
+        ]
+        if buckets:
+            lines[-1] += (
+                f"  needs curating={sum(map(is_success, buckets))}/{len(buckets)}"
+            )
         grand_ok += ok
         grand_total += total
     gpct = 100.0 * grand_ok / grand_total if grand_total else 0.0

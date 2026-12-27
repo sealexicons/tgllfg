@@ -21,10 +21,10 @@ import signal
 import sys
 import time
 from collections import Counter, defaultdict
-from dataclasses import MISSING, dataclass, field, fields
+from collections.abc import Iterable, Iterator
+from dataclasses import MISSING, dataclass, field, fields, replace
 from itertools import chain
 from pathlib import Path
-from typing import Iterator
 
 # Phase 9.X.pre-1.19: per-item parse timeout (SIGALRM) and live
 # progress + latency logging. Without these, long sentences that
@@ -82,6 +82,11 @@ class Exemplar:
     # tooling skip entries with ``ignore: true``.
     ignore: bool = False
     ignore_reason: str | None = None
+    # The reading is doubtful and needs a curator (#314): ``doubt`` says
+    # why, ``reading`` is the likely text or None, and ``page`` is where
+    # to look it up. The sentence stays in the audit, which counts these
+    # separately; ``tgllfg audit curating`` lists them.
+    curate: dict[str, str | None] | None = None
 
 
 @dataclass
@@ -160,6 +165,88 @@ def _apply_ignore_overrides(ex: Exemplar) -> Exemplar:
         ex.ignore = True
         ex.ignore_reason = reason
     return ex
+
+
+# === Proofreading (#314) =================================================
+#
+# What was decided about harvested sentences that differ from the printed
+# page. The books and their text layers aren't in git, so the decisions
+# are: one JSON object per line in ``proofreading.jsonl``, for the
+# sentence with this ``source``, ``locator`` and harvested text (``was``):
+#
+#   * ``raw`` - the sentence as printed, where the harvest misread it.
+#   * ``normalized`` - the text for the audit, where the book itself has
+#     a misprint. ``text_raw`` keeps the misprint.
+#   * ``omit`` - why the line is no Tagalog sentence (sets ``ignore``).
+#   * ``curate`` - the doubt about the reading, see ``Exemplar.curate``.
+#   * ``new_locator`` - a better locator.
+#
+# They are applied after the sentences are numbered, so no decision moves
+# the locator of another sentence.
+PROOFREADING_PATH = EXEMPLARS_DIR / "proofreading.jsonl"
+_PROOFREADING_KEYS = {"source", "locator", "was"}
+_PROOFREADING_DECISIONS = {"raw", "normalized", "omit", "curate", "new_locator"}
+_CURATE_KEYS = {"doubt", "reading", "page"}
+
+
+def load_proofreading() -> list[dict]:
+    """The proofreading decisions, in file order."""
+    lines = PROOFREADING_PATH.read_text(encoding="utf-8").splitlines()
+    return [json.loads(line) for line in lines]
+
+
+def _apply_decision(ex: Exemplar, entry: dict) -> Exemplar:
+    raw = entry.get("raw", ex.text_raw)
+    normalized = entry.get("normalized")
+    if normalized is None:
+        normalized = normalize_orthography(raw) if "raw" in entry else ex.text_normalized
+    return replace(
+        ex,
+        locator=entry.get("new_locator", ex.locator),
+        text_raw=raw,
+        text_normalized=normalized,
+        marked_ungrammatical=ex.marked_ungrammatical or raw.startswith(("*", "?")),
+        ignore=ex.ignore or "omit" in entry,
+        ignore_reason=entry.get("omit", ex.ignore_reason),
+        curate=entry.get("curate"),
+    )
+
+
+def proofread(items: Iterable[Exemplar], entries: Iterable[dict]) -> list[Exemplar]:
+    """``items`` with the proofreading decisions applied.
+
+    Raises ``ValueError`` if a decision is malformed, or if its sentence
+    is no longer harvested from a source that ``items`` covers.
+    """
+    decisions: dict[tuple[str, str, str], dict] = {}
+    for entry in entries:
+        if missing := _PROOFREADING_KEYS - entry.keys():
+            raise ValueError(f"missing fields {sorted(missing)} in {entry}")
+        unknown = entry.keys() - _PROOFREADING_KEYS - _PROOFREADING_DECISIONS
+        if unknown:
+            raise ValueError(f"unknown fields {sorted(unknown)} in {entry}")
+        if not entry.keys() & _PROOFREADING_DECISIONS:
+            raise ValueError(f"no decision in {entry}")
+        if "curate" in entry and entry["curate"].keys() != _CURATE_KEYS:
+            raise ValueError(f"curate needs {sorted(_CURATE_KEYS)} in {entry}")
+        key = (entry["source"], entry["locator"], entry["was"])
+        if key in decisions:
+            raise ValueError(f"two decisions for {key}")
+        decisions[key] = entry
+    out: list[Exemplar] = []
+    sources: set[str] = set()
+    used: set[tuple[str, str, str]] = set()
+    for ex in items:
+        sources.add(ex.source)
+        key = (ex.source, ex.locator, ex.text_raw)
+        if key in decisions:
+            used.add(key)
+            ex = _apply_decision(ex, decisions[key])
+        out.append(ex)
+    unused = [key for key in decisions if key[0] in sources and key not in used]
+    if unused:
+        raise ValueError(f"proofread sentences that are no longer harvested: {unused}")
+    return out
 
 
 def _asdict_drop_defaults(obj) -> dict:
@@ -1011,6 +1098,10 @@ def _emit_sentence(raw_text: str) -> str | None:
     return cleaned
 
 
+# The PDF of S&O 1972 has pages 402-501 twice (#314).
+_SO1972_REPEATED_PAGES = range(502, 602)
+
+
 def extract_so1972() -> Iterator[Exemplar]:
     """Walk S&O 1972 *Tagalog Reference Grammar* (pdftotext output)
     for Tagalog example sentences.
@@ -1018,7 +1109,9 @@ def extract_so1972() -> Iterator[Exemplar]:
     Skip PDF pages 1-23 (front matter: cover, copyright, TOC, preface)
     and the INDEX (heuristic via ``_looks_like_index_page``). Reject
     lines containing brace-alternation paradigm content (``{`` / ``}``)
-    or phonetic notation (slash-bracketed IPA-style strings)."""
+    or phonetic notation (slash-bracketed IPA-style strings). The
+    sentences of repeated pages are counted but not emitted, so that the
+    locators after them stay the same."""
     path = REFERENCES_DIR / "Tagalog-Reference-Grammar-Schachter-Otanes.txt"
     sent_idx = 0
 
@@ -1042,6 +1135,8 @@ def extract_so1972() -> Iterator[Exemplar]:
                 if cleaned is None:
                     continue
                 sent_idx += 1
+                if page_num in _SO1972_REPEATED_PAGES:
+                    continue
                 yield Exemplar(
                     source="so1972",
                     locator=f"page-{page_num}/sent-{sent_idx}",
@@ -2013,7 +2108,7 @@ def extract_rb86_verb_inventory() -> Iterator[VerbEntry]:
 # === Stages: extract, parse, report ======================================
 
 
-def _write_jsonl(path: Path, items: Iterator) -> int:
+def _write_jsonl(path: Path, items: Iterable) -> int:
     n = 0
     with path.open("w", encoding="utf-8") as fh:
         for item in items:
@@ -2034,12 +2129,11 @@ def _write_jsonl(path: Path, items: Iterator) -> int:
 def cmd_extract() -> None:
     EXEMPLARS_DIR.mkdir(parents=True, exist_ok=True)
 
-    pairs: list[tuple[str, Iterator]] = [
+    sentence_files: list[tuple[str, Iterator[Exemplar]]] = [
         (
             "wave1-exemplars.jsonl",
             chain(extract_transcriptions(), extract_vanessa_transcriptions()),
         ),
-        ("wave1-rb86-verbs.jsonl", extract_rb86_verb_inventory()),
         ("wave2-rc1990.jsonl", extract_rc1990()),
         ("wave2-rg-intermediate.jsonl", extract_rg_intermediate()),
         ("wave2-ramos1971.jsonl", extract_ramos1971()),
@@ -2048,6 +2142,11 @@ def cmd_extract() -> None:
         ("wave4-kroeger1991.jsonl", extract_kroeger1991()),
         ("wave5-zamar2023.jsonl", extract_zamar2023()),
         ("wave6-domigpe2012.jsonl", extract_domigpe2012()),
+    ]
+    decisions = load_proofreading()
+    pairs: list[tuple[str, Iterable]] = [
+        ("wave1-rb86-verbs.jsonl", extract_rb86_verb_inventory()),
+        *((fname, proofread(it, decisions)) for fname, it in sentence_files),
     ]
     for fname, it in pairs:
         path = EXEMPLARS_DIR / fname

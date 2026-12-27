@@ -14,6 +14,12 @@ SPDX-License-Identifier: MIT OR Apache-2.0
 - **Audit corpus** (`tlbe/data/tgl/exemplars/`) is tracked under fair use, so
   every exemplar needs a citation; derived `*-parse-results.jsonl` stay
   gitignored. Audit with `tgllfg audit`.
+  - Don't edit a `wave*.jsonl` file by hand: the next harvest
+    (`scripts/harvest_exemplars.py extract`) would undo it. Record the
+    correction in `proofreading.jsonl`, whose fields are explained in that
+    script, and harvest again.
+  - A doubtful reading gets a `curate` mark there. `tgllfg audit curating`
+    lists these.
 - **Architecture decisions** → `docs/adr/` (index: `docs/adr/README.md`). Read the
   relevant one before changing a design; add an ADR when you make such a decision.
 - **Linguistic decisions** → `tlbe/docs/analysis-choices.md` and
