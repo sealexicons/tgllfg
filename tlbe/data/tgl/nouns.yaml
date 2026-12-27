@@ -539,6 +539,7 @@
   pos: NOUN
   gloss: progress, advancement
   source: audit-corpus
+  loan: SPANISH
 
 - citation: asim
   pos: NOUN
@@ -697,6 +698,7 @@
   pos: NOUN
   gloss: wooden clogs
   source: audit-corpus
+  loan: CHINESE
 
 - citation: balabal
   pos: NOUN
@@ -728,18 +730,13 @@
 
 - citation: balot
   pos: NOUN
-  gloss: boiled fertilized duck egg
+  gloss: fertilized duck egg
   feats: {LEMMA: balut}
   source: audit-corpus
 
 - citation: balut
   pos: NOUN
   gloss: fertilized duck egg
-  source: audit-corpus
-
-- citation: balut
-  pos: NOUN
-  gloss: boiled fertilized duck egg
   source: audit-corpus
 
 - citation: balutan
@@ -967,6 +964,12 @@
   gloss: waist
   source: audit-corpus
 
+- citation: beach
+  pos: NOUN
+  gloss: beach
+  source: audit-corpus
+  loan: ENGLISH
+
 - citation: beses
   pos: NOUN
   gloss: times (occurrences)
@@ -1103,6 +1106,12 @@
   pos: NOUN
   gloss: baptism
   source: audit-corpus
+
+- citation: bir
+  pos: NOUN
+  gloss: beer
+  source: audit-corpus
+  loan: ENGLISH
 
 - citation: biro
   pos: NOUN
@@ -1389,6 +1398,12 @@
   source: audit-corpus
   loan: ENGLISH
 
+- citation: computer
+  pos: NOUN
+  gloss: computer
+  source: audit-corpus
+  loan: ENGLISH
+
 - citation: concerto
   pos: NOUN
   gloss: concert
@@ -1646,6 +1661,12 @@
   gloss: dozen
   feats: {MEASURE: true}
 
+- citation: downtown
+  pos: NOUN
+  gloss: downtown, city center
+  source: audit-corpus
+  loan: ENGLISH
+
 - citation: drayber
   pos: NOUN
   gloss: driver
@@ -1879,6 +1900,12 @@
   gloss: garage
   source: audit-corpus
   loan: SPANISH
+
+- citation: garden
+  pos: NOUN
+  gloss: garden
+  source: audit-corpus
+  loan: ENGLISH
 
 - citation: gas
   pos: NOUN
@@ -3109,6 +3136,7 @@
   pos: NOUN
   gloss: wedding
   source: audit-corpus
+  loan: SPANISH
 
 - citation: kasalan
   pos: NOUN
@@ -3554,6 +3582,7 @@
   pos: NOUN
   gloss: skin, complexion
   source: audit-corpus
+  loan: SPANISH
 
 - citation: kuya
   pos: NOUN
@@ -3720,6 +3749,7 @@
   pos: NOUN
   gloss: wool
   source: audit-corpus
+  loan: SPANISH
 
 - citation: langaw
   pos: NOUN
@@ -3930,6 +3960,7 @@
   pos: NOUN
   gloss: balloon
   source: audit-corpus
+  loan: SPANISH
 
 - citation: lola
   pos: NOUN
@@ -3979,12 +4010,14 @@
   pos: NOUN
   gloss: spring roll
   source: audit-corpus
+  loan: CHINESE
 
 - citation: lumpya
   pos: NOUN
   gloss: spring roll
   feats: {LEMMA: lumpiya}
   source: audit-corpus
+  loan: CHINESE
 
 - citation: lunes
   pos: NOUN
@@ -4032,6 +4065,7 @@
   pos: NOUN
   gloss: mahjong
   source: audit-corpus
+  loan: CHINESE
 
 - citation: madyungan
   pos: NOUN
@@ -5282,6 +5316,7 @@
 - citation: pansit
   pos: NOUN
   gloss: pansit (noodle dish)
+  loan: CHINESE
 
 - citation: pansulat
   pos: NOUN
@@ -5778,6 +5813,12 @@
   gloss: place, locality; spot
   source: audit-corpus
 
+- citation: pop
+  pos: NOUN
+  gloss: soft drink
+  source: audit-corpus
+  loan: ENGLISH
+
 - citation: porselana
   pos: NOUN
   gloss: porcelain
@@ -5905,6 +5946,7 @@
   gloss: beggar
   feats: {SEM_CLASS: PERSON}
   source: audit-corpus
+  loan: SPANISH
 
 - citation: puna
   pos: NOUN
@@ -6589,6 +6631,12 @@
   source: audit-corpus
   loan: SPANISH
 
+- citation: snow
+  pos: NOUN
+  gloss: snow
+  source: audit-corpus
+  loan: ENGLISH
+
 - citation: solar
   pos: NOUN
   gloss: yard, lot
@@ -6660,6 +6708,7 @@
   gloss: regular customer or seller
   feats: {SEM_CLASS: PERSON}
   source: audit-corpus
+  loan: CHINESE
 
 - citation: sukli
   pos: NOUN
@@ -6717,6 +6766,7 @@
   pos: NOUN
   gloss: key
   source: audit-corpus
+  loan: CHINESE
 
 - citation: suso
   pos: NOUN
@@ -7105,6 +7155,7 @@
   pos: NOUN
   gloss: goods for sale
   source: audit-corpus
+  loan: SPANISH
 
 - citation: tindahan
   pos: NOUN
@@ -7269,6 +7320,7 @@
   pos: NOUN
   gloss: tea
   source: audit-corpus
+  loan: CHINESE
 
 - citation: tsapsuy
   pos: NOUN
@@ -7470,6 +7522,7 @@
   pos: NOUN
   gloss: beginning
   source: audit-corpus
+  loan: SPANISH
 
 - citation: unan
   pos: NOUN

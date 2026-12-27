@@ -23,14 +23,81 @@ raising analysis. After the post-Phase-5f grammar split (see
   bind matrix ``SUBJ`` to ``XCOMP REL-PRO``. Discriminated by
   ``CTRL_CLASS ∈ {PSYCH, INTRANS, TRANS}`` carried on the V's
   morph analysis.
+* Clauses with their own subject: after *alam* and its kind
+  (``CTRL_CLASS=KNOW``), and after inflected verbs of saying,
+  thinking, perceiving and asking (:func:`_clause_taking_rules`).
 
 The composer in :mod:`tgllfg.cfg.grammar` calls this registrar
 sixth, after np / clause / clitic / negation / extraction, and
 before discourse — see the plan's "Migration strategy" §H.
 """
 
+from itertools import product
+
 from ._helpers import _eqs, _object_after_dat
 from .grammar import Rule
+
+
+def _clause_taking_rules() -> list[Rule]:
+    """Verbs of saying, thinking and perceiving with a clause (#318; R&C 1990
+    p. 159), and verbs of asking with a question::
+
+        Nalasahan ni Marcial na maasim ang sinigang.
+        Sinabi sa akin ni Mario na umalis si Ana.
+        Nagtanong siya kung sino ang umalis.
+
+    The clause has the function of the thing said or perceived. That is the
+    subject outside the actor voice (*Nalasahan ko ang sinigang.*) and the
+    object in it. A verb that never has an object takes the clause as its
+    COMP: *Naniwala siya na umalis si Ana.*
+
+    ``SAY_CLASS`` marks the verbs that take a clause with a linker or a
+    question with *kung*, and ``ASK_CLASS`` those that take only a question.
+    """
+    # The verb, its actor's case and function, and the clause's function
+    frames = [
+        *(
+            (f"VOICE={voice}, CAUS=NONE", "GEN", "OBJ-AGENT", "SUBJ")
+            for voice in ("OV", "DV", "IV")
+        ),
+        # *nakita*, *narinig*, *napansin*: the lexicon calls these actor
+        # voice, though the thing perceived is the subject
+        ("VOICE=AV, MOOD=NVOL, TR=TR, CAUS=NONE", "GEN", "OBJ", "SUBJ"),
+        ("VOICE=AV, TR=TR, CAUS=NONE", "NOM", "SUBJ", "OBJ"),
+        ("VOICE=AV, TR=INTR, CAUS=NONE", "NOM", "SUBJ", "COMP"),
+    ]
+    clauses = [
+        ("SAY_CLASS", ["PART[LINK=NA]", "S_DECL_COMP"]),
+        ("SAY_CLASS", ["PART[LINK=NG]", "S_DECL_COMP"]),
+        ("SAY_CLASS", ["S_INTERROG_COMP"]),
+        ("ASK_CLASS", ["S_INTERROG_COMP"]),
+    ]
+    rules = []
+    for (verb, case, actor_gf, clause_gf), (verb_class, clause) in product(
+        frames, clauses
+    ):
+        actor = f"NP[CASE={case}]"
+        for people in (
+            [actor],
+            [actor, "NP[CASE=DAT]"],
+            ["NP[CASE=DAT]", actor],
+        ):
+            rhs = [f"V[{verb}, {verb_class}]", *people, *clause]
+            told = [
+                f"↓{i} ∈ (↑ ADJUNCT)"
+                for i, category in enumerate(rhs, 1)
+                if category == "NP[CASE=DAT]"
+            ]
+            # *nang* has a LEMMA, *na* and *-ng* don't: ``Isinulat niya nang
+            # maganda ang aklat.`` has no clause
+            linker = [f"¬ (↓{len(rhs) - 1} LEMMA)"] if len(clause) == 2 else []
+            rules.append(Rule("S", rhs, _eqs(
+                f"(↑ {actor_gf}) = ↓{rhs.index(actor) + 1}",
+                f"(↑ {clause_gf}) = ↓{len(rhs)}",
+                *told,
+                *linker,
+            )))
+    return rules
 
 
 def register_rules(rules: list[Rule]) -> None:
@@ -857,77 +924,7 @@ def register_rules(rules: list[Rule]) -> None:
             ),
         ))
 
-    # --- Phase 5n.A Commit 29: ASK-class reported-Q (§18 L90.2 + L92) ---
-    #
-    # ASK-class verbs (``tanong`` and its inflected forms
-    # ``tinanong`` / ``tinatanong`` / ``tatanungin`` / ``nagtanong``
-    # / ``nagtatanong`` / ``magtatanong`` / ``tumanong`` /
-    # ``tumatanong``) admit a finite-S indirect-Q complement
-    # introduced by ``kung``. Unlike KNOW (uninflected pseudo-verb
-    # with PRED='KNOW <SUBJ, COMP>'), ASK-class is fully inflected
-    # under standard transitive paradigms so the PRED template is
-    # 'TANONG <SUBJ, OBJ-AGENT>' for OV and 'TANONG <SUBJ, OBJ>'
-    # for AV. The reported-Q complement fills:
-    #
-    # * **OV pivot**: SUBJ = the asked-thing (S_INTERROG_COMP),
-    #   OBJ-AGENT = the asker (clitic GEN-PRON or full GEN-NP).
-    #   Mirrors Phase 5n.A Commit 27 SAY-class OV pattern.
-    # * **AV pivot**: SUBJ = the asker (NOM-clitic-PRON or full
-    #   NOM-NP), OBJ = the asked-thing (S_INTERROG_COMP). The
-    #   embedded clause functions as the THEME of the asking,
-    #   mapped to OBJ in AV.
-    #
-    # Example targets (closes §18 L90.2 corpus from Commit 28):
-    #
-    #   ``Tinanong niya kung sino ang kumain.``  (OV PFV / clitic-actor)
-    #   ``Tinanong ng lalaki kung saan...``      (OV PFV / full-NP-actor)
-    #   ``Nagtanong siya kung sino ang kumain.`` (AV PFV / clitic-actor)
-    #   ``Nagtanong si Maria kung saan...``      (AV PFV / full-NP-actor)
-    #
-    # Per plan-of-record §3.5 Commit 29, two rule shapes (OV and AV)
-    # × two NP types (PRON for clitic, NP for full) = 4 rules.
-    # Both clitic-PRON and full-NP actor variants are admitted; the
-    # full-NP variant doesn't suffer from the RC-linker crossfire
-    # because ``kung`` is structurally distinct from the bare ``-na``
-    # linker (the kung-clause has its own SubordClause builder
-    # context).
-    #
-    # The ASK_CLASS=YES gate restricts to ``tanong`` only; other
-    # transitive verbs continue to require NOM-NP SUBJ.
-
-    # OV reported-Q. NP[CASE=GEN] subsumes clitic-PRON via the
-    # ``NP[CASE=GEN] → PRON[CASE=GEN]`` shell in nominal.py.
-    rules.append(Rule(
-        "S",
-        [
-            "V[VOICE=OV, ASK_CLASS]",
-            "NP[CASE=GEN]",
-            "S_INTERROG_COMP",
-        ],
-        _eqs(
-            "(↑ OBJ-AGENT) = ↓2",
-            "(↑ SUBJ) = ↓3",
-            "(↓1 ASK_CLASS) =c true",
-            "(↓3 COMP_TYPE) =c 'INTERROG'",
-        ),
-    ))
-    # AV reported-Q. NP[CASE=NOM] subsumes clitic-PRON via the
-    # ``NP[CASE=NOM] → PRON[CASE=NOM]`` shell in nominal.py.
-    rules.append(Rule(
-        "S",
-        [
-            "V[VOICE=AV, ASK_CLASS]",
-            "NP[CASE=NOM]",
-            "S_INTERROG_COMP",
-        ],
-        _eqs(
-            "(↑ SUBJ) = ↓2",
-            "(↑ OBJ) = ↓3",
-            "(↓1 ASK_CLASS) =c true",
-            "(↓3 COMP_TYPE) =c 'INTERROG'",
-        ),
-    ))
-
+    rules.extend(_clause_taking_rules())
 
     # **Intransitive control** (payag): NOM-marked agent is
     # matrix SUBJ; AV verb. PRED ``AGREE <SUBJ, XCOMP>``.

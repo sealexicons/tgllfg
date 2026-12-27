@@ -26,7 +26,8 @@ five rules that were previously documented as deferred:
 * **Sonorant-initial -in- → ni-** prefix variant. Automatic: when
   the realis ``-in-`` infix targets a base beginning with a
   sonorant (m, n, ng, l, r, w, y, h), it surfaces as the ``ni-``
-  prefix. ``linis + -in- → nilinis`` rather than ``linilis``.
+  prefix. ``linis + -in- → nilinis``. The analyzer also accepts the
+  infix (``lininis``): see ``_generate_form_variants``.
 * **ma- non-volitional / stative** (``MOOD: NVOL``) is added at the
   paradigm level — see ``data/tgl/paradigms.yaml`` for the new
   ``ma`` affix-class cells.

@@ -242,6 +242,7 @@ def split_apostrophe_y(tokens: list[Token]) -> list[Token]:
     (``Kadalasa'y``, ``minsa'y``, ``Karaniwa'y``). When the bare
     host ``<X>`` is unknown but ``<X>n`` is a known surface, emit
     ``<X>n`` instead of ``<X>`` followed by the synthetic ``ay``.
+    *Ika'y* gets back the ``-w`` of *ikaw* the same way (#318).
     """
     from ..morph.analyzer import _get_default
     analyzer = _get_default()
@@ -271,8 +272,8 @@ def split_apostrophe_y(tokens: list[Token]) -> list[Token]:
                     None,
                 )
             if whole is not None:
-                # Restore the truncated ``-n`` so the analyzer hits
-                # the canonical adverb (Kadalasan / minsan / karaniwan).
+                # Restore the lost consonant so the analyzer hits
+                # the canonical adverb (Kadalasan / minsan / karaniwan / ikaw).
                 # Span covers the original host position; the synthetic
                 # ``ay`` covers the ``'y`` glyph positions.
                 out.append(Token(

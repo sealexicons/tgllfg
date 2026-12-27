@@ -122,7 +122,12 @@ def test_ctrl_class_uniform_projection(
     surfaces_with_lemma: list[tuple[str, dict]] = []
     for surface, analyses in analyzer._index.verb_forms.items():
         for a in analyses:
-            if a.lemma == root and a.feats["TR"] == transitivity:
+            # *ipinilit* "insisted" is another verb than *pinilit* "forced"
+            if (
+                a.lemma == root
+                and a.feats["TR"] == transitivity
+                and "SAY_CLASS" not in a.feats
+            ):
                 surfaces_with_lemma.append((surface, dict(a.feats)))
 
     assert len(surfaces_with_lemma) >= 6, (

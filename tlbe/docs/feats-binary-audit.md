@@ -127,7 +127,7 @@ negative.
 | `QUOTED` | element surfaces inside balanced quote brackets (single or double, ASCII or curly) — orthographic; pairs with `MENTION` for semantic mention-vs-use (Phase 10.J.post-12.6) |
 | `RECP` | verb is true reciprocal `mag-...-an` voice ("do X to each other"; *distinct* from `INTERACTION` `makipag-` "engage in / interact with") |
 | `RESULTATIVE` | ADJ is resultative |
-| `SAY_CLASS` | verb is in the "say"-class |
+| `SAY_CLASS` | verb of saying, thinking or perceiving: takes a clause |
 | `SEQUENCE` | clause is in a temporal sequence |
 | `STATIVE_PRED` | predicate is stative / non-actor-changing (Phase 9.O.3) |
 | `SUBJ_GAP` | category-level marker: SUBJ-gap variant of `S_XCOMP` (Phase 11.B.1 — gap-category split; L47 RC wrap consumes `S_XCOMP[SUBJ_GAP=true]`) |

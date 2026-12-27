@@ -351,6 +351,7 @@ kaliit kalaki kataas katahimik katalas kakapal napakapabaya
 
 # New nouns, and nouns whose root was only a verb or an adjective.
 NEW_NOUNS = """
+beach bir computer downtown garden pop snow
 sagot negosyo suot baro drayber kaibahan marka bagay ispeling pasok payo piyesa
 talumpati taya tenis unibersidad anyaya baon barya bati bulanglang gobyerno
 gunting imbitasyon kalesa kamera kundiman kutis laman maestro manika maysakit
@@ -1096,3 +1097,28 @@ def test_first_verb_in_a_clause(text: str, pred: str, roles: dict[str, str]) -> 
     [top, *_] = _parses(text)
     assert top.feats["PRED"] == pred
     assert {name: _lemma(top, name) for name in roles} == roles
+
+
+@pytest.mark.parametrize(("text", "path", "lemma"), [
+    ("Kinuha niya ang laruan mo.", "SUBJ", "laruan"),
+    ("Kinuha niya ang kanin mo.", "SUBJ", "kanin"),
+    ("Kumakain sila ng balut.", "OBJ", "balut"),
+    ("Maganda ang usapan nila.", "SUBJ", "usapan"),
+    ("Maganda ang sayawan nila.", "SUBJ", "sayawan"),
+])
+def test_noun_that_is_also_a_verb(text: str, path: str, lemma: str) -> None:
+    """After *ang* or *ng* the noun comes first: *ang laruan mo* is "your
+    toy", not "what you will play with"."""
+    phrase = parse_text(text)[0][1].feats[path]
+    assert isinstance(phrase, FStructure)
+    assert phrase.feats.get("LEMMA") == lemma
+
+
+def test_verb_that_is_also_a_noun() -> None:
+    f = parse_text("Kanin ninyo ang pinya.")[0][1]
+    assert f.feats["PRED"] == "EAT <SUBJ, OBJ-AGENT>"
+
+
+def test_balut_the_food() -> None:
+    f = parse_text("Balut ang kinain niya.")[0][1]
+    assert f.feats["PRED"] == "BE-N <SUBJ>"

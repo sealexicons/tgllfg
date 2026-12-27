@@ -19,8 +19,8 @@ KNOW-class indirect-Q):
 
 * Non-SAY OV verb + ``na`` + S doesn't get a SAY-style reading.
 * Non-ASK OV verb + ``kung`` + S doesn't get an ASK-style reading.
-* SAY-class verb + ``kung`` + S doesn't accidentally get an
-  ASK-style reading.
+* SAY-class verb + ``kung`` + S gets the same reading as an ASK-class
+  verb (#318).
 * ASK-class verb + ``na`` + S doesn't accidentally get a
   SAY-style reading.
 
@@ -166,22 +166,14 @@ class TestNoCrossPollination:
                     "ASK-class reported-Q parse via SUBJ"
                 )
 
-    def test_say_class_with_kung_no_ask_reading(self) -> None:
-        """``Sinabi niya kung sino ang kumain.`` — SAY-class
-        verb (sinabi) + kung + S. Even if it parses (via
-        COND-adjunct), the SUBJ should not carry
-        COMP_TYPE=INTERROG (SAY rule expects ``na``, not ``kung``)."""
-        parses = parse_text("Sinabi niya kung sino ang kumain.")
-        for p in parses:
-            fs = p[1]
-            subj = fs.feats.get("SUBJ")
-            if subj is not None:
-                # The Commit 27 SAY rule requires PART[LINK=NA],
-                # not kung — so SUBJ shouldn't carry COMP_TYPE=INTERROG.
-                assert subj.feats.get("COMP_TYPE") != "INTERROG", (
-                    "sinabi + kung unexpectedly produced an "
-                    "ASK-style SUBJ.COMP_TYPE=INTERROG"
-                )
+    def test_say_class_with_kung(self) -> None:
+        """``Sinabi niya kung sino ang kumain.`` "He said who ate.": a verb
+        of saying takes a question too (#318), like a verb of asking."""
+        [(_, fs, _, _)] = parse_text("Sinabi niya kung sino ang kumain.")
+        assert fs.feats["PRED"] == "SABI <SUBJ, OBJ-AGENT>"
+        subj = fs.feats["SUBJ"]
+        assert subj.feats["COMP_TYPE"] == "INTERROG"
+        assert subj.feats["Q_TYPE"] == "WH"
 
     def test_ask_class_with_na_no_say_reading(self) -> None:
         """``Tinanong niya na pumunta si Maria.`` — ASK-class

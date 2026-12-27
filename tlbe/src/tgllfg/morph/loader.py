@@ -75,7 +75,7 @@ _SOURCE_ALLOWED = frozenset({
 })
 
 # Loan-source language. Empty (default) = native Tagalog.
-_LOAN_ALLOWED = frozenset({"SPANISH", "ENGLISH"})
+_LOAN_ALLOWED = frozenset({"SPANISH", "ENGLISH", "CHINESE"})
 
 
 def load_morph_data(data_dir: Path | None = None) -> MorphData:

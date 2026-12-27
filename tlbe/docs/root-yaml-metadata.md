@@ -58,12 +58,14 @@ Omit for entries with no specific provenance.
 
 ### `loan:` — loan-source language
 
-Closed enum: `SPANISH` / `ENGLISH`. Extensible (CHINESE, MALAY,
-ARABIC plausibly future). Omit for native Tagalog.
+Closed enum: `SPANISH` / `ENGLISH` / `CHINESE`. Extensible (MALAY,
+ARABIC plausibly future). Omit for native Tagalog. A Chinese word that
+came by way of English, such as *madyong*, is `CHINESE`.
 
 ```yaml
 loan: SPANISH    # relos "watch", kuwarto "quarter", amerikana
 loan: ENGLISH    # boss, party
+loan: CHINESE    # susi "key", pansit, madyong
 ```
 
 ### `orth_variants:` — list of alternate surfaces / OCR variants

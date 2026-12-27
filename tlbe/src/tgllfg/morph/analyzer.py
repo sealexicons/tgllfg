@@ -219,9 +219,11 @@ def _generate_form_variants(root: Root, cell: ParadigmCell) -> list[str]:
     A loan with several ``redup_syllables`` (#285) gets one variant for
     each in a ``cv_redup`` cell: ``nagdya-jogging``, ``nagjo-jogging``.
 
-    For roots without these variant flags, or for cells whose
-    operations don't activate the variant alternation, returns the
-    single canonical variant.
+    Before a sonorant, *-in-* is both a prefix and an infix, for every
+    root and without a flag (#318): the Handbook of Tagalog Verbs lists
+    ``nilinis`` and ``linilinis``, ``nilagyan`` and ``linalagyan``.
+
+    In other cells, a root without a variant flag has one variant.
     """
     flags = set(root.sandhi_flags)
     primary = _generate_one(root, cell, flags)
@@ -239,8 +241,8 @@ def _generate_form_variants(root: Root, cell: ParadigmCell) -> list[str]:
         if alt != primary and alt not in variants:
             variants.append(alt)
 
-    # *Linaktawan* beside *nilaktawan* (S&O 1972: *winalisan*, *linalagyan*),
-    # and *nginitian*, the usual form, beside *ningitian* (#318).
+    # *Linaktawan* beside *nilaktawan*, and *nginitian*, the usual form,
+    # beside *ningitian*.
     if any(op.op == "infix" and op.value == "in" for op in cell.operations):
         alt = _generate_one(root, cell, flags | {_INFIX_IN})
         if alt not in variants:

@@ -410,9 +410,10 @@ def _synthesize_verb_entries(ma: MorphAnalysis) -> list[LexicalEntry]:
     analysis so any verb the morph engine recognises produces a
     complete f-structure (PRED, a-structure, GF defaults).
 
-    The synthesized PRED is the lemma in upper case; argument
-    structure follows the verb's transitivity (TR → 2-arg, INTR →
-    1-arg) and voice. Per-voice GF defaults match ``lmt.apply_lmt``
+    The synthesized PRED is the lemma in upper case, after ``CAUSE-``
+    in a causative; argument structure follows the verb's transitivity
+    (TR → 2-arg, INTR → 1-arg) and voice. An INTR verb that takes a
+    clause (``SAY_CLASS``) also gets ``<SUBJ, COMP>`` in actor voice. Per-voice GF defaults match ``lmt.apply_lmt``
     so a-structure mapping is consistent with hand-authored entries.
 
     Phase 5 §8: every synthesized entry also carries an
@@ -441,7 +442,7 @@ def _synthesize_verb_entries(ma: MorphAnalysis) -> list[LexicalEntry]:
         return _synthesize_causative_entries(ma)
 
     if not is_tr:
-        return [LexicalEntry(
+        entries = [LexicalEntry(
             lemma=ma.lemma,
             pred=f"{pred_name} <SUBJ>",
             a_structure=["ACTOR"],
@@ -449,6 +450,17 @@ def _synthesize_verb_entries(ma: MorphAnalysis) -> list[LexicalEntry]:
             gf_defaults={"ACTOR": "SUBJ"},
             intrinsic_classification=_AV_INTR_ACTOR,
         )]
+        if ma.feats.get("SAY_CLASS") and voice == "AV":
+            # ``Naniwala siya na umalis si Ana.`` (#318)
+            entries.append(LexicalEntry(
+                lemma=ma.lemma,
+                pred=f"{pred_name} <SUBJ, COMP>",
+                a_structure=["AGENT", "COMPLEMENT"],
+                morph_constraints={},
+                gf_defaults={"AGENT": "SUBJ", "COMPLEMENT": "COMP"},
+                intrinsic_classification=_INTRANS_CONTROL,
+            ))
+        return entries
 
     # AV keeps bare OBJ; non-AV uses typed OBJ-AGENT per the
     # Phase 5b OBJ-θ-in-grammar alignment.

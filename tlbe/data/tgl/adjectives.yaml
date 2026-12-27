@@ -174,6 +174,7 @@
   gloss: lowbrow, in bad taste
   affix_class: []
   source: audit-corpus
+  loan: CHINESE
 
 # ``Di bale na lang.`` "Never mind."
 - citation: bale
@@ -231,13 +232,6 @@
   source: audit-corpus
 
 # The vowel changes before the linker: ``Balut na balot sila.``
-- citation: balut
-  pos: ADJ
-  gloss: wrapped up
-  affix_class: []
-  feats: {LEMMA: balot, SEM_CLASS: STATE}
-  source: audit-corpus
-
 - citation: bango
   pos: ADJ
   gloss: fragrant

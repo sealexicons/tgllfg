@@ -156,6 +156,7 @@
   gloss: remember; worry
   transitivity: TR
   affix_class: [um, mag, ma, in_oblig, maka, ma_inf]
+  feats: {SAY_CLASS: true}
 
 - citation: alaga
   pos: VERB
@@ -179,7 +180,7 @@
   # / ``pagaalala`` "the worrying / the concern" (PAMILYA/sent-14
   # ``sa pag-aalala ng pamilya``).
   affix_class: [um, mag, ma, in_oblig, maka, pag_gerund]
-  feats: {LEMMA: alaala, AV_ABSOL: true}
+  feats: {SAY_CLASS: true, LEMMA: alaala, AV_ABSOL: true}
 
 - citation: alalay
   pos: VERB
@@ -193,6 +194,7 @@
   gloss: find out, learn
   transitivity: TR
   affix_class: [in_oblig, mapag_an]
+  feats: {SAY_CLASS: true}
   source: audit-corpus
 
 - citation: alangan
@@ -308,6 +310,7 @@
   gloss: admit, confess
   transitivity: INTR
   affix_class: [um]
+  feats: {SAY_CLASS: true}
   source: audit-corpus
 
 - citation: amin
@@ -315,6 +318,7 @@
   gloss: admit, own up to
   transitivity: TR
   affix_class: [in_oblig]
+  feats: {SAY_CLASS: true}
   source: audit-corpus
 
 - citation: amo
@@ -338,6 +342,7 @@
   transitivity: TR
   affix_class: [um, in_oblig, maka, v_infl_redup, ma_obj]
   sandhi_flags: [redup_o_raise]
+  feats: {SAY_CLASS: true}
 
 - citation: anak
   pos: VERB
@@ -476,6 +481,7 @@
   gloss: expect, rely on
   transitivity: TR
   affix_class: [um, an_oblig, maka]
+  feats: {SAY_CLASS: true}
 
 - citation: asawa
   pos: VERB
@@ -699,6 +705,7 @@
   transitivity: TR
   affix_class: [mag, ma, i_oblig, an_oblig, maka, magka_an, ma_an]
   sandhi_flags: [no_h_epenthesis]
+  feats: {SAY_CLASS: true}
 
 - citation: balot
   pos: VERB
@@ -734,6 +741,7 @@
   gloss: mention
   transitivity: TR
   affix_class: [in_oblig]
+  feats: {SAY_CLASS: true}
   source: audit-corpus
 
 - citation: bangka
@@ -791,6 +799,7 @@
   gloss: read
   transitivity: TR
   affix_class: [um, mag, in_oblig, an_oblig, maka, pa_in, magpa, pa_an, magsi, ma_obj, maki]
+  feats: {SAY_CLASS: true}
 
 - citation: basa
   pos: VERB
@@ -1162,6 +1171,7 @@
   gloss: whisper
   transitivity: TR
   affix_class: [um, mag, in_oblig, an_oblig, maka, i_oblig]
+  feats: {SAY_CLASS: true}
 
 - citation: bulutong-tubig
   pos: VERB
@@ -1491,7 +1501,7 @@
   transitivity: TR
   suffix_stem: dingg  # dinggin
   affix_class: [ma, maka, ma_inf, in_oblig]
-  feats: {AV_ABSOL: true}
+  feats: {SAY_CLASS: true, AV_ABSOL: true}
   sandhi_flags: [d_to_r]
 
 - citation: diretso
@@ -1624,6 +1634,7 @@
   transitivity: INTR
   affix_class: [mag]
   source: audit-corpus
+  loan: ENGLISH
 
 - citation: ehersisyo
   pos: VERB
@@ -2334,6 +2345,7 @@
   transitivity: TR
   affix_class: [um, an_oblig, mang_retain, mang_retain_inf]
   sandhi_flags: [no_h_epenthesis]
+  feats: {SAY_CLASS: true}
   source: audit-corpus
 
 - citation: huli
@@ -2354,6 +2366,7 @@
   gloss: realize, figure out
   transitivity: TR
   affix_class: [mapag]
+  feats: {SAY_CLASS: true}
   source: audit-corpus
 
 - citation: hulog
@@ -2537,6 +2550,7 @@
   gloss: think
   transitivity: TR
   affix_class: [mag, ma, in_oblig, maka, pag_gerund, ma_an]
+  feats: {SAY_CLASS: true}
 
 - citation: istrayk
   pos: VERB
@@ -2639,6 +2653,7 @@
   gloss: deny, hide (the truth)
   transitivity: TR
   affix_class: [mag, in_oblig, an_oblig, ipag, maka, i_oblig]
+  feats: {SAY_CLASS: true}
 
 - citation: kailangan
   pos: VERB
@@ -2665,6 +2680,7 @@
   gloss: scatter, spread
   transitivity: TR
   affix_class: [mag, i_oblig]
+  feats: {SAY_CLASS: true}
   source: audit-corpus
 
 # The *ka-...-an* forms of *limot*: *kalimutan*, *makalimutan*.
@@ -2869,6 +2885,7 @@
   transitivity: INTR
   affix_class: [i_exp]
   source: audit-corpus
+  loan: SPANISH
 
 - citation: katok
   pos: VERB
@@ -3024,7 +3041,7 @@
   # in wave-2 rg-intermediate.
   affix_class: [um, mag, ma, in_oblig, maka, makipag, ipa]
   sandhi_flags: [no_h_epenthesis]
-  feats: {AV_ABSOL: true}
+  feats: {SAY_CLASS: true, AV_ABSOL: true}
 
 - citation: kitil
   pos: VERB
@@ -3385,7 +3402,7 @@
   gloss: come to know, find out
   transitivity: TR
   affix_class: [ma_obj]
-  feats: {LEMMA: alam}
+  feats: {SAY_CLASS: true, LEMMA: alam}
   source: audit-corpus
 
 - citation: lamas
@@ -3463,6 +3480,7 @@
   gloss: taste
   transitivity: TR
   affix_class: [ma_an]
+  feats: {SAY_CLASS: true}
   source: audit-corpus
 
 - citation: lasing
@@ -3827,6 +3845,7 @@
   transitivity: INTR
   affix_class: [mag]
   source: audit-corpus
+  loan: CHINESE
 
 - citation: mahal
   pos: VERB
@@ -4066,7 +4085,7 @@
   gloss: promise
   transitivity: TR
   affix_class: [ma, ma_inf]
-  feats: {LEMMA: pangako}
+  feats: {SAY_CLASS: true, LEMMA: pangako}
   source: audit-corpus
 
 - citation: nganga
@@ -4191,12 +4210,14 @@
   transitivity: TR
   affix_class: [um, in_oblig]
   source: audit-corpus
+  loan: CHINESE
 
 - citation: palagay
   pos: VERB
   gloss: suppose, assume; place, put
   transitivity: TR
   affix_class: [mag, in_oblig, maka, ipag_obj]
+  feats: {SAY_CLASS: true}
   source: audit-corpus
 
 - citation: palagi
@@ -4239,6 +4260,7 @@
   gloss: dream of
   transitivity: TR
   affix_class: [ma_an]
+  feats: {SAY_CLASS: true}
   source: audit-corpus
 
 - citation: panalo
@@ -4303,6 +4325,7 @@
   transitivity: TR
   affix_class: [mang, maka, ka_redup_cause]
   sandhi_flags: [no_h_epenthesis]
+  feats: {SAY_CLASS: true}
 
 # The object-voice forms of ``nood``: panoorin, pinanood (S&O 1972).
 - citation: panood
@@ -4320,6 +4343,7 @@
   gloss: notice
   transitivity: TR
   affix_class: [um, ma, in_oblig, maka]
+  feats: {SAY_CLASS: true}
 
 - citation: parada
   pos: VERB
@@ -4544,8 +4568,17 @@
   pos: VERB
   gloss: force, compel
   transitivity: TR
-  affix_class: [um, in_oblig, an_oblig, maka, i_oblig, mag, ma_obj, ma_an]
+  affix_class: [um, in_oblig, an_oblig, maka, ma_obj, ma_an]
   feats: {CTRL_CLASS: TRANS}
+
+# *Ipinilit* and *nagpilit* take what is insisted on, not the person forced.
+- citation: pilit
+  pos: VERB
+  gloss: insist
+  transitivity: TR
+  affix_class: [mag, i_oblig]
+  feats: {SAY_CLASS: true}
+  source: R&C-1990
 
 - citation: pinid
   pos: VERB
@@ -4778,6 +4811,7 @@
   gloss: feel
   transitivity: TR
   affix_class: [ma_an, maka]
+  feats: {SAY_CLASS: true}
   source: audit-corpus
 
 - citation: regalo
@@ -4913,9 +4947,15 @@
 
 - citation: sakit
   pos: VERB
+  gloss: ache, hurt (of a body part)
+  transitivity: INTR
+  affix_class: [um]
+
+- citation: sakit
+  pos: VERB
   gloss: ache, hurt; magkasakit get sick
   transitivity: TR
-  affix_class: [um, an_oblig, maka, magka, ma_an]
+  affix_class: [an_oblig, maka, magka, ma_an]
   sandhi_flags: [also_medial_vowel_syncope]
   feats: {AV_ABSOL: true}
 
@@ -5165,6 +5205,7 @@
   gloss: shout
   transitivity: TR
   affix_class: [um, mag, in_oblig, maka, v_iter_redup, i_oblig]
+  feats: {SAY_CLASS: true}
 
 - citation: sigla
   pos: VERB
@@ -5191,6 +5232,7 @@
   gloss: peek (at)
   transitivity: TR
   affix_class: [um, mag, in_oblig, maka, ma_obj]
+  feats: {SAY_CLASS: true}
 
 - citation: simba
   pos: VERB
@@ -5396,6 +5438,7 @@
   gloss: write
   transitivity: TR
   affix_class: [um, mag, in_oblig, an_oblig, i_oblig, maka, ipag, ika, magsi, pag_an, ipang, magpa, pa_an]
+  feats: {SAY_CLASS: true}
 
 - citation: sulit
   pos: VERB
@@ -5510,6 +5553,7 @@
   transitivity: TR
   affix_class: [mag, i_oblig]
   source: audit-corpus
+  loan: CHINESE
 
 - citation: suso
   pos: VERB
@@ -5658,7 +5702,7 @@
   gloss: dream (of)
   transitivity: TR
   affix_class: [mang, mang_inf]
-  feats: {LEMMA: panaginip}
+  feats: {SAY_CLASS: true, LEMMA: panaginip}
   source: audit-corpus
 
 - citation: tago
@@ -5964,6 +6008,7 @@
   gloss: deny
   transitivity: TR
   affix_class: [mag, i_oblig]
+  feats: {SAY_CLASS: true}
   source: audit-corpus
 
 - citation: tauhan
@@ -6080,6 +6125,7 @@
   transitivity: TR
   affix_class: [um, in_oblig, maka, an_oblig, ma_an]
   sandhi_flags: [medial_vowel_syncope]
+  feats: {SAY_CLASS: true}
 
 - citation: tiklop
   pos: VERB
@@ -6160,6 +6206,7 @@
   transitivity: INTR
   affix_class: [mag, pagka_an, mang, mang_inf, pang_an]
   sandhi_flags: [no_h_epenthesis]
+  feats: {SAY_CLASS: true}
   source: audit-corpus
 
 - citation: tiyaga
@@ -6407,6 +6454,7 @@
   gloss: overhear
   transitivity: TR
   affix_class: [ma_an]
+  feats: {SAY_CLASS: true}
   source: audit-corpus
 
 - citation: ulit
