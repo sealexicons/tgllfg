@@ -383,7 +383,8 @@ def split_linker_ng(tokens: list[Token]) -> list[Token]:
             and tokens[i + 1].surface == "-"
             and tokens[i + 2].surface.isalpha()
             and any(
-                analyzer.is_known_surface((t.surface + right).lower())
+                analyzer.is_known_surface((t.surface + hyphen + right).lower())
+                for hyphen in ("", "-")
                 for right in (
                     tokens[i + 2].surface,
                     tokens[i + 2].surface.removesuffix("ng"),

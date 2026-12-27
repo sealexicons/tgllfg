@@ -158,7 +158,7 @@ class TestEquativeFullInventoryProductivity:
             out = analyzer.analyze_one(_tok(kasing_surface))
             assert any(
                 a.feats.get("COMP_DEGREE") == "EQUATIVE"
-                and a.lemma == root.citation
+                and a.lemma == root.feats.get("LEMMA", root.citation)
                 and a.pos == "ADJ"
                 for a in out
             ), (
@@ -178,7 +178,7 @@ class TestEquativeFullInventoryProductivity:
             out = analyzer.analyze_one(_tok(sing_surface))
             assert any(
                 a.feats.get("COMP_DEGREE") == "EQUATIVE"
-                and a.lemma == root.citation
+                and a.lemma == root.feats.get("LEMMA", root.citation)
                 and a.pos == "ADJ"
                 for a in out
             )

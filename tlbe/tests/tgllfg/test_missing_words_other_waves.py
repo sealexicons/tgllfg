@@ -37,6 +37,8 @@ PARADIGMS = [
     ("kuwento", "AV",
      "nakipagkuwentuhan nakikipagkuwentuhan makikipagkuwentuhan "
      "makipagkuwentuhan"),
+    # To become ripe
+    ("hinog", "AV", "nahinog nahihinog mahihinog mahinog"),
     # Several people fishing
     ("isda", "AV",
      "nagsipangisda nagsisipangisda magsisipangisda magsipangisda"),
@@ -132,6 +134,115 @@ PLAIN_WORDS = [
     ("mayabang", "ADJ"), ("patuloy", "ADJ"),
 ]
 
+# New nouns (commit 2 of #319).
+NEW_NOUNS = """
+absorpsiyon abogasiya abuloy accounting ahas aktibidad alamat albularyo aleman alipin aliw
+alkohol altar anay apidabit arkitektura arnis artikulo bakasyunan bakuna
+balkonahe baryo batas bayani bayanihan bentilador bigonya biktima bilding
+biyaya blusa boksing boling bubungan bulkan bunggalo burol butil buwaya cast
+chess combo dayaan dessert destinasyon direktor disenyo diwa diwata dolyar
+donasyon dorm drum dulo ekonomiya elementarya gabay galaw gata gate goto
+gubat hakbang hapag hari hawswayp hayskul higante hika hikaw himala iha
+inhinyero isipan isla itik itik-itik kabutihan kakuwarto kalagayan kaldero
+kalusugan kampana kaninan kanyon kaopisina kapalit kapayapaan kapihan kapit
+kasambahay kaserola kasiguraduhan katas kati kilay klab kolehiyo kolesterol komiks
+komunidad korona kubiyertos kubo kultura kuryente kusinero kuwadro kuweba
+lampara landas langka lawa lilac limonada loro lotto luwalhati magkakapatid
+mais malaria mananayaw mang-aawit manggas manghihilot mangkukulam mantika
+medisina menu multo musikero napkin numero order pagong pagtatae pahayag
+painting pait palaboy palda pamagat pamahalaan pamahid pamamaga pampababa pananakit
+pananaw pang-aapi pangarap pangulo pantal pantalon pantry panukala parangal
+parol pasasalamat pighati pigsa piraso polo presyo presyon pridyeder proyekto
+publikasyon pulseras pusoy raincoat relasyon rosal sale sandalan sandigan
+sandok sangkap sapa selebrasyon sinehan sinturon sipit spaghetti spray sugat
+sulok suman sungay sustansiya tabo tagalinis tagaulat taglay talampakan talon
+talyer tanghalian tanglaw telebisyon timbangan tindera tinik traktora trapiko
+trellis tsamporado tseke tsino tsit turon ubas unggoy
+""".split()
+
+# Spelling variants, and the word that they stand for.
+VARIANTS = [
+    ("absorpsyon", "absorpsiyon"),
+    ("bertdey", "birthday"),
+    ("beysbol", "baseball"),
+    ("diyario", "diyaryo"),
+    ("dram", "drum"),
+    ("keyk", "cake"),
+    ("klasrum", "classroom"),
+    ("konsyerto", "konsiyerto"),
+    ("kwento", "kuwento"),
+    ("kwintas", "kuwintas"),
+    ("lemonada", "limonada"),
+    ("museyo", "museo"),
+    ("polis", "pulis"),
+    ("sikreto", "sekreto"),
+    ("sopdrinks", "sopdrink"),
+]
+
+# Word and root of the new adjectives.
+NEW_ADJECTIVES = [
+    ("acidic", "acidic"),
+    ("baligtad", "baligtad"),
+    ("bastos", "bastos"),
+    ("bulok", "bulok"),
+    ("direkta", "direkta"),
+    ("hinog", "hinog"),
+    ("kalbo", "kalbo"),
+    ("lila", "lila"),
+    ("lokal", "lokal"),
+    ("maaksaya", "aksaya"),
+    ("madumi", "dumi"),
+    ("marumi", "dumi"),
+    ("maga", "maga"),
+    ("maiksi", "iksi"),
+    ("makaluma", "makaluma"),
+    ("makati", "kati"),
+    ("malala", "lala"),
+    ("malansa", "lansa"),
+    ("malawak", "lawak"),
+    ("maligamgam", "ligamgam"),
+    ("malilimutin", "malilimutin"),
+    ("malinaw", "linaw"),
+    ("malutong", "lutong"),
+    ("maluwang", "luwang"),
+    ("mapagmahal", "mapagmahal"),
+    ("mapait", "pait"),
+    ("mapanganib", "panganib"),
+    ("masikip", "sikip"),
+    ("masustansya", "sustansiya"),
+    ("matalik", "talik"),
+    ("matao", "tao"),
+    ("matatag", "tatag"),
+    ("munti", "munti"),
+    ("nakapolo", "polo"),
+    ("nakayapak", "yapak"),
+    ("pabilog", "pabilog"),
+    ("pambansa", "pambansa"),
+    ("payag", "payag"),
+    ("pinakamakaluma", "makaluma"),
+    ("pink", "pink"),
+    ("pogi", "pogi"),
+    ("ramdam", "ramdam"),
+    ("regular", "regular"),
+    ("relihiyoso", "relihiyoso"),
+    ("salat", "salat"),
+    ("tipikal", "tipikal"),
+    ("tradisyunal", "tradisyonal"),
+    ("umido", "umido"),
+    ("magkasinlinaw", "linaw"),
+    ("magkasinsikip", "sikip"),
+]
+
+# Word, part of speech and lemma of the new closed-class words.
+NEW_PLAIN_WORDS = [
+    ("ah", "PART", "ah"),
+    ("datapwat", "PART", "datapwat"),
+    ("nako", "PART", "naku"),
+    ("samakalawa", "ADV", "samakalawa"),
+    ("tara", "PART", "tara"),
+    ("wow", "PART", "wow"),
+]
+
 
 def _analyses(word: str) -> list[MorphAnalysis]:
     tokens = merge_hyphen_compounds(split_linker_ng(tokenize(word)))
@@ -189,6 +300,27 @@ def test_other_part_of_speech(word: str, pos: str) -> None:
     assert pos in {a.pos for a in _analyses(word)}
 
 
+def _pos_and_lemma(word: str) -> set[tuple[str, object]]:
+    return {(a.pos, a.feats.get("LEMMA", a.lemma)) for a in _analyses(word)}
+
+
+@pytest.mark.parametrize(
+    ("word", "lemma"), [(word, word) for word in NEW_NOUNS] + VARIANTS
+)
+def test_new_noun(word: str, lemma: str) -> None:
+    assert ("NOUN", lemma) in _pos_and_lemma(word)
+
+
+@pytest.mark.parametrize(("word", "lemma"), NEW_ADJECTIVES)
+def test_new_adjective(word: str, lemma: str) -> None:
+    assert ("ADJ", lemma) in _pos_and_lemma(word)
+
+
+@pytest.mark.parametrize(("word", "pos", "lemma"), NEW_PLAIN_WORDS)
+def test_new_plain_word(word: str, pos: str, lemma: str) -> None:
+    assert (pos, lemma) in _pos_and_lemma(word)
+
+
 @pytest.mark.parametrize("word", ["takipan", "tuyuhin", "patawadin"])
 def test_wrong_form_is_unknown(word: str) -> None:
     assert [a.pos for a in _analyses(word)] == ["_UNK"]
@@ -239,4 +371,41 @@ def test_verb_in_a_clause(text: str, pred: str, roles: dict[str, str]) -> None:
     "Nakasumbrero ako.",
 ])
 def test_sentence_parses(text: str) -> None:
+    assert _parses(text)
+
+
+@pytest.mark.parametrize(
+    ("text", "pred", "subject"),
+    [
+        ("Nasa taas ng telebisyon ang relo.", None, "relos"),
+        ("Binisita ni Juan ang hari.", "BISITA <SUBJ, OBJ-AGENT>", "hari"),
+        ("Malinaw ang tubig.", "ADJ <SUBJ>", "tubig"),
+        ("Matao ang palengke.", "ADJ <SUBJ>", "palengke"),
+        ("Marumi ang damit.", "ADJ <SUBJ>", "damit"),
+        ("Payag ang mga magulang.", "ADJ <SUBJ>", "magulang"),
+        ("Pinakamakaluma ang bahay.", "ADJ <SUBJ>", "bahay"),
+        ("Ang bastos ng lalake!", "ADJ <SUBJ>", "lalaki"),
+        ("Ang pait ng ampalaya!", "ADJ <SUBJ>", "ampalaya"),
+    ],
+)
+def test_new_word_in_a_clause(text: str, pred: str | None, subject: str) -> None:
+    [top, *_] = _parses(text)
+    assert _lemma(top, "SUBJ") == subject
+    if pred is not None:
+        assert top.feats["PRED"] == pred
+
+
+@pytest.mark.parametrize("text", [
+    "Awitin natin ang pambansang awit.",
+    "Magkakaraoke sila samakalawa.",
+    "Hindi sila magkakaraoke samakalawa.",
+    "Magkasinsikip ang Maynila at Caloocan.",
+    "Sumang-ayon si Ana.",  # not *suman* and a linker
+    "Maglalaro kami ng pusoy dos.",
+    "Medyo bulok na po ang mga prutas.",
+    "Mataas ang alta presyon ng lolo.",
+    "Kumain siya ng ice cream.",
+    "Wow, ang laki ng bahay!",
+])
+def test_sentence_with_a_new_word_parses(text: str) -> None:
     assert _parses(text)

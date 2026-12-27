@@ -718,6 +718,10 @@
 - surface: mamaya
   pos: ADV
   feats: {ADV_TYPE: TIME, DEIXIS_TIME: FUT}
+# "The day after tomorrow" (#319).
+- surface: samakalawa
+  pos: ADV
+  feats: {ADV_TYPE: TIME, DEIXIS_TIME: FUT}
 
 # === Phase 5e Commit 3: prepositions (PREP) ==============================
 # Compound prepositions that head a PP with a sa-NP complement
@@ -1720,6 +1724,9 @@
 - surface: subalit
   pos: PART
   feats: {COORD: BUT, LEMMA: subalit}
+- surface: datapwat
+  pos: PART
+  feats: {COORD: BUT, LEMMA: datapwat}
 - surface: kaya
   pos: PART
   feats: {COORD: SO, LEMMA: kaya}
@@ -2446,6 +2453,19 @@
 - surface: tena
   pos: PART
   feats: {INTERJ: true, LEMMA: tena}
+# The same in the other waves (#319).
+- surface: ah
+  pos: PART
+  feats: {INTERJ: true, LEMMA: ah}
+- surface: nako
+  pos: PART
+  feats: {INTERJ: true, LEMMA: naku}
+- surface: tara
+  pos: PART
+  feats: {INTERJ: true, LEMMA: tara}
+- surface: wow
+  pos: PART
+  feats: {INTERJ: true, LEMMA: wow}
 # *Ere* is like *heto* "here is" (S&O 1972 §4.6: *Ere at biyuda na siya*).
 - surface: ere
   pos: PART

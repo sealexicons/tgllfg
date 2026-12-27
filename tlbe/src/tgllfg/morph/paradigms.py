@@ -313,6 +313,7 @@ class MWE:
     gloss: str = ""
     feats: dict[str, object] = field(default_factory=dict)
     pred: str = ""  # optional PRED for predicative MWEs (none in the seed yet)
+    loan: str = ""  # as for ``Root``
 
     @property
     def norm(self) -> str:

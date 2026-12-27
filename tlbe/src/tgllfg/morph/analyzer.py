@@ -1068,7 +1068,7 @@ class Analyzer:
         for cell in self._data.adjective_cells:
             if not _affix_class_match(cell.affix_class, root.affix_class):
                 continue
-            surface = generate_form(root, cell).lower()
+            surfaces = map(str.lower, _generate_form_variants(root, cell))
             # Phase 5n.A Commit 4 (§18 L74): same merge order as
             # _index_adjective_bare_root + cell.feats override step.
             # Order:
@@ -1087,16 +1087,17 @@ class Analyzer:
             canonical_lemma = feats.get("LEMMA", root.citation)
             if not isinstance(canonical_lemma, str):
                 canonical_lemma = root.citation
-            _dual_index_surface(
-                self._index.adjectives,
-                surface,
-                MorphAnalysis(
-                    lemma=canonical_lemma,
-                    pos="ADJ",
-                    feats=feats,
-                    gloss=root.gloss,
-                ),
-            )
+            for surface in surfaces:
+                _dual_index_surface(
+                    self._index.adjectives,
+                    surface,
+                    MorphAnalysis(
+                        lemma=canonical_lemma,
+                        pos="ADJ",
+                        feats=feats,
+                        gloss=root.gloss,
+                    ),
+                )
 
     def _index_verb_paradigms(self, root: Root) -> None:
         for cell in self._data.paradigm_cells:

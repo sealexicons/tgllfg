@@ -19,6 +19,8 @@ from pathlib import Path
 
 import pytest
 
+from tgllfg.morph.loader import load_mwes
+
 
 # ---- Schema-validation tests --------------------------------------
 
@@ -314,3 +316,31 @@ class TestNoRegression:
         from tgllfg.core.pipeline import parse_text
         parses = parse_text(sentence, n_best=2)
         assert len(parses) >= 1, f"regression on {sentence!r}"
+
+
+class TestMultiwordLoan:
+    """``mwe.yaml`` entries say where they come from too (#319)."""
+
+    def test_each_borrowed_expression_has_its_language(self) -> None:
+        loans = {m.surface: m.loan for m in load_mwes() if m.loan}
+        assert loans == {
+            "ala una": "SPANISH",
+            "alta presyon": "SPANISH",
+            "leche flan": "SPANISH",
+            "babol gam": "ENGLISH",
+            "bubble gum": "ENGLISH",
+            "hot spring": "ENGLISH",
+            "ice cream": "ENGLISH",
+            "krismas tri": "ENGLISH",
+            "long distance": "ENGLISH",
+            "post office": "ENGLISH",
+            "tape recorder": "ENGLISH",
+            "tour guide": "ENGLISH",
+        }
+
+    def test_unknown_loan_is_rejected(self, tmp_path: Path) -> None:
+        (tmp_path / "mwe.yaml").write_text(
+            "- {surface: post office, pos: NOUN, loan: KLINGON}\n"
+        )
+        with pytest.raises(ValueError, match="unknown loan"):
+            load_mwes(tmp_path)

@@ -2318,6 +2318,13 @@
   feats: {GIVE_CLASS: true}
   suffix_stem: hing  # hingin, hingan
 
+- citation: hinog
+  pos: VERB
+  gloss: ripen
+  transitivity: INTR
+  affix_class: [ma, ma_inf]
+  source: audit-corpus
+
 - citation: hintay
   pos: VERB
   gloss: wait
