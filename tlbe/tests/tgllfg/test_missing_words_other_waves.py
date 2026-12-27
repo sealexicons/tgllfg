@@ -65,6 +65,95 @@ PARADIGMS = [
     ("subok", "OV", "sinubok sinusubok susubukin subukin"),
 ]
 
+# Roots that the lexicon lacked as verbs (commit 5 of #319). A verb with -um-
+# has no bare form of its own: *umorder* is both.
+NEW_VERBS = [
+    ("selos", "AV", "nagselos nagseselos magseselos magselos"),
+    ("kolehiyo", "AV", "nagkolehiyo nagkokolehiyo magkokolehiyo magkolehiyo"),
+    ("drum", "AV", "nagdram nagdadram magdadram magdram"),
+    ("halik", "AV", "humalik humahalik hahalik"),
+    ("halik", "DV", "hinalikan hinahalikan hahalikan halikan"),
+    ("halik", "DV", "nahalikan nahahalikan mahahalikan mahalikan"),
+    ("halik", "DV", "hinagkan hinahagkan hahagkan hagkan"),
+    ("halik", "DV", "nahagkan nahahagkan mahahagkan mahagkan"),
+    ("tanghal", "AV", "nagtanghal nagtatanghal magtatanghal magtanghal"),
+    ("tanghal", "IV", "itinanghal itinatanghal itatanghal itanghal"),
+    ("luhod", "AV", "lumuhod lumuluhod luluhod"),
+    ("tapak", "AV", "tumapak tumatapak tatapak"),
+    ("tapak", "DV", "tinapakan tinatapakan tatapakan tapakan"),
+    ("tapak", "DV", "natapakan natatapakan matatapakan matapakan"),
+    ("atras", "AV", "umatras umaatras aatras"),
+    ("ambon", "AV", "umambon umaambon aambon"),
+    ("order", "AV", "umorder umoorder oorder"),
+    ("order", "OV", "inorder inoorder oorderin orderin"),
+    ("reseta", "AV", "nagreseta nagrereseta magrereseta magreseta"),
+    ("reseta", "IV", "inireseta inirereseta irereseta ireseta"),
+    ("rekomenda", "AV",
+     "nagrekomenda nagrerekomenda magrerekomenda magrekomenda"),
+    ("rekomenda", "IV", "inirekomenda inirerekomenda irerekomenda irekomenda"),
+    ("ahit", "AV", "nag-ahit nag-aahit mag-aahit mag-ahit"),
+    ("ahit", "OV", "inahit inaahit aahitin ahitin"),
+    ("aplay", "AV", "nag-aplay nag-aaplay mag-aaplay mag-aplay"),
+    ("labo", "AV", "lumabo lumalabo lalabo"),
+    ("tusok", "OV", "tinusok tinutusok tutusukin tusukin"),
+    ("tusok", "OV", "natusok natutusok matutusok matusok"),
+    ("tirahan", "AV", "nanirahan naninirahan maninirahan manirahan"),
+    ("kislap", "AV", "kumislap kumikislap kikislap"),
+    ("kislap", "AV", "nagkislapan nagkikislapan magkikislapan magkislapan"),
+    ("anay", "AV", "inanay inaanay aanayin anayin"),
+    ("gadgad", "OV", "ginadgad ginagadgad gagadgarin gadgarin"),
+    ("ganti", "AV", "gumanti gumaganti gaganti"),
+    ("ganti", "DV", "ginantihan ginagantihan gagantihan gantihan"),
+    ("hawa", "AV", "nahawa nahahawa mahahawa mahawa"),
+    ("tunog", "AV", "tumunog tumutunog tutunog"),
+    ("huni", "AV", "humuni humuhuni huhuni"),
+    ("tanglaw", "AV", "tumanglaw tumatanglaw tatanglaw"),
+    ("alab", "AV", "nag-alab nag-aalab mag-aalab mag-alab"),
+    ("siklab", "AV", "sumiklab sumisiklab sisiklab"),
+    ("litaw", "AV", "lumitaw lumilitaw lilitaw"),
+    ("litaw", "IV", "inilitaw inililitaw ililitaw ilitaw"),
+    ("tugon", "IV", "itinugon itinutugon itutugon itugon"),
+    ("gawad", "IV", "iginawad iginagawad igagawad igawad"),
+    ("gawad", "DV", "ginawaran ginagawaran gagawaran gawaran"),
+    ("lantad", "IV", "inilantad inilalantad ilalantad ilantad"),
+    ("kait", "IV", "ipinagkait ipinagkakait ipagkakait ipagkait"),
+    ("kait", "DV", "pinagkaitan pinagkakaitan pagkakaitan pagkaitan"),
+    ("ampon", "AV", "nag-ampon nag-aampon mag-aampon mag-ampon"),
+    ("ampon", "OV", "inampon inaampon aampunin ampunin"),
+    ("botas", "AV", "nagbotas nagbobotas magbobotas magbotas"),
+    ("meryenda", "AV", "nagmiryenda nagmimiryenda magmimiryenda magmiryenda"),
+    ("bakuna", "AV", "nagpabakuna nagpapabakuna magpapabakuna magpabakuna"),
+    ("bakuna", "DV", "binakunahan binabakunahan babakunahan bakunahan"),
+    ("hanger", "AV", "nagpahanger nagpapahanger magpapahanger magpahanger"),
+    ("party", "AV", "nagpaparti nagpapaparti magpapaparti magpaparti"),
+    ("vacuum", "AV", "nagpavacuum nagpapavacuum magpapavacuum magpavacuum"),
+    ("sugat", "DV", "nasugatan nasusugatan masusugatan masugatan"),
+    ("bake", "AV", "nagbeyk nagbebeyk magbebeyk magbeyk"),
+    ("bungkal", "AV", "nagbungkal nagbubungkal magbubungkal magbungkal"),
+    ("bungkal", "OV", "binungkal binubungkal bubungkalin bungkalin"),
+    ("lumbay", "AV", "nalumbay nalulumbay malulumbay malumbay"),
+    ("pangarap", "AV", "nangarap nangangarap mangangarap mangarap"),
+    ("pulot", "AV", "pumulot pumupulot pupulot"),
+    ("pulot", "OV", "pinulot pinupulot pupulutin pulutin"),
+    ("pulot", "OV", "napulot napupulot mapupulot mapulot"),
+    ("dilat", "AV", "dumilat dumidilat didilat"),
+    ("dilat", "IV", "idinilat idinidilat ididilat idilat"),
+    ("parada", "AV", "pumarada pumaparada paparada"),
+    ("retiro", "AV", "nagretiro nagreretiro magreretiro magretiro"),
+    ("sang-ayon", "DV",
+     "sinang-ayunan sinasang-ayunan sasang-ayunan sang-ayunan"),
+    ("suhol", "AV", "nagsuhol nagsusuhol magsusuhol magsuhol"),
+    ("suhol", "IV", "isinuhol isinusuhol isusuhol isuhol"),
+    ("suhol", "DV", "sinuhulan sinusuhulan susuhulan suhulan"),
+    ("suway", "AV", "sumuway sumusuway susuway"),
+    ("suway", "OV", "sinuway sinusuway susuwayin suwayin"),
+    ("tahak", "OV", "tinahak tinatahak tatahakin tahakin"),
+    ("yapos", "AV", "yumapos yumayapos yayapos"),
+    ("yapos", "OV", "yinapos yinayapos yayapusin yapusin"),
+    ("kapit", "AV", "kumapit kumakapit kakapit"),
+    ("may-ari", "AV", "nagmay-ari nagmamay-ari magmamay-ari magmay-ari"),
+]
+
 # Just done: the short form in kaka-, and ka- on a verb with pag-.
 JUST_DONE = [
     ("kakaalis", "alis"),
@@ -310,6 +399,102 @@ def test_voice_and_aspect(lemma: str, voice: str, aspect: str, form: str) -> Non
         (a.lemma, a.feats["VOICE"], a.feats["ASPECT"])
         for a in _analyses(form) if a.pos == "VERB"
     }
+
+
+@pytest.mark.parametrize(
+    ("lemma", "voice", "aspect", "form"),
+    [
+        (lemma, voice, aspect, form)
+        for lemma, voice, forms in NEW_VERBS
+        for aspect, form in zip(ASPECTS, forms.split(), strict=False)
+    ],
+)
+def test_new_verb(lemma: str, voice: str, aspect: str, form: str) -> None:
+    assert (lemma, voice, aspect) in {
+        (a.feats.get("LEMMA", a.lemma), a.feats["VOICE"], a.feats["ASPECT"])
+        for a in _analyses(form) if a.pos == "VERB"
+    }
+
+
+@pytest.mark.parametrize(
+    ("word", "pos", "lemma"),
+    [
+        ("pagtatanghal", "NOUN", "tanghal"),
+        ("pagdilat", "NOUN", "dilat"),
+        ("pagkagradweyt", "NOUN", "gradweyt"),
+        ("ampon", "NOUN", "ampon"),
+        ("botas", "NOUN", "botas"),
+        ("huni", "NOUN", "huni"),
+        ("magnobyo", "NOUN", "magnobyo"),
+        ("miryenda", "NOUN", "meryenda"),
+        ("reseta", "NOUN", "reseta"),
+        ("tunog", "NOUN", "tunog"),
+        ("lantad", "ADJ", "lantad"),
+        ("malabo", "ADJ", "labo"),
+        ("paluhod", "ADJ", "paluhod"),
+    ],
+)
+def test_word_of_a_new_verb_root(word: str, pos: str, lemma: str) -> None:
+    assert (pos, lemma) in _pos_and_lemma(word)
+
+
+@pytest.mark.parametrize("word", ["gadgadin", "ampunan", "tugunin"])
+def test_form_without_a_source_is_unknown(word: str) -> None:
+    assert "VERB" not in {a.pos for a in _analyses(word)}
+
+
+@pytest.mark.parametrize(
+    ("text", "pred", "roles"),
+    [
+        ("Hinalikan ni David si Linda.", "HALIK <SUBJ, OBJ-AGENT>",
+         {"SUBJ": "linda", "OBJ-AGENT": "david"}),
+        ("Hinagkan ako ng nanay.", "HALIK <SUBJ, OBJ-AGENT>",
+         {"OBJ-AGENT": "nanay"}),
+        ("Tinapakan ng lalaki ang pusa.", "TAPAK <SUBJ, OBJ-AGENT>",
+         {"SUBJ": "pusa", "OBJ-AGENT": "lalaki"}),
+        ("Natapakan ng lalaki ang pusa.", "TAPAK <SUBJ, OBJ-AGENT>",
+         {"SUBJ": "pusa", "OBJ-AGENT": "lalaki"}),
+        ("Tumunog ang kampana.", "TUNOG <SUBJ>", {"SUBJ": "kampana"}),
+        ("Umorder ako ng keyk.", "ORDER <SUBJ, OBJ>", {"OBJ": "cake"}),
+        ("Nahawa ang bata ng sipon.", "HAWA <SUBJ, OBJ>",
+         {"SUBJ": "bata", "OBJ": "sipon"}),
+        ("Nahawa ang bata.", "HAWA <SUBJ>", {"SUBJ": "bata"}),
+        ("Inanay ang mesa.", "ANAY <SUBJ>", {"SUBJ": "mesa"}),
+        ("Nasugatan ang bata.", "SUGAT <SUBJ, OBJ-AGENT>", {"SUBJ": "bata"}),
+        ("Gadgarin mo ang keso.", "GADGAD <SUBJ, OBJ-AGENT>",
+         {"SUBJ": "keso"}),
+        ("Napulot ko ang libro.", "PULOT <SUBJ, OBJ-AGENT>",
+         {"SUBJ": "libro"}),
+        ("Sinuway ng anak ang payo ng mga magulang.",
+         "SUWAY <SUBJ, OBJ-AGENT>", {"SUBJ": "payo", "OBJ-AGENT": "anak"}),
+        ("Nagbubungkal ng lupa ang aking tiyo.", "BUNGKAL <SUBJ, OBJ>",
+         {"SUBJ": "tito", "OBJ": "lupa"}),
+        ("Sinasang-ayunan ng mga tao ang batas.",
+         "SANG-AYON <SUBJ, OBJ-AGENT>",
+         {"SUBJ": "batas", "OBJ-AGENT": "tao"}),
+        ("Ipinagkait ng hari ang lupa.", "KAIT <SUBJ, OBJ-AGENT>",
+         {"SUBJ": "lupa", "OBJ-AGENT": "hari"}),
+    ],
+)
+def test_new_verb_in_a_clause(
+    text: str, pred: str, roles: dict[str, str]
+) -> None:
+    [top, *_] = _parses(text)
+    assert top.feats["PRED"] == pred
+    assert {name: _lemma(top, name) for name in roles} == roles
+
+
+@pytest.mark.parametrize("text", [
+    "Aambon daw mamayang hapon.",
+    "Umambon kahapon.",
+    "Nagselos si Raffy kay Andrew.",
+    "Naninirahan ang diwata sa bundok.",
+    "Lumakad nang paluhod si Mario.",
+    "Paluhod na lumakad sa simbahan si Mario.",
+    "Pumarada kayo sa harap ng gusali.",
+])
+def test_sentence_with_a_new_verb_parses(text: str) -> None:
+    assert _parses(text)
 
 
 @pytest.mark.parametrize(("word", "lemma"), JUST_DONE)

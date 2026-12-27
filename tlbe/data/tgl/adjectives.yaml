@@ -1088,6 +1088,12 @@
   affix_class: [ma_adj]
   source: audit-corpus
 
+- citation: lantad
+  pos: ADJ
+  gloss: exposed, in full view
+  affix_class: []
+  source: Ramos-1971
+
 - citation: lantik
   pos: ADJ
   gloss: gracefully curved
@@ -1584,6 +1590,12 @@
 - citation: palihim
   pos: ADJ
   gloss: secret, done in secret
+  affix_class: []
+  source: audit-corpus
+
+- citation: paluhod
+  pos: ADJ
+  gloss: kneeling, on one's knees
   affix_class: []
   source: audit-corpus
 
@@ -2563,6 +2575,12 @@
   gloss: thin, watery (of a liquid)
   affix_class: [ma_adj]
   source: audit-corpus
+
+- citation: labo
+  pos: ADJ
+  gloss: unclear, blurred
+  affix_class: [ma_adj]
+  source: Ramos-1971
 
 - citation: totoo
   pos: ADJ

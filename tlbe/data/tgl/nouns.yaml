@@ -472,6 +472,11 @@
   gloss: father
   feats: {REGISTER: FORMAL, SEM_CLASS: PERSON}
 
+- citation: ambon
+  pos: NOUN
+  gloss: drizzle
+  source: Ramos-1971
+
 - citation: amerikana
   pos: NOUN
   gloss: coat, overcoat, two-piece suit
@@ -501,6 +506,12 @@
   pos: NOUN
   gloss: bitter melon
   source: audit-corpus
+
+- citation: ampon
+  pos: NOUN
+  gloss: adopted child
+  feats: {SEM_CLASS: PERSON}
+  source: Ramos-1971
 
 - citation: anak
   pos: NOUN
@@ -1449,6 +1460,12 @@
   gloss: boss
   feats: {SEM_CLASS: PERSON}
   loan: ENGLISH
+
+- citation: botas
+  pos: NOUN
+  gloss: boots
+  source: S&O-1972
+  loan: SPANISH
 
 - citation: bote
   pos: NOUN
@@ -2573,6 +2590,11 @@
   gloss: post, pillar, column
   source: audit-corpus
 
+- citation: halik
+  pos: NOUN
+  gloss: kiss
+  source: Ramos-1971
+
 - citation: halili
   pos: NOUN
   gloss: substitute, successor
@@ -2845,6 +2867,11 @@
   pos: NOUN
   gloss: July
   feats: {MONTH_VALUE: "7", SEM_CLASS: MONTH}
+
+- citation: huni
+  pos: NOUN
+  gloss: chirping (of birds)
+  source: Ramos-1971
 
 - citation: hunyo
   pos: NOUN
@@ -4948,6 +4975,12 @@
   gloss: thief
   source: audit-corpus
 
+- citation: magnobyo
+  pos: NOUN
+  gloss: sweethearts, engaged couple
+  source: audit-corpus
+  loan: SPANISH
+
 - citation: magpinsan
   pos: NOUN
   gloss: cousins of each other
@@ -5354,6 +5387,13 @@
 - citation: minuto
   pos: NOUN
   gloss: minute (unit of time)
+  source: audit-corpus
+  loan: SPANISH
+
+- citation: miryenda
+  pos: NOUN
+  gloss: snack
+  feats: {LEMMA: meryenda}
   source: audit-corpus
   loan: SPANISH
 
@@ -7219,6 +7259,12 @@
   source: audit-corpus
   loan: SPANISH
 
+- citation: reseta
+  pos: NOUN
+  gloss: prescription
+  source: Ramos-1971
+  loan: SPANISH
+
 - citation: responsibilidad
   pos: NOUN
   gloss: responsibility
@@ -8794,6 +8840,11 @@
 - citation: tungo
   pos: NOUN
   gloss: destination, direction, purpose
+  source: audit-corpus
+
+- citation: tunog
+  pos: NOUN
+  gloss: sound
   source: audit-corpus
 
 - citation: turista
