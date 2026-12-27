@@ -5164,6 +5164,58 @@ No sentence was lost. Seventeen have a new top parse:
 
 No forest in the benchmark grew.
 
+## Asking and telling age (#293)
+
+| Corpus | Before | After |
+| ------ | ------ | ----- |
+| Wave 6 | 807 / 1,484 (54.4%) | 817 / 1,484 (55.1%) |
+| All | 3,297 / 7,659 (43.0%) | 3,310 / 7,659 (43.2%) |
+
+- *Na* between a number phrase and its subject is "already": `Ilang taon na ang bata?`,
+  `Dalawang taon na siya.`, `Lima na ang bata.`, `Limang taong gulang na ang bata.` It was taken
+  for the linker of `apat na bata`. The same goes for *marami*, *ilan* and *magkano*.
+- *Na* stays in its own clause: `Limang taon na siya at kumain ang bata.`, `Kumain na siya at
+  lima na ang bata.` So does a pronoun as the subject of the number: `Lima siya at kumain ang
+  bata.`
+- *Na* after a pronoun is "that" before such a clause: `Sinabi niya na limang taon na ang bata.`
+- The number is now part of the analysis. `Dalawang taon ang bata.` has `CARDINAL_VALUE=2`, and
+  *limampu't walo* has its parts, 50 and 8. Before, the clause only said "year".
+- A question with *ilan* and a noun has the noun as `N_LEMMA`, beside the question word. So does
+  one with *alin*, *ano*, *sino* or *taga saan*.
+- In a sentence with a question mark, *ilan* as the predicate is "how many" before "a few":
+  `Ilang taon ka na?`, `Ilan ang kapatid mo?`
+- `Tatlo ang bata.` has the same analysis as before.
+- These still have no parse, because the only one would be wrong: `Dalawang taon na akong
+  nagtatrabaho.` (the number says how long), `Isang daang taon na ang bahay.` and `Dalawang taon
+  at limang buwan na ang bata.` (no rule combines the numbers).
+- `Dalawang oras na siya kumain.` no longer parses as "he is two hours".
+
+These 13 sentences now parse:
+
+- `Ilang taon na ang kaibigan mo?`
+- `Ilang taon na ang kapatid mo?`
+- `Ilang taon na ang lolo mo?`
+- `Ilang taon na ang nanay mo?`
+- `Ilang taon na ang pinsan mo?`
+- `Ilang taon na ang tatay mo?`
+- `Ilang taon na ba si Zaldy?`
+- `Ilang taon na ba siya?`
+- `Ilang taon na si Perla?`
+- `Limampu't lima na ang tatay ko.`
+- `Limampu't lima na ang tatay ng kaibigan ko.`
+- `Limampu't walong taon na ang tatay ko.`
+- `Tatlumpung taon na ako at taga-Hapon ako.`
+
+No sentence was lost. 64 have a new top parse:
+
+- In 30, *ilan* is now a question word, as in `Ilan ang anak mo?` and `Ilang araw ang bakasyon
+  mo?`
+- In 34, only the number or the noun of the predicate is new, as in `Apat na buwan ang bat.a.`,
+  `Anong petsa ang kaarawan mo?`, `Taga saan si Mario?` and `Ang regalo ay tatlong libro:
+  tagalog, ingles at espanyol.`
+
+No forest in the benchmark grew.
+
 ## How to regenerate
 
 ```sh

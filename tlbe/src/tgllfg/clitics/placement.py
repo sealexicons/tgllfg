@@ -49,6 +49,9 @@ If the input sentence has neither a verb nor any other anchor
 candidate, *wala* with such a subject is the anchor (``Wala pa siya.``).
 Without that (e.g., the input is empty, all clitics, or only
 punctuation), no reordering is performed.
+
+*Na* "already" stays behind a number phrase that is the predicate, and a
+pronoun that is its subject stays there too (``Limang taon na siya.``, #293).
 """
 
 from collections.abc import Mapping
@@ -644,6 +647,173 @@ def _opens_clause(cands: list[MorphAnalysis]) -> bool:
     )
 
 
+def _quantity_predicate_start(
+    analyses: list[list[MorphAnalysis]], end: int
+) -> int | None:
+    """If a clause starts with a number phrase that ends at `end`, the
+    position of its first word: *lima*, *halos limang taon*, *limang taong
+    gulang*, *limampu't walong taon*, *ilang taon*, *marami* (#293).
+
+    After *ng* or *ang* the phrase isn't the predicate. In ``isang daang
+    taon`` and ``dalawang taon at limang buwan``, no rule combines the
+    numbers, so these don't count."""
+    start = end
+    counted = False
+    while (
+        start >= 2
+        and any(ma.pos == "NOUN" for ma in analyses[start - 1])
+        and _is_linker(analyses[start - 2])
+    ):
+        if counted and any(
+            "COLL_VALUE" in ma.feats for ma in analyses[start - 1]
+        ):
+            return None
+        counted = True
+        start -= 2
+    if not start or not _is_quantity(analyses[start - 1]):
+        return None
+    start -= 1
+    while start:
+        before = analyses[start - 1]
+        if any(
+            ma.feats.get("APPROX") is True or "PLURAL_MARKER" in ma.feats
+            for ma in before
+        ):
+            start -= 1  # halos, mga
+        elif start >= 2 and _is_quantity(analyses[start - 2]) and (
+            any(ma.feats.get("COORD") == "AND" for ma in before)
+        ):
+            start -= 2
+        else:
+            break
+    if start == 0:
+        return start
+    if not _opens_clause(analyses[start - 1]) or (
+        _quantity_predicate_start(analyses, start - 1) is not None
+    ):
+        return None
+    return start
+
+
+def _is_quantity(cands: list[MorphAnalysis]) -> bool:
+    """*Lima*, *limampu*; *ilan*, *marami*, *magkano*."""
+    return any(
+        (ma.pos == "NUM" and ma.feats.get("CARDINAL") is True)
+        or (ma.pos == "Q" and ma.feats.get("VAGUE") is True)
+        for ma in cands
+    )
+
+
+def _is_linker(cands: list[MorphAnalysis]) -> bool:
+    return any(ma.feats.get("LINK") in ("NA", "NG") for ma in cands)
+
+
+def _quantity_of_subject(
+    analyses: list[list[MorphAnalysis]], i: int
+) -> int | None:
+    """If ``analyses[i]`` begins the subject of a number phrase, maybe
+    behind particles, the position where the number phrase starts (#293)::
+
+        limang taon na ang bata         lima na ba siya
+
+    In ``limang taon na akong nagtatrabaho`` the pronoun has a linker, and
+    the number says how long. In ``alas otso siya kumain`` it belongs to
+    the verb.
+    """
+    if i >= len(analyses) or not any(
+        ma.pos in ("DET", "PRON") and ma.feats.get("CASE") == "NOM"
+        for ma in analyses[i]
+    ):
+        return None
+    if i + 1 < len(analyses) and _is_linker(analyses[i + 1]):
+        return None
+    if _verb_after_time_pron(analyses, i) is not None:
+        return None
+    end = i
+    while end and _is_adv_clitic(analyses[end - 1]):
+        end -= 1
+    return _quantity_predicate_start(analyses, end)
+
+
+def _is_na_after_quantity(
+    analyses: list[list[MorphAnalysis]], i: int
+) -> bool:
+    """True for *na* "already" between a number phrase and its subject. The
+    subject shows that this isn't the linker of ``apat na bata`` (#293)."""
+    if not _may_be_already(analyses[i]):
+        return False
+    subject = i + 1
+    while subject < len(analyses) and _is_adv_clitic(analyses[subject]):
+        subject += 1
+    return _quantity_of_subject(analyses, subject) is not None
+
+
+def _is_na_before_quantity(
+    analyses: list[list[MorphAnalysis]], i: int
+) -> bool:
+    """True for *na* "that" in ``sinabi niya na limang taon na ang bata``:
+    it stands between a pronoun and a clause with a number phrase as its
+    predicate (#293)."""
+    return (
+        0 < i < len(analyses)
+        and _may_be_already(analyses[i])
+        and _is_pron_clitic(analyses[i - 1])
+        and any(
+            _quantity_of_subject(analyses, subject) == i + 1
+            for subject in range(i + 2, len(analyses))
+        )
+    )
+
+
+def _may_be_already(cands: list[MorphAnalysis]) -> bool:
+    return any(ma.feats.get("ASPECT_PART") == "ALREADY" for ma in cands)
+
+
+def _place_na_after_quantity(
+    analyses: list[list[MorphAnalysis]],
+) -> list[list[MorphAnalysis]]:
+    """Put *na* in front of a pronoun that is the subject of a number
+    phrase, so that it can only belong to this clause (#293)::
+
+        limang taon ka na               limang taon na ka
+    """
+    result = list(analyses)
+    for i in range(1, len(result)):
+        if not _may_be_already(result[i]):
+            continue
+        subject = i - 1
+        while subject and _is_adv_clitic(result[subject]):
+            subject -= 1
+        if (
+            _is_pron_clitic(result[subject])
+            and _quantity_of_subject(result, subject) is not None
+        ):
+            result.insert(subject, result.pop(i))
+    return result
+
+
+def _clause_with_quantity(
+    analyses: list[list[MorphAnalysis]], anchor: int
+) -> int | None:
+    """The position of *at*, *dahil* or the like behind `anchor` that joins
+    a clause with a number phrase as its predicate (#293)::
+
+        kumain na siya at lima na ang bata
+                       ^
+    Particles of the first clause must not end up in the second one."""
+    for i in range(anchor + 1, len(analyses)):
+        start = _quantity_of_subject(analyses, i)
+        if start is None or start - 1 <= anchor:
+            continue
+        joins = analyses[start - 1]
+        # ``alam mo ba kung ilan sila``: this clause is an argument
+        if any(ma.feats.get("COMP_TYPE") == "INTERROG" for ma in joins):
+            continue
+        if any("COORD" in ma.feats or "COMP_TYPE" in ma.feats for ma in joins):
+            return start - 1
+    return None
+
+
 def _is_post_ang_quality_pron(
     analyses: list[list[MorphAnalysis]], i: int
 ) -> bool:
@@ -1127,7 +1297,8 @@ def disambiguate_homophone_clitics(
       almost certainly the linker (``aklat na binasa``, ``bata na
       malaki``). Drop the clitic analyses so placement leaves the
       token in place and the grammar's relativization rules see the
-      linker reading.
+      linker reading. **Exception**: between a number phrase and its
+      subject it is the clitic (``limang taon na ang bata``, #293).
     * If the preceding token is a VERB (or PRON in cluster position),
       the surface here is the aspectual / Wackernagel enclitic
       (``kumain na``, ``kinain mo na``). Drop the linker analyses so
@@ -1176,8 +1347,15 @@ def disambiguate_homophone_clitics(
         prev_pos = (
             {ma.pos for ma in prev} if prev is not None else set()
         )
-        if _is_between_time_and_pron(analyses, i):
+        if (
+            _is_between_time_and_pron(analyses, i)
+            or _is_na_after_quantity(analyses, i)
+            # the first *na* of ``alam na niya na limang taon ang bata``
+            or _is_na_before_quantity(analyses, i + 2)
+        ):
             out.append([ma for ma in cands if ma.feats.get("is_clitic") is True])
+        elif _is_na_before_quantity(analyses, i):
+            out.append([ma for ma in cands if ma.feats.get("is_clitic") is not True])
         elif ("NOUN" in prev_pos or "N" in prev_pos) and "ADJ" not in prev_pos:
             # Phase 9.W: when ``na`` after a NOUN is followed by a
             # clause boundary (sentence-final punct or comma), the
@@ -1863,7 +2041,10 @@ def reorder_clitics(
 
     After *huwag*, the pronouns go behind the predicate instead, with
     *ito* or *iyan* (:func:`_place_after_huwag`). After *wala* "not at",
-    its subject stays where it is (:func:`_wala_of_subject_pron`).
+    its subject stays where it is (:func:`_wala_of_subject_pron`). *Na*
+    "already" stays behind a number phrase that is the predicate
+    (:func:`_is_na_after_quantity`), and so does its subject
+    (:func:`_quantity_of_subject`).
 
     Other tokens that are not clitics keep their relative order. The
     leading host (e.g. the negation particle ``hindi``) keeps its
@@ -1876,6 +2057,7 @@ def reorder_clitics(
 
     analyses = disambiguate_homophone_clitics(analyses)
     analyses = _read_contracted_ang(analyses)
+    analyses = _place_na_after_quantity(analyses)
     analyses, after_huwag = _place_after_huwag(analyses)
 
     # Phase 5e Commit 22: anchor selection. The first VERB takes
@@ -1919,6 +2101,7 @@ def reorder_clitics(
         and not _is_post_embedded_v_pron(analyses, i, anchor_idx)
         and not _is_pre_ay_pron(analyses, i)
         and not _is_pre_ang_pred_pron(analyses, i)
+        and _quantity_of_subject(analyses, i) is None
     ]
     adv_indices = [
         i for i, cands in enumerate(analyses)
@@ -1963,6 +2146,7 @@ def reorder_clitics(
         # it from its existential anchor. See ``_is_post_existential_pa``
         # docstring for the deeper architectural rationale.
         and not _is_post_existential_pa(analyses, i)
+        and not _is_na_after_quantity(analyses, i)
     ]
     if not pron_indices and not adv_indices:
         return analyses
@@ -2024,9 +2208,17 @@ def reorder_clitics(
         | {j for ix in adv_by_anchor.values() for j in ix}
     )
     inner_anchors_with_adv = {a for a in adv_by_anchor if a != anchor_idx}
+    # Particles of the first clause stay in front of ``at lima na siya``.
+    joined = _clause_with_quantity(analyses, anchor_idx)
+    first_adv = [
+        j for j in adv_by_anchor.get(anchor_idx, [])
+        if joined is not None and j < joined
+    ]
     result: list[list[MorphAnalysis]] = []
     pending_inner_adv: list[int] = []
     for i, cands in enumerate(analyses):
+        if i == joined:
+            result += [_filter_adv(analyses[j]) for j in first_adv]
         if i in moved_set:
             continue
         # If a token follows an inner-clause boundary that has its
@@ -2047,7 +2239,8 @@ def reorder_clitics(
             result.append(_filter_adv(analyses[j]))
     if anchor_idx in adv_by_anchor:
         for j in adv_by_anchor[anchor_idx]:
-            result.append(_filter_adv(analyses[j]))
+            if j not in first_adv:
+                result.append(_filter_adv(analyses[j]))
     return result
 
 

@@ -38,8 +38,36 @@ see the plan's "Migration strategy" §H.
 from itertools import product
 
 from ..core.feats import NOT_A_PLACE, TIME_CLASSES
-from ._helpers import _cannot_be_owned, _eqs
+from ._helpers import _cannot_be_owned, _eqs, _number_of
 from .grammar import Rule
+
+
+def _and_with_na(rule: Rule) -> list[Rule]:
+    """`rule`, for a predicate and its subject, and the same rule with *na*
+    "already" between them (#293)::
+
+        Lima ang bata.                  Lima na ang bata.
+        Ilang taon ang bata?            Ilang taon na ang bata?
+
+    Placement leaves *na* there only after a number phrase, which includes
+    *ilan*, *marami* and *magkano*. A relative clause in front of a noun is
+    not part of one: *Sinabi niyang limang taon na siya* is not about "five
+    years that he said".
+    """
+    predicate, subject = rule.rhs
+    return [rule, Rule(
+        rule.lhs,
+        [
+            predicate,
+            "PART[CLITIC_CLASS=2P, ASPECT_PART=ALREADY]",
+            subject,
+        ],
+        [
+            *(eq.replace("↓2", "↓3") for eq in rule.equations),
+            *(["¬ (↓1 ADJ)"] if predicate == "N" else []),
+            "↓2 ∈ (↑ ADJ)",
+        ],
+    )]
 
 
 def register_rules(rules: list[Rule]) -> None:
@@ -612,7 +640,8 @@ def register_rules(rules: list[Rule]) -> None:
     # F-structure shape:
     #
     #   PRED            = 'CARDINAL <SUBJ>'
-    #   CARDINAL_VALUE  = the count from the cardinal
+    #   CARDINAL_VALUE  = the count from the cardinal (a sum such as
+    #                     limampu't lima has OPERAND_1 and OPERAND_2)
     #   NUM             = the cardinal's NUM (SG for isa/uno;
     #                     PL for the rest)
     #   SUBJ            = the NOM-NP pivot
@@ -625,16 +654,16 @@ def register_rules(rules: list[Rule]) -> None:
     # No VOICE / ASPECT / MOOD: a numeric predicate isn't a
     # verb and doesn't carry verbal morphology. Consumers
     # (LMT classifier, ranker) recognise the PRED shape.
-    rules.append(Rule(
+    rules.extend(_and_with_na(Rule(
         "S",
         ["NUM[CARDINAL]", "NP[CASE=NOM]"],
         [
             "(↑ PRED) = 'CARDINAL <SUBJ>'",
             "(↑ SUBJ) = ↓2",
-            "(↑ CARDINAL_VALUE) = ↓1 CARDINAL_VALUE",
+            *_number_of("↓1"),
             "(↑ NUM) = ↓1 NUM",
         ],
-    ))
+    )))
 
 
     # --- Phase 5f closing deferral: predicative distributive cardinal ---
@@ -2028,7 +2057,8 @@ def register_rules(rules: list[Rule]) -> None:
     # **Polysemy partners**: ``ilan`` is double-lex'd as Q[WH,
     # QUANT=HOW_MANY, VAGUE] (wh use) and Q[QUANT=FEW,
     # VAGUE=YES] (non-wh "a few" reading). The wh entry feeds the
-    # cleft; the FEW entry feeds this predicative-Q rule.
+    # cleft; the FEW entry feeds this predicative-Q rule. Before a
+    # question mark, the cleft is ranked first (#293).
     #
     # Cardinal contrast — ``Tatlo ang aklat.`` parses via the Phase
     # 5f Commit 4 predicative-cardinal rule (NUM[CARDINAL] head),
@@ -2043,7 +2073,7 @@ def register_rules(rules: list[Rule]) -> None:
     # RHS list already gates the candidate's VAGUE feat. Dropped as
     # one of the two explicitly-tagged non-conflict-matcher-leak
     # sites per the Phase 6.H plan §5.8 C3.
-    rules.append(Rule(
+    rules.extend(_and_with_na(Rule(
         "S",
         ["Q[VAGUE]", "NP[CASE=NOM]"],
         [
@@ -2054,7 +2084,7 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑ PREDICATIVE) = true",
             "¬ (↓1 WH)",
         ],
-    ))
+    )))
 
 
     # --- Phase 5n.B Commit 2: predicative-N clause (§18 L43) ---
@@ -2087,6 +2117,9 @@ def register_rules(rules: list[Rule]) -> None:
     #   N_LEMMA     = the predicate noun's lemma (the "what" of
     #                  the predication — ``doktor`` / ``estudyante``
     #                  / ``lider`` / ``aklat`` / ...)
+    #   CARDINAL_VALUE, or OPERAND_1 and OPERAND_2
+    #               = the number in ``limang taon``, ``limampu't
+    #                  walong taon`` (#293)
     #   PREDICATIVE = 'YES'
     #   SUBJ        = the NOM-NP / NOM-PRON pivot
     #
@@ -2118,7 +2151,7 @@ def register_rules(rules: list[Rule]) -> None:
     # equational surfaces (``Ang lalaki ang doktor.``) out of
     # scope. Those remain as out-of-scope until corpus pressure
     # surfaces them.
-    rules.append(Rule(
+    rules.extend(_and_with_na(Rule(
         "S",
         ["N", "NP[CASE=NOM]"],
         [
@@ -2127,10 +2160,11 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑ N_LEMMA) = ↓1 LEMMA",
             "(↑ N_GUESS) = ↓1 GUESS",
             "(↑ N_ORIGIN) = ↓1 ORIGIN",
+            *_number_of("↓1"),
             "(↑ PREDICATIVE) = true",
             "¬ (↓1 WH)",
         ],
-    ))
+    )))
 
     # --- Phase 9.X.post-2: COPULA + predicative complement + SUBJ ---
     #
@@ -3036,6 +3070,7 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑ PRED) = 'BE-N <SUBJ>'",
             "(↑ SUBJ) = ↓1",
             "(↑ TOPIC) = ↓1",
+            *_number_of("↓3"),
             "(↑ N_LEMMA) = ↓3 LEMMA",
             "(↑ N_GUESS) = ↓3 GUESS",
             "(↑ N_ORIGIN) = ↓3 ORIGIN",
@@ -3072,6 +3107,7 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑ PRED) = 'BE-N <SUBJ>'",
             "(↑ SUBJ) = ↓1",
             "(↑ TOPIC) = ↓1",
+            *_number_of("↓3"),
             "(↑ N_LEMMA) = ↓3 LEMMA",
             "(↑ N_GUESS) = ↓3 GUESS",
             "(↑ N_ORIGIN) = ↓3 ORIGIN",
@@ -3157,6 +3193,7 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑ PRED) = 'BE-N <SUBJ>'",
             "(↑ SUBJ) = ↓1",
             "(↑ TOPIC) = ↓1",
+            *_number_of("↓3"),
             "(↑ N_LEMMA) = ↓3 LEMMA",
             "(↑ N_GUESS) = ↓3 GUESS",
             "(↑ N_ORIGIN) = ↓3 ORIGIN",
@@ -4153,7 +4190,7 @@ def register_rules(rules: list[Rule]) -> None:
     # admits wh-N standalone (no case marker). The cleft rule
     # takes N directly. The headless-RC SUBJ is NP[CASE=NOM] as
     # in the PRON cleft.
-    rules.append(Rule(
+    rules.extend(_and_with_na(Rule(
         "S[Q_TYPE=WH]",
         ["N[WH]", "NP[CASE=NOM]"],
         [
@@ -4161,10 +4198,11 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑ SUBJ) = ↓2",
             "(↑ Q_TYPE) = 'WH'",
             "(↑ WH_LEMMA) = ↓1 WH_LEMMA",
+            "(↑ N_LEMMA) = ↓1 LEMMA",  # ilang taon (#293)
             "(↑ N_ORIGIN) = ↓1 ORIGIN",
             "(↓1 WH) =c true",
         ],
-    ))
+    )))
 
     # ``Taga saan ka sa Amerika?`` "Where in America are you from?" (#286)
     rules.append(Rule(
@@ -4175,6 +4213,7 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑ SUBJ) = ↓2",
             "(↑ Q_TYPE) = 'WH'",
             "(↑ WH_LEMMA) = ↓1 WH_LEMMA",
+            "(↑ N_LEMMA) = ↓1 LEMMA",
             "(↑ N_ORIGIN) = ↓1 ORIGIN",
             "↓3 ∈ (↑ ADJUNCT)",
             "(↓1 WH) =c true",
@@ -4211,7 +4250,7 @@ def register_rules(rules: list[Rule]) -> None:
     # share the same f-structure (both write
     # ``PRED='WH <SUBJ>'``, ``WH_LEMMA='alin'``). Tests admit
     # ``>= 1`` parses for ``Alin ang aklat?``.
-    rules.append(Rule(
+    rules.extend(_and_with_na(Rule(
         "S[Q_TYPE=WH]",
         ["Q[WH]", "NP[CASE=NOM]"],
         [
@@ -4221,7 +4260,7 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑ WH_LEMMA) = ↓1 LEMMA",
             "(↓1 WH) =c true",
         ],
-    ))
+    )))
 
     # --- Phase 5n.B Commit 14: predicative-Q cleft + trailing DAT-NP ADJUNCT
     #

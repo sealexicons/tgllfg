@@ -35,6 +35,7 @@ from ..cfg import default_grammar
 from ..clitics import reorder_clitics
 from .common import AStructure, CNode, FStructure
 from ..fstruct import Diagnostic, lfg_well_formed, solve
+from ..fstruct.checks import walk_fstructures
 from .lexicon import lookup_lexicon
 from ..lmt import (
     LexItems,
@@ -2400,13 +2401,26 @@ def _has_in_situ_wh(
 
 def _parse_rank(
     ctree: CNode, f: FStructure, lex_items: LexItems
-) -> tuple[tuple[int, int], int, int]:
+) -> tuple[tuple[int, int], int, int, int]:
     """Smaller is better: first the tree (:func:`_rank_key`), then the
     f-structure."""
     return (
         _rank_key(ctree),
+        -_ilan_questions(f, lex_items),
         unlikely_owners(f),
         relatives_without_object(f, lex_items),
+    )
+
+
+def _ilan_questions(f: FStructure, lex_items: LexItems) -> int:
+    """How many clauses ask *ilan* "how many", if the sentence has a question
+    mark. ``Ilang taon na siya?`` could also say "a few years" (#293)."""
+    if not any(ma.lemma == "?" for cands in lex_items for ma, _ in cands):
+        return 0
+    return sum(
+        node.feats.get("Q_TYPE") == "WH"
+        and node.feats.get("WH_LEMMA") == "ilan"
+        for node, _ in walk_fstructures(f)
     )
 
 

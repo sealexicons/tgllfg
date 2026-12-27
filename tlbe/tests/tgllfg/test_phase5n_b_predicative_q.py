@@ -28,7 +28,7 @@ predicative-Q rule from the Phase 5i Commit 9 (a) wh-Q cleft
 / ``alin``-wh and produces ``PRED='WH <SUBJ>'`` / ``Q_TYPE=WH``).
 ``ilan`` is double-lex'd: the wh entry feeds the cleft, the
 non-wh ``FEW`` entry feeds the predicative-Q rule, so
-``Ilan ang aklat?`` produces two parses.
+``Ilan ang aklat.`` produces two parses.
 
 Phase 5n.B Commit 1 also extends the morph-analyzer's auto-LEMMA
 list to include ``Q`` so that bare vague-Q heads — which lack an
@@ -163,15 +163,22 @@ class TestIlanPolysemyProducesBothReadings:
     """``ilan`` is double-lex'd: Q[WH=YES, QUANT=HOW_MANY] (wh
     use) and Q[QUANT=FEW] (the 'a few' polysemy partner). The
     wh-cleft fires on the wh entry; the predicative-Q rule fires
-    on the FEW entry. ``Ilan ang aklat?`` therefore produces two
-    parses with distinct PREDs."""
+    on the FEW entry. ``Ilan ang aklat.`` therefore produces two
+    parses with distinct PREDs. With a question mark, the
+    wh-reading comes first (#293)."""
 
     def test_ilan_ang_aklat_two_parses(self) -> None:
-        parses = parse_text("Ilan ang aklat?")
+        parses = parse_text("Ilan ang aklat.")
         assert len(parses) >= 2
         preds = {p[1].feats.get("PRED") for p in parses}
         assert "Q-PREDICATIVE <SUBJ>" in preds
         assert "WH <SUBJ>" in preds
+
+    def test_question_mark(self) -> None:
+        parses = parse_text("Ilan ang aklat?")
+        assert [p[1].feats.get("PRED") for p in parses] == [
+            "WH <SUBJ>", "Q-PREDICATIVE <SUBJ>",
+        ]
 
 
 # === Regression: predicative-cardinal still works ====================
