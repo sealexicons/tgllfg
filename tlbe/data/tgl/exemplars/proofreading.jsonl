@@ -1138,3 +1138,8 @@
 {"source": "rg-conversational", "locator": "page-161/prose/sent-655", "was": "At saka lalakad nang pakcndengkcndeng.", "raw": "At saka lalakad nang pakendengkendeng."}
 {"source": "rg-conversational", "locator": "page-161/prose/sent-658", "was": "Ang lahat ng ito'y dahll sa iyo.", "raw": "Ang lahat ng ito'y dahil sa iyo."}
 {"source": "kroeger1991", "locator": "page-126/ex-25a", "was": "Linutu at kinain ko ang isda.", "new_locator": "page-126/fn-58a"}
+{"source": "zamar2023", "locator": "page-63/sent-2", "was": "Manonod sina Martin at Tina ng konsiyerto sa Sabado.", "normalized": "Manonood sina Martin at Tina ng konsiyerto sa Sabado."}
+{"source": "zamar2023", "locator": "page-112/sent-3", "was": "Na:tatakpan ng babae ang bata.", "normalized": "Natatakpan ng babae ang bata."}
+{"source": "zamar2023", "locator": "page-112/sent-5", "was": "Na:tapakan ng lalaki ang pusa.", "normalized": "Natapakan ng lalaki ang pusa."}
+{"source": "zamar2023", "locator": "page-112/sent-7", "was": "Ma:uupuan ni Mila ang lobo.", "normalized": "Mauupuan ni Mila ang lobo."}
+{"source": "zamar2023", "locator": "page-125/sent-2", "was": "Magpapaka saya kami sa bakasyon namin sa probinsya.", "normalized": "Magpapakasaya kami sa bakasyon namin sa probinsya."}

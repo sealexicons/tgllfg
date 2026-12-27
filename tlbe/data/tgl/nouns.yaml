@@ -596,6 +596,11 @@
   gloss: song
   source: audit-corpus
 
+- citation: baba
+  pos: NOUN
+  gloss: lower part, below
+  source: audit-corpus
+
 - citation: babae
   pos: NOUN
   gloss: woman
@@ -1026,6 +1031,11 @@
   pos: NOUN
   gloss: winnowing basket (round flat woven tray)
 
+- citation: bili
+  pos: NOUN
+  gloss: purchase; price paid
+  source: audit-corpus
+
 - citation: bilin
   pos: NOUN
   gloss: instructions, errand (asked of someone)
@@ -1351,6 +1361,12 @@
 - citation: butas
   pos: NOUN
   gloss: hole
+  source: audit-corpus
+
+- citation: buti
+  pos: NOUN
+  gloss: goodness
+  feats: {SEM_CLASS: QUALITY}
   source: audit-corpus
 
 - citation: buto
@@ -1878,6 +1894,11 @@
   gloss: disturbance
   source: audit-corpus
 
+- citation: gamit
+  pos: NOUN
+  gloss: use; thing used, belongings
+  source: audit-corpus
+
 - citation: gamot
   pos: NOUN
   gloss: medicine
@@ -1983,6 +2004,11 @@
   gloss: sauteing
   source: audit-corpus
   loan: SPANISH
+
+- citation: gising
+  pos: NOUN
+  gloss: waking, awakening
+  source: audit-corpus
 
 - citation: gitna
   pos: NOUN
@@ -2271,6 +2297,11 @@
   source: audit-corpus
   loan: SPANISH
 
+- citation: hatid
+  pos: NOUN
+  gloss: what is brought or delivered
+  source: audit-corpus
+
 - citation: hatinggabi
   pos: NOUN
   gloss: midnight
@@ -2309,6 +2340,11 @@
 - citation: hinanakit
   pos: NOUN
   gloss: hurt feelings, grudge
+  source: audit-corpus
+
+- citation: hininga
+  pos: NOUN
+  gloss: breath
   source: audit-corpus
 
 - citation: hipag
@@ -2957,6 +2993,12 @@
 - citation: kanin
   pos: NOUN
   gloss: cooked rice
+
+- citation: kanta
+  pos: NOUN
+  gloss: song
+  source: audit-corpus
+  loan: SPANISH
 
 - citation: kanto
   pos: NOUN
@@ -3764,6 +3806,11 @@
   pos: NOUN
   gloss: sky, heaven
 
+- citation: languyan
+  pos: NOUN
+  gloss: swimming pool
+  source: audit-corpus
+
 - citation: lantik
   pos: NOUN
   gloss: graceful curve
@@ -3894,6 +3941,11 @@
   gloss: back, rear
   source: audit-corpus
 
+- citation: limot
+  pos: NOUN
+  gloss: oblivion, being forgotten
+  source: audit-corpus
+
 - citation: lindol
   pos: NOUN
   gloss: earthquake
@@ -3915,6 +3967,11 @@
 - citation: linis
   pos: NOUN
   gloss: cleanliness
+  source: audit-corpus
+
+- citation: lipad
+  pos: NOUN
+  gloss: flight
   source: audit-corpus
 
 - citation: lipat
@@ -4903,6 +4960,11 @@
   gloss: friendship
   source: audit-corpus
 
+- citation: pagkakaisa
+  pos: NOUN
+  gloss: unity
+  source: audit-corpus
+
 - citation: pagkakakilala
   pos: NOUN
   gloss: acquaintance, familiarity
@@ -4973,6 +5035,11 @@
   gloss: page (of a book, document)
   source: audit-corpus
   loan: SPANISH
+
+- citation: pahinga
+  pos: NOUN
+  gloss: rest, break
+  source: audit-corpus
 
 - citation: pakay
   pos: NOUN
@@ -6728,6 +6795,7 @@
 - citation: sumbrero
   pos: NOUN
   gloss: hat
+  affix_class: [naka_n]
 
 - citation: summer
   pos: NOUN
@@ -6963,6 +7031,11 @@
 - citation: tampuhan
   pos: NOUN
   gloss: sulking, lovers' quarrel
+  source: audit-corpus
+
+- citation: tanaw
+  pos: NOUN
+  gloss: view, what is seen
   source: audit-corpus
 
 - citation: tanghali

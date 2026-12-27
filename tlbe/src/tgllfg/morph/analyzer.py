@@ -184,6 +184,7 @@ _SUFFIX_VARIANT_FLAGS = {
     "also_n_epenthesis": "n_epenthesis",
     "also_high_vowel_deletion": "high_vowel_deletion",
     "also_medial_vowel_syncope": "medial_vowel_syncope",
+    "also_no_o_raise": "no_o_raise",
 }
 
 # The per-call flag that keeps *-in-* an infix before a sonorant.
@@ -214,7 +215,7 @@ def _generate_form_variants(root: Root, cell: ParadigmCell) -> list[str]:
     ``binigayan`` (formal) and ``binigyan`` (Zamar 2023 §13.4 modern
     principal); syncope is a per-root choice (S&O 1972 §4.21).
     ``also_high_vowel_deletion`` (#285) does it for ``bilihin`` and
-    ``bilhin``.
+    ``bilhin``, and ``also_no_o_raise`` (#319) for ``suutan`` and ``suotan``.
 
     A loan with several ``redup_syllables`` (#285) gets one variant for
     each in a ``cv_redup`` cell: ``nagdya-jogging``, ``nagjo-jogging``.
@@ -248,8 +249,14 @@ def _generate_form_variants(root: Root, cell: ParadigmCell) -> list[str]:
         if alt not in variants:
             variants.append(alt)
 
-    # Each ``also_`` flag adds the variant made with its per-call flag
-    # and keeps the default form.
+    # *Pagkadating*, usual in speech, beside *pagkarating*.
+    if "also_no_d_to_r" in flags:
+        alt = _generate_one(root, cell, flags - {"d_to_r"})
+        if alt not in variants:
+            variants.append(alt)
+
+    # Each other ``also_`` flag adds the variant made with its per-call
+    # flag and keeps the default form.
     if _has_suffix(cell):
         for also_flag, call_flag in _SUFFIX_VARIANT_FLAGS.items():
             if also_flag in flags:
@@ -351,7 +358,9 @@ def _apply(
     if op.op == "nasal_substitute":
         return nasal_substitute(base)
     if op.op == "nasal_assim_prefix":
-        if "ng_to_n" in flags:
+        # *Kasing-* always changes before /l/ (*kasinlaki*), *mang-* and
+        # *pang-* only on some roots.
+        if "ng_to_n" in flags or (op.value.endswith("sing") and base[0] == "l"):
             return op.value.removesuffix("ng") + "n" + base
         return nasal_assim_prefix(op.value, base)
     raise ValueError(f"unknown operation: {op.op!r}")

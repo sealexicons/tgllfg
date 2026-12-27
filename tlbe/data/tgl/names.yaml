@@ -48,6 +48,11 @@
   kind: SURNAME
   source: R&G-Conversational
 
+# Also a verb, "give advice" (``Dr. Magpayo``).
+- name: Magpayo
+  kind: SURNAME
+  source: audit-corpus
+
 # Starts a sentence (``Maynila ang bayan ko.``).
 - name: Maynila
   kind: PLACE

@@ -77,16 +77,34 @@
   source: audit-corpus
   loan: SPANISH
 
+- citation: alat
+  pos: ADJ
+  gloss: salty
+  affix_class: [ma_adj, ka_adj]
+  source: audit-corpus
+
+- citation: alikabok
+  pos: ADJ
+  gloss: dusty
+  affix_class: [ma_adj]
+  source: audit-corpus
+
 - citation: aliwalas
   pos: ADJ
   gloss: bright, airy, pleasant
   affix_class: [ma_adj, adj_cv2_redup]
   source: audit-corpus
 
+- citation: alon
+  pos: ADJ
+  gloss: wavy, rough (of the sea)
+  affix_class: [ma_adj]
+  source: audit-corpus
+
 - citation: anghang
   pos: ADJ
   gloss: spicy, hot to the taste
-  affix_class: [ma_adj]
+  affix_class: [ma_adj, ka_adj]
   source: audit-corpus
 
 - citation: araw
@@ -116,7 +134,14 @@
 - citation: asul
   pos: ADJ
   gloss: blue
-  affix_class: []
+  affix_class: [bare_adj]
+  source: audit-corpus
+  loan: SPANISH
+
+- citation: asul
+  pos: ADJ
+  gloss: dressed in blue
+  affix_class: [naka_resultative]
   source: audit-corpus
   loan: SPANISH
 
@@ -203,7 +228,14 @@
 - citation: berde
   pos: ADJ
   gloss: green
-  affix_class: []
+  affix_class: [bare_adj]
+  source: audit-corpus
+  loan: SPANISH
+
+- citation: berde
+  pos: ADJ
+  gloss: dressed in green
+  affix_class: [naka_resultative]
   source: audit-corpus
   loan: SPANISH
 
@@ -283,7 +315,7 @@
 - citation: bilog
   pos: ADJ
   gloss: round
-  affix_class: []
+  affix_class: [bare_adj]
   source: audit-corpus
 
 - citation: bingi
@@ -377,6 +409,13 @@
   affix_class: [ma_adj]
   source: audit-corpus
 
+- citation: dami
+  pos: ADJ
+  gloss: many
+  affix_class: [ka_adj]
+  sandhi_flags: [d_to_r]
+  source: audit-corpus
+
 - citation: dapa
   pos: ADJ
   gloss: flat (of a nose)
@@ -400,7 +439,13 @@
 - citation: dilaw
   pos: ADJ
   gloss: yellow
-  affix_class: []
+  affix_class: [bare_adj]
+
+- citation: dilaw
+  pos: ADJ
+  gloss: dressed in yellow
+  affix_class: [naka_resultative]
+  source: audit-corpus
 
 - citation: dilim
   pos: ADJ
@@ -954,7 +999,7 @@
 - citation: lamig
   pos: ADJ
   gloss: cold
-  affix_class: [ma_adj]
+  affix_class: [ma_adj, ka_adj]
   feats: {SEM_CLASS: AMBIENT}
 
 - citation: lantik
@@ -1005,6 +1050,12 @@
   gloss: drunk
   affix_class: []
   feats: {SEM_CLASS: STATE}
+  source: audit-corpus
+
+- citation: laya
+  pos: ADJ
+  gloss: free
+  affix_class: [ma_adj]
   source: audit-corpus
 
 - citation: layo
@@ -1281,7 +1332,7 @@
 - citation: paborito
   pos: ADJ
   gloss: favorite, preferred
-  affix_class: []
+  affix_class: [bare_adj]
   source: audit-corpus
   loan: SPANISH
 
@@ -1544,7 +1595,7 @@
 - citation: ayos
   pos: ADJ
   gloss: arranged, neat
-  affix_class: [naka_resultative]
+  affix_class: [naka_resultative, ma_adj]
 
 - citation: ayos
   pos: ADJ
@@ -1615,6 +1666,11 @@
   pos: ADJ
   gloss: lying on top
   affix_class: [naka_resultative]
+
+- citation: patuloy
+  pos: ADJ
+  gloss: continuing, continuous
+  source: audit-corpus
 
 - citation: patungpatong
   pos: ADJ
@@ -1823,7 +1879,7 @@
 - citation: sikat
   pos: ADJ
   gloss: famous, popular
-  affix_class: []
+  affix_class: [bare_adj]
   source: audit-corpus
 
 - citation: siksikan
@@ -1987,6 +2043,12 @@
   affix_class: [ma_adj, ka_adj]
   source: audit-corpus
 
+- citation: tali
+  pos: ADJ
+  gloss: tied
+  affix_class: [naka_resultative]
+  source: audit-corpus
+
 - citation: talino
   pos: ADJ
   gloss: intelligent
@@ -2012,7 +2074,7 @@
 - citation: tamis
   pos: ADJ
   gloss: sweet
-  affix_class: [ma_adj]
+  affix_class: [ma_adj, ka_adj]
 
 - citation: tampok
   pos: ADJ
@@ -2135,6 +2197,12 @@
   gloss: full, laden
   affix_class: []
   feats: {SEM_CLASS: STATE}
+  source: audit-corpus
+
+- citation: tiis
+  pos: ADJ
+  gloss: patient, long-suffering
+  affix_class: [ma_X_in]
   source: audit-corpus
 
 - citation: tira
@@ -2279,6 +2347,12 @@
   pos: ADJ
   gloss: sitting, seated
   affix_class: [naka_resultative]
+
+- citation: yabang
+  pos: ADJ
+  gloss: boastful, proud
+  affix_class: [ma_adj]
+  source: audit-corpus
 
 - citation: yaman
   pos: ADJ

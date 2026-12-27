@@ -107,9 +107,7 @@ STALE_VERBAL_SURFACES = [
     ("nagutom",   "gutom"),
     ("nagugutom", "gutom"),
     ("magugutom", "gutom"),
-    ("nahilo",    "hilo"),
-    ("nahihilo",  "hilo"),
-    ("mahihilo",  "hilo"),
+    # And so has ``hilo`` (#319): *Nahilo siya* "he got dizzy".
     ("natibay",   "tibay"),
     ("natitibay", "tibay"),
     ("matitibay", "tibay"),

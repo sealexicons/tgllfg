@@ -161,6 +161,61 @@
     - {op: prefix, value: "mag"}
   notes: magsisikanta, magsisikain (irrealis CTPL — mag- prefix)
 
+# *Magsipang-*: the same for a *mang-* verb (*nagsipangisda*).
+- voice: AV
+  aspect: PFV
+  mood: IND
+  transitivity: ''
+  affix_class: magsipang
+  feats: {DISTRIB: true}
+  operations:
+    - {op: nasal_substitute}
+    - {op: prefix, value: pa}
+    - {op: prefix, value: si}
+    - {op: prefix, value: nag}
+  notes: nagsipangisda
+
+- voice: AV
+  aspect: IPFV
+  mood: IND
+  transitivity: ''
+  affix_class: magsipang
+  feats: {DISTRIB: true}
+  operations:
+    - {op: nasal_substitute}
+    - {op: prefix, value: pa}
+    - {op: prefix, value: si}
+    - {op: cv_redup}
+    - {op: prefix, value: nag}
+  notes: nagsisipangisda
+
+- voice: AV
+  aspect: CTPL
+  mood: IND
+  transitivity: ''
+  affix_class: magsipang
+  feats: {DISTRIB: true}
+  operations:
+    - {op: nasal_substitute}
+    - {op: prefix, value: pa}
+    - {op: prefix, value: si}
+    - {op: cv_redup}
+    - {op: prefix, value: mag}
+  notes: magsisipangisda
+
+- voice: AV
+  aspect: CTPL
+  mood: SOC
+  transitivity: ''
+  affix_class: magsipang
+  feats: {DISTRIB: true, MOOD: SOC}
+  operations:
+    - {op: nasal_substitute}
+    - {op: prefix, value: pa}
+    - {op: prefix, value: si}
+    - {op: prefix, value: mag}
+  notes: magsipangisda
+
 # === AV — Actor Voice (mang- distributive class) =========================
 #
 # The mang- prefix exhibits nasal substitution: the prefix's final ng
@@ -429,6 +484,28 @@
   operations:
     - {op: suffix, value: in}
   notes: kainin, bilihin (bare OV + -in for hortative/imperative/modal-XCOMP)
+
+# Only the forms with the suffix, for a verb whose other forms are spelled
+# like those of a more usual one (*basain* "make wet", *basahin* "read").
+- voice: OV
+  aspect: CTPL
+  mood: IND
+  transitivity: TR
+  affix_class: in_inf
+  operations:
+    - {op: cv_redup}
+    - {op: suffix, value: in}
+  notes: babasain
+
+- voice: OV
+  aspect: CTPL
+  mood: SOC
+  transitivity: TR
+  affix_class: in_inf
+  feats: {MOOD: SOC}
+  operations:
+    - {op: suffix, value: in}
+  notes: basain
 
 # Phase 9.X.pre-4.5: paki- polite-request cell. Productive across
 # TR VERB roots declaring ``affix_class: [paki]``. Surfaces:
@@ -753,6 +830,47 @@
     - {op: cv_redup}
     - {op: prefix, value: "ma"}
   notes: matutulog, mauupo (ma- non-volitional irrealis)
+
+# *Kaka-* + root: just done, in everyday speech (*kakaalis lang niya* beside
+# *kaaalis*). A verb with *mag-* can also keep *pag-*: *kapapaglinis*,
+# *kapapagbili* "just sold" (S&O 1972 §5.23, chart 21).
+- voice: AV
+  aspect: RECPFV
+  mood: IND
+  transitivity: ''
+  affix_class: um
+  operations:
+    - {op: prefix, value: kaka}
+  notes: kakaalis
+
+- voice: AV
+  aspect: RECPFV
+  mood: IND
+  transitivity: ''
+  affix_class: mag
+  operations:
+    - {op: prefix, value: kaka}
+  notes: kakaayos
+
+- voice: AV
+  aspect: RECPFV
+  mood: IND
+  transitivity: ''
+  affix_class: ma
+  operations:
+    - {op: prefix, value: kaka}
+  notes: kakagising
+
+- voice: AV
+  aspect: RECPFV
+  mood: IND
+  transitivity: ''
+  affix_class: mag
+  operations:
+    - {op: prefix, value: pag}
+    - {op: cv_redup}
+    - {op: prefix, value: ka}
+  notes: kapapagbili
 
 # Phase 10.J.post-12.13: bare ``ma-`` AV NVOL SOC cell — ``ma-`` prefix
 # on bare root (no CV-redup). Parallel to the ``mag`` SOC bare cell
@@ -1106,6 +1224,18 @@
     - {op: prefix, value: "i"}
   notes: ipaggagawa, ipagsusulat
 
+# The bare form: *Ipagluto mo sila ng almusal*.
+- voice: IV
+  aspect: CTPL
+  mood: SOC
+  transitivity: TR
+  affix_class: ipag
+  feats: {APPL: BEN, MOOD: SOC}
+  operations:
+    - {op: prefix, value: pag}
+    - {op: prefix, value: i}
+  notes: ipagluto
+
 # --- ipang- instrumental applicative (APPL=INSTR) -----------------------
 #
 # The pang- prefix's final ng place-assimilates to the base's
@@ -1216,6 +1346,58 @@
     - {op: prefix, value: pang}
     - {op: prefix, value: i}
   notes: ipanghiwa
+
+# *Ipapang-*: have someone do it with something (*Ipapambili mo ng meryenda
+# sa kasambahay ang perang ito*, Zamar 2023 §7.7.6).
+- voice: IV
+  aspect: PFV
+  mood: IND
+  transitivity: ''
+  affix_class: ipapang
+  feats: {APPL: INSTR, CAUS: INDIRECT, TR: TR}
+  operations:
+    - {op: nasal_assim_prefix, value: pang}
+    - {op: prefix, value: pa}
+    - {op: infix, value: in}
+    - {op: prefix, value: i}
+  notes: ipinapambili
+
+- voice: IV
+  aspect: IPFV
+  mood: IND
+  transitivity: ''
+  affix_class: ipapang
+  feats: {APPL: INSTR, CAUS: INDIRECT, TR: TR}
+  operations:
+    - {op: nasal_assim_prefix, value: pang}
+    - {op: prefix, value: papa}
+    - {op: infix, value: in}
+    - {op: prefix, value: i}
+  notes: ipinapapambili
+
+- voice: IV
+  aspect: CTPL
+  mood: IND
+  transitivity: ''
+  affix_class: ipapang
+  feats: {APPL: INSTR, CAUS: INDIRECT, TR: TR}
+  operations:
+    - {op: nasal_assim_prefix, value: pang}
+    - {op: prefix, value: papa}
+    - {op: prefix, value: i}
+  notes: ipapapambili
+
+- voice: IV
+  aspect: CTPL
+  mood: SOC
+  transitivity: ''
+  affix_class: ipapang
+  feats: {APPL: INSTR, CAUS: INDIRECT, TR: TR, MOOD: SOC}
+  operations:
+    - {op: nasal_assim_prefix, value: pang}
+    - {op: prefix, value: pa}
+    - {op: prefix, value: i}
+  notes: ipapambili
 
 # ipag- and ipang- as the object counterpart of a mag- or mang- verb
 # (S&O 1972: ipagbili "sell", ipanganak "give birth to"). The subject is
@@ -1521,6 +1703,43 @@
     - {op: prefix, value: "pag"}
     - {op: suffix, value: in}
   notes: "pag-aralin (bare pag-OV + -in for SOC modal-XCOMP / N-pred control)"
+
+# *Pag-...-in*: make someone do what a *mag-* verb says (*Pinagluto niya si
+# Juan* "he had Juan cook").
+- voice: OV
+  aspect: PFV
+  mood: IND
+  transitivity: TR
+  affix_class: pag_in
+  feats: {CAUS: DIRECT}
+  operations:
+    - {op: prefix, value: pag}
+    - {op: infix, value: in}
+  notes: pinagluto
+
+- voice: OV
+  aspect: IPFV
+  mood: IND
+  transitivity: TR
+  affix_class: pag_in
+  feats: {CAUS: DIRECT}
+  operations:
+    - {op: cv_redup}
+    - {op: prefix, value: pag}
+    - {op: infix, value: in}
+  notes: pinagluluto
+
+- voice: OV
+  aspect: CTPL
+  mood: IND
+  transitivity: TR
+  affix_class: pag_in
+  feats: {CAUS: DIRECT}
+  operations:
+    - {op: cv_redup}
+    - {op: prefix, value: pag}
+    - {op: suffix, value: in}
+  notes: paglulutuin
 
 # --- pag-...-an LF circumfix for mag-class verbs (DV) -------------------
 #
@@ -1862,6 +2081,54 @@
     - {op: prefix, value: pa}
     - {op: prefix, value: mag}
   notes: magpadala, magpatahi (bare form)
+
+# *Magpaka-*: do it to excess or on purpose (*nagpakalasing* "got himself
+# drunk", *magpakasaya* "have a good time").
+- voice: AV
+  aspect: PFV
+  mood: IND
+  transitivity: ''
+  affix_class: magpaka
+  feats: {TR: INTR}
+  operations:
+    - {op: prefix, value: paka}
+    - {op: prefix, value: nag}
+  notes: nagpakalasing
+
+- voice: AV
+  aspect: IPFV
+  mood: IND
+  transitivity: ''
+  affix_class: magpaka
+  feats: {TR: INTR}
+  operations:
+    - {op: prefix, value: paka}
+    - {op: cv_redup}
+    - {op: prefix, value: nag}
+  notes: nagpapakalasing
+
+- voice: AV
+  aspect: CTPL
+  mood: IND
+  transitivity: ''
+  affix_class: magpaka
+  feats: {TR: INTR}
+  operations:
+    - {op: prefix, value: paka}
+    - {op: cv_redup}
+    - {op: prefix, value: mag}
+  notes: magpapakalasing
+
+- voice: AV
+  aspect: CTPL
+  mood: SOC
+  transitivity: ''
+  affix_class: magpaka
+  feats: {TR: INTR, MOOD: SOC}
+  operations:
+    - {op: prefix, value: paka}
+    - {op: prefix, value: mag}
+  notes: magpakalasing
 
 # --- magka- accidental / occurrence / acquisition (Phase 10.J.post-10) ---
 #
@@ -3720,6 +3987,16 @@
     - {op: prefix, value: pa}
   notes: pauwi, paakyat, palubog
 
+- base_pos: VERB
+  pos: ADJ
+  voice: ''
+  aspect: ''
+  affix_class: pa_incip
+  feats: {PREDICATIVE: true, INCIPIENT: true}
+  operations:
+    - {op: prefix, value: papa}
+  notes: papaalis, papatulog, papalabas
+
 # *Naka-* on a garment or a vehicle: wearing it, or going in it.
 - base_pos: NOUN
   pos: ADJ
@@ -3954,6 +4231,57 @@
     - {op: suffix, value: an}
   notes: pakinggan
 
+# The same without a causer's control: *napakinggan* "was (able to be) heard".
+- voice: DV
+  aspect: PFV
+  mood: NVOL
+  transitivity: ''
+  affix_class: pa_an_plain
+  feats: {TR: TR}
+  operations:
+    - {op: suffix, value: an}
+    - {op: prefix, value: pa}
+    - {op: prefix, value: na}
+  notes: napakinggan
+
+- voice: DV
+  aspect: IPFV
+  mood: NVOL
+  transitivity: ''
+  affix_class: pa_an_plain
+  feats: {TR: TR}
+  operations:
+    - {op: suffix, value: an}
+    - {op: prefix, value: pa}
+    - {op: cv_redup}
+    - {op: prefix, value: na}
+  notes: napapakinggan
+
+- voice: DV
+  aspect: CTPL
+  mood: NVOL
+  transitivity: ''
+  affix_class: pa_an_plain
+  feats: {TR: TR}
+  operations:
+    - {op: suffix, value: an}
+    - {op: prefix, value: pa}
+    - {op: cv_redup}
+    - {op: prefix, value: ma}
+  notes: mapapakinggan
+
+- voice: DV
+  aspect: CTPL
+  mood: NVOL
+  transitivity: ''
+  affix_class: pa_an_plain
+  feats: {TR: TR}
+  operations:
+    - {op: suffix, value: an}
+    - {op: prefix, value: pa}
+    - {op: prefix, value: ma}
+  notes: mapakinggan
+
 # *Ka-...-an* on a verb of feeling: what the feeling is about
 # (*kinalulugdan* "is pleased with").
 - voice: DV
@@ -4103,6 +4431,86 @@
     - {op: suffix, value: in}
   notes: papagtrabahuhin
 
+# *Papag-...-an*: have someone do it at a place (*Papaglutuan mo kay Ben ang
+# kaserola*). The incompleted and contemplated forms repeat the root or *pa-*
+# (Zamar 2023 §7.7).
+- voice: DV
+  aspect: PFV
+  mood: IND
+  transitivity: ''
+  affix_class: papag_an
+  feats: {CAUS: DIRECT}
+  operations:
+    - {op: suffix, value: an}
+    - {op: prefix, value: pag}
+    - {op: prefix, value: pa}
+    - {op: infix, value: in}
+  notes: pinapaglutuan
+
+- voice: DV
+  aspect: IPFV
+  mood: IND
+  transitivity: ''
+  affix_class: papag_an
+  feats: {CAUS: DIRECT}
+  operations:
+    - {op: cv_redup}
+    - {op: suffix, value: an}
+    - {op: prefix, value: pag}
+    - {op: prefix, value: pa}
+    - {op: infix, value: in}
+  notes: pinapaglulutuan
+
+- voice: DV
+  aspect: IPFV
+  mood: IND
+  transitivity: ''
+  affix_class: papag_an
+  feats: {CAUS: DIRECT}
+  operations:
+    - {op: suffix, value: an}
+    - {op: prefix, value: papag}
+    - {op: prefix, value: pa}
+    - {op: infix, value: in}
+  notes: pinapapaglutuan
+
+- voice: DV
+  aspect: CTPL
+  mood: IND
+  transitivity: ''
+  affix_class: papag_an
+  feats: {CAUS: DIRECT}
+  operations:
+    - {op: cv_redup}
+    - {op: suffix, value: an}
+    - {op: prefix, value: pag}
+    - {op: prefix, value: pa}
+  notes: papaglulutuan
+
+- voice: DV
+  aspect: CTPL
+  mood: IND
+  transitivity: ''
+  affix_class: papag_an
+  feats: {CAUS: DIRECT}
+  operations:
+    - {op: suffix, value: an}
+    - {op: prefix, value: papag}
+    - {op: prefix, value: pa}
+  notes: papapaglutuan
+
+- voice: DV
+  aspect: CTPL
+  mood: SOC
+  transitivity: ''
+  affix_class: papag_an
+  feats: {CAUS: DIRECT, MOOD: SOC}
+  operations:
+    - {op: suffix, value: an}
+    - {op: prefix, value: pag}
+    - {op: prefix, value: pa}
+  notes: papaglutuan
+
 # *Manga-*: a *ma-* verb of several subjects (*nangabulok* "(they) rotted").
 - voice: AV
   aspect: PFV
@@ -4156,6 +4564,52 @@
   operations:
     - {op: prefix, value: makikipag}
   notes: makikipag-usap
+
+# *Makipag-...-an*: do it with someone, each to the other
+# (*nakipagkuwentuhan* "traded stories with").
+- voice: AV
+  aspect: PFV
+  mood: IND
+  transitivity: ''
+  affix_class: makipag_an
+  feats: {INTERACTION: true, RECP: true, TR: INTR}
+  operations:
+    - {op: suffix, value: an}
+    - {op: prefix, value: nakipag}
+  notes: nakipagkuwentuhan
+
+- voice: AV
+  aspect: IPFV
+  mood: IND
+  transitivity: ''
+  affix_class: makipag_an
+  feats: {INTERACTION: true, RECP: true, TR: INTR}
+  operations:
+    - {op: suffix, value: an}
+    - {op: prefix, value: nakikipag}
+  notes: nakikipagkuwentuhan
+
+- voice: AV
+  aspect: CTPL
+  mood: IND
+  transitivity: ''
+  affix_class: makipag_an
+  feats: {INTERACTION: true, RECP: true, TR: INTR}
+  operations:
+    - {op: suffix, value: an}
+    - {op: prefix, value: makikipag}
+  notes: makikipagkuwentuhan
+
+- voice: AV
+  aspect: CTPL
+  mood: IND
+  transitivity: ''
+  affix_class: makipag_an
+  feats: {INTERACTION: true, RECP: true, TR: INTR}
+  operations:
+    - {op: suffix, value: an}
+    - {op: prefix, value: makipag}
+  notes: makipagkuwentuhan
 
 # *Ka-* with the first syllable repeated, as a noun: doing it all the time
 # (*nagkasakit sa kabibilad* "got sick from always being in the sun").

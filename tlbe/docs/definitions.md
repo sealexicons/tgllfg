@@ -338,6 +338,12 @@ links back here for glosses. Type column: `Binary` (`true` / absent),
 | pang_an | #318 — `pang-...-an` DV forms of a `mang-` verb (*pinaniniwalaan* "believes"). |
 | pang_in | #318 — `pang-...-in` OV forms of a `mang-` verb (*pamutulin* "cut off"). |
 | papag_in | #318 — `papag-...-in` direct causative of a `mag-` verb (*papagtrabahuhin* "make work"; CAUS=DIRECT). |
+| papag_an | #319 — `papag-...-an`, have someone do it at a place (*Papaglutuan mo kay Ben ang kaserola*; CAUS=DIRECT). |
+| ipapang | #319 — `ipapang-`, have someone do it with something (*ipapambili*; APPL=INSTR, CAUS=INDIRECT). |
+| magpaka | #319 — `magpaka-`, do it to excess or on purpose (*nagpakalasing*, *magpakasaya*). |
+| makipag_an | #319 — `makipag-...-an`, do it with someone, each to the other (*nakipagkuwentuhan*). |
+| magsipang | #319 — `magsipang-`, the plural of a `mang-` verb (*nagsipangisda*). |
+| in_inf | #319 — only the forms with `-in`, for a verb whose other forms are spelled like those of a more usual one (*basain* "make wet", but *binasa* "read"). |
 | paki_an | #318 — `paki-` polite request on an `-an` verb (*pakisabihan*; VOICE=DV). |
 | magka | `magka-` AV class: come to have or get what the root names (*magkasipon* "have a cold"; MOOD=NVOL). Always intransitive. *Magkaroon* "have", which has an object, is `mag-` on *karoon*. |
 | mang | mang- distributive AV class with nasal substitution. |
@@ -402,9 +408,11 @@ extends the same machinery to PART (via `Particle.affix_class`).
 | Flag | Effect |
 | ----------------------- | ------------------------------------------------------------------------------------------------------- |
 | d_to_r | Apply intervocalic /d/ → /r/ post-processor (e.g. *dadating* → *darating*). A /d/ right after the prefix *i-* stays (*idinaraos*, #318). |
+| also_no_d_to_r | With d_to_r: accept the form with /r/ and the one that keeps the /d/ (*pagkarating*, *pagkadating*). |
 | ng_to_n | #318 — *mang-* becomes *man-* before the root's /l/ (*manligaw* "court"). |
 | high_vowel_deletion | Delete a stem-final /i/ or /u/ before a vowel-initial suffix (e.g. *bili* + *-in* → *bilhin*). |
 | also_high_vowel_deletion | Accept the form with the vowel and the one without it (*bilihin*, *bilhin*). |
+| also_no_o_raise | Accept the form with *u* and the one that keeps the *o* (*suutan*, *suotan*). |
 | no_h_epenthesis | Join a vowel-final stem and a vowel-initial suffix without /h/ (e.g. *hiwa* + *-in* → *hiwain*). |
 
 When no flag derives the right stem, the root gives it in `suffix_stem:`. Every form with a suffix is

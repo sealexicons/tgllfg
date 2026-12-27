@@ -185,6 +185,27 @@
     PATIENT: OBJ-PATIENT
   intrinsic: DV_TR_AGENT_PATIENT_RECIPIENT_THREE_ARG
 
+# hiram — borrow. The one it is borrowed from is the subject, and what is
+# borrowed can be left out (#319).
+- lemma: hiram
+  voice: DV
+  pred: "BORROW-FROM <SUBJ, OBJ-AGENT>"
+  a_structure: [AGENT, RECIPIENT]
+  gf_defaults:
+    RECIPIENT: SUBJ
+    AGENT: OBJ-AGENT
+  intrinsic: DV_TR_AGENT_RECIPIENT
+
+- lemma: hiram
+  voice: DV
+  pred: "BORROW-FROM <SUBJ, OBJ-AGENT, OBJ-PATIENT>"
+  a_structure: [AGENT, PATIENT, RECIPIENT]
+  gf_defaults:
+    RECIPIENT: SUBJ
+    AGENT: OBJ-AGENT
+    PATIENT: OBJ-PATIENT
+  intrinsic: DV_TR_AGENT_PATIENT_RECIPIENT_THREE_ARG
+
 # gawa — make. IV BEN 2/3-arg.
 - lemma: gawa
   voice: IV

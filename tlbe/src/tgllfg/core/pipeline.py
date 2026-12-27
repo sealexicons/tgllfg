@@ -2477,7 +2477,12 @@ def _has_verb(clause: CNode) -> bool:
 
 def _nouns_as_relatives(f: FStructure, lex_items: LexItems) -> int:
     """How many phrases such as *ang laruan mo* are read as "what you will
-    play with", though the word is a noun too, "your toy" (#318)."""
+    play with", though the word is a noun too, "your toy" (#318).
+
+    The same goes for *ang balutang dala ng bata*, "the bundle that the
+    child carries": before another noun, the verb must have a voice other
+    than the actor's and say nothing about who acts (#319).
+    """
     preds = {
         (entry.pred, ma.feats.get("VOICE"), ma.feats.get("ASPECT"))
         for cands in lex_items
@@ -2491,10 +2496,18 @@ def _nouns_as_relatives(f: FStructure, lex_items: LexItems) -> int:
         (clause.feats.get("PRED"), clause.feats.get("VOICE"),
          clause.feats.get("ASPECT")) in preds
         for node, _ in walk_fstructures(f)
-        if node.feats.get("PRED") == "PRO"
         for clause in members(node, "ADJ")
-        if "REL-PRO" in clause.feats
+        if (
+            "REL-PRO" in clause.feats
+            if node.feats.get("PRED") == "PRO"
+            else _has_no_overt_agent(clause)
+        )
     )
+
+
+def _has_no_overt_agent(clause: FStructure) -> bool:
+    agent = clause.feats.get("OBJ-AGENT")
+    return isinstance(agent, FStructure) and "CASE" not in agent.feats
 
 
 def _ilan_questions(f: FStructure, lex_items: LexItems) -> int:

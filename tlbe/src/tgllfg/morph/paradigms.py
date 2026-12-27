@@ -39,6 +39,9 @@ class Root:
     #                            of suffix attachment (bili + -in →
     #                            bilhin instead of bilihin).
     #   "also_high_vowel_deletion" — both variants (bilihin, bilhin).
+    #   "also_no_d_to_r"      — with d_to_r: both variants
+    #                           (pagkarating, pagkadating).
+    #   "also_no_o_raise" — both variants (suutan, suotan).
     #   "ng_to_n"              — mang- becomes man- before the root's
     #                            /l/ (ligaw: manligaw).
     sandhi_flags: list[str] = field(default_factory=list)
