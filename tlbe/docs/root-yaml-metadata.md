@@ -21,9 +21,9 @@ a `ValueError` quoting the file + record index.
 
 Two axes, each optional:
 
-- **Named-entity** (at most one): `PERSON` / `SURNAME` / `PLACE` /
-  `LANGUAGE` / `NATIONAL`. Applies to proper / place / language /
-  nationality nouns.
+- **Named-entity** (at most one): `LANGUAGE` / `NATIONAL`. Names of
+  people and places are in `names.yaml`
+  ([lexicon.md](lexicon.md#names-of-people-and-places)).
 - **Gender** (at most one): `MALE` / `FEMALE`. Used only when
   morphology actually distinguishes (Spanish-loan `-o`/`-a` pairs).
 
@@ -31,9 +31,6 @@ Always emitted as a YAML list, even singletons (matches the
 existing `affix_class:` convention).
 
 ```yaml
-subclass: [PERSON, MALE]      # Western personal name, male
-subclass: [PERSON, FEMALE]    # personal name, female
-subclass: [PLACE]             # place name (no gender)
 subclass: [NATIONAL, FEMALE]  # gendered nationality
 subclass: [LANGUAGE]          # language name
 ```
@@ -144,7 +141,7 @@ The loader validates:
 
 - `subclass:` atoms are in the named-entity ∪ gender enum.
 - At most one named-entity tag and at most one gender tag per
-  entry (no `[PERSON, PLACE]` or `[MALE, FEMALE]` combinations).
+  entry (no `[LANGUAGE, NATIONAL]` or `[MALE, FEMALE]` combinations).
 - `source:` is in the source short-code enum.
 - `loan:` is in the loan-language enum.
 - `orth_variants:` is a list.
@@ -152,7 +149,7 @@ The loader validates:
 Any violation raises `ValueError` with the file path and record
 index. To extend an enum, edit the corresponding `frozenset` in
 `src/tgllfg/morph/loader.py` (`_SUBCLASS_NAMED_ENTITY`,
-`_SUBCLASS_GENDER`, `_SOURCE_ALLOWED`, `_LOAN_ALLOWED`).
+`_GENDERS`, `_SOURCE_ALLOWED`, `_LOAN_ALLOWED`).
 
 ## Scope
 

@@ -22,7 +22,17 @@ A name belongs in the lexicon only when it needs something the guess can't give:
 
 - a feature, such as `SEM_CLASS` on days and months
 - a place at the start of a sentence, as a name of one word
-- lower-case input, or another part of speech for the same word
+- lower-case or all-capitals text, or a linker (*Pedrong matulog*)
+
+So the plain names have left the lexicon, except twelve that a sentence in the audit corpus
+needs for one of these reasons (#294). Those are listed in `names.yaml`, not among the nouns.
+
+A name can also be spelled like a word that the lexicon has as something else. Right after a
+marker for persons (*si*, *ni*, *kay*, *sina*, *nina*, *kina*), a capital makes such a word a
+name: *si Lalo*. The exceptions are days, months and other nouns with features of their own, and
+a word that a linker ties to the name after it (*si Mahal na Ana*). *Nina* is a name wherever a
+capital counts, because lower-case *nina* is only a marker, but not before another capital
+(*Bahay Nina Juan*).
 
 ## Considered Options
 
@@ -39,6 +49,8 @@ A name belongs in the lexicon only when it needs something the guess can't give:
 - A capitalized misprint or foreign word is also taken for a name.
 - People are not told from places.
 - Some sentences that parsed only because a name was skipped no longer parse.
+- `Kumain si Ana.` parses, but `kumain si ana.` and `Ana ang pangalan ko.` don't.
+- A lexicon search finds no names, except the few that are listed.
 - A linker on an unknown name can't be split off: *Litang* is taken as the name, because
   names such as *Candong* do end in *-ng*.
 

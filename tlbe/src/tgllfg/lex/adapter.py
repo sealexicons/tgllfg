@@ -5,7 +5,7 @@
 :class:`MorphData` shape.
 
 The analyzer in :mod:`tgllfg.morph` consumes ``MorphData``: a flat,
-list-valued container of Roots, ParadigmCells, Particles, Pronouns,
+list-valued container of Roots, ProperNames, ParadigmCells, Particles, Pronouns,
 and SandhiRules. This module is the bridge from the DB-backed cache
 to that shape, so the existing analyzer needs no changes when it runs
 off the database.
@@ -27,6 +27,7 @@ from tgllfg.morph.paradigms import (
     Operation,
     Particle,
     Pronoun,
+    ProperName,
     Root,
     SandhiRule,
     VerbalCell,
@@ -94,17 +95,37 @@ def cache_to_morph_data(cache: LexCache, iso_code: str = "tgl") -> MorphData:
         return MorphData()
     lang_id = lang.id
 
+    names = [
+        ProperName(
+            name=n.name,
+            kind=n.kind,
+            gender=n.gender or "",
+            gloss=n.gloss or "",
+            source=n.source or "",
+        )
+        for n in sorted(cache.names, key=lambda n: n.ordering)
+        if n.language_id == lang_id
+    ]
+
+    name_norms = {n.name.lower() for n in names}
+
     # Phase 5n.C.4 Commit 9: one Root per (lemma, sense). Polysemous
     # lemmas (kuwarto ROOM vs. FRACTION) produce multiple Roots,
     # each carrying its sense-specific feats. An imported lemma has no
     # sense row and produces one Root with empty feats. Roots come in
     # the order of the YAML entries, then the ones that aren't from the
-    # YAML, by citation.
+    # YAML, by citation. An imported noun is left out if it is a listed
+    # name, because the YAML entry of a word comes first.
     keyed_roots = [
         (_root_order(lemma, sense), _root(lemma, sense))
         for lemma in cache.lemmas
         if lemma.language_id == lang_id
         for sense in cache.senses_by_lemma.get(lemma.id) or (None,)
+        if not (
+            sense is None
+            and lemma.pos == "NOUN"
+            and lemma.citation_form.lower() in name_norms
+        )
     ]
     roots = [root for _, root in sorted(keyed_roots, key=lambda pair: pair[0])]
 
@@ -168,6 +189,7 @@ def cache_to_morph_data(cache: LexCache, iso_code: str = "tgl") -> MorphData:
 
     return MorphData(
         roots=roots,
+        names=names,
         paradigm_cells=paradigm_cells,
         adjective_cells=adjective_cells,
         particles=particles,

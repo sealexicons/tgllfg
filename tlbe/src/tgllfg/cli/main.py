@@ -259,6 +259,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         report = asyncio.run(seed_database(db_url, args.data_dir))
         sys.stdout.write(
             f"seeded: language={report.languages} lemma={report.lemmas} "
+            f"proper_name={report.names} "
             f"affix={report.affixes} paradigm_cell={report.paradigm_cells} "
             f"sandhi_rule={report.sandhi_rules} particle={report.particles} "
             f"pronoun={report.pronouns} voice_alias={report.voice_aliases} "

@@ -45,6 +45,7 @@ _EXPECTED_TABLES = {
     "lex_metadata",
     "paradigm_cell",
     "lemma_sense",
+    "proper_name",
 }
 
 _EXPECTED_EXTENSIONS = {"pgcrypto", "pg_trgm"}
@@ -57,6 +58,7 @@ _EXPECTED_INDEXES = {
     "ix_particle_lang_surface",
     "ix_example_text_fts",
     "ix_paradigm_cell_lang",
+    "ix_proper_name_name_trgm",
 }
 
 

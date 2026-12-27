@@ -111,7 +111,7 @@ async def test_search_lemmas_trgm(migrated_engine: AsyncEngine) -> None:
         lang = (
             await session.execute(text("SELECT id FROM language WHERE iso_code = 'tgl'"))
         ).scalar_one()
-        for cf in ("aso", "asong", "pusa", "bahay"):
+        for cf in ("aso", "asong", "pusa", "bahay", "maynilad"):
             await session.execute(
                 text(
                     "INSERT INTO lemma (language_id, citation_form, pos) "
@@ -119,9 +119,22 @@ async def test_search_lemmas_trgm(migrated_engine: AsyncEngine) -> None:
                 ),
                 {"lang": lang, "cf": cf},
             )
+        await session.execute(
+            text(
+                "INSERT INTO proper_name (language_id, name, kind, gloss, ordering) "
+                "VALUES (:lang, 'Maynila', 'PLACE', 'Manila', 0)"
+            ),
+            {"lang": lang},
+        )
         await session.commit()
 
         repo = AsyncLexRepository(session)
+        name, lemma = await repo.search_lemmas("maynila")
+        assert (name.citation_form, name.pos, name.gloss) == ("Maynila", "NOUN", "Manila")
+        assert lemma.citation_form == "maynilad"
+        assert await repo.count_lemma_matches("maynila") == 2
+        assert await repo.search_lemmas("maynila", limit=1, offset=1) == [lemma]
+
         matches = await repo.search_lemmas("aso", limit=10)
         forms = [m.citation_form for m in matches]
         assert "aso" in forms

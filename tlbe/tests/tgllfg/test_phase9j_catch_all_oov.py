@@ -7,7 +7,7 @@
 9.A-9.I lex-sweep block:
 
 6 proper-name N entries (all subclass: [PERSON, MALE], all freq 4):
-  alan / amado / jose / marco / mario / oscar
+  alan / amado / jose / marco / mario / oscar (removed in #294)
 
 4 zero-conversion N entries (existing V/ADJ root coexists; bare-
 form analyzability via the N-V pair pattern from 9.D):
@@ -28,7 +28,6 @@ form analyzability via the N-V pair pattern from 9.D):
 
 import pytest
 
-PROPER_NAMES = ["alan", "amado", "jose", "marco", "mario", "oscar"]
 N_COEXISTENCE = ["dating", "ganda", "hirap", "ibig"]
 
 
@@ -51,18 +50,6 @@ def noun_roots(morph_data):
         if r.pos == "NOUN":
             idx.setdefault(r.citation, []).append(r)
     return idx
-
-
-# ---- Proper-name N registration ----------------------------------
-
-class TestProperNames:
-
-    @pytest.mark.parametrize("cit", PROPER_NAMES)
-    def test_proper_registered(self, noun_roots, cit: str) -> None:
-        assert cit in noun_roots, f"missing proper-name: {cit}"
-        r = noun_roots[cit][0]
-        assert r.subclass == ["PERSON", "MALE"]
-        assert r.source == "audit-corpus"
 
 
 # ---- N-coexistence entries ---------------------------------------
@@ -107,8 +94,7 @@ class TestYonDem:
 
 class TestSurfaceUnblocking:
 
-    @pytest.mark.parametrize("surface", PROPER_NAMES + N_COEXISTENCE
-                             + ["luma", "yon"])
+    @pytest.mark.parametrize("surface", N_COEXISTENCE + ["luma", "yon"])
     def test_surface_analyzable(self, analyzer, surface: str) -> None:
         assert analyzer.is_known_surface(surface), (
             f"9.J expected unblock failed: {surface!r}"

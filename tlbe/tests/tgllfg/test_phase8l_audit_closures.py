@@ -110,8 +110,9 @@ class TestPhase8lLexAdditionsClose:
 # ============================================================
 class TestPhase8lProperNames:
     """Each new proper-name NOUN behaves as a standard SUBJ /
-    STANDARD slot filler, parallel to the existing
-    ``juan`` / ``pedro`` / ``maria`` / ``ana`` entries."""
+    STANDARD slot filler, parallel to ``juan`` / ``pedro`` /
+    ``maria`` / ``ana``. Most of these names have had no entry
+    since #294."""
 
     @pytest.mark.parametrize("name", [
         "mary", "john", "karla", "frank", "nadette",

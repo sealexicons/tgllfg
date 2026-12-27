@@ -16,7 +16,7 @@ startup) or a list of frozen dataclasses (for ad-hoc queries).
 from dataclasses import dataclass
 from uuid import UUID
 
-from sqlalchemy import func, select
+from sqlalchemy import Subquery, func, literal, select, union_all
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from tgllfg.lex import cache as c
@@ -25,7 +25,8 @@ from tgllfg.lex import models as m
 
 @dataclass(frozen=True)
 class LemmaMatch:
-    """A fuzzy lemma-search hit plus its pg_trgm similarity score."""
+    """A lemma or proper name found by a fuzzy search, plus its pg_trgm
+    similarity score."""
 
     id: UUID
     language_id: UUID
@@ -33,6 +34,29 @@ class LemmaMatch:
     pos: str
     gloss: str | None
     score: float
+
+
+def _matches(query: str) -> Subquery:
+    """The lemmas and proper names similar to ``query``, with the columns
+    of :class:`LemmaMatch`. A name is a noun, as it is for the parser."""
+    return union_all(
+        select(
+            m.Lemma.id,
+            m.Lemma.language_id,
+            m.Lemma.citation_form,
+            m.Lemma.pos,
+            m.Lemma.gloss,
+            func.similarity(m.Lemma.citation_form, query).label("score"),
+        ).where(m.Lemma.citation_form.op("%")(query)),
+        select(
+            m.ProperName.id,
+            m.ProperName.language_id,
+            m.ProperName.name,
+            literal("NOUN"),
+            func.coalesce(m.ProperName.gloss, m.ProperName.name),
+            func.similarity(m.ProperName.name, query),
+        ).where(m.ProperName.name.op("%")(query)),
+    ).subquery()
 
 
 class AsyncLexRepository:
@@ -70,43 +94,27 @@ class AsyncLexRepository:
     async def search_lemmas(
         self, query: str, *, limit: int | None = None, offset: int | None = None
     ) -> list[LemmaMatch]:
-        """Fuzzy-match ``query`` against lemma citation forms via pg_trgm
-        similarity (the GIN trgm index ``ix_lemma_citation_form_trgm``), best
-        score first. ``limit`` / ``offset`` are optional: omit ``limit`` to
+        """Fuzzy-match ``query`` against lemma citation forms and proper
+        names via pg_trgm similarity (their GIN trgm indexes), best score
+        first. ``limit`` / ``offset`` are optional: omit ``limit`` to
         return every match above pg_trgm's threshold, and omit ``offset`` to
         start from the top. Pair with :meth:`count_lemma_matches` for a
         paginated envelope."""
-        score = func.similarity(m.Lemma.citation_form, query)
-        stmt = (
-            select(m.Lemma, score.label("score"))
-            .where(m.Lemma.citation_form.op("%")(query))
-            .order_by(score.desc())
+        found = _matches(query)
+        stmt = select(found).order_by(
+            found.c.score.desc(), found.c.citation_form, found.c.id
         )
         if offset is not None:
             stmt = stmt.offset(offset)
         if limit is not None:
             stmt = stmt.limit(limit)
-        rows = (await self._session.execute(stmt)).all()
-        return [
-            LemmaMatch(
-                id=lemma.id,
-                language_id=lemma.language_id,
-                citation_form=lemma.citation_form,
-                pos=lemma.pos,
-                gloss=lemma.gloss,
-                score=float(sc),
-            )
-            for lemma, sc in rows
-        ]
+        rows = (await self._session.execute(stmt)).mappings().all()
+        return [LemmaMatch(**row) for row in rows]
 
     async def count_lemma_matches(self, query: str) -> int:
-        """Total lemma citation forms matching ``query`` above the pg_trgm
+        """Total lemmas and proper names matching ``query`` above the pg_trgm
         threshold — the unpaginated count behind :meth:`search_lemmas`."""
-        stmt = (
-            select(func.count())
-            .select_from(m.Lemma)
-            .where(m.Lemma.citation_form.op("%")(query))
-        )
+        stmt = select(func.count()).select_from(_matches(query))
         return int((await self._session.execute(stmt)).scalar_one())
 
     async def build_cache(self) -> c.LexCache:

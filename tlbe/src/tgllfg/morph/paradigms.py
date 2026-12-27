@@ -69,9 +69,9 @@ class Root:
     # ``subclass`` is a list of orthogonal-axis tags drawn from a
     # closed enum (validated at load time). Two axes are recognised:
     #
-    # * Named-entity (one of): PERSON / SURNAME / PLACE / LANGUAGE
-    #   / NATIONAL — applies to proper / place / language /
-    #   nationality nouns.
+    # * Named-entity (one of): LANGUAGE / NATIONAL — applies to
+    #   language / nationality nouns. Names of people and places are
+    #   ``ProperName`` entries.
     # * Gender (optional): MALE / FEMALE — used when morphology
     #   actually distinguishes (Spanish-loan ``-o``/``-a`` pairs).
     #
@@ -316,9 +316,21 @@ class MWE:
 
 
 @dataclass
+class ProperName:
+    """The name of a person or place. Only the few that a capital isn't
+    enough for are listed (ADR-0029)."""
+    name: str
+    kind: str               # PERSON, SURNAME or PLACE
+    gender: str = ""        # MALE or FEMALE
+    gloss: str = ""         # if it isn't the name itself
+    source: str = ""        # as for ``Root``
+
+
+@dataclass
 class MorphData:
     """The fully-loaded morphological lexicon, ready to drive analysis."""
     roots: list[Root] = field(default_factory=list)
+    names: list[ProperName] = field(default_factory=list)
     paradigm_cells: list[VerbalCell] = field(default_factory=list)
     adjective_cells: list[AdjectiveCell] = field(default_factory=list)
     particles: list[Particle] = field(default_factory=list)
@@ -334,6 +346,7 @@ __all__ = [
     "ParadigmCell",
     "Particle",
     "Pronoun",
+    "ProperName",
     "Root",
     "SandhiRule",
     "VerbalCell",

@@ -66,6 +66,7 @@ async def test_seed_populates_every_table(
     assert report.sandhi_rules > 0
     assert report.particles > 0
     assert report.pronouns > 0
+    assert report.names > 0
     assert report.voice_aliases > 0
     assert report.metadata_keys >= 1
 
@@ -108,6 +109,7 @@ async def test_seed_is_idempotent(
     assert first.sandhi_rules == second.sandhi_rules
     assert first.particles == second.particles
     assert first.pronouns == second.pronouns
+    assert first.names == second.names
     assert first.voice_aliases == second.voice_aliases
     assert first.metadata_keys == second.metadata_keys
 

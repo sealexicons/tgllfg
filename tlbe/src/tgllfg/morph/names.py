@@ -17,6 +17,12 @@ A name is a run of parts:
 * words joined by hyphens, all capitalized: ``Anna-Liza``, ``May-Ann``
 * a title or initial with its period: ``Dr. Santos``, ``Jose P. Rizal``
 * a lower-case link between two other parts: ``Juan dela Cruz``
+
+A word that the lexicon has as something else is a name right after a
+marker for persons (``si Lalo``), unless it is a day, month or the like,
+or a linker follows (``si Mahal na Ana``). ``Nina`` is one anywhere
+inside a sentence, except before another capital (``Bahay Nina Juan``),
+because lower-case *nina* is only a marker.
 """
 
 import re
@@ -38,6 +44,9 @@ _TITLES = frozenset({
 _LINKS = frozenset({"da", "de", "del", "dela", "delos", "di", "la", "las",
                     "los", "van", "von"})
 
+# Names that the lexicon has only as a function word.
+_ALSO_NAMES = frozenset({"nina"})
+
 # At the start of a sentence, ``Taga-Bulacan`` and ``Nagpa-Jace`` are words
 # made from a name, not names.
 _PREFIXES = CC_FINAL_PREFIXES | {
@@ -55,7 +64,7 @@ class _Part:
     is_certain: bool = False
 
 
-def is_unknown(analyses: list[MorphAnalysis]) -> bool:
+def _is_unknown(analyses: list[MorphAnalysis]) -> bool:
     """True iff the lexicon has nothing for the word."""
     return all(a.pos == "_UNK" for a in analyses)
 
@@ -83,6 +92,43 @@ def _is_plain_noun(analyses: list[MorphAnalysis]) -> bool:
     return (
         all(a.pos == "NOUN" for a in analyses)
         and not _has_special_noun(analyses)
+    )
+
+
+def _marks_person(analyses: list[MorphAnalysis]) -> bool:
+    """True for *si*, *ni*, *kay* and their plurals *sina*, *nina*, *kina*."""
+    return any(
+        a.pos in ("DET", "ADP") and a.feats.get("HUMAN") is True
+        for a in analyses
+    )
+
+
+def _is_linked_to_next(tokens: list[Token], i: int) -> bool:
+    """True if a linker ties the word at ``i`` to what follows, so that it
+    describes a name and isn't one: ``Mahal na Ana``, ``Mahal kong Ana``.
+    ``Mang Ambo`` is split into *man*, *-ng* and *Ambo*."""
+    if tokens[i + 1:i + 2] and tokens[i + 1].surface == "-ng":
+        return True
+    return any(
+        link.surface in ("na", "-ng") and _is_capitalized(name)
+        for link, name in zip(tokens[i + 1:i + 3], tokens[i + 2:i + 4])
+    )
+
+
+def _is_word_used_as_name(
+    tokens: list[Token], analyses: list[list[MorphAnalysis]], i: int
+) -> bool:
+    """True if the capitalized word at ``i``, inside a sentence, is a name
+    even though the lexicon has another word with its spelling."""
+    if (
+        _marks_person(analyses[i - 1])
+        and not _has_special_noun(analyses[i])
+        and not _is_linked_to_next(tokens, i)
+    ):
+        return True
+    # In ``Bahay Nina Juan``, *Nina* is the marker.
+    return tokens[i].norm in _ALSO_NAMES and not (
+        i + 1 < len(tokens) and _is_capitalized(tokens[i + 1])
     )
 
 
@@ -147,7 +193,12 @@ def _read_part(
             return _Part(end, is_certain=True)
         return None
     if len(token.surface) > 1 and (
-        is_unknown(analyses[i]) or _is_plain_noun(analyses[i])
+        _is_unknown(analyses[i])
+        or _is_plain_noun(analyses[i])
+        or (
+            not starts_sentence
+            and _is_word_used_as_name(tokens, analyses, i)
+        )
     ):
         # ``merge_names`` has already joined a token such as ``Mary Jane``.
         joined = any(p[:1].isupper() for p in re.split(r"\W", token.surface)[1:])

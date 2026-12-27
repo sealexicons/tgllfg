@@ -5216,6 +5216,58 @@ No sentence was lost. 64 have a new top parse:
 
 No forest in the benchmark grew.
 
+## Names without a lexicon entry (#294)
+
+| Corpus | Before | After |
+| ------ | ------ | ----- |
+| Wave 6 | 817 / 1,484 (55.1%) | 818 / 1,484 (55.1%) |
+| All | 3,310 / 7,659 (43.2%) | 3,312 / 7,659 (43.2%) |
+
+97 of the 112 plain names have left the lexicon, because a capital is enough to recognize them
+([ADR-0029](../../docs/adr/0029-guess-names-from-capitals.md)). *Bill*, *nene* "little girl"
+and *perla* "pearl" are now listed as ordinary nouns. These 12 stay, because each has a
+sentence in the corpus that needs its entry. They have a file of their own, `names.yaml`, and
+a database table, `proper_name`:
+
+| Why | Names |
+| --- | --- |
+| Starts a sentence: `Juan ang pangalan ko.` | *Bob*, *Juan*, *Karla*, *Maynila*, *Mike*, *Nettie*, *Rudy*, *Santos* |
+| Has a linker: `Gusto ni Pedrong matulog at kumain.` | *Maria*, *Pedro* |
+| Is in all-capitals text: `KILALA MO BA SI STEVE?` | *Amerika*, *Steve* |
+
+What no longer works for the 97:
+
+- Lower-case or all-capitals text: `kumain si ana.`, `KUMAIN SI ANA.` That includes *don* and
+  *rosa* as ordinary nouns, which the corpus doesn't have.
+- The start of a sentence, for a name of one word: `Ana ang pangalan ko.`
+- A linker: `Gusto ni Anang matulog.`
+- A search in the lexicon finds *juan*, but not *ana*.
+
+Four words in the corpus that aren't nouns are also names:
+
+- *Nina* was a name in `Kinain nina Maria at Ana ang isda.` as well. Now *nina* is only the
+  marker, and *Nina* is a name wherever a capital inside a sentence shows one, except before
+  another capital (`Bahay Nina Juan`).
+- *Bobo*, *Lalo* and *Po* had no analysis as names. Now a capitalized word is a name right after
+  *si*, *ni*, *kay*, *sina*, *nina* or *kina*, as in `Kumain si Lalo.` Days, months and the like
+  are not, nor is a word that a linker ties to the name after it (`si Mahal na Ana`).
+
+Three sentences now parse:
+
+- `Napakagaling magluto ni Po.` It has the same analysis as with *Juan*: *Po* is what gets
+  cooked, not the cook.
+- `Saan natuto si Ang Tagalog?` A misprint, in which *Ang Tagalog* is taken for a name.
+- `Mary is the Iyan ang panganay namin.` The English words are skipped.
+
+One was lost: `Naghanap ang ninang regalo inaanak niya.` It is garbled, and had parsed with
+*ninang* "godmother" as *Nina* and a linker.
+
+Of the 275 new top parses, 267 differ only in `GUESS=NAME`. Seven also list the members of a
+coordination or the phrases of a clause in another order, as in `Nagdaan sina Michael at Ruel
+kanina.` In `Bunso ba si Nene?`, *Nene* now has `SEM_CLASS=PERSON`.
+
+No forest in the benchmark grew.
+
 ## How to regenerate
 
 ```sh
