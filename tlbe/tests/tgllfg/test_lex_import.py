@@ -5,17 +5,13 @@
 compatibility check."""
 
 import asyncio
-from collections.abc import AsyncIterator
 from pathlib import Path
 
 import pytest
-import pytest_asyncio
-from alembic import command
 from sqlalchemy import text
-from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker, create_async_engine
+from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker
 from testcontainers.community.postgres import PostgresContainer  # type: ignore[import-untyped]
 
-from tgllfg.lex import build_alembic_config
 from tgllfg.lex.import_csv import import_lemmas_csv
 from tgllfg.lex.loader import (
     BACKEND_ENV,
@@ -26,27 +22,6 @@ from tgllfg.lex.loader import (
 from tgllfg.lex.seed import seed_database
 
 pytestmark = pytest.mark.postgres
-
-
-@pytest_asyncio.fixture
-async def seeded_engine(
-    postgres_container: PostgresContainer,
-) -> AsyncIterator[AsyncEngine]:
-    engine = create_async_engine(postgres_container.get_connection_url(), future=True)
-    async with engine.begin() as conn:
-        await conn.execute(text("DROP SCHEMA public CASCADE"))
-        await conn.execute(text("CREATE SCHEMA public"))
-        await conn.execute(text("DROP EXTENSION IF EXISTS pg_trgm"))
-        await conn.execute(text("DROP EXTENSION IF EXISTS pgcrypto"))
-
-    cfg = build_alembic_config(postgres_container.get_connection_url())
-    await asyncio.to_thread(command.upgrade, cfg, "head")
-    await seed_database(postgres_container.get_connection_url())
-
-    try:
-        yield engine
-    finally:
-        await engine.dispose()
 
 
 def _write_csv(tmp_path: Path, rows: list[str]) -> Path:
@@ -80,7 +55,8 @@ async def test_import_lemmas_inserts_rows(
     async with sessionmaker() as session:
         result = await session.execute(
             text(
-                "SELECT pos, short_name FROM lemma "
+                "SELECT p.name, short_name FROM lemma "
+                "JOIN part_of_speech p ON p.id = pos_id "
                 "JOIN source ON source.id = import_source_id "
                 "WHERE citation_form = 'halimbawa'"
             )
@@ -148,6 +124,51 @@ async def test_import_lemmas_refreshes_gloss_on_conflict(
         assert result.scalar_one() == "new gloss"
 
 
+async def test_import_can_bring_a_new_part_of_speech(
+    postgres_container: PostgresContainer,
+    seeded_engine: AsyncEngine,
+    tmp_path: Path,
+) -> None:
+    url = postgres_container.get_connection_url()
+    await import_lemmas_csv(
+        url,
+        _write_csv(tmp_path, ["aray,INTJ,ouch,,"]),
+        source_short_name="S",
+        source_full_citation="C",
+    )
+    data = await aload_morph_data_from_url(url)
+    assert [r.pos for r in data.roots if r.citation == "aray"] == ["INTJ"]
+
+
+async def test_importing_again_replaces_the_affix_classes(
+    postgres_container: PostgresContainer,
+    seeded_engine: AsyncEngine,
+    tmp_path: Path,
+) -> None:
+    """A word that isn't in the second file keeps its own."""
+    url = postgres_container.get_connection_url()
+
+    async def imported(*rows: str) -> dict[str, tuple[str, list[str]]]:
+        await import_lemmas_csv(
+            url, _write_csv(tmp_path, list(rows)), source_short_name="S", source_full_citation="C"
+        )
+        data = await aload_morph_data_from_url(url)
+        return {
+            r.citation: (r.transitivity, r.affix_class)
+            for r in data.roots
+            if r.citation.endswith("-salita")
+        }
+
+    assert await imported("una-salita,VERB,,TR,um;mag;in", "dalawa-salita,VERB,,TR,um") == {
+        "una-salita": ("TR", ["um", "mag", "in"]),
+        "dalawa-salita": ("TR", ["um"]),
+    }
+    assert await imported("una-salita,VERB,,,mag;um") == {
+        "una-salita": ("", ["mag", "um"]),
+        "dalawa-salita": ("TR", ["um"]),
+    }
+
+
 async def test_import_rejects_a_word_listed_twice(
     postgres_container: PostgresContainer,
     seeded_engine: AsyncEngine,
@@ -190,20 +211,11 @@ async def test_import_of_a_large_file(
 
 async def test_import_requires_seeded_language(
     postgres_container: PostgresContainer,
+    empty_migrated_engine: AsyncEngine,
     tmp_path: Path,
 ) -> None:
     """Importing into a freshly-migrated but unseeded database must
     fail loudly: the language row hasn't been created yet."""
-    engine = create_async_engine(postgres_container.get_connection_url(), future=True)
-    async with engine.begin() as conn:
-        await conn.execute(text("DROP SCHEMA public CASCADE"))
-        await conn.execute(text("CREATE SCHEMA public"))
-        await conn.execute(text("DROP EXTENSION IF EXISTS pg_trgm"))
-        await conn.execute(text("DROP EXTENSION IF EXISTS pgcrypto"))
-    cfg = build_alembic_config(postgres_container.get_connection_url())
-    await asyncio.to_thread(command.upgrade, cfg, "head")
-    await engine.dispose()
-
     csv_path = _write_csv(tmp_path, ["halimbawa,NOUN,example,,"])
     with pytest.raises(RuntimeError, match="language with iso_code"):
         await import_lemmas_csv(

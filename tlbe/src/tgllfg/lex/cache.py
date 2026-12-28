@@ -17,6 +17,7 @@ from uuid import UUID
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import InstrumentedAttribute
 
 from tgllfg.lex import models as m
 
@@ -39,6 +40,8 @@ class SourceEntry:
 
 @dataclass(frozen=True)
 class LemmaEntry:
+    """A word. What follows ``pos`` is what an import gave."""
+
     id: UUID
     language_id: UUID
     citation_form: str
@@ -47,9 +50,6 @@ class LemmaEntry:
     import_source: str | None = None
     transitivity: str = ""
     affix_class: tuple[str, ...] = ()
-    sandhi_flags: tuple[str, ...] = ()
-    suffix_stem: str = ""
-    redup_syllables: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -66,7 +66,7 @@ class ProperNameEntry:
 
 @dataclass(frozen=True)
 class LemmaSenseEntry:
-    """One sense of a lemma, carrying per-sense ``feats``.
+    """One sense of a lemma, with its own ``feats`` and morphology.
 
     Phase 5n.C.4 Commit 9: polysemous lemmas (``kuwarto`` ROOM vs.
     FRACTION) materialize as one ``LemmaEntry`` plus N
@@ -82,7 +82,11 @@ class LemmaSenseEntry:
     loan: str | None = None
     subclass: tuple[str, ...] = ()
     synonyms: tuple[str, ...] = ()
-    morph_overrides: Mapping[str, Any] = field(default_factory=dict)
+    transitivity: str = ""
+    affix_class: tuple[str, ...] = ()
+    sandhi_flags: tuple[str, ...] = ()
+    suffix_stem: str = ""
+    redup_syllables: tuple[str, ...] = ()
     ordering: int | None = None
 
 
@@ -247,36 +251,84 @@ def _group(items: list[Any], key: str) -> Mapping[str, tuple[Any, ...]]:
     return {k: tuple(v) for k, v in out.items()}
 
 
-def particle_entry(row: m.Particle) -> ParticleEntry:
-    return ParticleEntry(
-        id=row.id,
-        language_id=row.language_id,
-        surface=row.surface,
-        pos=row.pos,
-        features=row.features,
-        is_clitic=row.is_clitic,
-        clitic_class=row.clitic_class,
-        affix_class=tuple(row.affix_class),
-        ordering=row.ordering,
+async def particle_entries(
+    session: AsyncSession, surface: str | None = None
+) -> list[ParticleEntry]:
+    """All particles, or those with this ``surface``."""
+    query = select(m.Particle)
+    if surface is not None:
+        query = query.where(m.Particle.surface == surface)
+    parts_of_speech = await _names_by_id(session, m.PartOfSpeech)
+    clitic_classes = await _names_by_id(session, m.CliticClass)
+    affix_classes = await _lists_by_owner(
+        session,
+        m.ParticleAffixClass.particle_id,
+        m.ParticleAffixClass.affix_class_id,
+        await _names_by_id(session, m.AffixClass),
     )
+    return [
+        ParticleEntry(
+            id=r.id,
+            language_id=r.language_id,
+            surface=r.surface,
+            pos=parts_of_speech[r.pos_id],
+            features=r.features,
+            is_clitic=r.is_clitic,
+            clitic_class=clitic_classes.get(r.clitic_class_id),
+            affix_class=affix_classes.get(r.id, ()),
+            ordering=r.ordering,
+        )
+        for r in await session.scalars(query)
+    ]
 
 
-def pronoun_entry(row: m.Pronoun) -> PronounEntry:
-    return PronounEntry(
-        id=row.id,
-        language_id=row.language_id,
-        surface=row.surface,
-        features=row.features,
-        is_clitic=row.is_clitic,
-        affix_class=tuple(row.affix_class),
-        ordering=row.ordering,
+async def pronoun_entries(
+    session: AsyncSession, surface: str | None = None
+) -> list[PronounEntry]:
+    """All pronouns, or those with this ``surface``."""
+    query = select(m.Pronoun)
+    if surface is not None:
+        query = query.where(m.Pronoun.surface == surface)
+    affix_classes = await _lists_by_owner(
+        session,
+        m.PronounAffixClass.pronoun_id,
+        m.PronounAffixClass.affix_class_id,
+        await _names_by_id(session, m.AffixClass),
     )
+    return [
+        PronounEntry(
+            id=r.id,
+            language_id=r.language_id,
+            surface=r.surface,
+            features=r.features,
+            is_clitic=r.is_clitic,
+            affix_class=affix_classes.get(r.id, ()),
+            ordering=r.ordering,
+        )
+        for r in await session.scalars(query)
+    ]
 
 
 async def _names_by_id(
     session: AsyncSession, table: type[m.LookupTable]
 ) -> dict[UUID | None, str]:
     return {r.id: r.name for r in await session.scalars(select(table))}
+
+
+async def _lists_by_owner(
+    session: AsyncSession,
+    owner: InstrumentedAttribute[UUID],
+    item: InstrumentedAttribute[UUID],
+    names: Mapping[UUID | None, str],
+) -> dict[UUID, tuple[str, ...]]:
+    """The lists in the table that has the columns ``owner`` and ``item``.
+    ``names`` has the text of each item. An empty list isn't included."""
+    lists: dict[UUID, list[str]] = defaultdict(list)
+    for owner_id, item_id in await session.execute(
+        select(owner, item).order_by(owner.class_.position)
+    ):
+        lists[owner_id].append(names[item_id])
+    return {owner_id: tuple(items) for owner_id, items in lists.items()}
 
 
 async def build_cache(session: AsyncSession) -> LexCache:
@@ -301,33 +353,53 @@ async def build_cache(session: AsyncSession) -> LexCache:
     subclasses = await _names_by_id(session, m.Subclass)
     name_kinds = await _names_by_id(session, m.NameKind)
     genders = await _names_by_id(session, m.Gender)
+    parts_of_speech = await _names_by_id(session, m.PartOfSpeech)
+    transitivities = await _names_by_id(session, m.Transitivity)
+    voices = await _names_by_id(session, m.Voice)
+    aspects = await _names_by_id(session, m.Aspect)
+    moods = await _names_by_id(session, m.Mood)
+    affix_classes = await _names_by_id(session, m.AffixClass)
+    sandhi_flags = await _names_by_id(session, m.SandhiFlag)
+    affix_classes_by_lemma = await _lists_by_owner(
+        session, m.LemmaAffixClass.lemma_id, m.LemmaAffixClass.affix_class_id, affix_classes
+    )
     lemmas = [
         LemmaEntry(
             id=r.id,
             language_id=r.language_id,
             citation_form=r.citation_form,
-            pos=r.pos,
+            pos=parts_of_speech[r.pos_id],
             gloss=r.gloss,
             import_source=source_names.get(r.import_source_id),
-            transitivity=r.transitivity or "",
-            affix_class=tuple(r.affix_class or ()),
-            sandhi_flags=tuple(r.sandhi_flags or ()),
-            suffix_stem=r.suffix_stem or "",
-            redup_syllables=tuple(r.redup_syllables or ()),
+            transitivity=transitivities.get(r.transitivity_id, ""),
+            affix_class=affix_classes_by_lemma.get(r.id, ()),
         )
         for r in (await session.scalars(select(m.Lemma))).all()
     ]
-    subclasses_by_sense: dict[UUID, list[str]] = defaultdict(list)
-    for link in await session.scalars(
-        select(m.LemmaSenseSubclass).order_by(m.LemmaSenseSubclass.position)
-    ):
-        subclasses_by_sense[link.lemma_sense_id].append(subclasses[link.subclass_id])
-    citations = {lemma.id: lemma.citation_form for lemma in lemmas}
-    synonyms_by_sense: dict[UUID, list[str]] = defaultdict(list)
-    for synonym in await session.scalars(
-        select(m.LemmaSenseSynonym).order_by(m.LemmaSenseSynonym.position)
-    ):
-        synonyms_by_sense[synonym.lemma_sense_id].append(citations[synonym.synonym_id])
+    subclasses_by_sense = await _lists_by_owner(
+        session,
+        m.LemmaSenseSubclass.lemma_sense_id,
+        m.LemmaSenseSubclass.subclass_id,
+        subclasses,
+    )
+    synonyms_by_sense = await _lists_by_owner(
+        session,
+        m.LemmaSenseSynonym.lemma_sense_id,
+        m.LemmaSenseSynonym.synonym_id,
+        {lemma.id: lemma.citation_form for lemma in lemmas},
+    )
+    affix_classes_by_sense = await _lists_by_owner(
+        session,
+        m.LemmaSenseAffixClass.lemma_sense_id,
+        m.LemmaSenseAffixClass.affix_class_id,
+        affix_classes,
+    )
+    sandhi_flags_by_sense = await _lists_by_owner(
+        session,
+        m.LemmaSenseSandhiFlag.lemma_sense_id,
+        m.LemmaSenseSandhiFlag.sandhi_flag_id,
+        sandhi_flags,
+    )
     lemma_senses = [
         LemmaSenseEntry(
             id=r.id,
@@ -337,9 +409,13 @@ async def build_cache(session: AsyncSession) -> LexCache:
             gloss=r.gloss,
             source=source_names.get(r.source_id),
             loan=loans.get(r.loan_id),
-            subclass=tuple(subclasses_by_sense.get(r.id, ())),
-            synonyms=tuple(synonyms_by_sense.get(r.id, ())),
-            morph_overrides=r.morph_overrides,
+            subclass=subclasses_by_sense.get(r.id, ()),
+            synonyms=synonyms_by_sense.get(r.id, ()),
+            transitivity=transitivities.get(r.transitivity_id, ""),
+            affix_class=affix_classes_by_sense.get(r.id, ()),
+            sandhi_flags=sandhi_flags_by_sense.get(r.id, ()),
+            suffix_stem=r.suffix_stem,
+            redup_syllables=tuple(r.redup_syllables),
             ordering=r.ordering,
         )
         for r in (await session.scalars(select(m.LemmaSense))).all()
@@ -372,7 +448,7 @@ async def build_cache(session: AsyncSession) -> LexCache:
                 else r.intrinsic_classification or {}
             ),
             default_mapping=r.default_mapping,
-            voice=r.voice,
+            voice=voices.get(r.voice_id),
             transitive=r.transitive,
             extra_constraints=r.extra_constraints,
             intrinsic_profile=(
@@ -412,17 +488,17 @@ async def build_cache(session: AsyncSession) -> LexCache:
         ParadigmCellEntry(
             id=r.id,
             language_id=r.language_id,
-            voice=r.voice,
-            aspect=r.aspect,
-            mood=r.mood,
-            transitivity=r.transitivity or "",
-            affix_class=r.affix_class or "",
+            voice=voices.get(r.voice_id, ""),
+            aspect=aspects.get(r.aspect_id, ""),
+            mood=moods.get(r.mood_id, ""),
+            transitivity=transitivities.get(r.transitivity_id, ""),
+            affix_class=affix_classes.get(r.affix_class_id, ""),
             operations=tuple(r.operations),
             ordering=r.ordering,
             notes=r.notes,
             kind=r.kind,
-            base_pos=r.base_pos,
-            pos=r.pos,
+            base_pos=parts_of_speech[r.base_pos_id],
+            pos=parts_of_speech.get(r.pos_id, ""),
             feats=r.feats,
             lemma_redup_hyphen=r.lemma_redup_hyphen,
         )
@@ -439,8 +515,8 @@ async def build_cache(session: AsyncSession) -> LexCache:
         )
         for r in (await session.scalars(select(m.SandhiRule))).all()
     ]
-    particles = [particle_entry(r) for r in (await session.scalars(select(m.Particle))).all()]
-    pronouns = [pronoun_entry(r) for r in (await session.scalars(select(m.Pronoun))).all()]
+    particles = await particle_entries(session)
+    pronouns = await pronoun_entries(session)
     clitic_priorities = [
         CliticPriorityEntry(
             id=r.id,
@@ -457,7 +533,7 @@ async def build_cache(session: AsyncSession) -> LexCache:
             id=r.id,
             language_id=r.language_id,
             surface=r.surface,
-            pos=r.pos,
+            pos=parts_of_speech[r.pos_id],
             features=r.features,
             ordering=r.ordering,
             gloss=r.gloss,
@@ -470,7 +546,7 @@ async def build_cache(session: AsyncSession) -> LexCache:
             id=r.id,
             language_id=r.language_id,
             label=r.label,
-            voice=r.voice,
+            voice=voices[r.voice_id],
             appl=r.appl,
             caus=r.caus,
         )
@@ -530,6 +606,6 @@ __all__ = [
     "SourceEntry",
     "VoiceAliasEntry",
     "build_cache",
-    "particle_entry",
-    "pronoun_entry",
+    "particle_entries",
+    "pronoun_entries",
 ]

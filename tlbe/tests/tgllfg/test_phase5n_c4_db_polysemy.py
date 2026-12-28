@@ -22,44 +22,15 @@ Verification path:
    :class:`MorphData` shape.
 """
 
-import asyncio
-from collections.abc import AsyncIterator
 
 import pytest
-import pytest_asyncio
-from alembic import command
 from sqlalchemy import text
-from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker, create_async_engine
-from testcontainers.community.postgres import PostgresContainer  # type: ignore[import-untyped]
+from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker
 
-from tgllfg.lex import build_alembic_config, build_cache
+from tgllfg.lex import build_cache
 from tgllfg.lex.adapter import cache_to_morph_data
-from tgllfg.lex.seed import seed_database
 
 pytestmark = pytest.mark.postgres
-
-
-@pytest_asyncio.fixture
-async def seeded_engine(
-    postgres_container: PostgresContainer,
-) -> AsyncIterator[AsyncEngine]:
-    """Fresh migrated + fully seeded DB."""
-    engine = create_async_engine(postgres_container.get_connection_url(), future=True)
-    sessionmaker = async_sessionmaker(engine, expire_on_commit=False)
-    async with sessionmaker() as session:
-        await session.execute(text("DROP SCHEMA public CASCADE"))
-        await session.execute(text("CREATE SCHEMA public"))
-        await session.execute(text("DROP EXTENSION IF EXISTS pg_trgm"))
-        await session.execute(text("DROP EXTENSION IF EXISTS pgcrypto"))
-        await session.commit()
-
-    cfg = build_alembic_config(postgres_container.get_connection_url())
-    await asyncio.to_thread(command.upgrade, cfg, "head")
-    await seed_database(postgres_container.get_connection_url())
-    try:
-        yield engine
-    finally:
-        await engine.dispose()
 
 
 async def test_kuwarto_has_two_sense_rows_in_db(seeded_engine: AsyncEngine) -> None:
@@ -73,7 +44,7 @@ async def test_kuwarto_has_two_sense_rows_in_db(seeded_engine: AsyncEngine) -> N
                 "SELECT ls.sense_index, ls.feats "
                 "FROM lemma_sense ls "
                 "JOIN lemma l ON l.id = ls.lemma_id "
-                "WHERE l.citation_form = 'kuwarto' AND l.pos = 'NOUN' "
+                "WHERE l.citation_form = 'kuwarto' "
                 "ORDER BY ls.sense_index"
             )
         )

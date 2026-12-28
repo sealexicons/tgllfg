@@ -24,6 +24,12 @@ SPDX-License-Identifier: MIT OR Apache-2.0
 The user stages, commits, pushes the commits and checks CI. The agent does the
 rest, one issue at a time, and stops at each **Pause**.
 
+Give every new issue its labels when creating it: one for its kind, and
+`ready-for-agent` once it is fully specified (`docs/agents/triage-labels.md`).
+The kinds are `bug` (something is wrong), `feature` (something new that the
+project could not do before) and `enhancement` (an improvement or extension of
+something that exists).
+
 1. **When the user says to start an issue** ("Proceed" or "Continue" after the
    last pause below), create its branch from `main` and push the empty branch
    (`git push -u`) before the first edit.
@@ -40,9 +46,15 @@ rest, one issue at a time, and stops at each **Pause**.
 6. **On "Turn PR crank"**, do all of this in one go:
    1. Create the PR, wait for its checks, and merge it. If a check fails, stop
       and report it.
-   2. Switch to `main`, pull, and delete the local and remote branches.
-   3. Update the plans in `.claude/plans/`.
-   4. Update the Docker images and the local database if the merged change
+   2. Go through the acceptance criteria of each issue that the merge closed.
+      Tick those that are met (`gh issue edit <n> --body-file`), each on
+      evidence such as a test, a count or a doc. Leave the others open, and
+      say why in a comment on the issue and in the report to the user. Then
+      remove the issue's `ready-for-agent` label, if it has one
+      (`gh issue edit <n> --remove-label ready-for-agent`).
+   3. Switch to `main`, pull, and delete the local and remote branches.
+   4. Update the plans in `.claude/plans/`.
+   5. Update the Docker images and the local database if the merged change
       calls for it (last section).
 7. **Pause on `main`** until the next "Proceed" or "Continue", even when the
    next issue is already agreed.

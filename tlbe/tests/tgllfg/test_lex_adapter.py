@@ -17,16 +17,14 @@ import asyncio
 import os
 import subprocess
 import sys
-from collections.abc import AsyncIterator
 from dataclasses import fields
 from itertools import zip_longest
 from pathlib import Path
 
 import pytest
-import pytest_asyncio
 from alembic import command
 from sqlalchemy import text
-from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 from testcontainers.community.postgres import PostgresContainer  # type: ignore[import-untyped]
 
 from tgllfg.core.common import CNode
@@ -34,6 +32,7 @@ from tgllfg.core.pipeline import parse_text
 from tgllfg.lex import (
     aload_morph_data_from_url,
     build_alembic_config,
+    build_cache,
     cache_to_morph_data,
 )
 from tgllfg.lex.import_csv import import_lemmas_csv
@@ -50,27 +49,6 @@ from tgllfg.morph.paradigms import MorphData
 from tgllfg.renderers import render_a, render_c, render_f
 
 pytestmark = pytest.mark.postgres
-
-
-@pytest_asyncio.fixture
-async def seeded_engine(
-    postgres_container: PostgresContainer,
-) -> AsyncIterator[AsyncEngine]:
-    engine = create_async_engine(postgres_container.get_connection_url(), future=True)
-    async with engine.begin() as conn:
-        await conn.execute(text("DROP SCHEMA public CASCADE"))
-        await conn.execute(text("CREATE SCHEMA public"))
-        await conn.execute(text("DROP EXTENSION IF EXISTS pg_trgm"))
-        await conn.execute(text("DROP EXTENSION IF EXISTS pgcrypto"))
-
-    cfg = build_alembic_config(postgres_container.get_connection_url())
-    await asyncio.to_thread(command.upgrade, cfg, "head")
-    await seed_database(postgres_container.get_connection_url())
-
-    try:
-        yield engine
-    finally:
-        await engine.dispose()
 
 
 def _assert_same_lexicon(actual: MorphData, expected: MorphData) -> None:
@@ -211,13 +189,70 @@ async def test_listed_name_comes_before_an_imported_noun(
     _assert_same_lexicon(await aload_morph_data_from_url(url), load_morph_data())
 
 
+async def test_upgrading_keeps_the_values_of_every_word(
+    postgres_container: PostgresContainer, seeded_engine: AsyncEngine, tmp_path: Path
+) -> None:
+    """Revision 0012 moves values to other tables. Seeding can't restore
+    those of an imported word, so none may be lost, in either direction."""
+    url = postgres_container.get_connection_url()
+    csv_path = tmp_path / "lemmas.csv"
+    csv_path.write_text(
+        "citation_form,pos,gloss,transitivity,affix_class\n"
+        "bagong-salita,VERB,imported,INTR,um;mag\naray,INTJ,ouch,,\nkain,VERB,dine,INTR,ma\n",
+        encoding="utf-8",
+    )
+    await import_lemmas_csv(url, csv_path, source_short_name="S", source_full_citation="C")
+    before = await aload_morph_data_from_url(url)
+    cfg = build_alembic_config(url)
+
+    await asyncio.to_thread(command.downgrade, cfg, "0011")
+    async with seeded_engine.begin() as conn:
+        # An older version keeps nothing but the columns of the word.
+        kuha = await conn.execute(
+            text("SELECT gloss, affix_class, suffix_stem FROM lemma WHERE citation_form = 'kuha'")
+        )
+        expected = next(r for r in before.roots if r.citation == "kuha")
+        assert kuha.one() == (expected.gloss, expected.affix_class, expected.suffix_stem)
+        # Seeding wrote only what differs from the word.
+        await conn.execute(
+            text(
+                "UPDATE lemma_sense SET morph_overrides = '{}' FROM lemma "
+                "WHERE lemma.id = lemma_id AND sense_index = 0 AND import_source_id IS NULL"
+            )
+        )
+        await conn.execute(
+            text("UPDATE lemma_sense SET morph_overrides = morph_overrides - 'suffix_stem' "
+                 "WHERE morph_overrides ->> 'suffix_stem' = ''")
+        )
+    await asyncio.to_thread(command.upgrade, cfg, "head")
+
+    async with AsyncSession(seeded_engine) as session:
+        _assert_same_lexicon(cache_to_morph_data(await build_cache(session)), before)
+        # What was imported for a word that is in the YAML too.
+        imported = await session.execute(
+            text(
+                "SELECT l.gloss, t.name, a.name FROM lemma l "
+                "JOIN transitivity t ON t.id = l.transitivity_id "
+                "JOIN lemma_affix_class i ON i.lemma_id = l.id "
+                "JOIN affix_class a ON a.id = i.affix_class_id WHERE l.citation_form = 'kain'"
+            )
+        )
+        assert imported.one() == ("dine", "INTR", "ma")
+    with pytest.raises(IncompatibleDataVersionError, match="older than"):
+        await aload_morph_data_from_url(url)
+
+
 async def test_upgrading_a_seeded_database(
     postgres_container: PostgresContainer, seeded_engine: AsyncEngine
 ) -> None:
-    """A database seeded before revision 0011 must be seeded again
+    """A database seeded before revision 0012 must be seeded again
     before the parser accepts it, and then equals the YAML."""
     url = postgres_container.get_connection_url()
     cfg = build_alembic_config(url)
+
+    await asyncio.to_thread(command.downgrade, cfg, "0011")
+    with pytest.raises(IncompatibleDataVersionError, match="lex migrate"):
+        await aload_morph_data_from_url(url)
 
     await asyncio.to_thread(command.downgrade, cfg, "0010")
     with pytest.raises(IncompatibleDataVersionError, match="lex migrate"):

@@ -26,7 +26,7 @@ from sqlalchemy import (
     text,
 )
 from sqlalchemy.dialects.postgresql import JSON, JSONB, UUID as PG_UUID
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlalchemy.orm import DeclarativeBase, Mapped, MappedColumn, mapped_column
 
 
 class Base(DeclarativeBase):
@@ -37,16 +37,6 @@ _UUID_PK_DEFAULT = text("gen_random_uuid()")
 
 # Features are ``JSON``, not ``JSONB``, which doesn't keep the order of keys.
 # The parser builds equations in that order.
-
-# The ``Root`` fields that ``lemma`` stores in a column of the same name.
-# ``lemma_sense.morph_overrides`` may replace any of them.
-LEMMA_MORPH_FIELDS = (
-    "transitivity",
-    "affix_class",
-    "sandhi_flags",
-    "suffix_stem",
-    "redup_syllables",
-)
 
 # ``paradigm_cell.kind``: a ``VerbalCell`` or an ``AdjectiveCell``.
 VERBAL_KIND = "VERBAL"
@@ -64,12 +54,16 @@ class Language(Base):
 
 
 class Source(Base):
+    """``ordering`` is the place in ``sources.yaml``, or NULL if the
+    source is not in it, but came from an import, for example."""
+
     __tablename__ = "source"
     id: Mapped[UUID] = mapped_column(
         PG_UUID(as_uuid=True), primary_key=True, server_default=_UUID_PK_DEFAULT
     )
     short_name: Mapped[str] = mapped_column(Text, nullable=False, unique=True)
     full_citation: Mapped[str] = mapped_column(Text, nullable=False)
+    ordering: Mapped[int | None] = mapped_column(Integer)
     notes: Mapped[str | None] = mapped_column(Text)
 
 
@@ -101,6 +95,38 @@ class Gender(LookupTable):
     __tablename__ = "gender"
 
 
+class PartOfSpeech(LookupTable):
+    __tablename__ = "part_of_speech"
+
+
+class Transitivity(LookupTable):
+    __tablename__ = "transitivity"
+
+
+class Voice(LookupTable):
+    __tablename__ = "voice"
+
+
+class Aspect(LookupTable):
+    __tablename__ = "aspect"
+
+
+class Mood(LookupTable):
+    __tablename__ = "mood"
+
+
+class CliticClass(LookupTable):
+    __tablename__ = "clitic_class"
+
+
+class AffixClass(LookupTable):
+    __tablename__ = "affix_class"
+
+
+class SandhiFlag(LookupTable):
+    __tablename__ = "sandhi_flag"
+
+
 class IntrinsicProfile(LookupTable):
     """A named classification of roles, with the values it stands for.
 
@@ -115,14 +141,15 @@ class IntrinsicProfile(LookupTable):
 class Lemma(Base):
     """A word with its part of speech.
 
-    ``import_source_id`` is set only by ``tgllfg lex import``, and seeding
-    never deletes a lemma that has one. The source that the YAML gives is
-    in ``LemmaSense.source_id``.
+    What the YAML says about it is in its senses. ``gloss``,
+    ``transitivity_id``, ``import_source_id`` and the rows of
+    ``LemmaAffixClass`` are what ``tgllfg lex import`` gave. Seeding never
+    deletes a lemma that has an ``import_source_id``.
     """
 
     __tablename__ = "lemma"
     __table_args__ = (
-        UniqueConstraint("language_id", "citation_form", "pos", name="uq_lemma_lang_form_pos"),
+        UniqueConstraint("language_id", "citation_form", "pos_id", name="uq_lemma_lang_form_pos"),
     )
     id: Mapped[UUID] = mapped_column(
         PG_UUID(as_uuid=True), primary_key=True, server_default=_UUID_PK_DEFAULT
@@ -131,23 +158,38 @@ class Lemma(Base):
         PG_UUID(as_uuid=True), ForeignKey("language.id"), nullable=False
     )
     citation_form: Mapped[str] = mapped_column(Text, nullable=False)
-    pos: Mapped[str] = mapped_column(Text, nullable=False)
+    pos_id: Mapped[UUID] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("part_of_speech.id"), nullable=False
+    )
     gloss: Mapped[str | None] = mapped_column(Text)
     notes: Mapped[str | None] = mapped_column(Text)
     import_source_id: Mapped[UUID | None] = mapped_column(
         PG_UUID(as_uuid=True), ForeignKey("source.id")
     )
-    transitivity: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("''"))
-    affix_class: Mapped[Any] = mapped_column(
-        JSONB, nullable=False, server_default=text("'[]'::jsonb")
+    transitivity_id: Mapped[UUID | None] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("transitivity.id")
     )
-    sandhi_flags: Mapped[Any] = mapped_column(
-        JSONB, nullable=False, server_default=text("'[]'::jsonb")
+
+
+def _owner(table: str) -> MappedColumn[UUID]:
+    """The row of ``table`` that has the list. The list goes with it."""
+    return mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey(f"{table}.id", ondelete="CASCADE"), primary_key=True
     )
-    suffix_stem: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("''"))
-    redup_syllables: Mapped[Any] = mapped_column(
-        JSONB, nullable=False, server_default=text("'[]'::jsonb")
-    )
+
+
+def _item(table: str) -> MappedColumn[UUID]:
+    """The row of ``table`` that is an item in the list."""
+    return mapped_column(PG_UUID(as_uuid=True), ForeignKey(f"{table}.id"), nullable=False)
+
+
+class LemmaAffixClass(Base):
+    """One item in the list of affix classes that an import gave a lemma."""
+
+    __tablename__ = "lemma_affix_class"
+    lemma_id: Mapped[UUID] = _owner("lemma")
+    position: Mapped[int] = mapped_column(Integer, primary_key=True)
+    affix_class_id: Mapped[UUID] = _item("affix_class")
 
 
 class ProperName(Base):
@@ -182,13 +224,13 @@ class LemmaSense(Base):
 
     A polysemous lemma has one ``lemma`` row plus N ``lemma_sense`` rows;
     a monosemous lemma has the same one lemma row plus exactly one
-    sense at ``sense_index = 0``. Per-sense ``feats`` is the
+    sense at ``sense_index = 0``. A lemma that only an import gave has
+    none. Per-sense ``feats`` is the
     discriminator that prior Phase 5f writes had to drop because the
     schema couldn't carry it.
 
-    ``morph_overrides`` maps names in ``LEMMA_MORPH_FIELDS`` to this
-    sense's own value. It has at least those that differ from the lemma's. ``ordering``
-    is the entry's place in the YAML, or NULL if seeding didn't write it.
+    ``ordering`` is the entry's place in the YAML, or NULL if seeding
+    didn't write it.
     """
 
     __tablename__ = "lemma_sense"
@@ -207,8 +249,12 @@ class LemmaSense(Base):
     feats: Mapped[Any] = mapped_column(
         JSON, nullable=False, server_default=text("'{}'::json")
     )
-    morph_overrides: Mapped[Any] = mapped_column(
-        JSONB, nullable=False, server_default=text("'{}'::jsonb")
+    transitivity_id: Mapped[UUID | None] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("transitivity.id")
+    )
+    suffix_stem: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("''"))
+    redup_syllables: Mapped[Any] = mapped_column(
+        JSONB, nullable=False, server_default=text("'[]'::jsonb")
     )
     ordering: Mapped[int | None] = mapped_column(Integer)
     gloss: Mapped[str | None] = mapped_column(Text)
@@ -221,19 +267,31 @@ class LemmaSense(Base):
     notes: Mapped[str | None] = mapped_column(Text)
 
 
+class LemmaSenseAffixClass(Base):
+    """One item in the list of affix classes of a sense."""
+
+    __tablename__ = "lemma_sense_affix_class"
+    lemma_sense_id: Mapped[UUID] = _owner("lemma_sense")
+    position: Mapped[int] = mapped_column(Integer, primary_key=True)
+    affix_class_id: Mapped[UUID] = _item("affix_class")
+
+
+class LemmaSenseSandhiFlag(Base):
+    """One item in the list of sandhi flags of a sense."""
+
+    __tablename__ = "lemma_sense_sandhi_flag"
+    lemma_sense_id: Mapped[UUID] = _owner("lemma_sense")
+    position: Mapped[int] = mapped_column(Integer, primary_key=True)
+    sandhi_flag_id: Mapped[UUID] = _item("sandhi_flag")
+
+
 class LemmaSenseSubclass(Base):
     """One item in the list of subclasses of a sense."""
 
     __tablename__ = "lemma_sense_subclass"
-    lemma_sense_id: Mapped[UUID] = mapped_column(
-        PG_UUID(as_uuid=True),
-        ForeignKey("lemma_sense.id", ondelete="CASCADE"),
-        primary_key=True,
-    )
+    lemma_sense_id: Mapped[UUID] = _owner("lemma_sense")
     position: Mapped[int] = mapped_column(Integer, primary_key=True)
-    subclass_id: Mapped[UUID] = mapped_column(
-        PG_UUID(as_uuid=True), ForeignKey("subclass.id"), nullable=False
-    )
+    subclass_id: Mapped[UUID] = _item("subclass")
 
 
 class LemmaSenseSynonym(Base):
@@ -241,15 +299,9 @@ class LemmaSenseSynonym(Base):
     because the YAML doesn't say which sense of the synonym is meant."""
 
     __tablename__ = "lemma_sense_synonym"
-    lemma_sense_id: Mapped[UUID] = mapped_column(
-        PG_UUID(as_uuid=True),
-        ForeignKey("lemma_sense.id", ondelete="CASCADE"),
-        primary_key=True,
-    )
+    lemma_sense_id: Mapped[UUID] = _owner("lemma_sense")
     position: Mapped[int] = mapped_column(Integer, primary_key=True)
-    synonym_id: Mapped[UUID] = mapped_column(
-        PG_UUID(as_uuid=True), ForeignKey("lemma.id"), nullable=False
-    )
+    synonym_id: Mapped[UUID] = _item("lemma")
 
 
 class LexEntry(Base):
@@ -278,7 +330,9 @@ class LexEntry(Base):
     particle_id: Mapped[UUID | None] = mapped_column(
         PG_UUID(as_uuid=True), ForeignKey("particle.id", ondelete="CASCADE")
     )
-    voice: Mapped[str | None] = mapped_column(Text)
+    voice_id: Mapped[UUID | None] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("voice.id")
+    )
     transitive: Mapped[bool] = mapped_column(
         Boolean, nullable=False, server_default=text("true")
     )
@@ -357,15 +411,25 @@ class Particle(Base):
         PG_UUID(as_uuid=True), ForeignKey("language.id"), nullable=False
     )
     surface: Mapped[str] = mapped_column(Text, nullable=False)
-    pos: Mapped[str] = mapped_column(Text, nullable=False)
+    pos_id: Mapped[UUID] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("part_of_speech.id"), nullable=False
+    )
     features: Mapped[Any] = mapped_column(JSON, nullable=False)
     is_clitic: Mapped[bool] = mapped_column(Boolean, nullable=False)
-    clitic_class: Mapped[str | None] = mapped_column(Text)
-    affix_class: Mapped[Any] = mapped_column(
-        JSONB, nullable=False, server_default=text("'[]'::jsonb")
+    clitic_class_id: Mapped[UUID | None] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("clitic_class.id")
     )
     ordering: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("0"))
     notes: Mapped[str | None] = mapped_column(Text)
+
+
+class ParticleAffixClass(Base):
+    """One item in the list of affix classes of a particle."""
+
+    __tablename__ = "particle_affix_class"
+    particle_id: Mapped[UUID] = _owner("particle")
+    position: Mapped[int] = mapped_column(Integer, primary_key=True)
+    affix_class_id: Mapped[UUID] = _item("affix_class")
 
 
 class Pronoun(Base):
@@ -379,10 +443,16 @@ class Pronoun(Base):
     surface: Mapped[str] = mapped_column(Text, nullable=False)
     features: Mapped[Any] = mapped_column(JSON, nullable=False)
     is_clitic: Mapped[bool] = mapped_column(Boolean, nullable=False)
-    affix_class: Mapped[Any] = mapped_column(
-        JSONB, nullable=False, server_default=text("'[]'::jsonb")
-    )
     ordering: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("0"))
+
+
+class PronounAffixClass(Base):
+    """One item in the list of affix classes of a pronoun."""
+
+    __tablename__ = "pronoun_affix_class"
+    pronoun_id: Mapped[UUID] = _owner("pronoun")
+    position: Mapped[int] = mapped_column(Integer, primary_key=True)
+    affix_class_id: Mapped[UUID] = _item("affix_class")
 
 
 class CliticPriority(Base):
@@ -410,7 +480,10 @@ class MultiwordExpression(Base):
     __tablename__ = "multiword_expression"
     __table_args__ = (
         UniqueConstraint(
-            "language_id", "surface", "pos", name="uq_multiword_expression_lang_surface_pos"
+            "language_id",
+            "surface",
+            "pos_id",
+            name="uq_multiword_expression_lang_surface_pos",
         ),
     )
     id: Mapped[UUID] = mapped_column(
@@ -420,7 +493,9 @@ class MultiwordExpression(Base):
         PG_UUID(as_uuid=True), ForeignKey("language.id"), nullable=False
     )
     surface: Mapped[str] = mapped_column(Text, nullable=False)
-    pos: Mapped[str] = mapped_column(Text, nullable=False)
+    pos_id: Mapped[UUID] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("part_of_speech.id"), nullable=False
+    )
     gloss: Mapped[str | None] = mapped_column(Text)
     features: Mapped[Any] = mapped_column(JSON, nullable=False)
     loan_id: Mapped[UUID | None] = mapped_column(
@@ -457,9 +532,12 @@ class VoiceAlias(Base):
         PG_UUID(as_uuid=True), ForeignKey("language.id"), nullable=False
     )
     label: Mapped[str] = mapped_column(Text, nullable=False)
-    voice: Mapped[str] = mapped_column(Text, nullable=False)
+    voice_id: Mapped[UUID] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("voice.id"), nullable=False
+    )
     appl: Mapped[str | None] = mapped_column(Text)
     caus: Mapped[str | None] = mapped_column(Text)
+    ordering: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("0"))
     notes: Mapped[str | None] = mapped_column(Text)
 
 
@@ -482,13 +560,27 @@ class ParadigmCellRow(Base):
         PG_UUID(as_uuid=True), ForeignKey("language.id"), nullable=False
     )
     kind: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("'VERBAL'"))
-    base_pos: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("'VERB'"))
-    pos: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("''"))
-    voice: Mapped[str] = mapped_column(Text, nullable=False)
-    aspect: Mapped[str] = mapped_column(Text, nullable=False)
-    mood: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("'IND'"))
-    transitivity: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("''"))
-    affix_class: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("''"))
+    base_pos_id: Mapped[UUID] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("part_of_speech.id"), nullable=False
+    )
+    pos_id: Mapped[UUID | None] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("part_of_speech.id")
+    )
+    voice_id: Mapped[UUID | None] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("voice.id")
+    )
+    aspect_id: Mapped[UUID | None] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("aspect.id")
+    )
+    mood_id: Mapped[UUID | None] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("mood.id")
+    )
+    transitivity_id: Mapped[UUID | None] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("transitivity.id")
+    )
+    affix_class_id: Mapped[UUID | None] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("affix_class.id")
+    )
     operations: Mapped[Any] = mapped_column(JSONB, nullable=False)
     feats: Mapped[Any] = mapped_column(
         JSON, nullable=False, server_default=text("'{}'::json")
@@ -508,33 +600,45 @@ class LexMetadata(Base):
 
 __all__ = [
     "ADJECTIVAL_KIND",
-    "LEMMA_MORPH_FIELDS",
     "VERBAL_KIND",
     "Affix",
+    "AffixClass",
+    "Aspect",
     "Base",
+    "CliticClass",
     "CliticPriority",
     "Example",
     "Gender",
     "IntrinsicProfile",
     "Language",
     "Lemma",
+    "LemmaAffixClass",
     "LemmaSense",
+    "LemmaSenseAffixClass",
+    "LemmaSenseSandhiFlag",
     "LemmaSenseSubclass",
     "LemmaSenseSynonym",
     "LexEntry",
     "LexMetadata",
     "Loan",
     "LookupTable",
+    "Mood",
     "MultiwordExpression",
     "NameKind",
     "Paradigm",
     "ParadigmCellRow",
     "ParadigmSlot",
+    "PartOfSpeech",
     "Particle",
+    "ParticleAffixClass",
     "Pronoun",
+    "PronounAffixClass",
     "ProperName",
+    "SandhiFlag",
     "SandhiRule",
     "Source",
     "Subclass",
+    "Transitivity",
+    "Voice",
     "VoiceAlias",
 ]

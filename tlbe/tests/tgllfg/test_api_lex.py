@@ -114,11 +114,12 @@ async def test_search_lemmas_trgm(migrated_engine: AsyncEngine) -> None:
         lang = (
             await session.execute(text("SELECT id FROM language WHERE iso_code = 'tgl'"))
         ).scalar_one()
+        await session.execute(text("INSERT INTO part_of_speech (name) VALUES ('NOUN')"))
         for cf in ("aso", "asong", "pusa", "bahay", "maynilad"):
             await session.execute(
                 text(
-                    "INSERT INTO lemma (language_id, citation_form, pos) "
-                    "VALUES (:lang, :cf, 'NOUN')"
+                    "INSERT INTO lemma (language_id, citation_form, pos_id) "
+                    "SELECT :lang, :cf, id FROM part_of_speech"
                 ),
                 {"lang": lang, "cf": cf},
             )

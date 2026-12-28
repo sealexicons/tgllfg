@@ -44,30 +44,28 @@ from tgllfg.morph.paradigms import (
 
 
 def _root(lemma: LemmaEntry, sense: LemmaSenseEntry | None) -> Root:
-    """The Root for one sense of ``lemma``. Morphology that the sense
-    doesn't set comes from the lemma. The gloss doesn't, because the lemma
-    can have that of another sense or of an import."""
+    """The Root for one sense of ``lemma``, or for what an import gave a
+    lemma that has none."""
+    entry = lemma if sense is None else sense
     root = Root(
         citation=lemma.citation_form,
         pos=lemma.pos,
-        gloss=lemma.gloss or "",
-        transitivity=lemma.transitivity,
-        affix_class=list(lemma.affix_class),
-        sandhi_flags=list(lemma.sandhi_flags),
-        suffix_stem=lemma.suffix_stem,
-        redup_syllables=list(lemma.redup_syllables),
+        gloss=entry.gloss or "",
+        transitivity=entry.transitivity,
+        affix_class=list(entry.affix_class),
     )
     if sense is None:
         return root
     return replace(
         root,
-        gloss=sense.gloss or "",
+        sandhi_flags=list(sense.sandhi_flags),
+        suffix_stem=sense.suffix_stem,
+        redup_syllables=list(sense.redup_syllables),
         feats=dict(sense.feats),
         subclass=list(sense.subclass),
         synonyms=list(sense.synonyms),
         source=sense.source or "",
         loan=sense.loan or "",
-        **sense.morph_overrides,
     )
 
 
