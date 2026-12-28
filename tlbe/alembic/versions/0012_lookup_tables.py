@@ -17,6 +17,9 @@ with one row for each item, which refers to a lookup table.
 Each sense gets all of its own morphology, where ``morph_overrides`` had what
 differed from the lemma. A lemma keeps only what an import gave it.
 
+Sources and voice aliases get their place in the YAML, as the other tables
+have. A source that only an import gave has none.
+
 Every value is converted, in both directions, because seeding can't restore
 those of an imported word.
 
@@ -282,9 +285,16 @@ def upgrade() -> None:
         _list_to_table(list_)
     for name, table, columns in _UNIQUE:
         op.create_unique_constraint(name, table, [*columns, "pos_id"])
+    op.add_column("source", sa.Column("ordering", sa.Integer))
+    op.add_column(
+        "voice_alias",
+        sa.Column("ordering", sa.Integer, nullable=False, server_default=sa.text("0")),
+    )
 
 
 def downgrade() -> None:
+    for table in ("voice_alias", "source"):
+        op.drop_column(table, "ordering")
     for list_ in _LISTS:
         _table_to_list(list_)
     for ref in _REFERENCES:

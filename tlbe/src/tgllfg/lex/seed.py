@@ -38,7 +38,7 @@ from typing import Any
 from uuid import UUID, uuid4
 
 import yaml
-from sqlalchemy import ARRAY, ColumnElement, Uuid, any_, delete, literal, select, text
+from sqlalchemy import ARRAY, ColumnElement, Uuid, any_, delete, literal, select, text, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import InstrumentedAttribute
@@ -125,16 +125,23 @@ async def _upsert_sources(
     session: AsyncSession, sources: list[Source]
 ) -> dict[str, UUID]:
     """Upsert ``sources`` and return the ID of each. Other sources stay,
-    because imports add their own."""
+    because imports add their own, but have no place in the file."""
+    await session.execute(update(m.Source).values(ordering=None))
     if not sources:
         return {}
     stmt = pg_insert(m.Source).values(
-        [{"short_name": s.short_name, "full_citation": s.full_citation} for s in sources]
+        [
+            {"short_name": s.short_name, "full_citation": s.full_citation, "ordering": i}
+            for i, s in enumerate(sources)
+        ]
     )
     result = await session.execute(
         stmt.on_conflict_do_update(
             index_elements=["short_name"],
-            set_={"full_citation": stmt.excluded.full_citation},
+            set_={
+                "full_citation": stmt.excluded.full_citation,
+                "ordering": stmt.excluded.ordering,
+            },
         ).returning(m.Source.short_name, m.Source.id)
     )
     return {short_name: id_ for short_name, id_ in result}
@@ -690,7 +697,7 @@ async def _replace_voice_aliases(
         if "label" not in rec or "voice" not in rec:
             raise ValueError(f"voice_alias record {i}: missing 'label' or 'voice'")
     voice_ids = await _lookup_ids(session, m.Voice, (rec["voice"] for rec in alias_records))
-    for rec in alias_records:
+    for i, rec in enumerate(alias_records):
         rows.append(
             {
                 "language_id": language_id,
@@ -698,6 +705,7 @@ async def _replace_voice_aliases(
                 "voice_id": voice_ids[rec["voice"]],
                 "appl": rec.get("appl"),
                 "caus": rec.get("caus"),
+                "ordering": i,
                 "notes": rec.get("notes"),
             }
         )

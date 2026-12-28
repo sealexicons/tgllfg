@@ -17,16 +17,14 @@ import asyncio
 import os
 import subprocess
 import sys
-from collections.abc import AsyncIterator
 from dataclasses import fields
 from itertools import zip_longest
 from pathlib import Path
 
 import pytest
-import pytest_asyncio
 from alembic import command
 from sqlalchemy import text
-from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engine
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 from testcontainers.community.postgres import PostgresContainer  # type: ignore[import-untyped]
 
 from tgllfg.core.common import CNode
@@ -51,27 +49,6 @@ from tgllfg.morph.paradigms import MorphData
 from tgllfg.renderers import render_a, render_c, render_f
 
 pytestmark = pytest.mark.postgres
-
-
-@pytest_asyncio.fixture
-async def seeded_engine(
-    postgres_container: PostgresContainer,
-) -> AsyncIterator[AsyncEngine]:
-    engine = create_async_engine(postgres_container.get_connection_url(), future=True)
-    async with engine.begin() as conn:
-        await conn.execute(text("DROP SCHEMA public CASCADE"))
-        await conn.execute(text("CREATE SCHEMA public"))
-        await conn.execute(text("DROP EXTENSION IF EXISTS pg_trgm"))
-        await conn.execute(text("DROP EXTENSION IF EXISTS pgcrypto"))
-
-    cfg = build_alembic_config(postgres_container.get_connection_url())
-    await asyncio.to_thread(command.upgrade, cfg, "head")
-    await seed_database(postgres_container.get_connection_url())
-
-    try:
-        yield engine
-    finally:
-        await engine.dispose()
 
 
 def _assert_same_lexicon(actual: MorphData, expected: MorphData) -> None:

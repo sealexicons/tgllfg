@@ -5,11 +5,9 @@
 compatibility check."""
 
 import asyncio
-from collections.abc import AsyncIterator
 from pathlib import Path
 
 import pytest
-import pytest_asyncio
 from alembic import command
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker, create_async_engine
@@ -26,27 +24,6 @@ from tgllfg.lex.loader import (
 from tgllfg.lex.seed import seed_database
 
 pytestmark = pytest.mark.postgres
-
-
-@pytest_asyncio.fixture
-async def seeded_engine(
-    postgres_container: PostgresContainer,
-) -> AsyncIterator[AsyncEngine]:
-    engine = create_async_engine(postgres_container.get_connection_url(), future=True)
-    async with engine.begin() as conn:
-        await conn.execute(text("DROP SCHEMA public CASCADE"))
-        await conn.execute(text("CREATE SCHEMA public"))
-        await conn.execute(text("DROP EXTENSION IF EXISTS pg_trgm"))
-        await conn.execute(text("DROP EXTENSION IF EXISTS pgcrypto"))
-
-    cfg = build_alembic_config(postgres_container.get_connection_url())
-    await asyncio.to_thread(command.upgrade, cfg, "head")
-    await seed_database(postgres_container.get_connection_url())
-
-    try:
-        yield engine
-    finally:
-        await engine.dispose()
 
 
 def _write_csv(tmp_path: Path, rows: list[str]) -> Path:

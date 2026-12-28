@@ -54,12 +54,16 @@ class Language(Base):
 
 
 class Source(Base):
+    """``ordering`` is the place in ``sources.yaml``, or NULL if the
+    source is not in it, but came from an import, for example."""
+
     __tablename__ = "source"
     id: Mapped[UUID] = mapped_column(
         PG_UUID(as_uuid=True), primary_key=True, server_default=_UUID_PK_DEFAULT
     )
     short_name: Mapped[str] = mapped_column(Text, nullable=False, unique=True)
     full_citation: Mapped[str] = mapped_column(Text, nullable=False)
+    ordering: Mapped[int | None] = mapped_column(Integer)
     notes: Mapped[str | None] = mapped_column(Text)
 
 
@@ -532,6 +536,7 @@ class VoiceAlias(Base):
     )
     appl: Mapped[str | None] = mapped_column(Text)
     caus: Mapped[str | None] = mapped_column(Text)
+    ordering: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("0"))
     notes: Mapped[str | None] = mapped_column(Text)
 
 

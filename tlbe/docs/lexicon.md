@@ -26,7 +26,7 @@ sources:
 <!-- markdownlint-disable MD013 -->
 | Module | Purpose |
 | --------------------------- | ------------------------------------------------------------------ |
-| `alembic/` | Schema migrations. Migration 0001 is the §6.2 baseline; 0002 adds `paradigm_cell` and `lemma.transitivity` / `lemma.affix_class`; 0004 adds `lemma_sense`; 0008 adds the fields that seeding used to drop; 0009 adds `proper_name`; 0010 adds the lookup tables and the synonyms, and keeps the order of features; 0011 fills in `lex_entry` and adds `clitic_priority` and `multiword_expression`; 0012 adds lookup tables for the other values that repeat, and moves the morphology of a root from `lemma` to `lemma_sense`. |
+| `alembic/` | Schema migrations. Migration 0001 is the §6.2 baseline; 0002 adds `paradigm_cell` and `lemma.transitivity` / `lemma.affix_class`; 0004 adds `lemma_sense`; 0008 adds the fields that seeding used to drop; 0009 adds `proper_name`; 0010 adds the lookup tables and the synonyms, and keeps the order of features; 0011 fills in `lex_entry` and adds `clitic_priority` and `multiword_expression`; 0012 adds lookup tables for the other values that repeat, moves the morphology of a root from `lemma` to `lemma_sense`, and keeps the order of sources and voice aliases. |
 | `src/tgllfg/lex/models.py` | SQLAlchemy 2.x ORM mirroring the migrations. |
 | `src/tgllfg/lex/cache.py` | Frozen-dataclass `LexCache` + `build_cache(session)`. Parser-facing, no SQLAlchemy types leak. |
 | `src/tgllfg/lex/repo.py` | `AsyncLexRepository` for ad-hoc reads. |
@@ -117,8 +117,13 @@ same order, and so the same words with the same analyses. The keys of
 the features are in the same order too, because the parser builds
 equations in that order. That is why features and argument frames are
 stored as `json`, not as `jsonb`, which reorders keys.
-`test_lex_adapter.py` compares the two in full, and
-`uv run poe test-gate`, the final gate before a commit, always runs it.
+`uv run poe test-gate`, the final gate before a commit, always runs the two
+tests that compare them:
+
+- `test_lex_adapter.py` compares what the parser gets from each backend.
+- `test_lex_parity.py` compares every key of every entry in every YAML file
+  with the tables, order included, also those that the parser doesn't use,
+  such as `sources.yaml`. It fails on a file or a key that it doesn't know.
 
 With `db`, the parser reads no YAML at all.
 
@@ -126,8 +131,10 @@ A new field on a root, name, cell, particle, pronoun, clitic priority or
 multiword expression (`morph/paradigms.py`), or on an argument frame
 (`core/common.py`), needs a column (`lex/models.py` and a migration), a
 value in `lex/seed.py`, and a line in `lex/cache.py` and
-`lex/adapter.py`. Once an entry in the YAML uses the field, the
-comparison fails until it has them, even if the analyzer doesn't use it.
+`lex/adapter.py`. It also needs a column in the query for its file in
+`test_lex_parity.py`. Once an entry in the YAML uses the field, both tests
+fail until it has them, even if the analyzer doesn't use it. A new file
+needs a table and a query.
 
 ### Values that repeat
 
@@ -169,9 +176,10 @@ The `synonyms` of a root work in the same way, but refer to words:
 of its `lemma`. The loader therefore rejects a synonym that isn't a root
 with the same part of speech.
 
-Seeding adds every source in `sources.yaml`, and the values that the YAML
-uses of the other fields. An import can add a part of speech, a
-transitivity and affix classes.
+Seeding adds every source in `sources.yaml`, with its place in the file
+as `ordering`. That is `NULL` for a source that only an import gave, or that
+left the file. Seeding also adds the values that the YAML uses of the other
+fields. An import can add a part of speech, a transitivity and affix classes.
 
 ### Argument frames
 

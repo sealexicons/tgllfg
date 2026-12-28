@@ -12,9 +12,8 @@ cleanly through the seed path.
 
 import asyncio
 import shutil
-from collections.abc import AsyncIterator, Mapping
+from collections.abc import AsyncIterator
 from pathlib import Path
-from typing import Any
 
 import pytest
 import pytest_asyncio
@@ -368,24 +367,29 @@ async def test_imports_and_removed_words_after_a_migration(
     }
 
 
-async def test_seeded_sources_equal_the_yaml(
+async def test_sources_that_the_yaml_does_not_have_stay_without_a_place(
     postgres_container: PostgresContainer,
     empty_migrated_engine: AsyncEngine,
     tmp_path: Path,
 ) -> None:
-    """With their citations, which the parser doesn't read. A source that
-    an import added stays."""
+    """One that an import added, and one that left the YAML."""
     url = postgres_container.get_connection_url()
-    await seed_database(url)
-    await _import_verbs(url, tmp_path, "bagong-salita")
-    await seed_database(url)
+    longer = _yaml_with(tmp_path)
+    with (longer / "sources.yaml").open("a", encoding="utf-8") as fh:
+        fh.write("\n- {short_name: Old, full_citation: O}\n")
 
-    sources = yaml.safe_load((_DEFAULT_DATA_DIR / "sources.yaml").read_text(encoding="utf-8"))
-    async with empty_migrated_engine.connect() as conn:
-        rows = await conn.execute(text("SELECT short_name, full_citation FROM source"))
-        stored = {name: citation for name, citation in rows}
-    assert stored.pop("S") == "C"
-    assert stored == {s["short_name"]: s["full_citation"] for s in sources}
+    async def without_a_place() -> list[str]:
+        async with empty_migrated_engine.connect() as conn:
+            names = await conn.scalars(
+                text("SELECT short_name FROM source WHERE ordering IS NULL ORDER BY short_name")
+            )
+            return list(names)
+
+    await seed_database(url, longer)
+    await _import_verbs(url, tmp_path, "bagong-salita")
+    assert await without_a_place() == ["S"]
+    await seed_database(url)
+    assert await without_a_place() == ["Old", "S"]
 
 
 async def test_seed_rejects_an_unlisted_source(
@@ -524,41 +528,6 @@ async def test_seed_rejects_a_directory_without_a_lexicon(
     with pytest.raises(ValueError, match="no roots found"):
         await seed_database(url, tmp_path)
     assert await seed_database(url) == before
-
-
-async def test_seeded_affixes_and_voice_aliases_equal_the_yaml(
-    postgres_container: PostgresContainer, empty_migrated_engine: AsyncEngine
-) -> None:
-    """The parser doesn't read these two tables, so the comparison in
-    ``test_lex_adapter.py`` doesn't cover them."""
-    await seed_database(postgres_container.get_connection_url())
-
-    affixes = yaml.safe_load((_DEFAULT_DATA_DIR / "affixes.yaml").read_text(encoding="utf-8"))
-    aliases = yaml.safe_load(
-        (_DEFAULT_DATA_DIR / "voice_aliases.yaml").read_text(encoding="utf-8")
-    )
-    async with empty_migrated_engine.connect() as conn:
-        affix_rows = (await conn.execute(
-            text("SELECT shape, type AS position, features, notes FROM affix ORDER BY affix.position")
-        )).mappings().all()
-        alias_rows = (await conn.execute(
-            text(
-                "SELECT label, v.name AS voice, appl, caus, notes "
-                "FROM voice_alias JOIN voice v ON v.id = voice_id"
-            )
-        )).mappings().all()
-
-    def without_blanks(row: Mapping[Any, Any]) -> dict[Any, Any]:
-        return {k: v for k, v in row.items() if v not in (None, {})}
-
-    assert affixes and aliases
-    assert [without_blanks(r) for r in affix_rows] == [without_blanks(r) for r in affixes]
-    # Two dicts are equal whatever the order of their keys.
-    assert [list(r["features"]) for r in affix_rows] == [
-        list(r.get("features", {})) for r in affixes
-    ]
-    by_label = {r["label"]: without_blanks(r) for r in alias_rows}
-    assert by_label == {r["label"]: without_blanks(r) for r in aliases}
 
 
 async def test_repeated_values_are_in_tables_of_their_own(

@@ -18,6 +18,7 @@ Tests that need any of these fixtures should also be marked
 without Docker (``pytest -m "not postgres"``).
 """
 
+import asyncio
 import functools
 import os
 from collections.abc import AsyncIterator, Iterator
@@ -25,6 +26,8 @@ from pathlib import Path
 
 import pytest
 import pytest_asyncio
+from alembic import command
+from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
 from testcontainers.community.postgres import PostgresContainer  # type: ignore[import-untyped]
 
@@ -32,7 +35,9 @@ from fastapi import FastAPI
 
 from tgllfg.api import create_app
 from tgllfg.api.settings import Settings
+from tgllfg.lex import build_alembic_config
 from tgllfg.lex.loader import BACKEND_ENV
+from tgllfg.lex.seed import seed_database
 from tgllfg.morph import Analyzer, MorphData, load_morph_data
 
 # --- one YAML lexicon per test process --------------------------------
@@ -117,6 +122,28 @@ async def pg_session(pg_engine: AsyncEngine) -> AsyncIterator[AsyncSession]:
     async with sessionmaker() as session:
         yield session
         await session.rollback()
+
+
+@pytest_asyncio.fixture
+async def seeded_engine(
+    postgres_container: PostgresContainer,
+) -> AsyncIterator[AsyncEngine]:
+    """A new database with the whole YAML lexicon."""
+    url = postgres_container.get_connection_url()
+    engine = create_async_engine(url, future=True)
+    async with engine.begin() as conn:
+        await conn.execute(text("DROP SCHEMA public CASCADE"))
+        await conn.execute(text("CREATE SCHEMA public"))
+        await conn.execute(text("DROP EXTENSION IF EXISTS pg_trgm"))
+        await conn.execute(text("DROP EXTENSION IF EXISTS pgcrypto"))
+
+    await asyncio.to_thread(command.upgrade, build_alembic_config(url), "head")
+    await seed_database(url)
+
+    try:
+        yield engine
+    finally:
+        await engine.dispose()
 
 
 @pytest.fixture
