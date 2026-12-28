@@ -62,11 +62,15 @@ async def migrated_engine(
                 "VALUES ('Kroeger1993', 'Kroeger 1993, Phrase Structure...')"
             )
         )
+        await session.execute(
+            text("INSERT INTO part_of_speech (name) VALUES ('VERB'), ('DET')")
+        )
+        await session.execute(text("INSERT INTO voice (name) VALUES ('AV')"))
         sense_id = uuid.uuid4()
         await session.execute(
             text(
-                "INSERT INTO lemma (id, language_id, citation_form, pos, gloss) "
-                "VALUES (:i, :l, 'kain', 'VERB', 'eat')"
+                "INSERT INTO lemma (id, language_id, citation_form, pos_id, gloss) "
+                "SELECT :i, :l, 'kain', id, 'eat' FROM part_of_speech WHERE name = 'VERB'"
             ),
             {"i": lemma_id, "l": lang_id},
         )
@@ -126,8 +130,8 @@ async def migrated_engine(
         await session.execute(
             text(
                 "INSERT INTO particle "
-                "(language_id, surface, pos, features, is_clitic) "
-                "VALUES (:l, 'ang', 'DET', :f, FALSE)"
+                "(language_id, surface, pos_id, features, is_clitic) "
+                "SELECT :l, 'ang', id, :f, FALSE FROM part_of_speech WHERE name = 'DET'"
             ),
             {"l": lang_id, "f": json.dumps({"CASE": "NOM"})},
         )
@@ -140,7 +144,8 @@ async def migrated_engine(
         )
         await session.execute(
             text(
-                "INSERT INTO voice_alias (language_id, label, voice) VALUES (:l, 'AF', 'AV')"
+                "INSERT INTO voice_alias (language_id, label, voice_id) "
+                "SELECT :l, 'AF', id FROM voice"
             ),
             {"l": lang_id},
         )

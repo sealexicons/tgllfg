@@ -26,7 +26,7 @@ import pytest
 import pytest_asyncio
 from alembic import command
 from sqlalchemy import text
-from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engine
 from testcontainers.community.postgres import PostgresContainer  # type: ignore[import-untyped]
 
 from tgllfg.core.common import CNode
@@ -34,6 +34,7 @@ from tgllfg.core.pipeline import parse_text
 from tgllfg.lex import (
     aload_morph_data_from_url,
     build_alembic_config,
+    build_cache,
     cache_to_morph_data,
 )
 from tgllfg.lex.import_csv import import_lemmas_csv
@@ -211,13 +212,42 @@ async def test_listed_name_comes_before_an_imported_noun(
     _assert_same_lexicon(await aload_morph_data_from_url(url), load_morph_data())
 
 
+async def test_upgrading_keeps_the_values_of_every_word(
+    postgres_container: PostgresContainer, seeded_engine: AsyncEngine, tmp_path: Path
+) -> None:
+    """Revision 0012 moves values to other tables. Seeding can't restore
+    those of an imported word, so none may be lost, in either direction."""
+    url = postgres_container.get_connection_url()
+    csv_path = tmp_path / "lemmas.csv"
+    csv_path.write_text(
+        "citation_form,pos,gloss,transitivity,affix_class\n"
+        "bagong-salita,VERB,imported,INTR,um;mag\naray,INTJ,ouch,,\nkain,VERB,dine,INTR,ma\n",
+        encoding="utf-8",
+    )
+    await import_lemmas_csv(url, csv_path, source_short_name="S", source_full_citation="C")
+    before = await aload_morph_data_from_url(url)
+    cfg = build_alembic_config(url)
+
+    await asyncio.to_thread(command.downgrade, cfg, "0011")
+    await asyncio.to_thread(command.upgrade, cfg, "head")
+
+    async with AsyncSession(seeded_engine) as session:
+        _assert_same_lexicon(cache_to_morph_data(await build_cache(session)), before)
+    with pytest.raises(IncompatibleDataVersionError, match="older than"):
+        await aload_morph_data_from_url(url)
+
+
 async def test_upgrading_a_seeded_database(
     postgres_container: PostgresContainer, seeded_engine: AsyncEngine
 ) -> None:
-    """A database seeded before revision 0011 must be seeded again
+    """A database seeded before revision 0012 must be seeded again
     before the parser accepts it, and then equals the YAML."""
     url = postgres_container.get_connection_url()
     cfg = build_alembic_config(url)
+
+    await asyncio.to_thread(command.downgrade, cfg, "0011")
+    with pytest.raises(IncompatibleDataVersionError, match="lex migrate"):
+        await aload_morph_data_from_url(url)
 
     await asyncio.to_thread(command.downgrade, cfg, "0010")
     with pytest.raises(IncompatibleDataVersionError, match="lex migrate"):

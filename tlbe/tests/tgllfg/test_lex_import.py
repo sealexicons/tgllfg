@@ -80,7 +80,8 @@ async def test_import_lemmas_inserts_rows(
     async with sessionmaker() as session:
         result = await session.execute(
             text(
-                "SELECT pos, short_name FROM lemma "
+                "SELECT p.name, short_name FROM lemma "
+                "JOIN part_of_speech p ON p.id = pos_id "
                 "JOIN source ON source.id = import_source_id "
                 "WHERE citation_form = 'halimbawa'"
             )
@@ -146,6 +147,22 @@ async def test_import_lemmas_refreshes_gloss_on_conflict(
             text("SELECT gloss FROM lemma WHERE citation_form = 'halimbawa'")
         )
         assert result.scalar_one() == "new gloss"
+
+
+async def test_import_can_bring_a_new_part_of_speech(
+    postgres_container: PostgresContainer,
+    seeded_engine: AsyncEngine,
+    tmp_path: Path,
+) -> None:
+    url = postgres_container.get_connection_url()
+    await import_lemmas_csv(
+        url,
+        _write_csv(tmp_path, ["aray,INTJ,ouch,,"]),
+        source_short_name="S",
+        source_full_citation="C",
+    )
+    data = await aload_morph_data_from_url(url)
+    assert [r.pos for r in data.roots if r.citation == "aray"] == ["INTJ"]
 
 
 async def test_import_rejects_a_word_listed_twice(

@@ -85,17 +85,26 @@ async def test_seed_populates_every_table(
         assert result.scalar_one() == DATA_VERSION
 
         result = await session.execute(
-            text("SELECT count(*) FROM lemma WHERE pos = 'VERB'")
+            text(
+                "SELECT count(*) FROM lemma JOIN part_of_speech p ON p.id = pos_id "
+                "WHERE p.name = 'VERB'"
+            )
         )
         assert result.scalar_one() > 0
 
         # Phase 4 §7.1: voice_alias rows seeded — AF→AV, GF→OV, etc.
         result = await session.execute(
-            text("SELECT voice FROM voice_alias WHERE label = 'AF'")
+            text(
+                "SELECT v.name FROM voice_alias JOIN voice v ON v.id = voice_id "
+                "WHERE label = 'AF'"
+            )
         )
         assert result.scalar_one() == "AV"
         result = await session.execute(
-            text("SELECT voice, appl FROM voice_alias WHERE label = 'BF'")
+            text(
+                "SELECT v.name, appl FROM voice_alias JOIN voice v ON v.id = voice_id "
+                "WHERE label = 'BF'"
+            )
         )
         assert result.one() == ("IV", "BEN")
 
@@ -121,6 +130,13 @@ async def test_seed_is_idempotent(
     assert first.metadata_keys == second.metadata_keys
 
 
+# *Kain* is a noun too.
+_KAIN = (
+    "citation_form = 'kain' "
+    "AND pos_id = (SELECT id FROM part_of_speech WHERE name = 'VERB')"
+)
+
+
 async def test_seed_refreshes_lemma_gloss(
     postgres_container: PostgresContainer, empty_migrated_engine: AsyncEngine
 ) -> None:
@@ -131,10 +147,10 @@ async def test_seed_refreshes_lemma_gloss(
     async with sessionmaker() as session:
         async with session.begin():
             await session.execute(
-                text("UPDATE lemma SET gloss = 'CORRUPTED' WHERE citation_form = 'kain' AND pos = 'VERB'")
+                text(f"UPDATE lemma SET gloss = 'CORRUPTED' WHERE {_KAIN}")
             )
         result = await session.execute(
-            text("SELECT gloss FROM lemma WHERE citation_form = 'kain' AND pos = 'VERB'")
+            text(f"SELECT gloss FROM lemma WHERE {_KAIN}")
         )
         assert result.scalar_one() == "CORRUPTED"
 
@@ -142,7 +158,7 @@ async def test_seed_refreshes_lemma_gloss(
 
     async with sessionmaker() as session:
         result = await session.execute(
-            text("SELECT gloss FROM lemma WHERE citation_form = 'kain' AND pos = 'VERB'")
+            text(f"SELECT gloss FROM lemma WHERE {_KAIN}")
         )
         assert result.scalar_one() != "CORRUPTED"
 
@@ -395,15 +411,17 @@ async def test_frames_refer_to_the_word_that_they_are_for(
     async with empty_migrated_engine.connect() as conn:
         senses = await conn.execute(
             text(
-                "SELECT DISTINCT l.citation_form, l.pos, s.gloss FROM lex_entry e "
+                "SELECT DISTINCT l.citation_form, pos.name, s.gloss FROM lex_entry e "
                 "JOIN lemma_sense s ON s.id = e.lemma_sense_id JOIN lemma l ON l.id = s.lemma_id "
+                "JOIN part_of_speech pos ON pos.id = l.pos_id "
                 "WHERE l.citation_form IN ('kain', 'basa', 'payag', 'pilit', 'gusto')"
             )
         )
         particles = await conn.execute(
             text(
-                "SELECT DISTINCT p.surface, p.pos FROM lex_entry e "
-                "JOIN particle p ON p.id = e.particle_id"
+                "SELECT DISTINCT p.surface, pos.name FROM lex_entry e "
+                "JOIN particle p ON p.id = e.particle_id "
+                "JOIN part_of_speech pos ON pos.id = p.pos_id"
             )
         )
     assert {tuple(row) for row in senses} == {
@@ -524,7 +542,10 @@ async def test_seeded_affixes_and_voice_aliases_equal_the_yaml(
             text("SELECT shape, type AS position, features, notes FROM affix ORDER BY affix.position")
         )).mappings().all()
         alias_rows = (await conn.execute(
-            text("SELECT label, voice, appl, caus, notes FROM voice_alias")
+            text(
+                "SELECT label, v.name AS voice, appl, caus, notes "
+                "FROM voice_alias JOIN voice v ON v.id = voice_id"
+            )
         )).mappings().all()
 
     def without_blanks(row: Mapping[Any, Any]) -> dict[Any, Any]:
@@ -540,6 +561,44 @@ async def test_seeded_affixes_and_voice_aliases_equal_the_yaml(
     assert by_label == {r["label"]: without_blanks(r) for r in aliases}
 
 
+async def test_repeated_values_are_in_tables_of_their_own(
+    postgres_container: PostgresContainer, empty_migrated_engine: AsyncEngine
+) -> None:
+    """Each value once, and everything else refers to it."""
+    await seed_database(postgres_container.get_connection_url())
+
+    data = load_morph_data()
+    cells = [*data.paradigm_cells, *data.adjective_cells]
+    expected = {
+        "part_of_speech": {
+            *(r.pos for r in data.roots),
+            *(p.pos for p in data.particles),
+            *(e.pos for e in data.mwes),
+            *(c.base_pos for c in cells),
+            *(c.pos for c in cells),
+        },
+        "transitivity": {c.transitivity for c in data.paradigm_cells},
+        "voice": {c.voice for c in data.paradigm_cells} | {f.voice for f in data.frames},
+        "aspect": {c.aspect for c in data.paradigm_cells},
+        "mood": {c.mood for c in data.paradigm_cells},
+        "clitic_class": {p.clitic_class for p in data.particles},
+    }
+    async with empty_migrated_engine.connect() as conn:
+        stored = {
+            table: sorted(await conn.scalars(text(f"SELECT name FROM {table}")))
+            for table in expected
+        }
+        columns = await conn.execute(
+            text(
+                "SELECT table_name, column_name FROM information_schema.columns "
+                "WHERE table_schema = 'public' AND column_name IN "
+                "('pos', 'base_pos', 'voice', 'aspect', 'mood', 'clitic_class')"
+            )
+        )
+    assert stored == {table: sorted(values - {""}) for table, values in expected.items()}
+    assert columns.all() == []
+
+
 async def test_seed_populates_lemma_morph_metadata(
     postgres_container: PostgresContainer, empty_migrated_engine: AsyncEngine
 ) -> None:
@@ -550,10 +609,7 @@ async def test_seed_populates_lemma_morph_metadata(
     sessionmaker = async_sessionmaker(empty_migrated_engine, expire_on_commit=False)
     async with sessionmaker() as session:
         result = await session.execute(
-            text(
-                "SELECT transitivity, affix_class FROM lemma "
-                "WHERE citation_form = 'kain' AND pos = 'VERB'"
-            )
+            text(f"SELECT transitivity, affix_class FROM lemma WHERE {_KAIN}")
         )
         row = result.one()
         assert row[0] == "TR"
@@ -571,7 +627,8 @@ async def test_seed_populates_paradigm_cell_operations(
         result = await session.execute(
             text(
                 "SELECT operations FROM paradigm_cell "
-                "WHERE voice = 'AV' AND aspect = 'PFV' AND affix_class = 'um'"
+                "JOIN voice v ON v.id = voice_id JOIN aspect a ON a.id = aspect_id "
+                "WHERE v.name = 'AV' AND a.name = 'PFV' AND affix_class = 'um'"
             )
         )
         ops = result.scalar_one()

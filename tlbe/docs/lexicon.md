@@ -26,7 +26,7 @@ sources:
 <!-- markdownlint-disable MD013 -->
 | Module | Purpose |
 | --------------------------- | ------------------------------------------------------------------ |
-| `alembic/` | Schema migrations. Migration 0001 is the §6.2 baseline; 0002 adds `paradigm_cell` and `lemma.transitivity` / `lemma.affix_class`; 0004 adds `lemma_sense`; 0008 adds the fields that seeding used to drop; 0009 adds `proper_name`; 0010 adds the lookup tables and the synonyms, and keeps the order of features; 0011 fills in `lex_entry` and adds `clitic_priority` and `multiword_expression`. |
+| `alembic/` | Schema migrations. Migration 0001 is the §6.2 baseline; 0002 adds `paradigm_cell` and `lemma.transitivity` / `lemma.affix_class`; 0004 adds `lemma_sense`; 0008 adds the fields that seeding used to drop; 0009 adds `proper_name`; 0010 adds the lookup tables and the synonyms, and keeps the order of features; 0011 fills in `lex_entry` and adds `clitic_priority` and `multiword_expression`; 0012 adds lookup tables for the other values that repeat. |
 | `src/tgllfg/lex/models.py` | SQLAlchemy 2.x ORM mirroring the migrations. |
 | `src/tgllfg/lex/cache.py` | Frozen-dataclass `LexCache` + `build_cache(session)`. Parser-facing, no SQLAlchemy types leak. |
 | `src/tgllfg/lex/repo.py` | `AsyncLexRepository` for ad-hoc reads. |
@@ -143,9 +143,16 @@ it by ID:
 | `kind` of a name | `name_kind` | `proper_name.kind_id` |
 | `gender` of a name | `gender` | `proper_name.gender_id` |
 | `intrinsic` of an argument frame | `intrinsic_profile` | `lex_entry.intrinsic_profile_id` |
+| `pos`, `base_pos` | `part_of_speech` | `pos_id` of every table with words or cells, `paradigm_cell.base_pos_id` |
+| `voice` | `voice` | `voice_id` of `paradigm_cell`, `lex_entry` and `voice_alias` |
+| `aspect` | `aspect` | `paradigm_cell.aspect_id` |
+| `mood` | `mood` | `paradigm_cell.mood_id` |
+| `transitivity` of a cell | `transitivity` | `paradigm_cell.transitivity_id` |
+| `clitic_class` | `clitic_class` | `particle.clitic_class_id` |
 
-Those of a root are on `lemma_sense`, not on `lemma`, because a word can have several
-entries in the YAML, each with its own source. `lemma.import_source_id`
+The `source`, `loan` and `subclass` of a root are on `lemma_sense`, not on
+`lemma`, because a word can have several entries in the YAML, each with its
+own source. `lemma.import_source_id`
 is something else: the source that `tgllfg lex import` was given.
 
 The `synonyms` of a root work in the same way, but refer to words:
@@ -154,7 +161,7 @@ of its `lemma`. The loader therefore rejects a synonym that isn't a root
 with the same part of speech.
 
 Seeding adds every source in `sources.yaml`, and the values that the YAML
-uses of the other fields.
+uses of the other fields. An import can add a part of speech.
 
 ### Argument frames
 

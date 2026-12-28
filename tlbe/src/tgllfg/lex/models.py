@@ -101,6 +101,30 @@ class Gender(LookupTable):
     __tablename__ = "gender"
 
 
+class PartOfSpeech(LookupTable):
+    __tablename__ = "part_of_speech"
+
+
+class Transitivity(LookupTable):
+    __tablename__ = "transitivity"
+
+
+class Voice(LookupTable):
+    __tablename__ = "voice"
+
+
+class Aspect(LookupTable):
+    __tablename__ = "aspect"
+
+
+class Mood(LookupTable):
+    __tablename__ = "mood"
+
+
+class CliticClass(LookupTable):
+    __tablename__ = "clitic_class"
+
+
 class IntrinsicProfile(LookupTable):
     """A named classification of roles, with the values it stands for.
 
@@ -122,7 +146,7 @@ class Lemma(Base):
 
     __tablename__ = "lemma"
     __table_args__ = (
-        UniqueConstraint("language_id", "citation_form", "pos", name="uq_lemma_lang_form_pos"),
+        UniqueConstraint("language_id", "citation_form", "pos_id", name="uq_lemma_lang_form_pos"),
     )
     id: Mapped[UUID] = mapped_column(
         PG_UUID(as_uuid=True), primary_key=True, server_default=_UUID_PK_DEFAULT
@@ -131,7 +155,9 @@ class Lemma(Base):
         PG_UUID(as_uuid=True), ForeignKey("language.id"), nullable=False
     )
     citation_form: Mapped[str] = mapped_column(Text, nullable=False)
-    pos: Mapped[str] = mapped_column(Text, nullable=False)
+    pos_id: Mapped[UUID] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("part_of_speech.id"), nullable=False
+    )
     gloss: Mapped[str | None] = mapped_column(Text)
     notes: Mapped[str | None] = mapped_column(Text)
     import_source_id: Mapped[UUID | None] = mapped_column(
@@ -278,7 +304,9 @@ class LexEntry(Base):
     particle_id: Mapped[UUID | None] = mapped_column(
         PG_UUID(as_uuid=True), ForeignKey("particle.id", ondelete="CASCADE")
     )
-    voice: Mapped[str | None] = mapped_column(Text)
+    voice_id: Mapped[UUID | None] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("voice.id")
+    )
     transitive: Mapped[bool] = mapped_column(
         Boolean, nullable=False, server_default=text("true")
     )
@@ -357,10 +385,14 @@ class Particle(Base):
         PG_UUID(as_uuid=True), ForeignKey("language.id"), nullable=False
     )
     surface: Mapped[str] = mapped_column(Text, nullable=False)
-    pos: Mapped[str] = mapped_column(Text, nullable=False)
+    pos_id: Mapped[UUID] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("part_of_speech.id"), nullable=False
+    )
     features: Mapped[Any] = mapped_column(JSON, nullable=False)
     is_clitic: Mapped[bool] = mapped_column(Boolean, nullable=False)
-    clitic_class: Mapped[str | None] = mapped_column(Text)
+    clitic_class_id: Mapped[UUID | None] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("clitic_class.id")
+    )
     affix_class: Mapped[Any] = mapped_column(
         JSONB, nullable=False, server_default=text("'[]'::jsonb")
     )
@@ -410,7 +442,10 @@ class MultiwordExpression(Base):
     __tablename__ = "multiword_expression"
     __table_args__ = (
         UniqueConstraint(
-            "language_id", "surface", "pos", name="uq_multiword_expression_lang_surface_pos"
+            "language_id",
+            "surface",
+            "pos_id",
+            name="uq_multiword_expression_lang_surface_pos",
         ),
     )
     id: Mapped[UUID] = mapped_column(
@@ -420,7 +455,9 @@ class MultiwordExpression(Base):
         PG_UUID(as_uuid=True), ForeignKey("language.id"), nullable=False
     )
     surface: Mapped[str] = mapped_column(Text, nullable=False)
-    pos: Mapped[str] = mapped_column(Text, nullable=False)
+    pos_id: Mapped[UUID] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("part_of_speech.id"), nullable=False
+    )
     gloss: Mapped[str | None] = mapped_column(Text)
     features: Mapped[Any] = mapped_column(JSON, nullable=False)
     loan_id: Mapped[UUID | None] = mapped_column(
@@ -457,7 +494,9 @@ class VoiceAlias(Base):
         PG_UUID(as_uuid=True), ForeignKey("language.id"), nullable=False
     )
     label: Mapped[str] = mapped_column(Text, nullable=False)
-    voice: Mapped[str] = mapped_column(Text, nullable=False)
+    voice_id: Mapped[UUID] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("voice.id"), nullable=False
+    )
     appl: Mapped[str | None] = mapped_column(Text)
     caus: Mapped[str | None] = mapped_column(Text)
     notes: Mapped[str | None] = mapped_column(Text)
@@ -482,12 +521,24 @@ class ParadigmCellRow(Base):
         PG_UUID(as_uuid=True), ForeignKey("language.id"), nullable=False
     )
     kind: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("'VERBAL'"))
-    base_pos: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("'VERB'"))
-    pos: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("''"))
-    voice: Mapped[str] = mapped_column(Text, nullable=False)
-    aspect: Mapped[str] = mapped_column(Text, nullable=False)
-    mood: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("'IND'"))
-    transitivity: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("''"))
+    base_pos_id: Mapped[UUID] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("part_of_speech.id"), nullable=False
+    )
+    pos_id: Mapped[UUID | None] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("part_of_speech.id")
+    )
+    voice_id: Mapped[UUID | None] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("voice.id")
+    )
+    aspect_id: Mapped[UUID | None] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("aspect.id")
+    )
+    mood_id: Mapped[UUID | None] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("mood.id")
+    )
+    transitivity_id: Mapped[UUID | None] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("transitivity.id")
+    )
     affix_class: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("''"))
     operations: Mapped[Any] = mapped_column(JSONB, nullable=False)
     feats: Mapped[Any] = mapped_column(
@@ -511,7 +562,9 @@ __all__ = [
     "LEMMA_MORPH_FIELDS",
     "VERBAL_KIND",
     "Affix",
+    "Aspect",
     "Base",
+    "CliticClass",
     "CliticPriority",
     "Example",
     "Gender",
@@ -525,16 +578,20 @@ __all__ = [
     "LexMetadata",
     "Loan",
     "LookupTable",
+    "Mood",
     "MultiwordExpression",
     "NameKind",
     "Paradigm",
     "ParadigmCellRow",
     "ParadigmSlot",
+    "PartOfSpeech",
     "Particle",
     "Pronoun",
     "ProperName",
     "SandhiRule",
     "Source",
     "Subclass",
+    "Transitivity",
+    "Voice",
     "VoiceAlias",
 ]

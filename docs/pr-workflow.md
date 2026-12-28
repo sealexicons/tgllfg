@@ -40,9 +40,13 @@ rest, one issue at a time, and stops at each **Pause**.
 6. **On "Turn PR crank"**, do all of this in one go:
    1. Create the PR, wait for its checks, and merge it. If a check fails, stop
       and report it.
-   2. Switch to `main`, pull, and delete the local and remote branches.
-   3. Update the plans in `.claude/plans/`.
-   4. Update the Docker images and the local database if the merged change
+   2. Go through the acceptance criteria of each issue that the merge closed.
+      Tick those that are met (`gh issue edit <n> --body-file`), each on
+      evidence such as a test, a count or a doc. Leave the others open, and
+      say why in a comment on the issue and in the report to the user.
+   3. Switch to `main`, pull, and delete the local and remote branches.
+   4. Update the plans in `.claude/plans/`.
+   5. Update the Docker images and the local database if the merged change
       calls for it (last section).
 7. **Pause on `main`** until the next "Proceed" or "Continue", even when the
    next issue is already agreed.

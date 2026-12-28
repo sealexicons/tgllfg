@@ -47,11 +47,12 @@ def _matches(query: str) -> Subquery:
             m.Lemma.id,
             m.Lemma.language_id,
             m.Lemma.citation_form,
-            m.Lemma.pos,
+            m.PartOfSpeech.name.label("pos"),
             func.coalesce(m.LemmaSense.gloss, m.Lemma.gloss).label("gloss"),
             func.similarity(m.Lemma.citation_form, query).label("score"),
             func.coalesce(m.LemmaSense.sense_index, 0).label("sense_index"),
         )
+        .join(m.PartOfSpeech, m.PartOfSpeech.id == m.Lemma.pos_id)
         .outerjoin(m.LemmaSense, m.LemmaSense.lemma_id == m.Lemma.id)
         .where(m.Lemma.citation_form.op("%")(query)),
         select(
@@ -79,10 +80,7 @@ class AsyncLexRepository:
         return c.LanguageEntry(id=row.id, iso_code=row.iso_code, name=row.name, notes=row.notes)
 
     async def find_particles_by_surface(self, surface: str) -> list[c.ParticleEntry]:
-        rows = (
-            await self._session.scalars(select(m.Particle).where(m.Particle.surface == surface))
-        ).all()
-        return [c.particle_entry(r) for r in rows]
+        return await c.particle_entries(self._session, surface)
 
     async def find_pronouns_by_surface(self, surface: str) -> list[c.PronounEntry]:
         rows = (

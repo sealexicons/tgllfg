@@ -22,9 +22,9 @@ Idempotency strategy:
   ``pos``) unique constraint; the other columns are refreshed on each
   run so YAML edits propagate. Lemmas that left the YAML are deleted,
   except those that ``lex import`` added.
-* ``loan``, ``subclass``, ``name_kind`` and ``gender`` only gain values.
-  One that the YAML no longer uses stays. ``intrinsic_profile`` does too,
-  and its values are refreshed.
+* The lookup tables, such as ``loan`` and ``part_of_speech``, only gain
+  values. One that the YAML no longer uses stays. ``intrinsic_profile``
+  does too, and its values are refreshed.
 * The other tables mostly lack natural unique keys in §6.2
   (homophones are first-class for particles), so for these the seed truncates the language's rows
   and re-inserts. YAML is the source of truth for these tables; the
@@ -57,7 +57,7 @@ from tgllfg.morph.paradigms import (
     VerbalCell,
 )
 
-DATA_VERSION = "0.5.0"
+DATA_VERSION = "0.6.0"
 DEFAULT_LANGUAGE_ISO = "tgl"
 DEFAULT_LANGUAGE_NAME = "Tagalog"
 
@@ -190,13 +190,14 @@ async def _upsert_lemmas(
     for ordering, r in enumerate(roots):
         by_key.setdefault((r.citation, r.pos), []).append((ordering, r))
 
+    pos_ids = await _lookup_ids(session, m.PartOfSpeech, (pos for _, pos in by_key))
     lemma_rows = []
     for (citation, pos), group in by_key.items():
         head = group[0][1]
         lemma_rows.append({
             "language_id": language_id,
             "citation_form": citation,
-            "pos": pos,
+            "pos_id": pos_ids[pos],
             "gloss": head.gloss or None,
             **{f: getattr(head, f) for f in m.LEMMA_MORPH_FIELDS},
         })
@@ -213,10 +214,12 @@ async def _upsert_lemmas(
     await session.execute(stmt, lemma_rows)
 
     # Fetch the lemmas so we can attach sense rows.
-    result = await session.scalars(
-        select(m.Lemma).where(m.Lemma.language_id == language_id)
+    result = await session.execute(
+        select(m.Lemma, m.PartOfSpeech.name)
+        .join(m.PartOfSpeech, m.PartOfSpeech.id == m.Lemma.pos_id)
+        .where(m.Lemma.language_id == language_id)
     )
-    lemma_by_key = {(lemma.citation_form, lemma.pos): lemma for lemma in result}
+    lemma_by_key = {(lemma.citation_form, pos): lemma for lemma, pos in result}
 
     # Replace senses for every touched lemma. The simplest idempotent
     # strategy: delete all senses for these lemmas, then insert the
@@ -340,14 +343,18 @@ async def _replace_particles(
     )
     if not particles:
         return 0
+    pos_ids = await _lookup_ids(session, m.PartOfSpeech, (p.pos for p in particles))
+    clitic_class_ids = await _lookup_ids(
+        session, m.CliticClass, (p.clitic_class for p in particles)
+    )
     rows = [
         {
             "language_id": language_id,
             "surface": p.surface,
-            "pos": p.pos,
+            "pos_id": pos_ids[p.pos],
             "features": dict(p.feats),
             "is_clitic": bool(p.is_clitic),
-            "clitic_class": (p.clitic_class or None),
+            "clitic_class_id": clitic_class_ids.get(p.clitic_class),
             "affix_class": list(p.affix_class),
             "ordering": i,
         }
@@ -380,6 +387,15 @@ async def _replace_pronouns(
     return len(rows)
 
 
+# The fields that only a ``VerbalCell`` has, with their lookup tables.
+_VERBAL_CELL_TABLES: dict[str, type[m.LookupTable]] = {
+    "voice": m.Voice,
+    "aspect": m.Aspect,
+    "mood": m.Mood,
+    "transitivity": m.Transitivity,
+}
+
+
 async def _replace_paradigm_cells(
     session: AsyncSession, language_id: UUID, cells: list[ParadigmCell]
 ) -> int:
@@ -388,16 +404,26 @@ async def _replace_paradigm_cells(
     )
     if not cells:
         return 0
+    pos_ids = await _lookup_ids(
+        session, m.PartOfSpeech, (pos for c in cells for pos in (c.base_pos, c.pos))
+    )
+    # An adjective cell has none of these.
+    verbal_ids = {
+        field: await _lookup_ids(session, table, (getattr(c, field, "") for c in cells))
+        for field, table in _VERBAL_CELL_TABLES.items()
+    }
     rows = []
     for i, c in enumerate(cells):
         rows.append(
             {
                 "language_id": language_id,
                 "kind": m.VERBAL_KIND if isinstance(c, VerbalCell) else m.ADJECTIVAL_KIND,
-                "base_pos": c.base_pos,
-                "pos": c.pos,
-                # An adjective cell has none of these.
-                **{f: getattr(c, f, "") for f in ("voice", "aspect", "mood", "transitivity")},
+                "base_pos_id": pos_ids[c.base_pos],
+                "pos_id": pos_ids.get(c.pos),
+                **{
+                    f"{field}_id": ids.get(getattr(c, field, ""))
+                    for field, ids in verbal_ids.items()
+                },
                 "affix_class": c.affix_class,
                 "feats": dict(c.feats),
                 "lemma_redup_hyphen": c.lemma_redup_hyphen,
@@ -478,14 +504,16 @@ async def _frame_words(
         await session.execute(
             select(m.Lemma.citation_form, m.LemmaSense.id, m.LemmaSense.feats)
             .join(m.LemmaSense, m.LemmaSense.lemma_id == m.Lemma.id)
-            .where(m.Lemma.language_id == language_id, m.Lemma.pos == "VERB")
+            .join(m.PartOfSpeech, m.PartOfSpeech.id == m.Lemma.pos_id)
+            .where(m.Lemma.language_id == language_id, m.PartOfSpeech.name == "VERB")
             .order_by(m.LemmaSense.sense_index)
         )
     ).all()
     particles = (
         await session.scalars(
             select(m.Particle)
-            .where(m.Particle.language_id == language_id, m.Particle.pos == "VERB")
+            .join(m.PartOfSpeech, m.PartOfSpeech.id == m.Particle.pos_id)
+            .where(m.Particle.language_id == language_id, m.PartOfSpeech.name == "VERB")
             .order_by(m.Particle.ordering)
         )
     ).all()
@@ -537,10 +565,11 @@ async def _insert_frames(
         )
         profile_ids = {name: id_ for name, id_ in result}
     words = await _frame_words(session, language_id, frames)
+    voice_ids = await _lookup_ids(session, m.Voice, (f.voice for f in frames))
     rows = [
         {
             **word,
-            "voice": f.voice or None,
+            "voice_id": voice_ids.get(f.voice),
             "transitive": f.transitive,
             "pred_template": f.entry.pred,
             "a_structure": f.entry.a_structure,
@@ -590,11 +619,12 @@ async def _replace_mwes(
     if not mwes:
         return
     loan_ids = await _lookup_ids(session, m.Loan, (e.loan for e in mwes))
+    pos_ids = await _lookup_ids(session, m.PartOfSpeech, (e.pos for e in mwes))
     rows = [
         {
             "language_id": language_id,
             "surface": e.surface,
-            "pos": e.pos,
+            "pos_id": pos_ids[e.pos],
             "gloss": e.gloss or None,
             "features": e.feats,
             "loan_id": loan_ids[e.loan] if e.loan else None,
@@ -620,11 +650,13 @@ async def _replace_voice_aliases(
     for i, rec in enumerate(alias_records):
         if "label" not in rec or "voice" not in rec:
             raise ValueError(f"voice_alias record {i}: missing 'label' or 'voice'")
+    voice_ids = await _lookup_ids(session, m.Voice, (rec["voice"] for rec in alias_records))
+    for rec in alias_records:
         rows.append(
             {
                 "language_id": language_id,
                 "label": rec["label"],
-                "voice": rec["voice"],
+                "voice_id": voice_ids[rec["voice"]],
                 "appl": rec.get("appl"),
                 "caus": rec.get("caus"),
                 "notes": rec.get("notes"),

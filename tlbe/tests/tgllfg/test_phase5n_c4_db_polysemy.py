@@ -73,7 +73,7 @@ async def test_kuwarto_has_two_sense_rows_in_db(seeded_engine: AsyncEngine) -> N
                 "SELECT ls.sense_index, ls.feats "
                 "FROM lemma_sense ls "
                 "JOIN lemma l ON l.id = ls.lemma_id "
-                "WHERE l.citation_form = 'kuwarto' AND l.pos = 'NOUN' "
+                "WHERE l.citation_form = 'kuwarto' "
                 "ORDER BY ls.sense_index"
             )
         )

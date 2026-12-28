@@ -27,6 +27,7 @@ file is attributed to the same ``source.short_name``.
 
 import csv
 import logging
+from collections.abc import Set
 from dataclasses import dataclass
 from pathlib import Path
 from uuid import UUID
@@ -36,7 +37,7 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from tgllfg.lex import models as m
-from tgllfg.lex.seed import _ensure_async_url, _is_any_of
+from tgllfg.lex.seed import _ensure_async_url, _is_any_of, _lookup_ids
 
 logger = logging.getLogger(__name__)
 
@@ -85,8 +86,7 @@ async def import_lemmas_csv(
 
                 with csv_path.open(encoding="utf-8", newline="") as fh:
                     reader = csv.DictReader(fh)
-                    batch: list[dict[str, object]] = []
-                    seen: set[tuple[str, str]] = set()
+                    lemmas: dict[tuple[str, str], dict[str, object]] = {}
                     for row in reader:
                         rows_read += 1
                         citation = (row.get("citation_form") or "").strip()
@@ -95,28 +95,27 @@ async def import_lemmas_csv(
                             raise ValueError(
                                 f"{csv_path}:{rows_read + 1}: missing citation_form or pos"
                             )
-                        if (citation, pos) in seen:
+                        if (citation, pos) in lemmas:
                             raise ValueError(
                                 f"{csv_path}:{rows_read + 1}: "
                                 f"{citation!r} ({pos}) is listed twice"
                             )
-                        seen.add((citation, pos))
-                        batch.append(
-                            {
-                                "language_id": lang_id,
-                                "citation_form": citation,
-                                "pos": pos,
-                                "gloss": (row.get("gloss") or "").strip() or None,
-                                "transitivity": (row.get("transitivity") or "").strip(),
-                                "affix_class": _parse_affix_class(
-                                    row.get("affix_class") or ""
-                                ),
-                                "import_source_id": source_id,
-                            }
-                        )
+                        lemmas[citation, pos] = {
+                            "language_id": lang_id,
+                            "citation_form": citation,
+                            "gloss": (row.get("gloss") or "").strip() or None,
+                            "transitivity": (row.get("transitivity") or "").strip(),
+                            "affix_class": _parse_affix_class(row.get("affix_class") or ""),
+                            "import_source_id": source_id,
+                        }
 
-                if batch:
-                    await _keep_seeded_values(session, lang_id, seen)
+                if lemmas:
+                    pos_ids = await _lookup_ids(
+                        session, m.PartOfSpeech, (pos for _, pos in lemmas)
+                    )
+                    for (_, pos), lemma in lemmas.items():
+                        lemma["pos_id"] = pos_ids[pos]
+                    await _keep_seeded_values(session, lang_id, lemmas.keys())
                     # Apart from the rows, so that they are sent in batches.
                     stmt = pg_insert(m.Lemma)
                     stmt = stmt.on_conflict_do_update(
@@ -128,8 +127,8 @@ async def import_lemmas_csv(
                             "import_source_id": stmt.excluded.import_source_id,
                         },
                     )
-                    await session.execute(stmt, batch)
-                    rows_upserted = len(batch)
+                    await session.execute(stmt, list(lemmas.values()))
+                    rows_upserted = len(lemmas)
     finally:
         await engine.dispose()
 
@@ -148,12 +147,14 @@ async def import_lemmas_csv(
 
 
 async def _keep_seeded_values(
-    session: AsyncSession, language_id: UUID, words: set[tuple[str, str]]
+    session: AsyncSession, language_id: UUID, words: Set[tuple[str, str]]
 ) -> None:
     """Copy to the senses of ``words`` what the import is about to replace
     in their lemmas. Only seeding writes senses, so other words have none."""
     seeded = await session.execute(
-        select(m.Lemma.id, m.Lemma.citation_form, m.Lemma.pos).where(
+        select(m.Lemma.id, m.Lemma.citation_form, m.PartOfSpeech.name)
+        .join(m.PartOfSpeech, m.PartOfSpeech.id == m.Lemma.pos_id)
+        .where(
             m.Lemma.language_id == language_id, m.Lemma.id.in_(select(m.LemmaSense.lemma_id))
         )
     )

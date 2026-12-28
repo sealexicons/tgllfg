@@ -247,18 +247,29 @@ def _group(items: list[Any], key: str) -> Mapping[str, tuple[Any, ...]]:
     return {k: tuple(v) for k, v in out.items()}
 
 
-def particle_entry(row: m.Particle) -> ParticleEntry:
-    return ParticleEntry(
-        id=row.id,
-        language_id=row.language_id,
-        surface=row.surface,
-        pos=row.pos,
-        features=row.features,
-        is_clitic=row.is_clitic,
-        clitic_class=row.clitic_class,
-        affix_class=tuple(row.affix_class),
-        ordering=row.ordering,
-    )
+async def particle_entries(
+    session: AsyncSession, surface: str | None = None
+) -> list[ParticleEntry]:
+    """All particles, or those with this ``surface``."""
+    query = select(m.Particle)
+    if surface is not None:
+        query = query.where(m.Particle.surface == surface)
+    parts_of_speech = await _names_by_id(session, m.PartOfSpeech)
+    clitic_classes = await _names_by_id(session, m.CliticClass)
+    return [
+        ParticleEntry(
+            id=r.id,
+            language_id=r.language_id,
+            surface=r.surface,
+            pos=parts_of_speech[r.pos_id],
+            features=r.features,
+            is_clitic=r.is_clitic,
+            clitic_class=clitic_classes.get(r.clitic_class_id),
+            affix_class=tuple(r.affix_class),
+            ordering=r.ordering,
+        )
+        for r in await session.scalars(query)
+    ]
 
 
 def pronoun_entry(row: m.Pronoun) -> PronounEntry:
@@ -301,12 +312,17 @@ async def build_cache(session: AsyncSession) -> LexCache:
     subclasses = await _names_by_id(session, m.Subclass)
     name_kinds = await _names_by_id(session, m.NameKind)
     genders = await _names_by_id(session, m.Gender)
+    parts_of_speech = await _names_by_id(session, m.PartOfSpeech)
+    transitivities = await _names_by_id(session, m.Transitivity)
+    voices = await _names_by_id(session, m.Voice)
+    aspects = await _names_by_id(session, m.Aspect)
+    moods = await _names_by_id(session, m.Mood)
     lemmas = [
         LemmaEntry(
             id=r.id,
             language_id=r.language_id,
             citation_form=r.citation_form,
-            pos=r.pos,
+            pos=parts_of_speech[r.pos_id],
             gloss=r.gloss,
             import_source=source_names.get(r.import_source_id),
             transitivity=r.transitivity or "",
@@ -372,7 +388,7 @@ async def build_cache(session: AsyncSession) -> LexCache:
                 else r.intrinsic_classification or {}
             ),
             default_mapping=r.default_mapping,
-            voice=r.voice,
+            voice=voices.get(r.voice_id),
             transitive=r.transitive,
             extra_constraints=r.extra_constraints,
             intrinsic_profile=(
@@ -412,17 +428,17 @@ async def build_cache(session: AsyncSession) -> LexCache:
         ParadigmCellEntry(
             id=r.id,
             language_id=r.language_id,
-            voice=r.voice,
-            aspect=r.aspect,
-            mood=r.mood,
-            transitivity=r.transitivity or "",
+            voice=voices.get(r.voice_id, ""),
+            aspect=aspects.get(r.aspect_id, ""),
+            mood=moods.get(r.mood_id, ""),
+            transitivity=transitivities.get(r.transitivity_id, ""),
             affix_class=r.affix_class or "",
             operations=tuple(r.operations),
             ordering=r.ordering,
             notes=r.notes,
             kind=r.kind,
-            base_pos=r.base_pos,
-            pos=r.pos,
+            base_pos=parts_of_speech[r.base_pos_id],
+            pos=parts_of_speech.get(r.pos_id, ""),
             feats=r.feats,
             lemma_redup_hyphen=r.lemma_redup_hyphen,
         )
@@ -439,7 +455,7 @@ async def build_cache(session: AsyncSession) -> LexCache:
         )
         for r in (await session.scalars(select(m.SandhiRule))).all()
     ]
-    particles = [particle_entry(r) for r in (await session.scalars(select(m.Particle))).all()]
+    particles = await particle_entries(session)
     pronouns = [pronoun_entry(r) for r in (await session.scalars(select(m.Pronoun))).all()]
     clitic_priorities = [
         CliticPriorityEntry(
@@ -457,7 +473,7 @@ async def build_cache(session: AsyncSession) -> LexCache:
             id=r.id,
             language_id=r.language_id,
             surface=r.surface,
-            pos=r.pos,
+            pos=parts_of_speech[r.pos_id],
             features=r.features,
             ordering=r.ordering,
             gloss=r.gloss,
@@ -470,7 +486,7 @@ async def build_cache(session: AsyncSession) -> LexCache:
             id=r.id,
             language_id=r.language_id,
             label=r.label,
-            voice=r.voice,
+            voice=voices[r.voice_id],
             appl=r.appl,
             caus=r.caus,
         )
@@ -530,6 +546,6 @@ __all__ = [
     "SourceEntry",
     "VoiceAliasEntry",
     "build_cache",
-    "particle_entry",
+    "particle_entries",
     "pronoun_entry",
 ]

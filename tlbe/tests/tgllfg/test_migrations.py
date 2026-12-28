@@ -55,6 +55,12 @@ _EXPECTED_TABLES = {
     "intrinsic_profile",
     "clitic_priority",
     "multiword_expression",
+    "part_of_speech",
+    "transitivity",
+    "voice",
+    "aspect",
+    "mood",
+    "clitic_class",
 }
 
 _EXPECTED_EXTENSIONS = {"pgcrypto", "pg_trgm"}
@@ -195,7 +201,10 @@ async def test_repeated_values_are_foreign_keys(
                 "lemma_sense_synonym",
                 "lex_entry",
                 "multiword_expression",
+                "paradigm_cell",
+                "particle",
                 "proper_name",
+                "voice_alias",
             )
             for key in inspector.get_foreign_keys(table)
         }
@@ -204,6 +213,7 @@ async def test_repeated_values_are_foreign_keys(
         actual = await conn.run_sync(references)
     assert {
         ("lemma", "import_source_id", "source"),
+        ("lemma", "pos_id", "part_of_speech"),
         ("lemma_sense", "source_id", "source"),
         ("lemma_sense", "loan_id", "loan"),
         ("lemma_sense_subclass", "lemma_sense_id", "lemma_sense"),
@@ -213,10 +223,21 @@ async def test_repeated_values_are_foreign_keys(
         ("lex_entry", "lemma_sense_id", "lemma_sense"),
         ("lex_entry", "particle_id", "particle"),
         ("lex_entry", "intrinsic_profile_id", "intrinsic_profile"),
+        ("lex_entry", "voice_id", "voice"),
         ("multiword_expression", "loan_id", "loan"),
+        ("multiword_expression", "pos_id", "part_of_speech"),
+        ("paradigm_cell", "base_pos_id", "part_of_speech"),
+        ("paradigm_cell", "pos_id", "part_of_speech"),
+        ("paradigm_cell", "voice_id", "voice"),
+        ("paradigm_cell", "aspect_id", "aspect"),
+        ("paradigm_cell", "mood_id", "mood"),
+        ("paradigm_cell", "transitivity_id", "transitivity"),
+        ("particle", "pos_id", "part_of_speech"),
+        ("particle", "clitic_class_id", "clitic_class"),
         ("proper_name", "kind_id", "name_kind"),
         ("proper_name", "gender_id", "gender"),
         ("proper_name", "source_id", "source"),
+        ("voice_alias", "voice_id", "voice"),
     } <= actual
 
 
