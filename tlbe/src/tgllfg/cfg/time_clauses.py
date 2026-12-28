@@ -25,10 +25,9 @@ time) and §6.15 (*matapos*, *pagkatapos*); Zamar 2023 §5.3.3 and §8.9, who
 counts *pagka-* words as verbs; Kroeger 1991 §3.3 (a gerund before *ay*).
 """
 
-from ._helpers import _cannot_be_owned, _eqs
+from ._helpers import _COMMA, _cannot_be_owned, _eqs
 from .grammar import Rule
 
-_COMMA = "PUNCT[PUNCT_CLASS=COMMA]"
 _PAGKATAPOS = "PART[COMP_TYPE=TEMP_AFTER, LEMMA=pagkatapos]"
 _MATAPOS = "PART[COMP_TYPE=TEMP_AFTER, LEMMA=matapos]"
 _AFTER = "(↑ SUBORD_TYPE) = 'TEMP_AFTER'"

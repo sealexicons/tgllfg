@@ -43,9 +43,12 @@ from ..lmt import (
     LexItems,
     apply_lmt_with_check,
     check_surroundings,
+    SAME_ACTOR_CLAUSES,
     members,
+    preds_where,
     relatives_without_object,
     unlikely_owners,
+    unlikely_sharing,
     unlikely_wanting,
 )
 from ..morph import analyze_tokens
@@ -1530,12 +1533,11 @@ _FRONTED_PP_LEMMA_TYPES: dict[str, str] = {
 # Subordinating heads attested in the audit corpus as sentence-initial
 # with an internal comma. Each fronts a SubordClause that joins the
 # matrix's ADJUNCT set via subordination.py's ``S → SubordClause
-# PUNCT[COMMA] S`` rule. ``dahil`` and ``mula`` overlap with
+# PUNCT[COMMA] S`` rule. ``buhat`` and ``mula`` overlap with
 # ``_FRONTED_PP_LEMMA_TYPES`` (post-7.4 generalisation of the
 # post-2 ``_REASON_PREP_LEMMAS``) — when the pre-half parses as
 # ``PP[PREP_TYPE=X]``, the PP path wins (called first); the
-# SubordClause path catches non-PP variants (``dahil + S-clause``
-# without ``sa``; ``mula nang + S-clause``).
+# SubordClause path catches non-PP variants (``mula nang + S-clause``).
 # The rest are gerunds, and the words that the lexicon gives a ``COMP_TYPE``
 # (#332).
 _FRONTED_SUBORD_HEADS: frozenset[str] = frozenset({"buhat", "mula"})
@@ -1653,6 +1655,12 @@ def _glue_fronted_subord_comma(
         return None
     post_fs.feats["ADJUNCT"] = new_adj
     if check_surroundings(post_fs, lex_items):
+        return None
+    if _has_no_overt_agent(pre_fs) and (
+        pre_fs.feats.get("SUBORD_TYPE") in SAME_ACTOR_CLAUSES
+    ):
+        # ``Pagkatapos basahin ang sulat, umuwi siya.``: the other clause may
+        # say who acts, so the grammar has to see both (#332)
         return None
     _lift_in_situ_q_type(post_fs)
     _, wf_diags = lfg_well_formed(post_fs, matrix_ctree)
@@ -2320,10 +2328,13 @@ def _parse_rank(
     """Smaller is better: first what a verb of saying or perceiving is about
     (:func:`_reported_clauses`), and nouns that look like verbs
     (:func:`_nouns_as_relatives`), who wants what
-    (:func:`~tgllfg.lmt.wanting.unlikely_wanting`), people who rain
+    (:func:`~tgllfg.lmt.wanting.unlikely_wanting`), clauses that pass a
+    nearer one, and adjectives about nobody
+    (:func:`~tgllfg.lmt.shared_subjects.unlikely_sharing`), people who rain
     (:func:`_raining_people`), states read as abilities
     (:func:`_states_as_abilities`), who acts in both clauses
-    (:func:`_shared_actors`, :func:`_same_actors`), *mabuti at* "it's good that"
+    (:func:`_shared_actors`, :func:`_same_actors`), *hindi* before joined verbs
+    (:func:`_shared_negations`), *mabuti at* "it's good that"
     (:func:`_remarks`), and particles in the wrong clause
     (:func:`_late_particles`). Worse than such a particle, and counted twice,
     are "and other food" as a clause (:func:`_others_as_clauses`) and "then"
@@ -2332,12 +2343,14 @@ def _parse_rank(
     return (
         _nouns_as_relatives(f, lex_items)
         + unlikely_wanting(f, lex_items)
+        + unlikely_sharing(f, lex_items)
         + _raining_people(f, lex_items)
         + _states_as_abilities(f, lex_items)
         + _late_particles(ctree)
         + 2 * (_others_as_clauses(f) + _misread_then(ctree))
         - _reported_clauses(ctree)
         - _shared_actors(f)
+        - _shared_negations(ctree, f)
         - _same_actors(f, lex_items)
         - _remarks(ctree),
         _rank_key(ctree),
@@ -2360,7 +2373,9 @@ def _late_particles(ctree: CNode) -> int:
         "(↑ CLITIC_CLASS) = '2P'" in ctree.children[1].equations
     ):
         clause = ctree.children[0]
-        while clause.children and clause.label.partition("[")[0] == "S":
+        while clause.children and clause.label.partition("[")[0] in (
+            "S", "SaidClause", "S_DECL_COMP",
+        ):
             if _has_later_clause(clause):
                 return count + 1
             clause = clause.children[-1]
@@ -2376,14 +2391,21 @@ def _late_particles(ctree: CNode) -> int:
 
 
 def _has_later_clause(clause: CNode) -> bool:
-    """Whether `clause` is two whole ones with *pero*, or a comma and *at*:
-    ``Mayaman na siya, pero nagtatrabaho pa rin siya.``, or one after *sabi
-    niya* or *akala ko*. Each has its own particles: see
+    """Whether `clause` is two whole ones with *pero*, *kaya* or *at*:
+    ``Mayaman na siya, pero nagtatrabaho pa rin siya.``, ``Guro si Ana at
+    doktor na si Ben.``, or one after *sabi niya* or *akala ko*. Each has its
+    own particles: see
     ``_joined_clause_start`` in clitics/placement.py."""
     labels = [c.label.partition("[")[0] for c in clause.children]
-    return "(↑ COORD) = 'BUT'" in clause.equations and labels[-1] == "S" or (
-        labels == ["S", "PUNCT", "PART", "S"]
-    ) or labels[-1] == "S" and f"(↑ COMP) = ↓{len(labels)}" in clause.equations
+    if labels[-1] != "S":
+        return False
+    return not {
+        "(↑ COORD) = 'BUT'", "(↑ COORD) = 'SO'",
+        f"(↑ COMP) = ↓{len(labels)}",
+    }.isdisjoint(clause.equations) or labels == ["S", "PUNCT", "PART", "S"] or (
+        # *Kumain at uminom ang bata* is one clause with two verbs
+        labels[0] == "S" and "(↑ COORD) = 'AND'" in clause.equations
+    )
 
 
 def _misread_then(ctree: CNode) -> int:
@@ -2565,14 +2587,9 @@ def _raining_people(f: FStructure, lex_items: LexItems) -> int:
     for ``Papalabas na si Pedro nang umulan.`` or "she left and rained" for
     ``Umalis siya at umuulan na.`` (#332). ``Humangin si Ben.`` "Ben boasted"
     has no other reading."""
-    weather = {
-        entry.pred
-        for cands in lex_items
-        for ma, entry in cands
-        if entry is not None
-        and ma.feats.get("IMPERSONAL") is True
-        and ma.feats.get("VOICE") == "AV"
-    }
+    weather = preds_where(lex_items, lambda ma, _: (
+        ma.feats.get("IMPERSONAL") is True and ma.feats.get("VOICE") == "AV"
+    ))
     return sum(
         node.feats.get("PRED") in weather
         and node.feats.get("VOICE") == "AV"
@@ -2626,26 +2643,65 @@ def _shared_actors(f: FStructure) -> int:
     return count
 
 
+def _shared_negations(ctree: CNode, f: FStructure) -> int:
+    """How many times *hindi* is about all the verbs that share an *ang* phrase,
+    and not about the first one only (#332). ``Hindi ako tumakbo, kumanta, at
+    umalis.`` I did none of these. But ``Hindi nakinig ang bata at umalis.``
+    has a whole clause before *at*: only that isn't so."""
+    if _denies_clause_and_verb(ctree):
+        return 0
+    return sum(
+        "POLARITY" in node.feats and "SUBJ" in node.feats and not any(
+            "POLARITY" in clause.feats
+            for clause in members(node, "CONJUNCTS")
+        )
+        for node, _ in walk_fstructures(f)
+        if node.feats.get("COORD") in ("AND", "OR")
+    )
+
+
+def _denies_clause_and_verb(ctree: CNode) -> bool:
+    """True if *hindi* is about a clause with its *ang* phrase, not a pronoun,
+    and about a verb after *at*."""
+    if len(ctree.children) == 2 and (
+        "(↑ POLARITY) = 'NEG'" in _leaves(ctree.children[0])[0].equations
+    ):
+        joined = ctree.children[1].children
+        labels = [c.label.partition("[")[0] for c in joined]
+        if labels == ["S", "PART", "S_GAP"] and (
+            "(↑ COORD) = 'AND'" in joined[1].equations
+        ) and _has_ang_phrase(joined[0]):
+            return True
+    return any(map(_denies_clause_and_verb, ctree.children))
+
+
+def _has_ang_phrase(clause: CNode) -> bool:
+    """True for ``nakinig ang bata``, but not for ``nakinig ka ba``."""
+    return any(
+        _has_ang_phrase(child) if child.label.partition("[")[0] == "S"
+        else child.label.startswith("NP[CASE=NOM") and len(_leaves(child)) > 1
+        for child in clause.children
+    )
+
+
 def _same_actors(f: FStructure, lex_items: LexItems) -> int:
     """How many people try, plan or fear to do something, and do it too
     (:mod:`tgllfg.cfg.same_actor`, #332). ``Natuksong bumili ng kotse si
     Manuel.`` isn't "Manuel bought a car, tempted", and in ``Binalak ni Mariang
     bisitahin ang kapatid niya.`` it is Maria who visits her sister."""
-    preds = {
-        entry.pred
-        for cands in lex_items
-        for ma, entry in cands
-        if entry is not None
-        and ma.feats.get("CTRL_CLASS") == "INTRANS"
+    preds = preds_where(lex_items, lambda ma, _: (
+        ma.feats.get("CTRL_CLASS") == "INTRANS"
         # Not *nagpapakain nang nagpapakain*
         and ma.feats.get("CAUS") not in ("DIRECT", "INDIRECT")
-    }
+    ))
     return sum(
         isinstance(person := node.feats.get(person_gf), FStructure)
         and isinstance(clause := node.feats.get(clause_gf), FStructure)
         and any(
-            isinstance(actor := clause.feats.get(gf), FStructure)
+            isinstance(actor := action.feats.get(gf), FStructure)
             and actor.id == person.id
+            # ``Naisip ni Ana na umuwi at matulog.``
+            for action in (clause, *members(clause, "CONJUNCTS"))
             for gf in ("SUBJ", "OBJ-AGENT", "OBJ-CAUSER")
         )
         for node, _ in walk_fstructures(f)

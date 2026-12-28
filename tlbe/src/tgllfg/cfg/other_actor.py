@@ -32,17 +32,14 @@ Tom.``
 
 from itertools import product
 
-from ._helpers import _eqs, _i_and_you
+from ._helpers import _LINKERS, _NOT_NANG, _PERSON_LAST, _eqs, _i_and_you
 from .grammar import Rule
 
 _TOLD = "V[CTRL_CLASS=TRANS]"
 _TRIED = "V[CTRL_CLASS=INTRANS]"
 _RAISES = "V[VOICE=DV, RAISES]"
-_LINKERS = ("PART[LINK=NA]", "PART[LINK=NG]")
 _NG, _ANG = "NP[CASE=GEN]", "NP[CASE=NOM]"
 _NOBODY = "(↑ OBJ-AGENT PRED) = 'PRO'"
-# *Nang* has a LEMMA, and the linkers *na* and *-ng* don't
-_NOT_NANG = "¬ (↓{} LEMMA)"
 # *Ni Maria* or *ng nanay*, as in ``Inutusan siyang kumain ng doktor.``
 _IS_PERSON = (
     ("(↓{} MARKER) =c 'NI'",),
@@ -56,12 +53,7 @@ def _person_after_action_rules() -> list[Rule]:
     """``Hayaan mong bumili ng kendi ang bata.``, ``Pinilit ng nars na inumin
     ni Marcela ang gamot.``, ``Inutusang umalis si Maria.``"""
     rules = []
-    actions = (
-        ("S", "SUBJ", ("(↓{0} VOICE) =c 'AV'", "(↓{0} MOOD) ≠ 'NVOL'")),
-        ("S_WANTED_BY_AGENT", "OBJ-AGENT", ()),
-        ("S_WANTED_BY_CAUSER", "OBJ-CAUSER", ()),
-    )
-    for link, (action, actor, conditions) in product(_LINKERS, actions):
+    for link, (action, actor, conditions) in product(_LINKERS, _PERSON_LAST):
         for teller, by in (
             ([_NG], "(↑ OBJ-AGENT) = ↓2"), ([], _NOBODY),
         ):
@@ -192,6 +184,7 @@ def _raising_rules() -> list[Rule]:
         ]),
         Rule("RaisedPred", ["N"], [
             "(↑ PRED) = 'BE-N <SUBJ>'", "(↑ N_LEMMA) = ↓1 LEMMA",
+            "(↑ ADJ-MOD) = ↓1 ADJ-MOD",
             "(↑ PREDICATIVE) = true", "(↑ SUBJ) = (↑ REL-PRO)", "¬ (↓1 WH)",
             "(↓1 LEMMA)", "¬ (↓1 N_RC)",
         ]),

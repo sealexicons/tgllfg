@@ -34,23 +34,17 @@ Kroeger also has ``Nagbalak bisitahin ni Maria ang kapatid niya.``
 
 from itertools import product
 
-from ._helpers import _eqs, _i_and_you
+from ._helpers import (
+    _LINKERS, _NO_ACTOR, _NOT_NANG, _PERSON_LAST, _WITH_ACTOR, _eqs,
+    _i_and_you,
+)
 from .grammar import Rule
 
 _TRY = "V[CTRL_CLASS=INTRANS]"
 _AV = "(↓1 VOICE) =c 'AV'"
 _NOT_AV = "(↓1 VOICE) ≠ 'AV'"
-_LINKERS = ("PART[LINK=NA]", "PART[LINK=NG]")
 # *Na* can be left out after a consonant
 _MAYBE_LINKED: tuple[list[str], ...] = ([], *([link] for link in _LINKERS))
-# *Nang* has a LEMMA, and the linkers *na* and *-ng* don't: ``Natakot siya
-# nang umalis si Ana.``
-_NOT_NANG = "¬ (↓{} LEMMA)"
-
-# An action without the one who acts, and with that person, whose function
-# follows (see cfg/wanting.py)
-_NO_ACTOR = (("S_GAP_NA", "OBJ-AGENT"), ("S_GAP_NA_CAUSER", "OBJ-CAUSER"))
-_WITH_ACTOR = (("S_GAP", "OBJ-AGENT"), ("S_GAP_CAUSER", "OBJ-CAUSER"))
 
 
 def _pronoun_first_rules() -> list[Rule]:
@@ -81,13 +75,10 @@ def _person_after_action_rules() -> list[Rule]:
     ang kapatid niya.`` The linker can be left out after a consonant, and
     *nang* can be *na* "already" and the linker: ``Nagsimula nang umiyak ang
     bata.``"""
-    actions = (
-        ("S", "SUBJ", ("(↓{0} VOICE) =c 'AV'", "(↓{0} MOOD) ≠ 'NVOL'")),
-        ("S_WANTED_BY_AGENT", "OBJ-AGENT", ()),
-        ("S_WANTED_BY_CAUSER", "OBJ-CAUSER", ()),
-    )
     rules = []
-    for link, (action, actor, conditions) in product(_MAYBE_LINKED, actions):
+    for link, (action, actor, conditions) in product(
+        _MAYBE_LINKED, _PERSON_LAST
+    ):
         i = len(link) + 2
         rules += [
             Rule("S", [_TRY, *link, action], _eqs(
@@ -127,8 +118,8 @@ def _someone_else_acts_rules() -> list[Rule]:
 
 def _question_rules() -> list[Rule]:
     """``S_GAP_WANTED``, as after *gusto*: ``Ano ang sinubukan mong gawin?``,
-    ``Ano ang aabangang panoorin ni Ana?``, ``Ano ang balak gawin ni Belen?`` And ``S_GAP_WANTER`` without a linker:
-    ``dahil natatakot magkamali``.
+    ``Ano ang aabangang panoorin ni Ana?``, ``Ano ang balak gawin ni Belen?``
+    And ``S_GAP_WANTER`` without a linker: ``dahil natatakot magkamali``.
 
     Kroeger's reason (ch. 7) why this is possible is that the clause is the
     subject. The nouns with ``CTRL_CLASS=HABIT`` do the same."""

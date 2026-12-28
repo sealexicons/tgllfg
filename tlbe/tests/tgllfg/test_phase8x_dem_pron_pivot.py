@@ -237,7 +237,7 @@ class TestSiblingPredicativeRulesUnaffected:
 class TestAyFrontingUnaffected:
     """The placement-side ``_is_pre_ang_pred_pron`` check is gated
     on right-context ``DET[CASE=NOM, DEM=false]``; it does not
-    interfere with the existing ``_is_pre_ay_pron`` exception for
+    interfere with the existing ``_is_topic_pron`` exception for
     ay-fronted NOM-PRONs (``Ako ay kumain.``)."""
 
     def test_ako_ay_kumain(self) -> None:

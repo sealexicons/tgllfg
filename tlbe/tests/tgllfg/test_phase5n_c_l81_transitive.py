@@ -6,8 +6,9 @@
 Closes the L81 transitive deferral surfaced in user review of
 Commit 7 (anti-deferral discipline per ``tgllfg-phase-5n-c.md``
 §8). Adds three parallel rules to the Commit 7 intransitive rule,
-mirroring (now one rule in ``cfg/side_by_side.py``, #332) the Phase 4 §7.1 canonical AV clause shapes
-(``cfg/clause.py:48-58``):
+mirroring the Phase 4 §7.1 canonical AV clause shapes
+(``cfg/clause.py:48-58``). They are now one rule in
+``cfg/side_by_side.py`` (#332):
 
 - intransitive + DAT ADJUNCT
 - transitive (GEN OBJ)

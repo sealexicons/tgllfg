@@ -1680,14 +1680,14 @@ def register_rules(rules: list[Rule]) -> None:
     #
     #   ``o kaya``  → COORD=OR  + UNCERTAIN=YES  ("or maybe / or perhaps")
     #   ``at saka`` → COORD=AND + SEQUENCE=YES   ("and also / and then")
-    #   ``at nang`` → COORD=AND + RESULT=YES     ("and so / and so that")
+    #   ``at nang`` → COORD=AND                  ("and so / and so that")
     #
     # Same combining mechanic as Phase 5m Commit 11 (``gayon din`` /
     # ``ganon din`` / ``bukod dito`` discourse connectives). The
     # virtual PART carries the basic COORD value (OR / AND) so the
     # existing ``S → S PART[COORD=Y] S`` and ``NP → NP PART[COORD=Y] NP``
     # rules fire unchanged; the secondary discriminator
-    # (UNCERTAIN / SEQUENCE / RESULT) rides for downstream consumers
+    # (UNCERTAIN / SEQUENCE) rides for downstream consumers
     # without affecting structural composition.
     #
     # Lex (Phase 5k Commit 1 + Phase 5n.A Commit 16): ``o`` / ``at``
@@ -1740,7 +1740,6 @@ def register_rules(rules: list[Rule]) -> None:
         ["PART[LEMMA=at]", "PART[LEMMA=nang]"],
         [
             "(↑ COORD) = 'AND'",
-            "(↑ RESULT) = 'YES'",
             "(↑ LEMMA) = 'at_nang'",
         ],
     ))
@@ -1756,7 +1755,6 @@ def register_rules(rules: list[Rule]) -> None:
         ],
         [
             "(↑ COORD) = 'AND'",
-            "(↑ RESULT) = 'YES'",
             "(↑ LEMMA) = 'at_nang'",
         ],
     ))

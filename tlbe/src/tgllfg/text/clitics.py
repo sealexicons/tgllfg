@@ -72,6 +72,7 @@ def split_enclitics(tokens: list[Token]) -> list[Token]:
 
 
 _VOWELS = "aeiouAEIOU"
+_THERE_IS = frozenset({"wala", "mayroon", "meron"})
 _PERSONAL_MARKERS = frozenset({"si", "ni", "kay", "sina", "nina", "kina"})
 
 # Apostrophe glyphs the bound-clitic splitters accept in the ``[X, ', C]``
@@ -424,12 +425,41 @@ def _is_name_and_linker(tokens: list[Token], i: int) -> bool:
     )
 
 
+def _is_already_and_linker(tokens: list[Token], i: int) -> bool:
+    """True for the *nang* of ``Wala nang tubig sa pitsel.`` "There isn't any
+    more water in the pitcher" (S&O 1972 p. 430) and ``Mayroon nang parke.``
+    "There is a park now" (Zamar 2023 §11.4.2), which is *na* "already" and
+    the linker, as *pang* is *pa* and the linker (#332).
+
+    Before a verb (``Wala nang dumarating.``), ``cfg/clause.py`` has a rule for
+    *nang* itself.
+    """
+    from ..morph.analyzer import _get_default
+
+    if (
+        tokens[i].norm != "nang"
+        or i == 0
+        or i + 1 == len(tokens)
+        or tokens[i - 1].norm not in _THERE_IS
+    ):
+        return False
+    after = tokens[i + 1]
+    word = after.norm.removesuffix("ng")  # *malaking bahay* "big house"
+    return after.norm == "mga" or any(
+        a.pos in ("NOUN", "ADJ", "NUM", "Q")
+        for t in (after, Token(word, word, after.start, after.end))
+        for a in _get_default().analyze_one(t)
+    )
+
+
 def split_linker_ng(tokens: list[Token]) -> list[Token]:
     """Split the bound linker ``-ng`` from vowel-final hosts.
 
     The decision rule:
 
-    * If the surface is itself a known full form (verb / noun /
+    * If it is *nang* between *wala* or *mayroon* and a noun, split it into
+      *na* and the linker (:func:`_is_already_and_linker`).
+    * Else, if the surface is itself a known full form (verb / noun /
       particle / pronoun in the analyzer index), keep it intact.
       This protects the 122+ verb forms ending in ``Vng``
       (``bumibilang``, ``darating``, ...).
@@ -461,8 +491,10 @@ def split_linker_ng(tokens: list[Token]) -> list[Token]:
         if m is None:
             out.append(t)
             continue
-        if analyzer.is_known_surface(t.norm) and not _is_adjective_and_linker(
-            tokens, i
+        if (
+            analyzer.is_known_surface(t.norm)
+            and not _is_already_and_linker(tokens, i)
+            and not _is_adjective_and_linker(tokens, i)
         ):
             out.append(t)
             continue

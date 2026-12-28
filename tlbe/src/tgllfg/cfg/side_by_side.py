@@ -25,28 +25,21 @@ pp. 113-117 (*mabuti at*; *na* and *pa* in two clauses with only a comma);
 Zamar 2023 p. 30 (*kasama ng*).
 """
 
-from ._helpers import _no_ng_actor
+from ._helpers import _AT, _COMMA, _joined, _no_ng_actor
 from .grammar import Rule
 
-_COMMA = "PUNCT[PUNCT_CLASS=COMMA]"
-_AT = "PART[COORD=AND, LEMMA=at]"
 
 
-def _joined(rhs: list[str], coord: str) -> Rule:
+def _whole_clauses(rhs: list[str], coord: str) -> Rule:
     """The clauses in `rhs`, joined. None of them is joined already, and none
     is just *hindi* "no", *wala* "nothing", *salamat* "thanks" or a clock
     time."""
     clauses = [i for i, daughter in enumerate(rhs, 1) if daughter == "S"]
-    return Rule("S", rhs, [
-        *(f"↓{i} ∈ (↑ CONJUNCTS)" for i in clauses),
-        f"(↑ COORD) = '{coord}'",
-        *(["(↑ Q_TYPE) = 'ALTERNATIVE'"] if coord == "OR" else []),
-        *(
-            f"¬ (↓{i} {feat})" for i in clauses for feat in (
-                "COORD", "ANSWER", "ELLIPSIS", "FRAGMENT_HOST", "TIME_VALUE",
-            )
-        ),
-    ])
+    return _joined(rhs, coord, clauses, *(
+        f"¬ (↓{i} {feat})" for i in clauses for feat in (
+            "COORD", "ANSWER", "ELLIPSIS", "FRAGMENT_HOST", "TIME_VALUE",
+        )
+    ))
 
 
 def _comma_rules() -> list[Rule]:
@@ -54,10 +47,10 @@ def _comma_rules() -> list[Rule]:
     natulog si Carla.``"""
     two = ["S", _COMMA, "S"]
     return [
-        _joined(two, "JUXT"),
-        _joined([*two, _COMMA, "S"], "JUXT"),
+        _whole_clauses(two, "JUXT"),
+        _whole_clauses([*two, _COMMA, "S"], "JUXT"),
         *(
-            _joined([*two, *pause, f"PART[COORD={coord}]", "S"], coord)
+            _whole_clauses([*two, *pause, f"PART[COORD={coord}]", "S"], coord)
             for coord in ("AND", "OR") for pause in ([], [_COMMA])
         ),
     ]
@@ -72,10 +65,10 @@ def _and_what_is_more_rules() -> list[Rule]:
         Rule("S", ["S", _COMMA, gap], [
             "↓1 ∈ (↑ CONJUNCTS)", "↓3 ∈ (↑ CONJUNCTS)", "(↑ COORD) = 'JUXT'",
             "(↓3 REL-PRO) = (↓1 SUBJ)", "(↓1 SUBJ CASE)",
-            "(↑ SUBJ) = (↓1 SUBJ)", "¬ (↓1 COORD)", "¬ (↓1 TOPIC)", *actor,
+            "(↑ SUBJ) = (↓1 SUBJ)", "¬ (↓1 COORD)", "¬ (↓1 TOPIC)",
+            *_no_ng_actor("↓1"),
         ])
         for gap in ("S_GAP", "PRED_GAP")
-        for actor in (_no_ng_actor("↓1"),)
     ]
     rules.append(Rule("S", [
         "PRED_GAP", "PART[CLITIC_CLASS=2P]", _COMMA,

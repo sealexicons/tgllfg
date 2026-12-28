@@ -1119,7 +1119,7 @@ def register_rules(rules: list[Rule]) -> None:
     # expects OBJ — so LMT coherence-fails on the XCOMP / OBJ
     # mismatch. This rule consumes the reported clause as a bare
     # S (not S_XCOMP) and binds it to OBJ directly, like the rules
-    # for plain verbs in ``cfg/control.py`` (``_clause_taking_rules``),
+    # for plain verbs in ``cfg/reported_speech.py`` (``_verb_rules``),
     # with a CAUS=INDIRECT gate to keep it narrowly applied to the
     # SAY-class indirect-causative subset.
     rules.append(Rule(
@@ -1156,8 +1156,8 @@ def register_rules(rules: list[Rule]) -> None:
     # template ``SABI <SUBJ, OBJ>`` from morph synth); the embedded
     # clause binds to OBJ; SUBJ is filled with a generic / impersonal
     # PRO placeholder (an open f-node with PRED bound to a sentinel).
-    # The rules with an overt SUBJ (``_clause_taking_rules`` in
-    # ``cfg/control.py``) can't fire here because there's no NOM-NP
+    # The rules with an overt SUBJ (``_verb_rules`` in
+    # ``cfg/reported_speech.py``) can't fire here because there's no NOM-NP
     # to bind it. This rule fills the SUBJ by PRO instead.
     #
     # Gating:
@@ -2045,6 +2045,8 @@ def register_rules(rules: list[Rule]) -> None:
             *_number_of("↓1"),
             "(↑ PREDICATIVE) = true",
             "¬ (↓1 WH)",
+            # ``Balak ni Ana na umalis si Ben.`` isn't "Ben is a plan" (#332)
+            "¬ (↓1 XCOMP)",
         ],
     )))
 
@@ -5571,12 +5573,11 @@ def register_rules(rules: list[Rule]) -> None:
     # between ``wala`` and a headless-RC body. The tokenizer's bound-
     # ``-ng`` splitter does NOT fire on ``nang`` because ``nang`` is
     # already a recognized standalone PART surface (Phase 9.X.c45
-    # manner-linker reading at particles.yaml:1803, plus the
-    # subordinator entries above it). Splitting context-sensitively
-    # (only after wala / may / etc.) was rejected as too invasive;
-    # this rule instead consumes ``nang`` directly via its existing
-    # PART entry, with the ASPECT_PART=ALREADY semantics lifted to
-    # the matrix.
+    # manner-linker reading, plus the subordinator entries). Before a
+    # noun (``Wala nang tubig sa pitsel.``) :func:`split_linker_ng`
+    # does split it (#332). Before a verb this rule consumes ``nang``
+    # directly via its existing PART entry, with the
+    # ASPECT_PART=ALREADY semantics lifted to the matrix.
     #
     # F-structure shape:
     #

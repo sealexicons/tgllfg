@@ -23,10 +23,11 @@ and §7.19 (*dili*); Ramos & Cena 1990 pp. 142-143 (*kahit manawari*,
 2023 have none of these words.
 """
 
+from itertools import product
+
+from ._helpers import _AT, _COMMA
 from .grammar import Rule
 
-_COMMA = "PUNCT[PUNCT_CLASS=COMMA]"
-_AT = "PART[COORD=AND, LEMMA=at]"
 _PARTICLE = "PART[CLITIC_CLASS=2P]"
 _OPENER = "PART[DISCOURSE_POS=SENTENCE_INITIAL]"
 
@@ -125,11 +126,15 @@ def _happened_to_rules() -> list[Rule]:
             "(↑ DISCOURSE_POS) = 'SENTENCE_INITIAL'", "(↑ POSS) = ↓2",
         ]),
         *(
-            Rule(word, [word, _PARTICLE], ["(↑) = ↓1", "↓2 ∈ (↑ ADJ)"])
-            for word in (
+            Rule(word, [word, *after], ["(↑) = ↓1", equation])
+            for word, (after, equation) in product((
                 "PART[DISCOURSE_POS=SENTENCE_INITIAL, DISCOURSE=SAY]",
                 "PART[DISCOURSE_POS=SENTENCE_INITIAL, DISCOURSE=ASK]",
-            )
+            ), (
+                ([_PARTICLE], "↓2 ∈ (↑ ADJ)"),
+                # ``Kasabi-sabi ba naman niya, ...``
+                (["NP[CASE=GEN]"], "(↑ POSS) = ↓2"),
+            ))
         ),
     ]
 

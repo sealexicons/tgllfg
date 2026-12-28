@@ -56,18 +56,15 @@ from typing import NamedTuple
 from ..core.common import FStructure, LexicalEntry, MorphAnalysis
 from ..fstruct import DiagKind, Diagnostic
 from ..fstruct.checks import walk_fstructures
-from .unclaimed_object import PERSON_MARKERS, LexItems, can_own, members
+from .unclaimed_object import (
+    PERSON_MARKERS, LexItems, basic_preds, can_own, is_inflected, lemmas_where,
+    members, preds_where,
+)
 
 
 # *Pag-usapan* "talk about" and *pag-isipan* "think about" can be about a thing
 # or a person. *Asahan* and *pag-akalaan* are about what happens.
 _ABOUT = ("USAP ", "ISIP ")
-
-# Eat, drink, cook, read, write, buy, make, sing, wash (clothes)
-_NOT_DONE_TO_PEOPLE = frozenset({
-    "kain", "inom", "luto", "basa", "sulat", "bili", "gawa", "awit", "kanta",
-    "laba",
-})
 
 
 class _Sentence:
@@ -79,12 +76,7 @@ class _Sentence:
         self._lex_items = lex_items
 
     def _lemmas(self, test: Callable[[MorphAnalysis], bool]) -> set[str]:
-        return {
-            ma.lemma
-            for candidates in self._lex_items
-            for ma, _ in candidates
-            if test(ma)
-        }
+        return lemmas_where(self._lex_items, test)
 
     def _lemmas_of(self, ctrl_class: str) -> set[str]:
         return self._lemmas(
@@ -94,12 +86,7 @@ class _Sentence:
     def _preds(
         self, test: Callable[[MorphAnalysis, LexicalEntry], bool]
     ) -> set[str]:
-        return {
-            entry.pred
-            for candidates in self._lex_items
-            for ma, entry in candidates
-            if entry is not None and test(ma, entry)
-        }
+        return preds_where(self._lex_items, test)
 
     def _preds_of(self, functions: set[str], *classes: str) -> set[str]:
         """The PREDs of words in these control classes that have one of these
@@ -208,16 +195,14 @@ class _Sentence:
         ))
 
     @cached_property
-    def about_things(self) -> set[str]:
+    def takes_things(self) -> set[str]:
         """*Eat*, *read* and the like: nobody eats a doctor."""
-        return self._preds(lambda ma, _: ma.lemma in _NOT_DONE_TO_PEOPLE)
+        return self._preds(lambda ma, _: ma.feats.get("THING_OBJ") is True)
 
     @cached_property
     def basic(self) -> set[str]:
         """Verbs like *kumain*, whose completed form is a basic form too."""
-        return self._preds(lambda ma, _: (
-            ma.affix_class == "um" and ma.feats.get("ASPECT") == "PFV"
-        ))
+        return basic_preds(self._lex_items)
 
     @cached_property
     def meeting(self) -> set[str]:
@@ -252,6 +237,32 @@ class _Sentence:
             # (#283)
             and ma.feats.get("CAUS") not in ("DIRECT", "INDIRECT")
         }
+
+    @cached_property
+    def needs_action(self) -> set[str]:
+        """*Pumayag*, *umiwas*, *pilitin* and *utusan*, whose frames are in
+        ``lexicon/control.yaml``. *Tulungan*, *matakot* and the like are as
+        often used without an action (#332)."""
+        return self._preds(lambda ma, entry: (
+            ma.feats.get("CTRL_CLASS") in ("INTRANS", "TRANS")
+            and bool(entry.morph_constraints)
+        ))
+
+    @cached_property
+    def also_without_action(self) -> set[str]:
+        """Actor-voice verbs that are as good without an action: *matakot* and
+        *mahiya*, which say what somebody feels, and *tumulong* and
+        *maghintay*, whose action is somebody else's. *Magtangka* "attempt"
+        isn't one."""
+        return self._preds(lambda ma, entry: (
+            ma.feats.get("VOICE") == "AV"
+            and not entry.morph_constraints
+            and (
+                ma.feats.get("CTRL_CLASS") == "TRANS"
+                or ma.feats.get("CTRL_CLASS") == "INTRANS"
+                and ma.feats.get("FEELING") is True
+            )
+        ))
 
     @cached_property
     def described(self) -> dict[int, FStructure]:
@@ -297,12 +308,9 @@ class _Sentence:
         )
 
     def is_inflected(self, clause: FStructure) -> bool:
-        """Whether the verb of `clause` has begun or is going on, and so isn't
-        in the basic form that says what somebody should do."""
-        aspect = clause.feats.get("ASPECT")
-        return aspect == "IPFV" or (
-            aspect == "PFV" and clause.feats.get("PRED") not in self.basic
-        )
+        """Whether the verb of `clause` isn't in the basic form that says what
+        somebody should do."""
+        return is_inflected(clause, self.basic)
 
 
 def _is_person(f: FStructure) -> bool:
@@ -396,6 +404,8 @@ def unlikely_wanting(f: FStructure, lex_items: LexItems) -> int:
       *Sino ang binigyan ng libro ng guro?*;
     * the *ng* phrase after a pronoun belongs to it: *Gusto kong kausapin kami
       ni Maria* is not about Maria and me, but about who should talk to us;
+    * someone else agrees or tries, but is a *ng* phrase: *Gusto kong pumayag
+      na pakakainin ang bata ng kanin* isn't about rice that agrees (#332);
     * the one asked about is needed, and does something: *Sino ang kailangan
       mong kumanta?* asks who should sing;
     * a noun before the linker is who should act, if a relative clause is
@@ -409,7 +419,11 @@ def unlikely_wanting(f: FStructure, lex_items: LexItems) -> int:
     * a pronoun after a noun acts instead of whoever plans it: in *Binalak ni
       Mariang bisitahin ang kapatid niya*, it is her own sister (#332);
     * who gives an order, and who is expected to do something:
-      :func:`_unlikely_order` and :func:`_unlikely_expectation`.
+      :func:`_unlikely_order` and :func:`_unlikely_expectation`;
+    * a noun before the linker acts, if the clause could describe it: *Natakot
+      ang babaeng umiyak*, "the woman who cried", as with *gusto*. After
+      *anyayahan* and its kind it acts: *Inanyayahan ko ang dalagang tumikim
+      nito* (Schachter & Otanes 1972 p. 395; #332).
     """
     s = _Sentence(f, lex_items)
     words = s.wanting | s.modals
@@ -420,12 +434,21 @@ def unlikely_wanting(f: FStructure, lex_items: LexItems) -> int:
     count = 0
     for node, _ in walk_fstructures(f):
         count += _unlikely_order(node, s) + _unlikely_expectation(node, s)
+        # Twice, as the ranker prefers *matakot* with an action
+        count += 2 * _is_likelier_a_description(node, s)
         if node.feats.get("PRED") in s.ordering:
             count += any(
                 _is_pronoun(actor) and not s.is_inflected(action)
                 for _, action in _at(node, "SUBJ", "OBJ", "COMP")
                 if "VOICE" in action.feats and "REL-PRO" not in action.feats
                 for _, actor in _at(action, "OBJ-AGENT", "OBJ-CAUSER")
+            )
+        if node.feats.get("PRED") in s.wants_clause:
+            count += any(
+                action.feats.get("VOICE") == "AV"
+                and who.feats.get("CASE") == "GEN"
+                for _, action in _at(node, "COMP")
+                for _, who in _at(action, "SUBJ")
             )
         count += "OBJ" in node.feats and node.feats.get("PRED") in s.meeting
         count += any(s.can_want(p) for _, p in _at(node, "OBJ-PATIENT")) and any(
@@ -500,16 +523,30 @@ def _unlikely_order(node: FStructure, s: _Sentence) -> bool:
             for _, nobody in _at(clause, "SUBJ")
         )
     return any(
-        action.feats.get("PRED") in s.about_things
+        action.feats.get("PRED") in s.takes_things
         and any(s.can_want(eaten) for _, eaten in _at(action, "OBJ"))
         or action.feats.get("PRED") in s.with_ng_phrase
-        and action.feats.get("PRED") not in s.about_things
+        and action.feats.get("PRED") not in s.takes_things
         and "OBJ" not in action.feats
         and any(
             not _is_person(teller) and s.can_want(teller)
             for _, teller in _at(node, "OBJ-AGENT")
         )
         for _, action in _at(node, "XCOMP")
+    )
+
+
+def _is_likelier_a_description(node: FStructure, s: _Sentence) -> bool:
+    """*Natakot ang babaeng umiyak* as "the woman was afraid to cry"."""
+    return (
+        node.feats.get("VOICE") == "AV"
+        and node.feats.get("PRED") in s.also_without_action - s.raising
+        and any(
+            "REL-PRO" in action.feats and action.feats.get("PRED") in s.basic
+            and action.feats.get("ASPECT") == "PFV"
+            for _, action in _at(node, "XCOMP")
+        )
+        and any(not _is_person(whom) for _, whom in _at(node, "SUBJ"))
     )
 
 
@@ -525,9 +562,9 @@ def _unlikely_expectation(node: FStructure, s: _Sentence) -> bool:
     for _, whom in _at(node, "SUBJ"):
         is_raised = pred.endswith("> SUBJ")
         if _is_person(whom):
-            return not is_raised and not {
-                "ADJ", "ADJ-MOD", "N-MOD"
-            }.isdisjoint(whom.feats)
+            # Also *si Ana na mabuti* in ``Pinag-iisipan si Ana na mabuting
+            # guro.``
+            return not {"ADJ", "ADJ-MOD", "N-MOD"}.isdisjoint(whom.feats)
         if pred.startswith(_ABOUT):
             return is_raised
         return not is_raised and bool(_relatives(whom))
@@ -603,6 +640,13 @@ def _nouns_and_clauses(
 ) -> Iterator[_Misreading]:
     """A clause that belongs to a word before it describes a noun."""
     relatives = _relatives(node)
+    if node.feats.get("N_LEMMA") in s.habits:
+        # Balak ni Ana na umalis si Ben: not a plan of "Ana, who left"
+        for gf, planner in _at(node, "POSS"):
+            if _is_person(planner) and any(
+                "VOICE" in r.feats for r in _relatives(planner)
+            ):
+                yield _as_relative(gf)
     if node.feats.get("LEMMA") in s.modals:
         # ang kailangang gawin, ang kailangan mong gawin
         owners = [owner for _, owner in _at(node, "POSS")]
@@ -729,8 +773,10 @@ def _may(node: FStructure, s: _Sentence) -> Iterator[_Misreading]:
         for gf, owner in _at(liked, "POSSESSOR"):
             if (
                 liked.feats.get("V_PRED") in s.ordering
-                and _is_pronoun(owner)
-                and _relatives(owner)
+                and any(
+                    _is_person(owner) or not s.is_inflected(r)
+                    for r in _relatives(owner)
+                )
             ):
                 yield _as_relative("SUBJ", gf)
         if not any(
@@ -852,6 +898,16 @@ def _ordering(node: FStructure, s: _Sentence) -> Iterator[_Misreading]:
                     "the person of the first verb also acts in the clause",
                     (gf,),
                 )
+    for _, order in _at(node, "COMP"):
+        # Sinabihan ko si Pedro na huwag umalis: he shouldn't leave
+        if order.feats.get("CLAUSE-MOOD") == "IMP" and any(
+            whom.feats.keys().isdisjoint({"CASE", "COORD"})
+            for _, whom in _at(order, "SUBJ")
+        ) and "SUBJ" in node.feats:
+            yield _Misreading(
+                "wanted-clause-misread",
+                "the one who is told also acts in the clause", ("COMP",),
+            )
     for _, action in _at(node, "SUBJ"):
         for _, whom in _at(action, "SUBJ"):
             for _, owner in _at(whom, "POSS"):
@@ -878,10 +934,13 @@ def _ordering(node: FStructure, s: _Sentence) -> Iterator[_Misreading]:
                 yield _as_owner("SUBJ")
     if "XCOMP" not in node.feats:
         for gf, person in _at(node, *people):
-            # Pumayag si Mariang kumain
+            # Pumayag si Mariang kumain, but Tinulungan ko ang batang bumagsak
             if any(
                 "VOICE" in r.feats
-                and (_is_person(person) or not s.is_inflected(r))
+                and (_is_person(person) or not s.is_inflected(r) and (
+                    node.feats["PRED"] in s.needs_action
+                    or r.feats.get("ASPECT") != "PFV"
+                ))
                 for r in _relatives(person)
             ):
                 yield _as_relative(gf)

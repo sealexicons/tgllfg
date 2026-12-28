@@ -23,25 +23,16 @@ home" have the root alone as the verb. No rule reads them as commands yet, but
 from ..core.common import FStructure
 from ..fstruct import Diagnostic
 from ..fstruct.checks import walk_fstructures
-from .unclaimed_object import members
+from .unclaimed_object import LexItems, lemmas_where, members
 
 
-#: Nouns for what somebody does, which are also used alone as commands
-_ACTIONS = frozenset((
-    "alis", "awit", "baba", "bayad", "bili", "dalaw", "kain", "kanta",
-    "kuwento", "labas", "lakad", "laro", "linis", "lipad", "lipat", "luto",
-    "pahinga", "pasok", "pasyal", "sagot", "sayaw", "sigaw", "simula",
-    "sulat", "takbo", "talon", "tanong", "tawa", "tawag", "tingin",
-    "trabaho", "tulong", "usap", "uwi",
-))
-
-
-def _is_person_as_action(f: FStructure) -> bool:
-    """``Uwi na tayo.`` as "we are a homecoming"."""
+def _is_person_as_action(f: FStructure, actions: set[str]) -> bool:
+    """``Uwi na tayo.`` as "we are a homecoming". `actions` are the nouns for
+    what somebody does."""
     subject = f.feats.get("SUBJ")
     return (
         f.feats.get("PRED") == "BE-N <SUBJ>"
-        and f.feats.get("N_LEMMA") in _ACTIONS
+        and f.feats.get("N_LEMMA") in actions
         and isinstance(subject, FStructure)
         and subject.feats.get("is_clitic") is True
     )
@@ -53,17 +44,21 @@ def _is_future(f: FStructure) -> bool:
     return f.feats.get("ASPECT") == "CTPL" and f.feats.get("MOOD") != "SOC"
 
 
-def check_commands(f: FStructure) -> list[Diagnostic]:
+def check_commands(f: FStructure, lex_items: LexItems) -> list[Diagnostic]:
     """Return a blocking diagnostic for each command in `f` that joins a
     bare form with a future form, and for each person who is said to be an
     action."""
+    actions = lemmas_where(
+        lex_items, lambda ma: ma.feats.get("CMD_ROOT") is True
+    )
     return [
         Diagnostic(
             kind="person-as-action",
             message="a person isn't an action: the noun is a command",
             path=path,
         )
-        for node, path in walk_fstructures(f) if _is_person_as_action(node)
+        for node, path in walk_fstructures(f)
+        if _is_person_as_action(node, actions)
     ] + [
         Diagnostic(
             kind="mixed-command",

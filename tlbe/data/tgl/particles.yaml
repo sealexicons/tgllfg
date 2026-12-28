@@ -2018,7 +2018,7 @@
 # a noun (``noong Lunes``) they are the TIME_FRAME entries (#332).
 - surface: noong
   pos: PART
-  feats: {COMP_TYPE: TEMP_WHEN, LEMMA: noong, SUBORD_VARIANT: PAST}
+  feats: {COMP_TYPE: TEMP_WHEN, LEMMA: noong}
 - surface: tuwing
   pos: PART
   feats: {COMP_TYPE: TEMP_EVERY, LEMMA: tuwing}

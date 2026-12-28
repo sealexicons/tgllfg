@@ -43,8 +43,8 @@ Subsequent phases extended the inventory: 9.O.3 (+1), 9.O.4 (+1),
 9.X.post-2 (+1), 10.E.1 (+1), 10.G (+1), 10.J.post-8.5.2 (+1),
 10.J.post-8.5.5 (+1), 10.J.post-12.2 (+2), 10.K.2 (+1),
 10.J.post-12.6 (+2), 11.B.1 (+1), #283 (+1), #284 (+1), #288
-(+1), #318 (+1), #319 (+1), #332 (+5)
-→ 85 total. Each extension is documented inline below.
+(+1), #318 (+1), #319 (+1), #332 (+9)
+→ 89 total. Each extension is documented inline below.
 
 Every entry below is migrated from string-sentinel `YES`/`NO` to
 Python `True`/`False`. Grammar rule patterns use the `[X]` shorthand
@@ -133,6 +133,10 @@ negative.
 | `CONTENT` | noun that a clause can spell out (*ang balita na umalis siya*) (#332) |
 | `RESULTATIVE` | ADJ is resultative |
 | `OTHER_ACTOR` | someone else can act in the clause after this verb (*Pumayag siyang umalis si Juan*) (#332) |
+| `CMD_ROOT` | noun whose root is also a command by itself (*uwi*, *bili*) (#332) |
+| `FEELING` | adjective for what only a person or an animal feels (*gutom*, *pagod*), or verb of feeling (*matakot*) (#332) |
+| `PERSON_OBJ` | verb for what is done to people (*hulihin*, *tawagin*) (#332) |
+| `THING_OBJ` | verb for what isn't done to people (*kumain*, *magluto*) (#332) |
 | `SAY_CLASS` | verb of saying, thinking or perceiving: takes a clause |
 | `SEQUENCE` | clause is in a temporal sequence |
 | `SPANISH` | NUM is a Spanish number (`singko`), which can be minutes (#319) |

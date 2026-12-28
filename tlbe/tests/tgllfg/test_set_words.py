@@ -229,6 +229,15 @@ class TestJustHappenedTo:
         assert opener(f).feats["LEMMA"] == "katanong-tanong"
         assert opener(f).feats["DISCOURSE"] == "ASK"
 
+    @pytest.mark.parametrize("text", [
+        "Kasabi-sabi ba naman niya, umalis daw ako.",
+        "Kasabi-sabi niya, umalis daw ako.",
+    ])
+    def test_who_said_it(self, text: str) -> None:
+        f = best(text)
+        assert word_at(opener(f), "POSS") == "GEN"
+        assert "TOPIC" not in f.feats
+
     def test_who_is_needed(self) -> None:
         assert not readings("Kadinig-dinig, umalis na siya.")
 

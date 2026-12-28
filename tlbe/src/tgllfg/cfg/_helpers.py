@@ -26,6 +26,11 @@ Currently exports:
 * ``_number_of`` — the equations that copy a number, or its two parts.
 * ``_object_after_dat`` — the constraints that let a *ng* phrase after
   a *sa* phrase be the verb's object.
+* ``_COMMA``, ``_AT``, ``_LINKERS``, ``_NOT_NANG`` — a comma, *at*, the two
+  linkers, and the constraint that a linker isn't *nang*.
+* ``_NO_ACTOR``, ``_WITH_ACTOR``, ``_PERSON_LAST`` — the categories for what
+  somebody wants, tries or is told to do.
+* ``_joined`` — the rule for clauses that *at*, *o* or a comma joins.
 
 **Contract — ``↓1`` must be the verb.** ``_eqs`` is for V-initial clausal
 rules only. A head-sharing *non-verb* lift (``AdvP → ADV``, ``PP → PREP
@@ -39,6 +44,10 @@ the lifted phrase, and Phase 14.final.post-13 stripped ``_eqs`` from
 every such head-sharing lift. Use a plain equation list there, never
 ``_eqs``.
 """
+
+from collections.abc import Iterable
+
+from .grammar import Rule
 
 # Equations every clausal rule emits to percolate verb features up to
 # the matrix f-structure. ``↓1`` is always the verb in our V-initial
@@ -67,6 +76,41 @@ _NG_ACTOR = "{OBJ-AGENT | OBJ-CAUSER}"
 def _no_ng_actor(clause: str) -> tuple[str, str]:
     """Constraints: `clause` has no actor in a *ng* phrase."""
     return f"¬ ({clause} OBJ-AGENT)", f"¬ ({clause} OBJ-CAUSER)"
+
+
+_COMMA = "PUNCT[PUNCT_CLASS=COMMA]"
+_AT = "PART[COORD=AND, LEMMA=at]"
+_LINKERS = ("PART[LINK=NA]", "PART[LINK=NG]")
+# *Nang* has a LEMMA, and the linkers *na* and *-ng* don't: ``Natakot siya
+# nang umalis si Ana.``
+_NOT_NANG = "¬ (↓{} LEMMA)"
+
+# An action without the one who acts, and with that person, whose function
+# follows. *Pakainin* "feed" has an OBJ-CAUSER, and its own categories, so that
+# other verbs don't get every tree twice.
+_NO_ACTOR = (("S_GAP_NA", "OBJ-AGENT"), ("S_GAP_NA_CAUSER", "OBJ-CAUSER"))
+_WITH_ACTOR = (("S_GAP", "OBJ-AGENT"), ("S_GAP_CAUSER", "OBJ-CAUSER"))
+
+# The person after both verbs, as in ``Natuksong bumili ng kotse si Manuel.``:
+# the category of the second one with that person, whose function follows, and
+# what must hold of the clause
+_PERSON_LAST: tuple[tuple[str, str, tuple[str, ...]], ...] = (
+    ("S", "SUBJ", ("(↓{0} VOICE) =c 'AV'", "(↓{0} MOOD) ≠ 'NVOL'")),
+    ("S_WANTED_BY_AGENT", "OBJ-AGENT", ()),
+    ("S_WANTED_BY_CAUSER", "OBJ-CAUSER", ()),
+)
+
+
+def _joined(
+    rhs: list[str], coord: str, clauses: Iterable[int], *equations: str
+) -> Rule:
+    """The clauses at these places in `rhs`, joined."""
+    return Rule("S", rhs, [
+        *(f"↓{i} ∈ (↑ CONJUNCTS)" for i in clauses),
+        f"(↑ COORD) = '{coord}'",
+        *(["(↑ Q_TYPE) = 'ALTERNATIVE'"] if coord == "OR" else []),
+        *equations,
+    ])
 
 
 def _i_and_you(me: str, you: str) -> list[str]:

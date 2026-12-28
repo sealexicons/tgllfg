@@ -24,8 +24,9 @@ Diagnostic policy:
   :func:`tgllfg.lmt.wanting.check_wanting`,
   :func:`tgllfg.lmt.commands.check_commands`,
   :func:`tgllfg.lmt.surroundings.check_surroundings`,
-  :func:`tgllfg.lmt.shared_subjects.check_shared_subjects` and
-  :func:`tgllfg.lmt.side_by_side.check_side_by_side`.
+  :func:`tgllfg.lmt.shared_subjects.check_shared_subjects`,
+  :func:`tgllfg.lmt.side_by_side.check_side_by_side` and
+  :func:`tgllfg.lmt.reported_speech.check_reported_speech`.
 
 * **Informational** — non-SUBJ GF set differences (e.g., the
   Phase 4 grammar emits bare ``OBJ`` while the engine predicts
@@ -316,7 +317,7 @@ def apply_lmt_with_check(
         *check_unclaimed_object(f, lex_items),
         *check_unclaimed_place(f, lex_items),
         *check_wanting(f, lex_items),
-        *check_commands(f),
+        *check_commands(f, lex_items),
         *check_surroundings(f, lex_items),
         *check_shared_subjects(f, lex_items),
         *check_side_by_side(f, lex_items),

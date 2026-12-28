@@ -14,7 +14,8 @@ clause gets it from there: ``Kung mahal ang damit, hindi ko bibilhin.``
   ``Hindi ko bibilhin ang damit kung mahal.`` In ``Tinanong ni Derek si
   Marvin bago umalis.`` Marvin left.
 * The actor of the main clause, if the *ang* phrase is a thing and the verb
-  has an object: ``Hinugasan niya ang mga plato bago uminom ng kape.``
+  has an object, or if it is an action: ``Hinugasan niya ang mga plato bago
+  uminom ng kape.``, ``Sinubukan niyang umalis para kumain.``
 * The one who acts there, if the clause has an *ang* phrase of its own:
   ``Umuwi siya pagkatapos basahin ang sulat.``
 
@@ -32,7 +33,7 @@ is a *ng* phrase and acts in the other one too, and there that clause has an
 
 from itertools import product
 
-from ._helpers import _NG_ACTOR, _eqs
+from ._helpers import _COMMA, _NG_ACTOR, _eqs
 from .grammar import Rule
 
 _MAIN = "((ADJUNCT ↑) {})"
@@ -61,7 +62,7 @@ def _lacking_rules() -> list[Rule]:
             ("S_GAP", subject),
             # ``dahil natatakot magkamali``
             ("S_GAP_WANTER", subject),
-            ("S_GAP", (*agent, "(↓1 VOICE) =c 'AV'", "(↓1 OBJ)")),
+            ("S_GAP", (*agent, "(↓1 VOICE) =c 'AV'")),
             ("S_GAP_NA", (*subject, *_shares("OBJ-AGENT", _NG_ACTOR))),
             ("S_GAP_NA_CAUSER",
              (*subject, *_shares("OBJ-CAUSER", _NG_ACTOR))),
@@ -76,6 +77,15 @@ def _lacking_rules() -> list[Rule]:
                 "(↑) = ↓2", "(↑ POLARITY) = 'NEG'", *equations,
             ]),
         ]
+    # ``kung gusto mo``: the action of the main clause, which isn't named
+    rules.append(Rule("S_LACKING", ["S_GAP[STATIVE_PRED]"], [
+        "(↑) = ↓1", "(↑ REL-PRO PRED) = 'PRO'",
+    ]))
+    # ``Umalis siya dahil pagod na.``, as in ``cfg/clitic.py``
+    rules.append(Rule("S_LACKING", ["S_LACKING", "PART[CLITIC_CLASS=2P]"], [
+        "(↑) = ↓1", "↓2 ∈ (↑ ADJ)", "(↓2 CLITIC_CLASS) =c '2P'",
+        "¬ (↓2 QUESTION)", "¬ (↓2 COUNTERFACTUAL)", "¬ (↓2 REGISTER)",
+    ]))
     return rules
 
 
@@ -140,7 +150,7 @@ def _main_clause_rules() -> list[Rule]:
     hindi ko bibilhin.`` Before that clause only an adjective does, and only
     after *kasi* and the like: ``Mura kasi luma ang kotse.``"""
     rules = [
-        Rule("S", ["SubordClause", "PUNCT[PUNCT_CLASS=COMMA]", gap], [
+        Rule("S", ["SubordClause", _COMMA, gap], [
             "(↑) = ↓3", "↓1 ∈ (↑ ADJUNCT)",
             "(↑ SUBJ) = (↓1 SUBJ)", "(↓1 SUBJ CASE)",
             *(f"(↑ {actor}) = (↓1 {actor})" for actor in actors),

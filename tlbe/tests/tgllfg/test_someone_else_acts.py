@@ -249,8 +249,10 @@ class TestLetItBe:
     def test_the_child_should_do_it(self) -> None:
         f = best("Hayaan mong ang bata ang magtali ng sapatos niya.")
         assert word_at(f, "OBJ-AGENT") == "GEN"
-        assert "CLEFT" in str(sub(f, "SUBJ").feats) or (
-            "SUBJ" in sub(f, "SUBJ").feats
+        assert sub(f, "SUBJ").feats["PRED"] == "BE-NP <SUBJ>"
+        assert word_at(f, "SUBJ", "PRED-NP") == "bata"
+        assert only(sub(f, "SUBJ", "SUBJ"), "ADJ").feats["PRED"] == (
+            "TALI <SUBJ, OBJ>"
         )
 
     def test_if_that_is_what_they_like(self) -> None:
@@ -265,6 +267,62 @@ class TestLetItBe:
         f = best("Hinimok ni Maria si Juang suriin ng bagong doktor.")  # K 4:49
         assert word_at(f, "XCOMP", "OBJ-AGENT") == "doktor"
         assert sub(f, "XCOMP", "SUBJ").id == sub(f, "SUBJ").id
+
+
+class TestDescriptionOrAction:
+    """``ang batang bumagsak`` is the child who fell, but *bumagsak* is also
+    the basic form. After *anyayahan* and its kind, Schachter & Otanes have a
+    noun with what it should do (1972 p. 395, *ang dalagang tumikim nito*).
+    After *matakot* and its kind they have none, and with *gusto* it is less
+    common than a name or a pronoun (p. 267)."""
+
+    @pytest.mark.parametrize(("text", "verb", "action_first"), [
+        ("Tinulungan ko ang batang bumagsak.", "BAGSAK", True),
+        ("Hinintay ko ang batang umalis.", "ALIS", True),
+        ("Inimbita ko ang babaeng dumating kahapon.", "DATING", True),
+        ("Nagtangka ang lalaking tumakas.", "TAKAS", True),
+        ("Nagpasya ang babaeng umalis.", "ALIS", True),
+        ("Nagsimula ang batang umiyak.", "IYAK", True),
+        ("Natakot ang babaeng umiyak kagabi.", "IYAK", False),
+        ("Nahiya ang batang umiyak.", "IYAK", False),
+    ])
+    def test_both(self, text: str, verb: str, action_first: bool) -> None:
+        action, description = readings(text)
+        if not action_first:
+            action, description = description, action
+        assert "XCOMP" not in description.feats
+        assert str(sub(action, "XCOMP").feats["PRED"]).startswith(f"{verb} ")
+        assert str(
+            only(sub(description, "SUBJ"), "ADJ").feats["PRED"]
+        ).startswith(f"{verb} ")
+
+    @pytest.mark.parametrize("text", [
+        "Tinulungan ko siyang tumayo.", "Tinulungan ko si Anang tumayo.",
+        "Pinilit ko ang batang kumain.", "Inutusan ko ang batang umalis.",
+    ])
+    def test_only_the_action(self, text: str) -> None:
+        for f in readings(text):
+            assert sub(f, "XCOMP", "SUBJ").id == sub(f, "SUBJ").id
+        assert readings(text)
+
+
+@pytest.mark.parametrize(("text", "who"), [
+    ("May inutusan si Ana na bumili ng tinapay.", "ana"),
+    ("May inutusan ang nanay na bumili ng tinapay.", "nanay"),
+])
+def test_order_of_somebody(text: str, who: str) -> None:
+    """The one who gives the order doesn't buy the bread."""
+    [f] = readings(text)
+    order = only(sub(f, "SUBJ"), "ADJ")
+    assert word_at(order, "OBJ-AGENT") == who
+    assert sub(order, "XCOMP", "SUBJ").id == sub(order, "SUBJ").id
+
+
+def test_told_not_to_eat() -> None:
+    [f] = readings("Sinabihan ko si Pedro na huwag kumain ng isda.")
+    assert word_at(f, "SUBJ") == "pedro"
+    assert sub(f, "XCOMP").feats["POLARITY"] == "NEG"
+    assert sub(f, "XCOMP", "SUBJ").id == sub(f, "SUBJ").id
 
 
 class TestExpectedOrSaidOfSomebody:
@@ -314,6 +372,8 @@ class TestExpectedOrSaidOfSomebody:
         f = best("Pinag-iisipan si Ana na mabuting guro.")  # K 2:12
         assert f.feats["PRED"] == "ISIP <OBJ-AGENT, XCOMP> SUBJ"
         assert sub(f, "XCOMP").feats["N_LEMMA"] == "guro"
+        assert only(sub(f, "XCOMP"), "ADJ-MOD").feats["LEMMA"] == "buti"
+        assert "ADJ-MOD" not in sub(f, "SUBJ").feats
         assert sub(f, "XCOMP", "SUBJ").id == sub(f, "SUBJ").id
         f = best("Pinag-uusapan si Ana na maganda.")
         assert sub(f, "XCOMP").feats["ADJ_LEMMA"] == "ganda"

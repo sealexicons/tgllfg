@@ -9,18 +9,7 @@ from tgllfg.cfg import time_clauses
 from tgllfg.cfg.grammar import Rule
 from tgllfg.core.common import FStructure
 
-from .fstructures import best, only, readings, sub, word_at
-
-
-def _clause(f: FStructure) -> FStructure:
-    """The one time clause of `f`."""
-    members = f.feats["ADJUNCT"]
-    assert isinstance(members, frozenset)
-    [clause] = [
-        m for m in members
-        if isinstance(m, FStructure) and "SUBORD_TYPE" in m.feats
-    ]
-    return clause
+from .fstructures import best, only, readings, sub, subordinate_clause, word_at
 
 
 # === pagdating niya "when he arrives", pagkaalis niya "after he left" ======
@@ -50,7 +39,7 @@ def _clause(f: FStructure) -> FStructure:
      "LUTO <SUBJ>", "maria"),
 ])
 def test_gerund_clause(text: str, kind: str, pred: str, subject: str) -> None:
-    clause = _clause(best(text))
+    clause = subordinate_clause(best(text))
     assert clause.feats["SUBORD_TYPE"] == kind
     assert clause.feats["PRED"] == pred
     assert word_at(clause, "SUBJ") == subject
@@ -63,7 +52,7 @@ def test_gerund_clause(text: str, kind: str, pred: str, subject: str) -> None:
     ("Pagkakain ng tanghalian ng bata, umalis siya.", "bata", "tanghalian"),
 ])
 def test_gerund_with_an_object(text: str, subject: str, thing: str) -> None:
-    clause = _clause(best(text))
+    clause = subordinate_clause(best(text))
     assert word_at(clause, "SUBJ") == subject
     assert word_at(clause, "OBJ") == thing
 
@@ -72,13 +61,13 @@ def test_we_and_my_friends_eat() -> None:
     """The friends belong to *namin*, as in *kami ng mga kaibigan ko*. They
     aren't eaten."""
     for f in readings("Pagkakain namin ng mga kaibigan ko, umalis kami."):
-        clause = _clause(f)
+        clause = subordinate_clause(f)
         assert "OBJ" not in clause.feats
         assert word_at(clause, "SUBJ", "POSS") == "kaibigan"
 
 
 def test_place_after_a_gerund() -> None:
-    clause = _clause(best("Pagdating mo sa kanto, lumiko ka sa kanan."))
+    clause = subordinate_clause(best("Pagdating mo sa kanto, lumiko ka sa kanan."))
     assert word_at(only(clause, "ADJUNCT")) == "kanto"
 
 
@@ -92,7 +81,7 @@ def test_no_rule_is_there_twice() -> None:
 def test_gerund_clause_before_ay() -> None:
     """Schachter & Otanes §7.2, Kroeger 1991 §3.3."""
     f = best("Pagdating ko sa Pilipinas ay nagpunta ako sa Baguio.")
-    assert sub(f, "TOPIC") is _clause(f)
+    assert sub(f, "TOPIC") is subordinate_clause(f)
 
 
 @pytest.mark.parametrize(("text", "kind"), [
@@ -100,7 +89,7 @@ def test_gerund_clause_before_ay() -> None:
     ("Pagkagising na pagkagising ko, umalis siya.", "TEMP_AFTER"),
 ])
 def test_as_soon_as(text: str, kind: str) -> None:
-    clause = _clause(best(text))
+    clause = subordinate_clause(best(text))
     assert clause.feats["SUBORD_TYPE"] == kind
     assert clause.feats["SUBORD_VARIANT"] == "IMMEDIATE"
     assert word_at(clause, "SUBJ") == "GEN"
@@ -110,14 +99,14 @@ def test_as_soon_as_needs_the_same_word() -> None:
     assert not readings("Aalis ako pagdating na pagkagising nila.")
 
 
-@pytest.mark.parametrize("text", [
-    "Umalis siya pagkakain ng isda.", "Pagkakain ng isda, umalis siya.",
-    "Umalis siya pagkatapos kumain ng isda.",
-])
-def test_things_do_not_act(text: str) -> None:
+def test_things_do_not_act() -> None:
     """The fish doesn't eat. Who does isn't in the clause."""
-    for f in readings(text):
-        assert word_at(_clause(f), "SUBJ") != "isda"
+    assert readings("Umalis siya pagkakain ng isda.") == []
+    assert readings("Pagkakain ng isda, umalis siya.") == []
+    clause = subordinate_clause(
+        best("Umalis siya pagkatapos kumain ng isda.")
+    )
+    assert (word_at(clause, "SUBJ"), word_at(clause, "OBJ")) == ("NOM", "isda")
 
 
 def test_gerund_after_ang_is_a_noun() -> None:
@@ -145,7 +134,7 @@ def test_gerund_after_ang_is_a_noun() -> None:
     ("Matapos siyang magtalumpati, kumanta kami.", "TALUMPATI <SUBJ>", "NOM"),
 ])
 def test_after_actor_voice(text: str, pred: str, subject: str) -> None:
-    clause = _clause(best(text))
+    clause = subordinate_clause(best(text))
     assert clause.feats["SUBORD_TYPE"] == "TEMP_AFTER"
     assert clause.feats["PRED"] == pred
     assert word_at(clause, "SUBJ") == subject
@@ -159,7 +148,7 @@ def test_after_actor_voice(text: str, pred: str, subject: str) -> None:
     ("Aalis kami matapos kumain ng hapunan ang mga bata.", "bata"),
 ])
 def test_after_actor_voice_with_an_object(text: str, subject: str) -> None:
-    clause = _clause(best(text))
+    clause = subordinate_clause(best(text))
     assert word_at(clause, "SUBJ") == subject
     assert word_at(clause, "OBJ") == "hapunan"
 
@@ -173,7 +162,7 @@ def test_after_actor_voice_with_an_object(text: str, subject: str) -> None:
     "Umalis ka matapos kainin mo ang isda.",
 ])
 def test_after_object_voice(text: str) -> None:
-    clause = _clause(best(text))
+    clause = subordinate_clause(best(text))
     assert clause.feats["SUBORD_TYPE"] == "TEMP_AFTER"
     assert clause.feats["PRED"] == "EAT <SUBJ, OBJ-AGENT>"
     assert word_at(clause, "SUBJ") == "isda"
@@ -186,7 +175,7 @@ def test_after_object_voice(text: str) -> None:
     "Pagkatapos ko siyang tinulungan, umalis siya.",
 ])
 def test_after_a_verb_with_two_pronouns(text: str) -> None:
-    clause = _clause(best(text))
+    clause = subordinate_clause(best(text))
     assert clause.feats["ASPECT"] == "PFV"
     assert word_at(clause, "SUBJ") == "NOM"
     assert word_at(clause, "OBJ-AGENT") == "GEN"

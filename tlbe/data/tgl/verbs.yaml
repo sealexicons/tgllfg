@@ -285,6 +285,7 @@
   gloss: entertain, comfort
   transitivity: TR
   affix_class: [um, in_oblig, ma_obj]
+  feats: {PERSON_OBJ: true}
   source: audit-corpus
 
 - citation: alkila
@@ -359,6 +360,7 @@
   gloss: tame, coax
   transitivity: TR
   affix_class: [um, in_oblig]
+  feats: {PERSON_OBJ: true}
   sandhi_flags: [no_h_epenthesis]
   source: audit-corpus
 
@@ -382,6 +384,7 @@
   gloss: adopt (a child)
   transitivity: TR
   affix_class: [mag, in_oblig]
+  feats: {PERSON_OBJ: true}
   source: Ramos-1971
 
 - citation: anak
@@ -524,6 +527,7 @@
   gloss: arrest
   transitivity: TR
   affix_class: [um, in_oblig]
+  feats: {PERSON_OBJ: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -547,6 +551,7 @@
   gloss: take care of, bring up
   transitivity: TR
   affix_class: [mag, in_oblig]
+  feats: {PERSON_OBJ: true}
   sandhi_flags: [no_h_epenthesis]
   source: audit-corpus
 
@@ -568,6 +573,7 @@
   gloss: attend to, take care of
   transitivity: TR
   affix_class: [mag, in_oblig, maka]
+  feats: {PERSON_OBJ: true}
 
 - citation: asim
   pos: VERB
@@ -623,19 +629,21 @@
   # Phase 10.J.post-12.12: ``makipag`` opt-in admits AV-INTERACTION
   # ``makipag-away`` "fight with X" (S&O 1972 §5.27).
   affix_class: [um, mag, in_oblig, maka, makipag, pag_an]
-  feats: {AV_ABSOL: true}
+  feats: {AV_ABSOL: true, PERSON_OBJ: true}
 
 - citation: awit
   pos: VERB
   gloss: sing
   transitivity: TR
   affix_class: [um, mag, in_oblig, maka, an_oblig]
+  feats: {THING_OBJ: true}
 
 - citation: aya
   pos: VERB
   gloss: invite, ask along
   transitivity: TR
   affix_class: [mag, in_oblig]
+  feats: {PERSON_OBJ: true}
   sandhi_flags: [no_h_epenthesis]
   source: audit-corpus
 
@@ -756,6 +764,7 @@
   gloss: vaccinate
   transitivity: TR
   affix_class: [an_oblig, magpa]
+  feats: {PERSON_OBJ: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -764,6 +773,7 @@
   gloss: warn
   transitivity: TR
   affix_class: [mag, an_oblig, maka]
+  feats: {PERSON_OBJ: true}
 
 - citation: balak
   pos: VERB
@@ -913,7 +923,7 @@
   gloss: read
   transitivity: TR
   affix_class: [um, mag, in_oblig, an_oblig, maka, pa_in, magpa, pa_an, magsi, ma_obj, maki]
-  feats: {SAY_CLASS: true}
+  feats: {THING_OBJ: true, SAY_CLASS: true}
 
 - citation: basa
   pos: VERB
@@ -1002,6 +1012,7 @@
   gloss: startle, take by surprise
   transitivity: TR
   affix_class: [in_oblig]
+  feats: {PERSON_OBJ: true}
   sandhi_flags: [no_h_epenthesis]
   source: audit-corpus
 
@@ -1010,6 +1021,7 @@
   gloss: capture, captivate
   transitivity: TR
   affix_class: [in_oblig]
+  feats: {PERSON_OBJ: true}
   source: audit-corpus
 
 - citation: bati
@@ -1017,6 +1029,7 @@
   gloss: greet
   transitivity: TR
   affix_class: [um, in_oblig, maka, pag_gerund]
+  feats: {PERSON_OBJ: true}
   sandhi_flags: [no_h_epenthesis]
 
 - citation: bati
@@ -1140,6 +1153,7 @@
   transitivity: TR
   sandhi_flags: [also_high_vowel_deletion]  # bilhin beside bilihin
   affix_class: [um, in_oblig, an_oblig, i_oblig, mang, maka, ipag, ipang, mag_an, mang_retain, paki, mang_inf, ma_obj, pag_gerund, mang_retain_inf, maki, magpa, ipapang, pa_in, mai, ipagpa]
+  feats: {THING_OBJ: true}
 
 - citation: bili
   pos: VERB
@@ -1147,7 +1161,7 @@
   transitivity: TR
   affix_class: [mag, pag_an, ipag_obj]
   sandhi_flags: [also_high_vowel_deletion]
-  feats: {LEMMA: magbili}
+  feats: {THING_OBJ: true, LEMMA: magbili}
   source: audit-corpus
 
 - citation: bilin
@@ -1182,6 +1196,7 @@
   gloss: joke, kid
   transitivity: TR
   affix_class: [um, mag, in_oblig, maka]
+  feats: {PERSON_OBJ: true}
   sandhi_flags: [no_h_epenthesis]
 
 - citation: bisikleta
@@ -1197,6 +1212,7 @@
   gloss: visit
   transitivity: TR
   affix_class: [mag, in_oblig, an_oblig, maka, um]
+  feats: {PERSON_OBJ: true}
   loan: SPANISH
 
 - citation: bitay
@@ -1204,6 +1220,7 @@
   gloss: hang, execute (by hanging)
   transitivity: TR
   affix_class: [mag, in_oblig, i_oblig, maka]
+  feats: {PERSON_OBJ: true}
 
 - citation: bitin
   pos: VERB
@@ -1230,6 +1247,7 @@
   gloss: flatter, tease
   transitivity: TR
   affix_class: [mang_retain, mang_retain_inf, in_oblig]
+  feats: {PERSON_OBJ: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -1540,6 +1558,7 @@
   gloss: visit
   transitivity: TR
   affix_class: [um, in_oblig, maka, pag_gerund]
+  feats: {PERSON_OBJ: true}
 
 - citation: dalawa
   pos: VERB
@@ -1763,6 +1782,7 @@
   gloss: discipline
   transitivity: TR
   affix_class: [mag, in_oblig, pag_gerund]
+  feats: {PERSON_OBJ: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -1982,7 +2002,7 @@
   gloss: be glad, rejoice
   transitivity: INTR
   affix_class: [ma, ma_inf, ika]
-  feats: {CTRL_CLASS: INTRANS, OTHER_ACTOR: true}
+  feats: {CTRL_CLASS: INTRANS, OTHER_ACTOR: true, FEELING: true}
   source: audit-corpus
 
 - citation: galang
@@ -2017,6 +2037,7 @@
   gloss: disturb
   transitivity: TR
   affix_class: [um, in_oblig]
+  feats: {PERSON_OBJ: true}
   sandhi_flags: [no_h_epenthesis]
   source: audit-corpus
 
@@ -2031,6 +2052,7 @@
   gloss: cure, heal
   transitivity: TR
   affix_class: [um, mag, in_oblig, ipang, maka, ipa]
+  feats: {PERSON_OBJ: true}
 
 - citation: ganap
   pos: VERB
@@ -2078,6 +2100,7 @@
   transitivity: TR
   affix_class: [um, in_oblig, an_oblig, maka, ipag, pag_gerund, ma_obj, magpa, ipagpa, pagka_gerund]
   sandhi_flags: [a_deletion]
+  feats: {THING_OBJ: true}
   # Phase 9.X.post-1: pag_gerund opt-in closes the stopwords-iso
   # probe gap on ``paggawa`` "the doing", riding on the existing
   # pre-4.7 pag- gerund cells in paradigms.yaml.
@@ -2128,6 +2151,7 @@
   gloss: wake (somebody)
   transitivity: TR
   affix_class: [in_oblig]
+  feats: {PERSON_OBJ: true}
   source: R&C-1990
 
 - citation: gradweyt
@@ -2149,6 +2173,7 @@
   gloss: startle, surprise (causative)
   transitivity: TR
   affix_class: [um, in_oblig, i_oblig, maka, nakaka_adj, mang_retain, mang_retain_inf]
+  feats: {PERSON_OBJ: true}
   source: audit-corpus
 
 - citation: gulat
@@ -2266,6 +2291,7 @@
   gloss: kiss
   transitivity: INTR
   affix_class: [um, maka, an_dir, ma_an, mag_an, makipag_an, magpa]
+  feats: {PERSON_OBJ: true}
   source: Ramos-1971
 
 - citation: halik
@@ -2273,6 +2299,7 @@
   gloss: kiss (short stem)
   transitivity: INTR
   affix_class: [an_dir, ma_an]
+  feats: {PERSON_OBJ: true}
   suffix_stem: hagk  # hagkan, from halikan
   source: S&O-1972
 
@@ -2307,6 +2334,7 @@
   gloss: challenge
   transitivity: TR
   affix_class: [mag, in_oblig, maka]
+  feats: {PERSON_OBJ: true}
 
 - citation: hampas
   pos: VERB
@@ -2390,6 +2418,7 @@
   gloss: serenade
   transitivity: TR
   affix_class: [in_oblig, mang_retain, mang_retain_inf]
+  feats: {PERSON_OBJ: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -2672,7 +2701,7 @@
   # wave-1 sent-7 ``Ang nadadalian ay ang hindi nahihiyang
   # magkamali.`` target — ``nahihiya`` is the IPFV NVOL form.
   affix_class: [ma, nakaka_adj, magka_an]
-  feats: {CTRL_CLASS: INTRANS, OTHER_ACTOR: true}
+  feats: {CTRL_CLASS: INTRANS, OTHER_ACTOR: true, FEELING: true}
   sandhi_flags: [no_h_epenthesis]
 
 - citation: hiya
@@ -2680,6 +2709,7 @@
   gloss: put to shame, embarrass
   transitivity: TR
   affix_class: [mang_retain, mang_retain_inf, in_oblig]
+  feats: {PERSON_OBJ: true}
   sandhi_flags: [no_h_epenthesis]
   source: audit-corpus
 
@@ -2768,6 +2798,7 @@
   gloss: catch
   transitivity: TR
   affix_class: [um, in_oblig, i_oblig, maka, mang_retain, mang_retain_inf, ma_obj]
+  feats: {PERSON_OBJ: true}
 
 - citation: huli
   pos: VERB
@@ -2939,7 +2970,7 @@
   # natural: ``inom`` like ``kain`` (eat) freely drops the
   # generic OBJ in informal/headless contexts. Parallel to
   # ``sunod`` / ``kilala`` / ``pasya`` / ``maneho`` / ``sagot``.
-  feats: {AV_ABSOL: true}
+  feats: {THING_OBJ: true, AV_ABSOL: true}
   affix_class: [um, in_oblig, an_oblig, maka, pa_in, magpa, pa_an, magsi, v_casual_redup, ma_obj, pag_gerund, maki, mag_an]
 
 - citation: interbyu
@@ -2947,6 +2978,7 @@
   gloss: interview
   transitivity: TR
   affix_class: [mag, in_oblig]
+  feats: {PERSON_OBJ: true}
   source: audit-corpus
   loan: ENGLISH
 
@@ -3080,7 +3112,7 @@
   gloss: scold
   transitivity: TR
   affix_class: [ma_an]
-  feats: {LEMMA: galit}
+  feats: {LEMMA: galit, PERSON_OBJ: true}
   source: audit-corpus
 
 - citation: kagat
@@ -3117,6 +3149,7 @@
   gloss: eat
   transitivity: TR
   affix_class: [um, mag, in_oblig, an_oblig, i_oblig, maka, pa_in, magpa, ika, pa_an, mag_an, magsi, magpa_an, v_casual_redup, maki, ipa, pagka_gerund]
+  feats: {THING_OBJ: true}
 
 - citation: kait
   pos: VERB
@@ -3257,6 +3290,7 @@
   gloss: sing
   transitivity: INTR
   affix_class: [um, mag, i_oblig, maka, magsi, pag_gerund]
+  feats: {THING_OBJ: true}
   loan: SPANISH
 
 - citation: kanta
@@ -3264,6 +3298,7 @@
   gloss: sing (a song)
   transitivity: TR
   affix_class: [in_oblig]
+  feats: {THING_OBJ: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -3344,6 +3379,7 @@
   gloss: marry, wed
   transitivity: TR
   affix_class: [um, in_oblig, maka]
+  feats: {PERSON_OBJ: true}
   loan: SPANISH
 
 - citation: kasal
@@ -3435,6 +3471,7 @@
   gloss: kidnap
   transitivity: TR
   affix_class: [um, in_oblig]
+  feats: {PERSON_OBJ: true}
   source: audit-corpus
   loan: ENGLISH
 
@@ -3666,6 +3703,7 @@
   gloss: convince
   transitivity: TR
   affix_class: [in_oblig]
+  feats: {PERSON_OBJ: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -3688,6 +3726,7 @@
   gloss: greet, ask how someone is
   transitivity: TR
   affix_class: [in_oblig, ma_obj, paki, i_oblig]
+  feats: {PERSON_OBJ: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -3705,6 +3744,7 @@
   gloss: take in, shelter
   transitivity: TR
   affix_class: [um, in_oblig]
+  feats: {PERSON_OBJ: true}
   source: audit-corpus
 
 - citation: kuskos
@@ -3761,6 +3801,7 @@
   transitivity: TR
   suffix_stem: labh  # labhan
   affix_class: [mag, an_oblig, maka, magpa, pagka_gerund]
+  feats: {THING_OBJ: true}
 
 - citation: labag
   pos: VERB
@@ -4034,6 +4075,7 @@
   gloss: amuse, entertain
   transitivity: TR
   affix_class: [mag, in_oblig]
+  feats: {PERSON_OBJ: true}
   source: audit-corpus
 
 - citation: libang-libang
@@ -4090,6 +4132,7 @@
   gloss: rescue, save
   transitivity: TR
   affix_class: [mag, i_oblig, an_oblig, maka]
+  feats: {PERSON_OBJ: true}
 
 - citation: lihim
   pos: VERB
@@ -4257,7 +4300,7 @@
   gloss: be pleased
   transitivity: INTR
   affix_class: [ma, ma_inf, ka_an]
-  feats: {CTRL_CLASS: INTRANS, OTHER_ACTOR: true}
+  feats: {CTRL_CLASS: INTRANS, OTHER_ACTOR: true, FEELING: true}
   sandhi_flags: [medial_vowel_syncope]
   source: audit-corpus
 
@@ -4314,7 +4357,7 @@
   gloss: be sad
   transitivity: INTR
   affix_class: [ma, nakaka_adj, ika]
-  feats: {CTRL_CLASS: INTRANS, OTHER_ACTOR: true}
+  feats: {CTRL_CLASS: INTRANS, OTHER_ACTOR: true, FEELING: true}
 
 - citation: lunod
   pos: VERB
@@ -4369,7 +4412,7 @@
   # ``lutuhin`` which is not the principal modern surface.
   affix_class: [mag, i_oblig, in_oblig, maka, pag_gerund, ipag, makapag, magpa, maki, pag_in, ipa, ipagpa, pag_an, papag_an, pagka_gerund]
   sandhi_flags: [no_h_epenthesis]
-  feats: {AV_ABSOL: true}
+  feats: {THING_OBJ: true, AV_ABSOL: true}
 
 - citation: luwas
   pos: VERB
@@ -4613,7 +4656,7 @@
   # use; the OV ``Minura niya ako.`` "He cursed me." is the 2-arg
   # use with the cursee as SUBJ.
   affix_class: [mag, in_oblig, pag_gerund, v_iter_redup]
-  feats: {AV_ABSOL: true}
+  feats: {AV_ABSOL: true, PERSON_OBJ: true}
 
 - citation: nais
   pos: VERB
@@ -4781,7 +4824,7 @@
   gloss: scold
   transitivity: TR
   affix_class: [an_oblig, ma_an]
-  feats: {LEMMA: galit}
+  feats: {LEMMA: galit, PERSON_OBJ: true}
   source: audit-corpus
 
 - citation: pagod
@@ -4857,6 +4900,7 @@
   gloss: spank, hit
   transitivity: TR
   affix_class: [mang, mang_inf, in_oblig, ma_obj]
+  feats: {PERSON_OBJ: true}
   sandhi_flags: [no_h_epenthesis]
   source: audit-corpus
 
@@ -4887,6 +4931,7 @@
   gloss: marry (someone)
   transitivity: TR
   affix_class: [in_oblig, ma_obj]
+  feats: {PERSON_OBJ: true}
   source: audit-corpus
 
 - citation: panglaw
@@ -4994,6 +5039,7 @@
   gloss: punish
   transitivity: TR
   affix_class: [mag, an_oblig]
+  feats: {PERSON_OBJ: true}
   source: audit-corpus
 
 - citation: pasa
@@ -5063,6 +5109,7 @@
   gloss: forgive
   transitivity: TR
   affix_class: [mag, in_oblig]
+  feats: {PERSON_OBJ: true}
   sandhi_flags: [d_to_r]
   source: audit-corpus
 
@@ -5679,6 +5726,7 @@
   gloss: choke, strangle
   transitivity: TR
   affix_class: [um, in_oblig, mang, mang_inf]
+  feats: {PERSON_OBJ: true}
   source: audit-corpus
 
 - citation: sakay
@@ -5715,6 +5763,7 @@
   gloss: stab, thrust
   transitivity: TR
   affix_class: [um, mag, in_oblig, maka]
+  feats: {PERSON_OBJ: true}
 
 - citation: saksi
   pos: VERB
@@ -5749,6 +5798,7 @@
   gloss: rescue, save, help in emergency
   transitivity: TR
   affix_class: [ma_an, maka, um]
+  feats: {PERSON_OBJ: true}
   sandhi_flags: [no_o_raise]
   source: audit-corpus
 
@@ -5797,6 +5847,7 @@
   gloss: meet, welcome
   transitivity: TR
   affix_class: [um, mag, in_oblig, maka, ma_obj, magka]
+  feats: {PERSON_OBJ: true}
 
 - citation: sama
   pos: VERB
@@ -6145,6 +6196,7 @@
   gloss: call to account, reprimand
   transitivity: TR
   affix_class: [um, in_oblig]
+  feats: {PERSON_OBJ: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -6219,6 +6271,7 @@
   gloss: bribe
   transitivity: TR
   affix_class: [mag, mang, mang_inf, an_oblig, i_oblig]
+  feats: {PERSON_OBJ: true}
   source: Ramos-1971
 
 - citation: suka
@@ -6258,7 +6311,7 @@
   gloss: write
   transitivity: TR
   affix_class: [um, mag, in_oblig, an_oblig, i_oblig, maka, ipag, ika, magsi, pag_an, ipang, magpa, pa_an, pag_in, makapag]
-  feats: {SAY_CLASS: true}
+  feats: {THING_OBJ: true, SAY_CLASS: true}
 
 - citation: sulit
   pos: VERB
@@ -6272,6 +6325,7 @@
   gloss: incite, instigate
   transitivity: TR
   affix_class: [mang, in_oblig, maka, mang_inf]
+  feats: {PERSON_OBJ: true}
 
 # Phase 10.E.4 iterative-affective redup
 - citation: sumbong
@@ -6285,6 +6339,7 @@
   gloss: fetch, pick up (a person)
   transitivity: TR
   affix_class: [um, mag, in_oblig, maka, magpa]
+  feats: {PERSON_OBJ: true}
   sandhi_flags: [no_h_epenthesis]
 
 - citation: sundo
@@ -6345,6 +6400,7 @@
   gloss: punch, strike
   transitivity: TR
   affix_class: [um, in_oblig, maka, pag_in_ov, pa_in, mag_an]
+  feats: {PERSON_OBJ: true}
 
 - citation: suot
   pos: VERB
@@ -6408,6 +6464,7 @@
   gloss: court, win over
   transitivity: TR
   affix_class: [mang, mang_inf, in_oblig, pag_gerund]
+  feats: {PERSON_OBJ: true}
   sandhi_flags: [no_h_epenthesis]
   source: audit-corpus
 
@@ -6630,13 +6687,14 @@
   gloss: be afraid
   transitivity: INTR
   affix_class: [ma, ma_inf, ika_short, nakaka_adj, ika]
-  feats: {CTRL_CLASS: INTRANS, OTHER_ACTOR: true}
+  feats: {CTRL_CLASS: INTRANS, OTHER_ACTOR: true, FEELING: true}
 
 - citation: takot
   pos: VERB
   gloss: frighten
   transitivity: TR
   affix_class: [um, in_oblig]
+  feats: {PERSON_OBJ: true}
   source: audit-corpus
 
 - citation: tali
@@ -6839,7 +6897,7 @@
   gloss: ask
   transitivity: TR
   affix_class: [um, mag, in_oblig, an_oblig, maka, i_oblig]
-  feats: {ASK_CLASS: true, AV_ABSOL: true}
+  feats: {ASK_CLASS: true, AV_ABSOL: true, PERSON_OBJ: true}
 
 - citation: tanto
   pos: VERB
@@ -6937,7 +6995,7 @@
   # 1-arg ``<SUBJ>`` PRED so the S_GAP path's completeness holds
   # with just REL-PRO-bound SUBJ. Same precedent as ``ani`` (Phase
   # 9.X.c36).
-  feats: {AV_ABSOL: true}
+  feats: {AV_ABSOL: true, PERSON_OBJ: true}
 
 - citation: tawid
   pos: VERB
@@ -6972,6 +7030,7 @@
   gloss: telephone
   transitivity: TR
   affix_class: [um, an_oblig]
+  feats: {PERSON_OBJ: true}
   sandhi_flags: [no_o_raise]
   source: audit-corpus
   loan: SPANISH
@@ -7357,7 +7416,7 @@
   gloss: be glad
   transitivity: INTR
   affix_class: [ma, ma_inf, nakaka_adj, ika]
-  feats: {CTRL_CLASS: INTRANS, OTHER_ACTOR: true}
+  feats: {CTRL_CLASS: INTRANS, OTHER_ACTOR: true, FEELING: true}
   sandhi_flags: [no_h_epenthesis]
   source: audit-corpus
 
@@ -7650,6 +7709,7 @@
   gloss: embrace
   transitivity: TR
   affix_class: [um, in_oblig, maka]
+  feats: {PERSON_OBJ: true}
 
 - citation: yaman
   pos: VERB
@@ -7662,6 +7722,7 @@
   gloss: embrace
   transitivity: TR
   affix_class: [um, in_oblig]
+  feats: {PERSON_OBJ: true}
   source: audit-corpus
 
 - citation: yari

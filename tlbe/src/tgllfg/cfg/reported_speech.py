@@ -28,10 +28,9 @@ Tatoeba.
 
 from itertools import product
 
-from ._helpers import _eqs, _i_and_you
+from ._helpers import _COMMA, _eqs, _i_and_you
 from .grammar import Rule
 
-_COMMA = "PUNCT[PUNCT_CLASS=COMMA]"
 _COLON = "PUNCT[PUNCT_CLASS=COLON]"
 _AY = "PART[LINK=AY]"
 _IS_NOUN = "(↑ PRED) = 'NOUN(↑ FORM)'"

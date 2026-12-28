@@ -13,7 +13,9 @@ import pytest
 from tgllfg.core.common import FStructure
 from tgllfg.fstruct.checks import walk_fstructures
 
-from .fstructures import best, only, readings, sub, word_at
+from .fstructures import (
+    best, only, readings, sub, subordinate_clause, word_at,
+)
 
 
 def shares_actor(f: FStructure, person: str, clause: str, actor: str) -> bool:
@@ -247,6 +249,13 @@ class TestQuestions:
         assert sub(clause, "REL-PRO").id == sub(clause, "XCOMP", "SUBJ").id
         assert shares_actor(clause, "SUBJ", "XCOMP", "OBJ-AGENT")
 
+    @pytest.mark.parametrize("text", [
+        "Balak ni Ana na umalis si Ben.",
+        "Balak ni Ana na bumili si Ben ng kotse.",
+    ])
+    def test_nobody_is_a_plan(self, text: str) -> None:
+        assert readings(text) == []
+
     def test_with_a_noun(self) -> None:
         f = best("Maganda ang librong sinubukan kong basahin.")
         clause = only(sub(f, "SUBJ"), "ADJ")
@@ -315,3 +324,23 @@ class TestOtherUses:
 
     def test_a_state_is_not_an_ability(self) -> None:
         assert best("Maisip na siya.").feats["PRED"] == "ADJ <SUBJ>"
+
+
+@pytest.mark.parametrize(("text", "kind"), [
+    ("Sinubukan ni Ana na umalis para kumain.", "PURP"),
+    ("Naisip ni Ana na umalis bago kumain.", "TEMP_BEFORE"),
+    ("Binalak ni Ana na umalis pagkatapos kumain.", "TEMP_AFTER"),
+    ("Sinubukan ni Ana na umalis para bumili ng isda.", "PURP"),
+])
+def test_the_same_person_acts_three_times(text: str, kind: str) -> None:
+    """What is tried is an action, so only Ana can eat."""
+    f = best(text)
+    clause = subordinate_clause(f)
+    assert clause.feats["SUBORD_TYPE"] == kind
+    ana = sub(f, "OBJ-AGENT")
+    assert ana.feats["LEMMA"] == "ana"
+    assert sub(clause, "SUBJ").id == sub(f, "SUBJ", "SUBJ").id == ana.id
+
+
+def test_the_car_may_have_left() -> None:
+    assert readings("Hinugasan niya ang kotse bago umalis.") == []

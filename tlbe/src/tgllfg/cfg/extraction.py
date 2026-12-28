@@ -399,7 +399,7 @@ def register_rules(rules: list[Rule]) -> None:
     # clause.py (``Gusto ko ang isda.``). What is wanted or known is the
     # gap, as in ``ang kinain mo``.
     rules.append(Rule(
-        "S_GAP",
+        "S_GAP[STATIVE_PRED]",
         ["ADJ[STATIVE_PRED]", "NP[CASE=GEN]"],
         [
             "(↑ PRED) = 'ADJ <SUBJ, OBJ-AGENT>'",

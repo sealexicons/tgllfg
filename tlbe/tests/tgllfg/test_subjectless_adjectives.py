@@ -250,7 +250,6 @@ class TestStillNoSentence:
         "Wala siyang kaibigan at tahimik sa klase.",
         "Nahihiya siya kaya tahimik sa klase.",
         # Something in the main clause
-        "Kapag malamig na, inumin mo ang kape.",
         "Mabait siya kahit maingay sa klase.",
         "Kumain na siya habang mainit pa.",
         # How something is done

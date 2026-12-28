@@ -21,9 +21,13 @@ voice-aware heuristic. The package layers, in dependency order:
 * :mod:`.unclaimed_object` — rejects a parse that hides a verb's
   object as the owner of a pronoun or a person.
 * :mod:`.wanting` — rejects a parse that confuses who wants what with
-  *gusto*, *ayaw* and *kailangan*.
+  *gusto*, *ayaw* and *kailangan*, or who acts after an order or a plan.
 * :mod:`.surroundings` — rejects a parse that reads an adjective as
   "it is ..." when it describes something else in the sentence.
+* :mod:`.shared_subjects`, :mod:`.side_by_side`, :mod:`.reported_speech`
+  and :mod:`.commands` — reject a parse in which a clause takes the wrong
+  phrase from another one, clauses are joined that don't belong together,
+  or a noun is said to be something it can't be.
 * :mod:`.check` — the pipeline-facing :func:`lmt_check` /
   :func:`apply_lmt_with_check` that locate the matrix lex entry,
   run the engine + classifier, and surface diagnostics.
@@ -53,11 +57,13 @@ from .common import (
 )
 from .legacy import apply_lmt
 from .oblique_classifier import classify_oblique_slots
+from .shared_subjects import SAME_ACTOR_CLAUSES, unlikely_sharing
 from .surroundings import check_surroundings
 from .unclaimed_object import (
     PERSON_MARKERS,
     LexItems,
     members,
+    preds_where,
     relatives_without_object,
     unlikely_owners,
 )
@@ -84,10 +90,13 @@ __all__ = [
     "obl_theta",
     # Misreadings that the pipeline looks for itself
     "PERSON_MARKERS",
+    "SAME_ACTOR_CLAUSES",
     "check_surroundings",
     "members",
+    "preds_where",
     "relatives_without_object",
     "unlikely_owners",
+    "unlikely_sharing",
     "unlikely_wanting",
     # Principles
     "ROLE_HIERARCHY",

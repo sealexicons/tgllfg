@@ -12,7 +12,7 @@ grouped by base non-terminal. The grammar is V-initial; see
 rationale and [`architecture.md`](architecture.md) for where
 c-structure sits in the pipeline.
 
-**2287 rules across 145 labelled non-terminals (76 base categories).** Equations use `↑` (the mother
+**2291 rules across 146 labelled non-terminals (76 base categories).** Equations use `↑` (the mother
 f-structure) and `↓i` (the *i*-th daughter, 1-based); `=c` is a
 constraining equation, `¬` negation / absence, `∈` set membership.
 A trailing `[budget=N]` is a Phase 10.I per-span CNode-emission cap.
@@ -46,7 +46,7 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `NUM` | 12 |
 | `N_LONG_LIST` | 2 |
 | `N_LONG_LIST_3PLUS` | 2 |
-| `PART` | 33 |
+| `PART` | 35 |
 | `PP` | 63 |
 | `PRED_GAP` | 2 |
 | `PRON` | 14 |
@@ -82,7 +82,7 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `S_GAP_WANTER` | 18 |
 | `S_GERUND` | 14 |
 | `S_INTERROG_COMP` | 5 |
-| `S_LACKING` | 10 |
+| `S_LACKING` | 12 |
 | `S_NG_ACTOR` | 36 |
 | `S_THEN` | 3 |
 | `S_TIMED` | 8 |
@@ -100,7 +100,7 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `TimeAdv` | 1 |
 | `V` | 1 |
 | `WeatherPred` | 2 |
-| **Total** | **2287** |
+| **Total** | **2291** |
 
 ## ADJ
 
@@ -2620,11 +2620,13 @@ NP[CASE=GEN] → NP[CASE=GEN] PART[LINK=NA] NP[CASE=NOM]
     (↑) = ↓1
     ↓3 ∈ (↑ APP)
     (↓3 MARKER) =c 'SI'
+    (↓1 PRED)
 
 NP[CASE=GEN] → NP[CASE=GEN] PART[LINK=NG] NP[CASE=NOM]
     (↑) = ↓1
     ↓3 ∈ (↑ APP)
     (↓3 MARKER) =c 'SI'
+    (↓1 PRED)
 
 NP[CASE=DAT] → NP[CASE=DAT] PART[LINK=NA] NP[CASE=NOM]
     (↑) = ↓1
@@ -4095,12 +4097,10 @@ PART[COORD=AND] → PART[LEMMA=at] PART[LEMMA=saka]
 
 PART[COORD=AND] → PART[LEMMA=at] PART[LEMMA=nang]
     (↑ COORD) = 'AND'
-    (↑ RESULT) = 'YES'
     (↑ LEMMA) = 'at_nang'
 
 PART[COORD=AND] → PART[LEMMA=at] PART[LINK=NA, LEMMA=nang] ADP[CASE=DAT, MARKER=SA] PART[LEMMA=gayon] PART[LINK=AY]
     (↑ COORD) = 'AND'
-    (↑ RESULT) = 'YES'
     (↑ LEMMA) = 'at_nang'
 
 PART[COMP_TYPE=CONC] → PART[LEMMA=kahit] PART[LINK=NA]
@@ -4220,9 +4220,17 @@ PART[DISCOURSE_POS=SENTENCE_INITIAL, DISCOURSE=SAY] → PART[DISCOURSE_POS=SENTE
     (↑) = ↓1
     ↓2 ∈ (↑ ADJ)
 
+PART[DISCOURSE_POS=SENTENCE_INITIAL, DISCOURSE=SAY] → PART[DISCOURSE_POS=SENTENCE_INITIAL, DISCOURSE=SAY] NP[CASE=GEN]
+    (↑) = ↓1
+    (↑ POSS) = ↓2
+
 PART[DISCOURSE_POS=SENTENCE_INITIAL, DISCOURSE=ASK] → PART[DISCOURSE_POS=SENTENCE_INITIAL, DISCOURSE=ASK] PART[CLITIC_CLASS=2P]
     (↑) = ↓1
     ↓2 ∈ (↑ ADJ)
+
+PART[DISCOURSE_POS=SENTENCE_INITIAL, DISCOURSE=ASK] → PART[DISCOURSE_POS=SENTENCE_INITIAL, DISCOURSE=ASK] NP[CASE=GEN]
+    (↑) = ↓1
+    (↑ POSS) = ↓2
 ```
 
 ## PP
@@ -4821,6 +4829,7 @@ RaisedPred → ADJ[PREDICATIVE] PART[LINK=NA] S_GAP
 RaisedPred → N
     (↑ PRED) = 'BE-N <SUBJ>'
     (↑ N_LEMMA) = ↓1 LEMMA
+    (↑ ADJ-MOD) = ↓1 ADJ-MOD
     (↑ PREDICATIVE) = true
     (↑ SUBJ) = (↑ REL-PRO)
     ¬ (↓1 WH)
@@ -5649,6 +5658,7 @@ S → N NP[CASE=NOM]
     (↑ NUM_COMP) = ↓1 NUM_COMP
     (↑ PREDICATIVE) = true
     ¬ (↓1 WH)
+    ¬ (↓1 XCOMP)
 
 S → N PART[CLITIC_CLASS=2P, ASPECT_PART=ALREADY] NP[CASE=NOM]
     (↑ PRED) = 'BE-N <SUBJ>'
@@ -5663,6 +5673,7 @@ S → N PART[CLITIC_CLASS=2P, ASPECT_PART=ALREADY] NP[CASE=NOM]
     (↑ NUM_COMP) = ↓1 NUM_COMP
     (↑ PREDICATIVE) = true
     ¬ (↓1 WH)
+    ¬ (↓1 XCOMP)
     ¬ (↓1 ADJ)
     ↓2 ∈ (↑ ADJ)
 
@@ -10049,9 +10060,9 @@ S → S PUNCT[PUNCT_CLASS=COMMA] SubordClause
 S → PART[LEMMA=kahit] ADJ[PREDICATIVE] PUNCT[PUNCT_CLASS=COMMA] S
     (↑) = ↓4
     ↓2 ∈ (↑ ADJUNCT)
+    (↓2 SUBORD_TYPE) = 'CONC'
     (↓1 COMP_TYPE) =c 'CONC'
     (↓2 PREDICATIVE) =c true
-    (↓3 PUNCT_CLASS) =c 'COMMA'
 
 S → PART[LEMMA=mangyari] PUNCT[PUNCT_CLASS=COMMA] S
     (↑) = ↓3
@@ -12071,7 +12082,8 @@ S → V[CTRL_CLASS=PSYCH] NP[CASE=GEN] NP[CASE=NOM] PART[LINK=NA] S_XCOMP
     (↑ SUBJ) = ↓2
     (↑ COMP) = ↓5
     (↑ COMP REL-PRO) = ↓3
-    (↓5 VOICE) =c 'AV'
+    ¬ (↓5 OBJ-AGENT)
+    ¬ (↓5 OBJ-CAUSER)
     ¬ (↓4 LEMMA)
 
 S → V[CTRL_CLASS=PSYCH] NP[CASE=NOM] NP[CASE=GEN] PART[LINK=NA] S_XCOMP
@@ -12083,7 +12095,8 @@ S → V[CTRL_CLASS=PSYCH] NP[CASE=NOM] NP[CASE=GEN] PART[LINK=NA] S_XCOMP
     (↑ SUBJ) = ↓3
     (↑ COMP) = ↓5
     (↑ COMP REL-PRO) = ↓2
-    (↓5 VOICE) =c 'AV'
+    ¬ (↓5 OBJ-AGENT)
+    ¬ (↓5 OBJ-CAUSER)
     ¬ (↓4 LEMMA)
 
 S → V[CTRL_CLASS=PSYCH] NP[CASE=GEN] NP[CASE=NOM] PART[LINK=NA] S_DECL_COMP
@@ -12110,7 +12123,8 @@ S → V[CTRL_CLASS=PSYCH] NP[CASE=GEN] NP[CASE=NOM] PART[LINK=NG] S_XCOMP
     (↑ SUBJ) = ↓2
     (↑ COMP) = ↓5
     (↑ COMP REL-PRO) = ↓3
-    (↓5 VOICE) =c 'AV'
+    ¬ (↓5 OBJ-AGENT)
+    ¬ (↓5 OBJ-CAUSER)
     ¬ (↓4 LEMMA)
 
 S → V[CTRL_CLASS=PSYCH] NP[CASE=NOM] NP[CASE=GEN] PART[LINK=NG] S_XCOMP
@@ -12122,7 +12136,8 @@ S → V[CTRL_CLASS=PSYCH] NP[CASE=NOM] NP[CASE=GEN] PART[LINK=NG] S_XCOMP
     (↑ SUBJ) = ↓3
     (↑ COMP) = ↓5
     (↑ COMP REL-PRO) = ↓2
-    (↓5 VOICE) =c 'AV'
+    ¬ (↓5 OBJ-AGENT)
+    ¬ (↓5 OBJ-CAUSER)
     ¬ (↓4 LEMMA)
 
 S → V[CTRL_CLASS=PSYCH] NP[CASE=GEN] NP[CASE=NOM] PART[LINK=NG] S_DECL_COMP
@@ -12149,7 +12164,8 @@ S → V[CTRL_CLASS=MODAL] NP[CASE=GEN] NP[CASE=NOM] PART[LINK=NA] S_XCOMP
     (↑ SUBJ) = ↓2
     (↑ COMP) = ↓5
     (↑ COMP REL-PRO) = ↓3
-    (↓5 VOICE) =c 'AV'
+    ¬ (↓5 OBJ-AGENT)
+    ¬ (↓5 OBJ-CAUSER)
     ¬ (↓4 LEMMA)
 
 S → V[CTRL_CLASS=MODAL] NP[CASE=NOM] NP[CASE=GEN] PART[LINK=NA] S_XCOMP
@@ -12161,7 +12177,8 @@ S → V[CTRL_CLASS=MODAL] NP[CASE=NOM] NP[CASE=GEN] PART[LINK=NA] S_XCOMP
     (↑ SUBJ) = ↓3
     (↑ COMP) = ↓5
     (↑ COMP REL-PRO) = ↓2
-    (↓5 VOICE) =c 'AV'
+    ¬ (↓5 OBJ-AGENT)
+    ¬ (↓5 OBJ-CAUSER)
     ¬ (↓4 LEMMA)
 
 S → V[CTRL_CLASS=MODAL] NP[CASE=GEN] NP[CASE=NOM] PART[LINK=NA] S_DECL_COMP
@@ -12188,7 +12205,8 @@ S → V[CTRL_CLASS=MODAL] NP[CASE=GEN] NP[CASE=NOM] PART[LINK=NG] S_XCOMP
     (↑ SUBJ) = ↓2
     (↑ COMP) = ↓5
     (↑ COMP REL-PRO) = ↓3
-    (↓5 VOICE) =c 'AV'
+    ¬ (↓5 OBJ-AGENT)
+    ¬ (↓5 OBJ-CAUSER)
     ¬ (↓4 LEMMA)
 
 S → V[CTRL_CLASS=MODAL] NP[CASE=NOM] NP[CASE=GEN] PART[LINK=NG] S_XCOMP
@@ -12200,7 +12218,8 @@ S → V[CTRL_CLASS=MODAL] NP[CASE=NOM] NP[CASE=GEN] PART[LINK=NG] S_XCOMP
     (↑ SUBJ) = ↓3
     (↑ COMP) = ↓5
     (↑ COMP REL-PRO) = ↓2
-    (↓5 VOICE) =c 'AV'
+    ¬ (↓5 OBJ-AGENT)
+    ¬ (↓5 OBJ-CAUSER)
     ¬ (↓4 LEMMA)
 
 S → V[CTRL_CLASS=MODAL] NP[CASE=GEN] NP[CASE=NOM] PART[LINK=NG] S_DECL_COMP
@@ -16356,7 +16375,7 @@ S_GAP → V[VOICE=IV] NP[CASE=GEN] NP[CASE=DAT]
     ↓3 ∈ (↑ ADJUNCT)
     (↑ SUBJ) = (↑ REL-PRO)
 
-S_GAP → ADJ[STATIVE_PRED] NP[CASE=GEN]
+S_GAP[STATIVE_PRED] → ADJ[STATIVE_PRED] NP[CASE=GEN]
     (↑ PRED) = 'ADJ <SUBJ, OBJ-AGENT>'
     (↑ SUBJ) = (↑ REL-PRO)
     (↑ OBJ-AGENT) = ↓2
@@ -19248,7 +19267,6 @@ S_LACKING → S_GAP
     (↑ REL-PRO) = ((ADJUNCT ↑) {OBJ-AGENT | OBJ-CAUSER})
     (↑ REL-PRO CASE)
     (↓1 VOICE) =c 'AV'
-    (↓1 OBJ)
 
 S_LACKING → S_GAP_NA
     (↑) = ↓1
@@ -19285,6 +19303,18 @@ S_LACKING → PART[POLARITY=NEG] S_XCOMP[ACTOR_GAP=true]
     (↑ POLARITY) = 'NEG'
     (↑ REL-PRO) = ((ADJUNCT ↑) {OBJ-AGENT | OBJ-CAUSER})
     (↑ REL-PRO CASE)
+
+S_LACKING → S_GAP[STATIVE_PRED]
+    (↑) = ↓1
+    (↑ REL-PRO PRED) = 'PRO'
+
+S_LACKING → S_LACKING PART[CLITIC_CLASS=2P]
+    (↑) = ↓1
+    ↓2 ∈ (↑ ADJ)
+    (↓2 CLITIC_CLASS) =c '2P'
+    ¬ (↓2 QUESTION)
+    ¬ (↓2 COUNTERFACTUAL)
+    ¬ (↓2 REGISTER)
 ```
 
 ## S_NG_ACTOR

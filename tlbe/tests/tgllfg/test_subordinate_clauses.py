@@ -7,16 +7,7 @@ import pytest
 
 from tgllfg.core.common import FStructure
 
-from .fstructures import best, only, readings, sub, word_at
-
-
-def _clauses(f: FStructure) -> list[FStructure]:
-    members = f.feats.get("ADJUNCT", frozenset())
-    assert isinstance(members, frozenset)
-    return [
-        m for m in members
-        if isinstance(m, FStructure) and "SUBORD_TYPE" in m.feats
-    ]
+from .fstructures import best, only, readings, sub, subordinate_clauses, word_at
 
 
 # === One reading at a time ===============================================
@@ -31,7 +22,7 @@ def test_a_clause_is_there_once(text: str) -> None:
     found = readings(text)
     assert found
     for f in found:
-        assert len(_clauses(f)) == 1, text
+        assert len(subordinate_clauses(f)) == 1, text
 
 
 def test_each_reading_has_its_own_clause() -> None:
@@ -92,7 +83,7 @@ def test_anyone_asks_nothing(text: str) -> None:
 def test_clause_with_its_opening_word(
     text: str, kind: str, pred: str
 ) -> None:
-    [clause] = _clauses(best(text))
+    [clause] = subordinate_clauses(best(text))
     assert clause.feats["SUBORD_TYPE"] == kind
     assert clause.feats["PRED"] == pred
 
@@ -112,7 +103,7 @@ def test_no_clause(text: str) -> None:
 ])
 def test_when_it_is_a_day_or_a_season(text: str, noun: str) -> None:
     """*Kung Pasko* is "at Christmas" (Schachter & Otanes §6.9)."""
-    [clause] = _clauses(best(text))
+    [clause] = subordinate_clauses(best(text))
     assert clause.feats["PRED"] == "BE-TIME"
     assert clause.feats["LEMMA"] == noun
 
@@ -125,12 +116,12 @@ def test_when_it_is_a_day_or_a_season(text: str, noun: str) -> None:
 ])
 def test_a_time_is_not_a_clause(text: str) -> None:
     [f] = readings(text)
-    assert not _clauses(f)
+    assert not subordinate_clauses(f)
     assert "TIME_FRAME" in only(f, "ADJUNCT").feats
 
 
 def test_only_bread() -> None:
-    [clause] = _clauses(best("Pag tinapay lang, hindi ako busog."))
+    [clause] = subordinate_clauses(best("Pag tinapay lang, hindi ako busog."))
     assert clause.feats["N_LEMMA"] == "tinapay"
     assert word_at(clause, "SUBJ") == "PRO"
     assert only(clause, "ADJ").feats["ADV"] == "ONLY"
@@ -152,7 +143,7 @@ def test_only_bread() -> None:
 ])
 def test_kasi_as_a_particle(text: str) -> None:
     f = best(text)
-    assert not _clauses(f)
+    assert not subordinate_clauses(f)
     adjuncts = f.feats["ADJ"]
     assert isinstance(adjuncts, frozenset)
     assert "BECAUSE" in [
@@ -163,7 +154,7 @@ def test_kasi_as_a_particle(text: str) -> None:
 
 def test_kasi_before_an_ang_phrase() -> None:
     """The first clause has its own person, so *si Ana* starts the next."""
-    [clause] = _clauses(best("Umalis siya kasi si Ana ang dumating."))
+    [clause] = subordinate_clauses(best("Umalis siya kasi si Ana ang dumating."))
     assert word_at(clause, "PRED-NP") == "ana"
 
 
@@ -189,7 +180,7 @@ def test_sentence_that_gives_the_reason(text: str) -> None:
 def test_reason_with_kaya(text: str) -> None:
     f = best(text)
     assert f.feats["PRED"] == "BAHA <SUBJ>"
-    [clause] = _clauses(f)
+    [clause] = subordinate_clauses(f)
     assert clause.feats["PRED"] == "ULAN <SUBJ>"
     assert only(clause, "ADJ").feats["LEMMA"] == "lakas"
 
@@ -204,7 +195,7 @@ def test_perhaps() -> None:
     """*Sakaling* after *baka* opens no clause of its own."""
     f = best("Baka sakaling umalis siya.")
     assert f.feats["PRED"] == "MIGHT <XCOMP> SUBJ"
-    assert not _clauses(f)
+    assert not subordinate_clauses(f)
     assert word_at(f, "XCOMP", "SUBJ") == "NOM"
 
 
@@ -213,7 +204,7 @@ def test_other_clauses_do_not_take_kaya() -> None:
 
 
 def test_so_that() -> None:
-    [clause] = _clauses(best("Magtiyaga tayo, nang sa gayon ay bumuti siya."))
+    [clause] = subordinate_clauses(best("Magtiyaga tayo, nang sa gayon ay bumuti siya."))
     assert clause.feats["SUBORD_TYPE"] == "PURP"
     joined = best("Magtiyaga tayo, at nang sa gayo'y bumuti ang buhay natin.")
     assert joined.feats["COORD"] == "AND"
@@ -224,7 +215,7 @@ def test_so_that() -> None:
 
 def test_pedro_does_not_rain() -> None:
     f = best("Papalabas na si Pedro nang umulan.")
-    [clause] = _clauses(f)
+    [clause] = subordinate_clauses(f)
     assert clause.feats["SUBORD_TYPE"] == "TEMP_WHEN"
     assert word_at(clause, "SUBJ") == "PRO"
     assert "ADJ" not in sub(f, "SUBJ").feats
@@ -258,7 +249,7 @@ def test_particles_stay_in_their_clause(
     text: str, main: int, other: int
 ) -> None:
     f = best(text)
-    [clause] = _clauses(f)
+    [clause] = subordinate_clauses(f)
     counts = [
         sum(
             isinstance(a, FStructure) and a.feats.get("CLITIC_CLASS") == "2P"
@@ -292,12 +283,12 @@ def test_particle_before_a_phrase(text: str) -> None:
 ])
 def test_question_about_what_is_known_or_asked(text: str) -> None:
     f = best(text)
-    assert not _clauses(f)
+    assert not subordinate_clauses(f)
     assert f.feats["Q_TYPE"] == "YES_NO"
 
 
 def test_na_with_a_linker_opens_no_clause() -> None:
-    assert not _clauses(best("Magaling ka nang mag-Tagalog."))
+    assert not subordinate_clauses(best("Magaling ka nang mag-Tagalog."))
 
 
 def test_new_shoes_are_not_before() -> None:
@@ -312,7 +303,7 @@ def test_new_shoes_are_not_before() -> None:
 def test_kahit_na(text: str) -> None:
     """The *na* of *kahit na* isn't "already" (Zamar 2023 §10.2.3)."""
     f = best(text)
-    [clause] = _clauses(f)
+    [clause] = subordinate_clauses(f)
     assert clause.feats["SUBORD_TYPE"] == "CONC"
     assert "ADJ" not in clause.feats
     assert "ADJ" not in f.feats

@@ -9,8 +9,9 @@
 
 * In ``Umulan, kaya umuwi siya.`` it is *kaya* that joins them. So do *at*,
   *kasi* and *pagkatapos*.
-* ``Umalis siya, bago kumain.`` isn't "he left; eating is new", and
-  ``Kumain ako, tapos umalis siya.`` isn't "he is done leaving".
+* ``Umalis siya, bago kumain.`` isn't "he left; eating is new", nor is
+  ``Bago kumain, umalis siya.``, and ``Kumain ako, tapos umalis siya.`` isn't
+  "he is done leaving".
 * In ``Maaga pa, madilim na.`` the *na* is about the second clause, and not
   about both. Nor is the *pa* in ``Kumain ka na ba o hindi pa?``.
 * ``Oras na makita ko siya, aalis ako.`` starts with "the moment that", and
@@ -18,6 +19,9 @@
   by itself.
 * ``Kumain siya, uminom.`` needs an *at*, but ``Mayaman na siya, guwapo pa.``
   has *na* and *pa* instead.
+* ``Pagkatapos basahin ang sulat, umuwi siya.`` isn't "then read the letter; he
+  went home".
+* *Niya* of ``Kasabi-sabi niya, umalis daw ako.`` belongs to the word before it.
 * In ``Sinabi niya na kung aalis ka, aalis ako.`` the *kung* clause goes with
   what follows it, and so does that of *at nang*.
 """
@@ -56,6 +60,15 @@ def _has_at_nang(lex_items: LexItems) -> bool:
         for first, second in pairwise(lex_items)
         for (a, _), (b, _) in product(first, second)
     )
+
+
+def _starts_with_after(lex_items: LexItems) -> bool:
+    """``Pagkatapos basahin ang sulat, umuwi siya.``: not "then", which has a
+    comma after it."""
+    first, second = [
+        {ma.lemma for ma, _ in candidates} for candidates in lex_items[:2]
+    ]
+    return "pagkatapos" in first and "," not in second
 
 
 def _starts_with_opener(clause: FStructure) -> bool:
@@ -135,7 +148,9 @@ def _misreading(whole: FStructure, beside: set[object]) -> str | None:
         ):
             return "another word joins the clauses"
         adjective = clause.feats.get("ADJ_LEMMA")
-        if adjective in ("bago", "tapos") and adjective in beside and (
+        if (
+            adjective == "bago" or adjective == "tapos" and adjective in beside
+        ) and (
             "XCOMP" in clause.feats
             or isinstance(subject := clause.feats.get("SUBJ"), FStructure)
             and "ASPECT" in subject.feats
@@ -157,14 +172,29 @@ def _is_enough(f: FStructure) -> bool:
     )
 
 
+def _is_after_its_word(f: FStructure) -> bool:
+    """*Niya* in ``Kasabi-sabi niya, umalis daw ako.`` belongs to the word
+    before it: such a pronoun never comes first."""
+    topic = f.feats.get("TOPIC")
+    return isinstance(topic, FStructure) and (
+        topic.feats.get("CASE") == "GEN" and "is_clitic" in topic.feats
+    )
+
+
 def check_side_by_side(
     f: FStructure, lex_items: LexItems
 ) -> list[Diagnostic]:
     """Return a blocking diagnostic for each group of clauses in `f` that
-    something else than a comma joins."""
+    something else than a comma joins, or for a phrase before the comma that
+    belongs elsewhere."""
     if _is_enough(f):
         return [Diagnostic(
             kind="not-side-by-side", message="tama na is \"enough\"", path=(),
+        )]
+    if _is_after_its_word(f):
+        return [Diagnostic(
+            kind="not-side-by-side", message="niya follows its word",
+            path=("TOPIC",),
         )]
     groups = [
         (node, path)
@@ -174,6 +204,11 @@ def check_side_by_side(
     alone = [
         path for node, path in groups if node.feats["COORD"] == "JUXT"
     ]
+    if alone and _starts_with_after(lex_items):
+        return [Diagnostic(
+            kind="not-side-by-side", message="pagkatapos is \"after\"",
+            path=alone[0],
+        )]
     if alone and _has_at_nang(lex_items):
         return [Diagnostic(
             kind="not-side-by-side",

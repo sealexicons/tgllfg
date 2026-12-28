@@ -21,25 +21,11 @@ holds: in ``Tinukso ni Juan ang bata, kaya umiyak.`` the child cried (Schachter
 & Otanes §6.16).
 """
 
-from collections.abc import Iterable
 from itertools import product
 
-from ._helpers import _NG_ACTOR, _no_ng_actor
+from ._helpers import _COMMA, _NG_ACTOR, _joined, _no_ng_actor
 from .grammar import Rule
 
-_COMMA = "PUNCT[PUNCT_CLASS=COMMA]"
-
-
-def _joined(
-    rhs: list[str], coord: str, clauses: Iterable[int], *equations: str
-) -> Rule:
-    """The clauses at these places in `rhs`, joined."""
-    return Rule("S", rhs, [
-        *(f"↓{i} ∈ (↑ CONJUNCTS)" for i in clauses),
-        f"(↑ COORD) = '{coord}'",
-        *(["(↑ Q_TYPE) = 'ALTERNATIVE'"] if coord == "OR" else []),
-        *equations,
-    ])
 
 
 def _shares_ang(gap: int, whole: int) -> tuple[str, ...]:

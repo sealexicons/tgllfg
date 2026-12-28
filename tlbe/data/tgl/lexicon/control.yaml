@@ -9,8 +9,8 @@
 #                All but kaya also take a ng object (#287), a sa
 #                phrase, and a clause with its own subject as COMP
 #                (#330).
-#   * KNOW     — alam / akala / isip / naririnig / naaalala.
-#                COMP complement (vs XCOMP); same SUBJ binding.
+#   * KNOW     — alam / akala / isip. COMP complement (vs
+#                XCOMP); same SUBJ binding.
 #   * MODAL    — dapat / puwede / maaari / kailangan. AGENT-pivot
 #                modal pseudo-verbs. kailangan also takes a ng
 #                object (#287), and a clause with its own subject

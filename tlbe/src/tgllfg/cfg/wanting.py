@@ -40,12 +40,14 @@ References: Schachter & Otanes 1972 §4.21, types 4 to 7; Kroeger 1991 ch. 6.
 
 from itertools import product
 
-from ._helpers import _eqs, _i_and_you
+from ._helpers import (
+    _LINKERS, _NO_ACTOR, _NOT_NANG, _WITH_ACTOR, _eqs, _i_and_you,
+    _no_ng_actor,
+)
 from .grammar import Rule
 
 _WANT = "V[CTRL_CLASS=PSYCH]"
 _MODAL = "V[CTRL_CLASS=MODAL]"  # dapat, puwede, maaari, kailangan
-_LINKERS = ("PART[LINK=NA]", "PART[LINK=NG]")
 _MAY = "PART[EXISTENTIAL, POLARITY=POS]"
 _WALA = "PART[EXISTENTIAL, POLARITY=NEG]"
 
@@ -64,12 +66,6 @@ _MODAL_ACTION: tuple[tuple[str, ...], ...] = (
     ("V[CTRL_CLASS=MODAL, LEMMA=dapat]",),
 )
 
-# An action without the one who acts, and with that person, whose function
-# follows. *Pakainin* "feed" has an OBJ-CAUSER, and its own categories, so that
-# other verbs don't get every tree twice.
-_NO_ACTOR = (("S_GAP_NA", "OBJ-AGENT"), ("S_GAP_NA_CAUSER", "OBJ-CAUSER"))
-_WITH_ACTOR = (("S_GAP", "OBJ-AGENT"), ("S_GAP_CAUSER", "OBJ-CAUSER"))
-
 
 def _acts_on_gap(actor: str) -> tuple[str, str]:
     """The one who wants also acts, and the gap is the thing wanted."""
@@ -81,9 +77,6 @@ def _acts_on_gap(actor: str) -> tuple[str, str]:
 
 # What *may gusto* "has a liking for" is about, and its function
 _LIKED = (("NP[CASE=GEN]", "OBJ"), ("NP[CASE=DAT]", "OBL-GOAL"))
-
-# *Nang* has a LEMMA, and the linkers *na* and *-ng* don't
-_NOT_NANG = "¬ (↓{} LEMMA)"
 
 
 def _fed_or_given_rules() -> list[Rule]:
@@ -740,7 +733,8 @@ def _before_linker_rules() -> list[Rule]:
                 f"(↑ SUBJ) = ↓{person}",
                 "(↑ COMP) = ↓5",
                 f"(↑ COMP REL-PRO) = ↓{actor}",
-                "(↓5 VOICE) =c 'AV'",
+                # In actor voice, also if there are two: *umalis at matulog*
+                *_no_ng_actor("↓5"),
                 _NOT_NANG.format(4),
             )))
         # ``Gusto ko si Charlie na lutuin niya ang suman.`` *Niya* is Charlie.

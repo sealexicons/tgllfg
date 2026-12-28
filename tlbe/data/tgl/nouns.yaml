@@ -420,6 +420,7 @@
 - citation: alis
   pos: NOUN
   gloss: departure
+  feats: {CMD_ROOT: true}
   source: audit-corpus
 
 # Phase 10.E.6 noun → affective redup
@@ -724,11 +725,13 @@
 - citation: awit
   pos: NOUN
   gloss: song
+  feats: {CMD_ROOT: true}
   source: audit-corpus
 
 - citation: baba
   pos: NOUN
   gloss: lower part, below
+  feats: {CMD_ROOT: true}
   source: audit-corpus
 
 - citation: babae
@@ -1116,6 +1119,7 @@
 - citation: bayad
   pos: NOUN
   gloss: payment
+  feats: {CMD_ROOT: true}
   source: audit-corpus
 
 - citation: bayan
@@ -1254,6 +1258,7 @@
 - citation: bili
   pos: NOUN
   gloss: purchase; price paid
+  feats: {CMD_ROOT: true}
   source: audit-corpus
 
 - citation: bilin
@@ -3302,6 +3307,7 @@
 - citation: kain
   pos: NOUN
   gloss: eating, way of eating
+  feats: {CMD_ROOT: true}
   source: audit-corpus
 
 - citation: kainan
@@ -3593,6 +3599,7 @@
 - citation: kanta
   pos: NOUN
   gloss: song
+  feats: {CMD_ROOT: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -4353,7 +4360,7 @@
 - citation: kuwento
   pos: NOUN
   gloss: story, tale
-  feats: {CONTENT: true}
+  feats: {CMD_ROOT: true, CONTENT: true}
   source: audit-corpus
 
 - citation: kuwintas
@@ -4437,6 +4444,7 @@
 - citation: labas
   pos: NOUN
   gloss: outside
+  feats: {CMD_ROOT: true}
 
 - citation: labi
   pos: NOUN
@@ -4471,6 +4479,7 @@
 - citation: lakad
   pos: NOUN
   gloss: walk, errand
+  feats: {CMD_ROOT: true}
   source: audit-corpus
 
 - citation: lakaran
@@ -4623,6 +4632,7 @@
 - citation: laro
   pos: NOUN
   gloss: game, play
+  feats: {CMD_ROOT: true}
   source: audit-corpus
 
 - citation: laruan
@@ -4790,16 +4800,19 @@
 - citation: linis
   pos: NOUN
   gloss: cleanliness
+  feats: {CMD_ROOT: true}
   source: audit-corpus
 
 - citation: lipad
   pos: NOUN
   gloss: flight
+  feats: {CMD_ROOT: true}
   source: audit-corpus
 
 - citation: lipat
   pos: NOUN
   gloss: move, transfer
+  feats: {CMD_ROOT: true}
   source: audit-corpus
 
 - citation: lipstick
@@ -4935,6 +4948,7 @@
 - citation: luto
   pos: NOUN
   gloss: cooked food, dish; cooking, cuisine
+  feats: {CMD_ROOT: true}
   source: audit-corpus
 
 - citation: luwalhati
@@ -6031,6 +6045,7 @@
 - citation: pahinga
   pos: NOUN
   gloss: rest, break
+  feats: {CMD_ROOT: true}
   source: audit-corpus
 
 - citation: painting
@@ -6640,6 +6655,7 @@
 - citation: pasok
   pos: NOUN
   gloss: work or school hours; entry
+  feats: {CMD_ROOT: true}
   source: audit-corpus
 
 - citation: passport
@@ -6657,6 +6673,7 @@
 - citation: pasyal
   pos: NOUN
   gloss: stroll, outing
+  feats: {CMD_ROOT: true}
   source: audit-corpus
 
 - citation: pasyente
@@ -7498,7 +7515,7 @@
 - citation: sagot
   pos: NOUN
   gloss: answer, reply
-  feats: {CONTENT: true}
+  feats: {CMD_ROOT: true, CONTENT: true}
   source: audit-corpus
 
 - citation: sagutan
@@ -7735,6 +7752,7 @@
 - citation: sayaw
   pos: NOUN
   gloss: dance
+  feats: {CMD_ROOT: true}
   source: audit-corpus
 
 - citation: sayawan
@@ -7830,7 +7848,7 @@
 - citation: sigaw
   pos: NOUN
   gloss: a shout, scream, yell
-  feats: {CONTENT: true}
+  feats: {CMD_ROOT: true, CONTENT: true}
 
 - citation: sikmura
   pos: NOUN
@@ -7885,6 +7903,7 @@
 - citation: simula
   pos: NOUN
   gloss: beginning, start
+  feats: {CMD_ROOT: true}
 
 - citation: sinangag
   pos: NOUN
@@ -8122,6 +8141,7 @@
 - citation: sulat
   pos: NOUN
   gloss: letter
+  feats: {CMD_ROOT: true}
   source: audit-corpus
 
 - citation: suliranin
@@ -8362,6 +8382,7 @@
 - citation: takbo
   pos: NOUN
   gloss: run; running speed
+  feats: {CMD_ROOT: true}
   source: audit-corpus
 
 - citation: takdang-aralin
@@ -8399,6 +8420,7 @@
 - citation: talon
   pos: NOUN
   gloss: waterfall
+  feats: {CMD_ROOT: true}
   source: audit-corpus
 
 - citation: talong
@@ -8480,7 +8502,7 @@
 - citation: tanong
   pos: NOUN
   gloss: question
-  feats: {CONTENT: true}
+  feats: {CMD_ROOT: true, CONTENT: true}
   source: audit-corpus
 
 - citation: tao
@@ -8535,11 +8557,13 @@
 - citation: tawa
   pos: NOUN
   gloss: laugh, laughter
+  feats: {CMD_ROOT: true}
   source: audit-corpus
 
 - citation: tawag
   pos: NOUN
   gloss: call, name (what something is called)
+  feats: {CMD_ROOT: true}
   source: audit-corpus
 
 - citation: taxi
@@ -8683,6 +8707,7 @@
 - citation: tingin
   pos: NOUN
   gloss: look, gaze
+  feats: {CMD_ROOT: true}
   source: audit-corpus
 
 - citation: tinik
@@ -8772,6 +8797,7 @@
 - citation: trabaho
   pos: NOUN
   gloss: work, job
+  feats: {CMD_ROOT: true}
 
 - citation: trak
   pos: NOUN
@@ -8959,6 +8985,7 @@
 - citation: tulong
   pos: NOUN
   gloss: help
+  feats: {CMD_ROOT: true}
   source: audit-corpus
 
 - citation: tulugan
@@ -9135,6 +9162,7 @@
 - citation: usap
   pos: NOUN
   gloss: conversation, talk
+  feats: {CMD_ROOT: true}
   source: audit-corpus
 
 - citation: usapan
@@ -9170,6 +9198,7 @@
 - citation: uwi
   pos: NOUN
   gloss: return home
+  feats: {CMD_ROOT: true}
   source: audit-corpus
 
 - citation: wakas
