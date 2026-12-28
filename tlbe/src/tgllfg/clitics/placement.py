@@ -1227,18 +1227,19 @@ def _enclosing_anchor_for_clitic(
         if _is_comma_token(cands) and last_boundary != -1:
             last_boundary = -1
             continue
-        # ``Napansin mong huli ka na.``: so does *-ng* after a pronoun (#318)
+        # ``Napansin mong huli ka na.``: so does *-ng* after a pronoun
+        # (#318), and in ``Gusto kong mahalin mo ako.`` (#330)
         is_reported_ng = (
             _is_ng_linker(cands)
             and any(ma.pos == "PRON" for ma in _word_before_particles(analyses, j))
-            and _is_after_clause_taker(analyses, j)
+            and _is_after_clause_taker(analyses, j, *_WANTING)
         )
         if is_confirmed_linker or is_complementizer or is_reported_ng:
             last_boundary = j
     if last_boundary == -1:
         return matrix_anchor
     if _is_after_clause_taker(
-        analyses, last_boundary
+        analyses, last_boundary, *_WANTING
     ) and _starts_with_verbless_predicate(analyses, last_boundary):
         # ``Sinabi niya na maganda siya.`` (#318)
         predicate = _find_verbless_anchor(analyses[last_boundary + 1:])
@@ -1253,15 +1254,15 @@ def _enclosing_anchor_for_clitic(
     return matrix_anchor
 
 
-def _is_post_noun_na_at_clause_boundary(
+def _is_na_at_clause_boundary(
     analyses: list[list[MorphAnalysis]], i: int
 ) -> bool:
-    """True if ``analyses[i]`` is the ``na`` token immediately
-    preceded by a NOUN and immediately followed by a clause-boundary
+    """True if ``analyses[i]``, the ``na`` token, is not the first
+    word and is immediately followed by a clause-boundary
     marker (comma punct, or the orthographic-terminator period
     surface).
 
-    Phase 9.W: distinguishes the ALREADY-aspectual reading
+    Phase 9.W: after a NOUN, distinguishes the ALREADY-aspectual reading
     (``pag tanghali na,`` / ``Tanghali na.``) from the linker
     reading (``aklat na binasa``, ``bata na malaki``). At a clause
     boundary there's no follow-up linker target, so both readings
@@ -1372,7 +1373,7 @@ def disambiguate_homophone_clitics(
             # branch was incorrectly stripping the ALREADY reading
             # for ADJ-PRED + ALREADY clauses (``Puno na ang mga
             # bus.``).
-            if _is_post_noun_na_at_clause_boundary(analyses, i):
+            if _is_na_at_clause_boundary(analyses, i):
                 out.append(cands)
             else:
                 out.append([ma for ma in cands if ma.feats.get("is_clitic") is not True])
@@ -1569,11 +1570,13 @@ def disambiguate_homophone_clitics(
             #    linker, unless a pronoun or particle follows. Without
             #    this, nested-control sentences like
             #    ``Gusto kong pumayag na kumain`` lose the linker
-            #    and don't parse.
+            #    and don't parse. In ``Pumayag na si Ed.`` there is
+            #    no clause (#330).
             # 2. PRON preceded by a control verb (Phase 4 §7.10):
             #    ``Kaya namin na kumain`` — psych control with
             #    consonant-final pronominal experiencer; the
-            #    following ``na`` is the linker introducing XCOMP.
+            #    following ``na`` is the linker introducing XCOMP, unless
+            #    no clause follows: ``Ayaw ko na sa iyo.`` (#330).
             # 3. PRON preceded by a NOUN (NP-internal possessive)
             #    + ``na`` + VERB (Phase 5e Commit 6, lifting Phase
             #    5d Commit 10's deferral): ``bata ko na nakita``
@@ -1597,6 +1600,7 @@ def disambiguate_homophone_clitics(
             is_ctrl_verb = (
                 "VERB" in prev_pos
                 and not is_before_clitic
+                and not _is_na_without_clause(analyses, i)
                 and any(
                     ma.pos == "VERB"
                     and ma.feats.get("CTRL_CLASS") not in (None, "NONE")
@@ -1606,12 +1610,18 @@ def disambiguate_homophone_clitics(
             prev_prev = analyses[i - 2] if i >= 2 else None
             is_ctrl_pron_seq = (
                 "PRON" in prev_pos
+                # Gusto mo na bang kumain? But *na* is the linker in
+                # Kailangan mo na raw umuwi, which has no other.
+                and not (
+                    is_before_clitic and not _is_only_linker(analyses, i)
+                )
                 and prev_prev is not None
                 and any(
                     ma.pos == "VERB"
                     and ma.feats.get("CTRL_CLASS") not in (None, "NONE")
                     for ma in prev_prev
                 )
+                and not _is_na_without_clause(analyses, i)
             )
             is_post_noun_pron_with_v_following = (
                 "PRON" in prev_pos
@@ -1682,19 +1692,24 @@ def _word_before_particles(
     return analyses[before] if before >= 0 else []
 
 
+# *Gusto* and its kind, and *dapat*, *puwede*, *maaari* and *kailangan*
+_WANTING = ("PSYCH", "MODAL")
+
+
 def _is_after_clause_taker(
-    analyses: list[list[MorphAnalysis]], i: int
+    analyses: list[list[MorphAnalysis]], i: int, *classes: str
 ) -> bool:
     """True if the verb before ``analyses[i]`` takes a clause, and nothing
     between the two starts one: *na* in ``Sinabi niya sa akin na umalis si
-    Ana.`` (#318)."""
+    Ana.`` (#318). `classes` are CTRL_CLASS values that count besides verbs
+    of saying and *alam*."""
     for cands in reversed(analyses[:i]):
         if _is_clitic_token(cands):
             continue
         if _is_verb_token(cands):
             return any(
                 ma.feats.get("SAY_CLASS") is True
-                or ma.feats.get("CTRL_CLASS") == "KNOW"
+                or ma.feats.get("CTRL_CLASS") in ("KNOW", *classes)
                 for ma in cands
             )
         if _is_punct_token(cands) or any(
@@ -1762,6 +1777,48 @@ def _starts_with_subject(
         ):
             return False
     return False
+
+
+def _is_only_linker(analyses: list[list[MorphAnalysis]], i: int) -> bool:
+    """True if a verb directly follows the pronouns and particles after *na* at
+    ``analyses[i]``: ``Kailangan mo na raw umuwi.`` In ``Gusto mo na bang
+    umuwi?`` there is another linker, and ``Dapat mo na siya tawagin.`` needs
+    none (#330)."""
+    if any(ma.lemma == "dapat" for c in analyses[max(i - 2, 0):i] for ma in c):
+        return False
+    after = next(
+        (c for c in analyses[i + 1:] if not _is_clitic_token(c)), []
+    )
+    return _is_verb_token(after)
+
+
+def _is_na_without_clause(
+    analyses: list[list[MorphAnalysis]], i: int
+) -> bool:
+    """True if *na* at ``analyses[i]`` is "already" after a word that can take
+    a clause, or after that word and a pronoun, because no clause follows
+    (#330). What follows is the end, or a noun phrase: *Inuutusan ka na*,
+    *Pumayag na si Ed*, *Gusto ko na ng isda*, *Ayaw ko na sa iyo*. In *Gusto
+    ko na si Ana ang umalis* it is a clause."""
+    if _is_na_at_clause_boundary(analyses, i):
+        return True
+    if (
+        i + 1 >= len(analyses)
+        or _starts_with_subject(analyses, i)
+        # Puwede mo na siya tawagin
+        or _is_only_linker(analyses, i)
+    ):
+        return False
+    word = analyses[i - 1 if _is_verb_token(analyses[i - 1]) else i - 2]
+    if not any(
+        ma.feats.get("CTRL_CLASS") in (*_WANTING, "INTRANS", "TRANS")
+        for ma in word
+    ):
+        return False
+    return any(
+        ma.pos in ("DET", "ADP", "PRON") and "CASE" in ma.feats
+        for ma in analyses[i + 1]
+    )
 
 
 def _starts_with_verbless_predicate(

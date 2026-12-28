@@ -3,18 +3,17 @@
 
 """Phase 9.J: catch-all final OOV pass.
 
-13 audit-attested entries closing the remaining top-30 OOV after
+12 audit-attested entries closing the remaining top-30 OOV after
 9.A-9.I lex-sweep block:
 
 6 proper-name N entries (all subclass: [PERSON, MALE], all freq 4):
   alan / amado / jose / marco / mario / oscar (removed in #294)
 
-4 zero-conversion N entries (existing V/ADJ root coexists; bare-
+3 zero-conversion N entries (existing V/ADJ root coexists; bare-
 form analyzability via the N-V pair pattern from 9.D):
   dating  — "arrival; newcomer"   (V root in verbs.yaml)
   ganda   — "beauty"               (ADJ root + V root)
   hirap   — "difficulty, hardship" (ADJ root)
-  ibig    — "wish, desire"         (V root)
 
 1 bare-form ADJ root:
   luma   — "old"                   (affix_class: [])
@@ -28,7 +27,7 @@ form analyzability via the N-V pair pattern from 9.D):
 
 import pytest
 
-N_COEXISTENCE = ["dating", "ganda", "hirap", "ibig"]
+N_COEXISTENCE = ["dating", "ganda", "hirap"]
 
 
 @pytest.fixture(scope="module")

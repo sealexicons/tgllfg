@@ -1897,20 +1897,28 @@ def register_rules(rules: list[Rule]) -> None:
     # the S level via the existing ``S → S PART[CLITIC_CLASS=2P]``
     # rule, so ``Kilala mo ba si Steve?`` parses by first building
     # the bare 2-arg S and then absorbing ``ba``.
-    rules.append(Rule(
-        "S",
-        ["ADJ[STATIVE_PRED]", "NP[CASE=GEN]", "NP[CASE=NOM]"],
-        [
-            "(↑ PRED) = 'ADJ <SUBJ, OBJ-AGENT>'",
-            "(↑ SUBJ) = ↓3",
-            "(↑ OBJ-AGENT) = ↓2",
-            "(↑ ADJ_LEMMA) = ↓1 LEMMA",
-            "(↑ PREDICATIVE) = true",
-            "(↑ STATIVE_PRED) = true",
-            "(↓1 STATIVE_PRED) =c true",
-            "(↓1 PREDICATIVE) =c true",
-        ],
-    ))
+    #
+    # An *ang* pronoun comes first: ``Gusto ako ni Manuel.`` "Manuel likes
+    # me." (#330)
+    for order, known, knower, pronoun in (
+        (["NP[CASE=GEN]", "NP[CASE=NOM]"], 3, 2, []),
+        (["NP[CASE=NOM]", "NP[CASE=GEN]"], 2, 3, ["¬ (↓2 MARKER)"]),
+    ):
+        rules.append(Rule(
+            "S",
+            ["ADJ[STATIVE_PRED]", *order],
+            [
+                "(↑ PRED) = 'ADJ <SUBJ, OBJ-AGENT>'",
+                f"(↑ SUBJ) = ↓{known}",
+                f"(↑ OBJ-AGENT) = ↓{knower}",
+                "(↑ ADJ_LEMMA) = ↓1 LEMMA",
+                "(↑ PREDICATIVE) = true",
+                "(↑ STATIVE_PRED) = true",
+                "(↓1 STATIVE_PRED) =c true",
+                "(↓1 PREDICATIVE) =c true",
+                *pronoun,
+            ],
+        ))
 
 
     # --- Phase 5n.B Commit 1: predicative-Q clause (§18 L42 + L52) ---
@@ -3536,14 +3544,17 @@ def register_rules(rules: list[Rule]) -> None:
     # No PRED override: the matrix S's PRED comes from the inner
     # S (the verbal predicate). The manner-adverb's identity is
     # accessible by traversing the matrix's ADJ adjunct set.
-    for link in ("NA", "NG"):
+    #
+    # *Gustong bilhin ni Maria* says who wants it, not how it is bought
+    # (#330). *Ayaw na ayaw ko sa kanya* "I really dislike him" has no verb.
+    for link, conditions in product(("NA", "NG"), (
+        ["¬ (↓1 STATIVE_PRED)"],
+        ["(↓1 STATIVE_PRED)", "¬ (↓3 VOICE)"],
+    )):
         rules.append(Rule(
             "S",
             ["ADJ", f"PART[LINK={link}]", "S"],
-            [
-                "(↑) = ↓3",
-                "↓1 ∈ (↑ ADJ)",
-            ],
+            ["(↑) = ↓3", "↓1 ∈ (↑ ADJ)", *conditions],
         ))
 
 
@@ -5489,27 +5500,32 @@ def register_rules(rules: list[Rule]) -> None:
     #
     # Reference: S&O 1972 §11.5 (existential HAVE with RC body);
     # R&G 1981 ANG MANOK sent-25.
-    rules.append(Rule(
-        "S",
-        [
-            "PART[EXISTENTIAL, POLARITY=POS]",
-            "V",
-            "PRON[CASE=NOM]",
-            "PART[LINK=NG]",
-            "N",
-        ],
-        [
-            "(↑ PRED) = 'EXIST <SUBJ>'",
-            "(↑ SUBJ) = ↓5",
-            "(↑ SUBJ POSSESSOR) = ↓3",
-            "(↑ CLAUSE_TYPE) = 'EXISTENTIAL'",
-            "(↑ POLARITY) = 'POS'",
-            "(↑ HAVE) = true",
-            "(↓1 EXISTENTIAL) =c true",
-            "(↓1 POLARITY) =c 'POS'",
-            "(↓4 LINK) =c 'NG'",
-        ],
-    ))
+    #
+    # Not *gusto* or *dapat*: ``May gusto akong kaining isda.`` is in
+    # cfg/wanting.py.
+    for verb_or_alam in ("(↓2 VOICE)", "(↓2 CTRL_CLASS) =c 'KNOW'"):
+        rules.append(Rule(
+            "S",
+            [
+                "PART[EXISTENTIAL, POLARITY=POS]",
+                "V",
+                "PRON[CASE=NOM]",
+                "PART[LINK=NG]",
+                "N",
+            ],
+            [
+                "(↑ PRED) = 'EXIST <SUBJ>'",
+                "(↑ SUBJ) = ↓5",
+                "(↑ SUBJ POSSESSOR) = ↓3",
+                "(↑ CLAUSE_TYPE) = 'EXISTENTIAL'",
+                "(↑ POLARITY) = 'POS'",
+                "(↑ HAVE) = true",
+                "(↓1 EXISTENTIAL) =c true",
+                "(↓1 POLARITY) =c 'POS'",
+                verb_or_alam,
+                "(↓4 LINK) =c 'NG'",
+            ],
+        ))
 
     # Commit 5b: positive HAVE — internal clitic possessor.
     rules.append(Rule(

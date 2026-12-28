@@ -215,6 +215,11 @@ _PSYCH_OBJECT: dict[str, tuple[bool | None, bool | None]] = {
     "EXPERIENCER": (False, False),
     "THEME": (False, True),
 }
+# *Gusto ko sa bahay*, *Ayaw ko kay Pedro* (#330).
+_PSYCH_GOAL: dict[str, tuple[bool | None, bool | None]] = {
+    "EXPERIENCER": (False, False),
+    "GOAL": (True, False),
+}
 _INTRANS_CONTROL: dict[str, tuple[bool | None, bool | None]] = {
     "AGENT": (False, False),
     "COMPLEMENT": (None, None),

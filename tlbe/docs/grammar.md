@@ -12,7 +12,7 @@ grouped by base non-terminal. The grammar is V-initial; see
 rationale and [`architecture.md`](architecture.md) for where
 c-structure sits in the pipeline.
 
-**1367 rules across 98 labelled non-terminals (42 base categories).** Equations use `↑` (the mother
+**1846 rules across 110 labelled non-terminals (54 base categories).** Equations use `↑` (the mother
 f-structure) and `↓i` (the *i*-th daughter, 1-based); `=c` is a
 constraining equation, `¬` negation / absence, `∈` set membership.
 A trailing `[budget=N]` is a Phase 10.I per-span CNode-emission cap.
@@ -31,8 +31,8 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `ClockMinutes` | 73 |
 | `ClockTime` | 21 |
 | `DayP` | 7 |
-| `N` | 79 |
-| `NP` | 200 |
+| `N` | 87 |
+| `NP` | 218 |
 | `NP_LONG_LIST_DAT` | 2 |
 | `NP_LONG_LIST_GEN` | 2 |
 | `NP_LONG_LIST_NOM` | 2 |
@@ -44,29 +44,41 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `PRON` | 14 |
 | `Q` | 2 |
 | `QualityN` | 1 |
-| `S` | 636 |
+| `S` | 872 |
 | `S_AY_COMMENT` | 2 |
 | `S_CLOCK` | 1 |
 | `S_DECL_COMP` | 1 |
-| `S_GAP` | 52 |
+| `S_GAP` | 72 |
+| `S_GAP_CAUSER` | 9 |
 | `S_GAP_EXIST_NEG` | 1 |
-| `S_GAP_NA` | 7 |
+| `S_GAP_MAY_LIKED` | 1 |
+| `S_GAP_MAY_WANTED` | 24 |
+| `S_GAP_NA` | 10 |
+| `S_GAP_NA_CAUSER` | 7 |
+| `S_GAP_NA_LIKED` | 1 |
+| `S_GAP_NA_MODAL` | 6 |
+| `S_GAP_NA_WANTED` | 10 |
 | `S_GAP_OBJ` | 3 |
 | `S_GAP_OBJ_AGENT` | 9 |
 | `S_GAP_OBJ_CAUSER` | 9 |
 | `S_GAP_OBJ_PATIENT` | 7 |
 | `S_GAP_OBL` | 10 |
 | `S_GAP_PREDADJ` | 7 |
+| `S_GAP_WANTED` | 50 |
+| `S_GAP_WANTER` | 17 |
 | `S_INTERROG_COMP` | 3 |
 | `S_TIMED` | 8 |
+| `S_WANTED_BY_AGENT` | 26 |
+| `S_WANTED_BY_CAUSER` | 28 |
+| `S_WANTED_BY_SUBJ` | 6 |
 | `S_WEATHER` | 7 |
-| `S_XCOMP` | 44 |
+| `S_XCOMP` | 53 |
 | `S_XCOMP_BARE` | 6 |
 | `S_XCOMP_BARE_COORD` | 4 |
 | `SubordClause` | 22 |
 | `TimeAdv` | 1 |
 | `WeatherPred` | 2 |
-| **Total** | **1367** |
+| **Total** | **1846** |
 
 ## ADJ
 
@@ -1631,6 +1643,58 @@ N[COORD=AND] → N_LONG_LIST_3PLUS
     (↑ CONJUNCTS) = (↓1 CONJUNCTS)
     (↑ COORD) = 'AND'
     (↑ NUM) = 'PL'
+
+N → N PART[LINK=NA] S_GAP_WANTED
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓3 REL-PRO PRED) = (↓1 PRED)
+    (↑ N_RC) = true
+
+N → N PART[LINK=NG] S_GAP_WANTED
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓3 REL-PRO PRED) = (↓1 PRED)
+    (↑ N_RC) = true
+
+N → N PART[LINK=NA] S_GAP_WANTER
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓3 REL-PRO PRED) = (↓1 PRED)
+    (↑ N_RC) = true
+
+N → N PART[LINK=NG] S_GAP_WANTER
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓3 REL-PRO PRED) = (↓1 PRED)
+    (↑ N_RC) = true
+
+N → S_GAP_WANTED PART[LINK=NA] N
+    (↑) = ↓3
+    ↓1 ∈ (↑ ADJ)
+    (↓1 REL-PRO PRED) = (↓3 PRED)
+    ¬ (↓1 SUBJ PRED)
+    ¬ (↓1 SUBJ COORD)
+
+N → S_GAP_WANTED PART[LINK=NA] N
+    (↑) = ↓3
+    ↓1 ∈ (↑ ADJ)
+    (↓1 REL-PRO PRED) = (↓3 PRED)
+    (↓1 SUBJ PRED) =c 'PRO'
+    ¬ (↓1 SUBJ CASE)
+
+N → S_GAP_WANTED PART[LINK=NG] N
+    (↑) = ↓3
+    ↓1 ∈ (↑ ADJ)
+    (↓1 REL-PRO PRED) = (↓3 PRED)
+    ¬ (↓1 SUBJ PRED)
+    ¬ (↓1 SUBJ COORD)
+
+N → S_GAP_WANTED PART[LINK=NG] N
+    (↑) = ↓3
+    ↓1 ∈ (↑ ADJ)
+    (↓1 REL-PRO PRED) = (↓3 PRED)
+    (↓1 SUBJ PRED) =c 'PRO'
+    ¬ (↓1 SUBJ CASE)
 ```
 
 ## NP
@@ -2987,6 +3051,7 @@ NP[CASE=DAT] → ADP[CASE=DAT, DEM=false] S_GAP_EXIST_NEG
     (↓2 REL-PRO) =c (↓2 SUBJ POSSESSOR)
 
 NP[CASE=NOM] → NP[CASE=NOM] PART[LINK=NA] S_GAP
+    ¬ (↓2 LEMMA)
     (↑) = ↓1
     ↓3 ∈ (↑ ADJ)
     (↓3 REL-PRO PRED) = (↓1 PRED)
@@ -2994,6 +3059,7 @@ NP[CASE=NOM] → NP[CASE=NOM] PART[LINK=NA] S_GAP
     (↓3 REL-PRO) = (↓3 XCOMP* SUBJ)
 
 NP[CASE=NOM] → NP[CASE=NOM] PART[LINK=NG] S_GAP
+    ¬ (↓2 LEMMA)
     (↑) = ↓1
     ↓3 ∈ (↑ ADJ)
     (↓3 REL-PRO PRED) = (↓1 PRED)
@@ -3001,6 +3067,7 @@ NP[CASE=NOM] → NP[CASE=NOM] PART[LINK=NG] S_GAP
     (↓3 REL-PRO) = (↓3 XCOMP* SUBJ)
 
 NP[CASE=GEN] → NP[CASE=GEN] PART[LINK=NA] S_GAP
+    ¬ (↓2 LEMMA)
     (↑) = ↓1
     ↓3 ∈ (↑ ADJ)
     (↓3 REL-PRO PRED) = (↓1 PRED)
@@ -3008,6 +3075,7 @@ NP[CASE=GEN] → NP[CASE=GEN] PART[LINK=NA] S_GAP
     (↓3 REL-PRO) = (↓3 XCOMP* SUBJ)
 
 NP[CASE=GEN] → NP[CASE=GEN] PART[LINK=NG] S_GAP
+    ¬ (↓2 LEMMA)
     (↑) = ↓1
     ↓3 ∈ (↑ ADJ)
     (↓3 REL-PRO PRED) = (↓1 PRED)
@@ -3015,6 +3083,7 @@ NP[CASE=GEN] → NP[CASE=GEN] PART[LINK=NG] S_GAP
     (↓3 REL-PRO) = (↓3 XCOMP* SUBJ)
 
 NP[CASE=DAT] → NP[CASE=DAT] PART[LINK=NA] S_GAP
+    ¬ (↓2 LEMMA)
     (↑) = ↓1
     ↓3 ∈ (↑ ADJ)
     (↓3 REL-PRO PRED) = (↓1 PRED)
@@ -3022,6 +3091,7 @@ NP[CASE=DAT] → NP[CASE=DAT] PART[LINK=NA] S_GAP
     (↓3 REL-PRO) = (↓3 XCOMP* SUBJ)
 
 NP[CASE=DAT] → NP[CASE=DAT] PART[LINK=NG] S_GAP
+    ¬ (↓2 LEMMA)
     (↑) = ↓1
     ↓3 ∈ (↑ ADJ)
     (↓3 REL-PRO PRED) = (↓1 PRED)
@@ -3460,6 +3530,168 @@ NP[CASE=GEN] → NP[CASE=GEN] PART[INTENSIFIER] PART[LINK=NA] NP[CASE=GEN]
     (↓2 LEMMA) =c 'lalo'
     (↓2 INTENSIFIER) =c true
     (↓3 LINK) =c 'NA'
+
+NP[CASE=NOM] → DET[CASE=NOM, DEM=false] S_GAP_WANTED
+    (↑ PRED) = 'PRO'
+    (↑ CASE) = 'NOM'
+    (↑ MARKER) = ↓1 MARKER
+    ↓2 ∈ (↑ ADJ)
+    (↓2 REL-PRO PRED) = 'PRO'
+    (↓2 REL-PRO CASE) = 'NOM'
+    ¬ (↑ POSS)
+
+NP[CASE=NOM] → DET[CASE=NOM, DEM=false] PART S_GAP_WANTED
+    (↑ PRED) = 'PRO'
+    (↑ CASE) = 'NOM'
+    (↑ MARKER) = ↓1 MARKER
+    ↓3 ∈ (↑ ADJ)
+    (↓3 REL-PRO PRED) = 'PRO'
+    (↓3 REL-PRO CASE) = 'NOM'
+    ¬ (↑ POSS)
+    (↑ NUM) = 'PL'
+    (↓2 PLURAL_MARKER) =c true
+
+NP[CASE=GEN] → ADP[CASE=GEN, DEM=false] S_GAP_WANTED
+    (↑ PRED) = 'PRO'
+    (↑ CASE) = 'GEN'
+    (↑ MARKER) = ↓1 MARKER
+    ↓2 ∈ (↑ ADJ)
+    (↓2 REL-PRO PRED) = 'PRO'
+    (↓2 REL-PRO CASE) = 'GEN'
+    ¬ (↑ POSS)
+
+NP[CASE=GEN] → ADP[CASE=GEN, DEM=false] PART S_GAP_WANTED
+    (↑ PRED) = 'PRO'
+    (↑ CASE) = 'GEN'
+    (↑ MARKER) = ↓1 MARKER
+    ↓3 ∈ (↑ ADJ)
+    (↓3 REL-PRO PRED) = 'PRO'
+    (↓3 REL-PRO CASE) = 'GEN'
+    ¬ (↑ POSS)
+    (↑ NUM) = 'PL'
+    (↓2 PLURAL_MARKER) =c true
+
+NP[CASE=DAT] → ADP[CASE=DAT, DEM=false] S_GAP_WANTED
+    (↑ PRED) = 'PRO'
+    (↑ CASE) = 'DAT'
+    (↑ MARKER) = ↓1 MARKER
+    ↓2 ∈ (↑ ADJ)
+    (↓2 REL-PRO PRED) = 'PRO'
+    (↓2 REL-PRO CASE) = 'DAT'
+    ¬ (↑ POSS)
+
+NP[CASE=DAT] → ADP[CASE=DAT, DEM=false] PART S_GAP_WANTED
+    (↑ PRED) = 'PRO'
+    (↑ CASE) = 'DAT'
+    (↑ MARKER) = ↓1 MARKER
+    ↓3 ∈ (↑ ADJ)
+    (↓3 REL-PRO PRED) = 'PRO'
+    (↓3 REL-PRO CASE) = 'DAT'
+    ¬ (↑ POSS)
+    (↑ NUM) = 'PL'
+    (↓2 PLURAL_MARKER) =c true
+
+NP[CASE=NOM] → DET[CASE=NOM, DEM=false] S_GAP_WANTER
+    (↑ PRED) = 'PRO'
+    (↑ CASE) = 'NOM'
+    (↑ MARKER) = ↓1 MARKER
+    ↓2 ∈ (↑ ADJ)
+    (↓2 REL-PRO PRED) = 'PRO'
+    (↓2 REL-PRO CASE) = 'NOM'
+    ¬ (↑ POSS)
+
+NP[CASE=NOM] → DET[CASE=NOM, DEM=false] PART S_GAP_WANTER
+    (↑ PRED) = 'PRO'
+    (↑ CASE) = 'NOM'
+    (↑ MARKER) = ↓1 MARKER
+    ↓3 ∈ (↑ ADJ)
+    (↓3 REL-PRO PRED) = 'PRO'
+    (↓3 REL-PRO CASE) = 'NOM'
+    ¬ (↑ POSS)
+    (↑ NUM) = 'PL'
+    (↓2 PLURAL_MARKER) =c true
+
+NP[CASE=GEN] → ADP[CASE=GEN, DEM=false] S_GAP_WANTER
+    (↑ PRED) = 'PRO'
+    (↑ CASE) = 'GEN'
+    (↑ MARKER) = ↓1 MARKER
+    ↓2 ∈ (↑ ADJ)
+    (↓2 REL-PRO PRED) = 'PRO'
+    (↓2 REL-PRO CASE) = 'GEN'
+    ¬ (↑ POSS)
+
+NP[CASE=GEN] → ADP[CASE=GEN, DEM=false] PART S_GAP_WANTER
+    (↑ PRED) = 'PRO'
+    (↑ CASE) = 'GEN'
+    (↑ MARKER) = ↓1 MARKER
+    ↓3 ∈ (↑ ADJ)
+    (↓3 REL-PRO PRED) = 'PRO'
+    (↓3 REL-PRO CASE) = 'GEN'
+    ¬ (↑ POSS)
+    (↑ NUM) = 'PL'
+    (↓2 PLURAL_MARKER) =c true
+
+NP[CASE=DAT] → ADP[CASE=DAT, DEM=false] S_GAP_WANTER
+    (↑ PRED) = 'PRO'
+    (↑ CASE) = 'DAT'
+    (↑ MARKER) = ↓1 MARKER
+    ↓2 ∈ (↑ ADJ)
+    (↓2 REL-PRO PRED) = 'PRO'
+    (↓2 REL-PRO CASE) = 'DAT'
+    ¬ (↑ POSS)
+
+NP[CASE=DAT] → ADP[CASE=DAT, DEM=false] PART S_GAP_WANTER
+    (↑ PRED) = 'PRO'
+    (↑ CASE) = 'DAT'
+    (↑ MARKER) = ↓1 MARKER
+    ↓3 ∈ (↑ ADJ)
+    (↓3 REL-PRO PRED) = 'PRO'
+    (↓3 REL-PRO CASE) = 'DAT'
+    ¬ (↑ POSS)
+    (↑ NUM) = 'PL'
+    (↓2 PLURAL_MARKER) =c true
+
+NP[CASE=NOM] → NP[CASE=NOM] PART[LINK=NA] S_GAP_WANTED
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓3 REL-PRO PRED) = (↓1 PRED)
+    (↓3 REL-PRO CASE) = (↓1 CASE)
+    (↓1 LEMMA)
+
+NP[CASE=GEN] → NP[CASE=GEN] PART[LINK=NA] S_GAP_WANTED
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓3 REL-PRO PRED) = (↓1 PRED)
+    (↓3 REL-PRO CASE) = (↓1 CASE)
+    (↓1 LEMMA)
+
+NP[CASE=DAT] → NP[CASE=DAT] PART[LINK=NA] S_GAP_WANTED
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓3 REL-PRO PRED) = (↓1 PRED)
+    (↓3 REL-PRO CASE) = (↓1 CASE)
+    (↓1 LEMMA)
+
+NP[CASE=NOM] → NP[CASE=NOM] PART[LINK=NG] S_GAP_WANTED
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓3 REL-PRO PRED) = (↓1 PRED)
+    (↓3 REL-PRO CASE) = (↓1 CASE)
+    (↓1 LEMMA)
+
+NP[CASE=GEN] → NP[CASE=GEN] PART[LINK=NG] S_GAP_WANTED
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓3 REL-PRO PRED) = (↓1 PRED)
+    (↓3 REL-PRO CASE) = (↓1 CASE)
+    (↓1 LEMMA)
+
+NP[CASE=DAT] → NP[CASE=DAT] PART[LINK=NG] S_GAP_WANTED
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓3 REL-PRO PRED) = (↓1 PRED)
+    (↓3 REL-PRO CASE) = (↓1 CASE)
+    (↓1 LEMMA)
 ```
 
 ## NP_LONG_LIST_DAT
@@ -4957,6 +5189,17 @@ S → ADJ[STATIVE_PRED] NP[CASE=GEN] NP[CASE=NOM]
     (↓1 STATIVE_PRED) =c true
     (↓1 PREDICATIVE) =c true
 
+S → ADJ[STATIVE_PRED] NP[CASE=NOM] NP[CASE=GEN]
+    (↑ PRED) = 'ADJ <SUBJ, OBJ-AGENT>'
+    (↑ SUBJ) = ↓2
+    (↑ OBJ-AGENT) = ↓3
+    (↑ ADJ_LEMMA) = ↓1 LEMMA
+    (↑ PREDICATIVE) = true
+    (↑ STATIVE_PRED) = true
+    (↓1 STATIVE_PRED) =c true
+    (↓1 PREDICATIVE) =c true
+    ¬ (↓2 MARKER)
+
 S → Q[VAGUE] NP[CASE=NOM]
     (↑ PRED) = 'Q-PREDICATIVE <SUBJ>'
     (↑ SUBJ) = ↓2
@@ -5446,10 +5689,24 @@ S → ADJ[COMP_DEGREE=EQUATIVE] NP[CASE=GEN]
 S → ADJ PART[LINK=NA] S
     (↑) = ↓3
     ↓1 ∈ (↑ ADJ)
+    ¬ (↓1 STATIVE_PRED)
+
+S → ADJ PART[LINK=NA] S
+    (↑) = ↓3
+    ↓1 ∈ (↑ ADJ)
+    (↓1 STATIVE_PRED)
+    ¬ (↓3 VOICE)
 
 S → ADJ PART[LINK=NG] S
     (↑) = ↓3
     ↓1 ∈ (↑ ADJ)
+    ¬ (↓1 STATIVE_PRED)
+
+S → ADJ PART[LINK=NG] S
+    (↑) = ↓3
+    ↓1 ∈ (↑ ADJ)
+    (↓1 STATIVE_PRED)
+    ¬ (↓3 VOICE)
 
 S → V[VOICE=AV, MOOD=NVOL] PART[LINK=NA] S
     (↑) = ↓3
@@ -6645,6 +6902,19 @@ S → PART[EXISTENTIAL, POLARITY=POS] V PRON[CASE=NOM] PART[LINK=NG] N
     (↑ HAVE) = true
     (↓1 EXISTENTIAL) =c true
     (↓1 POLARITY) =c 'POS'
+    (↓2 VOICE)
+    (↓4 LINK) =c 'NG'
+
+S → PART[EXISTENTIAL, POLARITY=POS] V PRON[CASE=NOM] PART[LINK=NG] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ SUBJ) = ↓5
+    (↑ SUBJ POSSESSOR) = ↓3
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    (↑ HAVE) = true
+    (↓1 EXISTENTIAL) =c true
+    (↓1 POLARITY) =c 'POS'
+    (↓2 CTRL_CLASS) =c 'KNOW'
     (↓4 LINK) =c 'NG'
 
 S → PART[EXISTENTIAL, POLARITY=POS] PRON[CASE=NOM] PART[LINK=NG] N
@@ -8518,6 +8788,15 @@ S → V[CTRL_CLASS=MODAL] NP[CASE=GEN] NP[CASE=GEN]
     (↑ OBJ) = ↓3
     (↓1 CTRL_CLASS) =c 'MODAL'
 
+S → V[CTRL_CLASS=PSYCH] NP[CASE=GEN] NP[CASE=DAT]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ OBL-GOAL) = ↓3
+
 S → V[CTRL_CLASS=MODAL]
     (↑ PRED) = ↓1 PRED
     (↑ VOICE) = ↓1 VOICE
@@ -9417,6 +9696,16 @@ S → V[CTRL_CLASS=INTRANS] NP[CASE=NOM] PART[LINK=NA] S_XCOMP
     (↑ XCOMP) = ↓4
     (↑ SUBJ) = (↑ XCOMP REL-PRO)
 
+S → V[CTRL_CLASS=INTRANS, VOICE=DV] NP[CASE=GEN] PART[LINK=NA] S_XCOMP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-AGENT) = ↓2
+    (↑ SUBJ) = ↓4
+    (↑ OBJ-AGENT) = (↑ SUBJ REL-PRO)
+
 S → V[CTRL_CLASS=INTRANS] NP[CASE=NOM] PART[LINK=NG] S_XCOMP
     (↑ PRED) = ↓1 PRED
     (↑ VOICE) = ↓1 VOICE
@@ -9426,6 +9715,16 @@ S → V[CTRL_CLASS=INTRANS] NP[CASE=NOM] PART[LINK=NG] S_XCOMP
     (↑ SUBJ) = ↓2
     (↑ XCOMP) = ↓4
     (↑ SUBJ) = (↑ XCOMP REL-PRO)
+
+S → V[CTRL_CLASS=INTRANS, VOICE=DV] NP[CASE=GEN] PART[LINK=NG] S_XCOMP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-AGENT) = ↓2
+    (↑ SUBJ) = ↓4
+    (↑ OBJ-AGENT) = (↑ SUBJ REL-PRO)
 
 S → V[CTRL_CLASS=TRANS] NP[CASE=GEN] NP[CASE=NOM] PART[LINK=NA] S_XCOMP
     (↑ PRED) = ↓1 PRED
@@ -9460,6 +9759,17 @@ S → V[CTRL_CLASS=TRANS] NP[CASE=GEN] PART[LINK=NA] S_XCOMP
     (↑ SUBJ PRED) = 'PRO'
     (↑ SUBJ) = (↑ XCOMP REL-PRO)
 
+S → V[CTRL_CLASS=TRANS] NP[CASE=NOM] PART[LINK=NA] S_XCOMP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ XCOMP) = ↓4
+    (↑ OBJ-AGENT PRED) = 'PRO'
+    (↑ SUBJ) = (↑ XCOMP REL-PRO)
+
 S → V[CTRL_CLASS=TRANS] NP[CASE=GEN] NP[CASE=NOM] PART[LINK=NG] S_XCOMP
     (↑ PRED) = ↓1 PRED
     (↑ VOICE) = ↓1 VOICE
@@ -9491,6 +9801,17 @@ S → V[CTRL_CLASS=TRANS] NP[CASE=GEN] PART[LINK=NG] S_XCOMP
     (↑ OBJ-AGENT) = ↓2
     (↑ XCOMP) = ↓4
     (↑ SUBJ PRED) = 'PRO'
+    (↑ SUBJ) = (↑ XCOMP REL-PRO)
+
+S → V[CTRL_CLASS=TRANS] NP[CASE=NOM] PART[LINK=NG] S_XCOMP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ XCOMP) = ↓4
+    (↑ OBJ-AGENT PRED) = 'PRO'
     (↑ SUBJ) = (↑ XCOMP REL-PRO)
 
 S → V[CTRL_CLASS=RAISING] PART[LINK=NA] S
@@ -10496,6 +10817,2535 @@ S[Q_TYPE=WH] → N[WH] S
 S → S_TIMED NP[CASE=DAT]
     (↑) = ↓1
     ↓2 ∈ (↑ ADJUNCT)
+
+S → NP[CASE=NOM] PART[LINK=AY] S_GAP_WANTED
+    (↑) = ↓3
+    (↑ TOPIC) = ↓1
+    (↓3 REL-PRO) = ↓1
+
+S → NP[CASE=NOM] PART[LINK=AY] S_GAP_WANTER
+    (↑) = ↓3
+    (↑ TOPIC) = ↓1
+    (↓3 REL-PRO) = ↓1
+
+S → PART[EXISTENTIAL, POLARITY=POS] S_GAP_MAY_WANTED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓2 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓2 REL-PRO PRED) = 'PRO'
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓2 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=POS] S_GAP_MAY_LIKED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓2 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓2 REL-PRO PRED) = 'PRO'
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓2 OBJ-AGENT)
+
+S → PART[EXISTENTIAL, POLARITY=POS] S_GAP_WANTER
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓2 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓2 REL-PRO PRED) = 'PRO'
+
+S → PART[EXISTENTIAL, POLARITY=POS] V[CTRL_CLASS=PSYCH] NP[CASE=NOM] NP[CASE=GEN]
+    (↑ PRED) = ↓2 PRED
+    (↑ SUBJ) = ↓3
+    (↑ OBJ) = ↓4
+
+S → PART[EXISTENTIAL, POLARITY=POS] V[CTRL_CLASS=PSYCH] NP[CASE=NOM] NP[CASE=DAT]
+    (↑ PRED) = ↓2 PRED
+    (↑ SUBJ) = ↓3
+    (↑ OBL-GOAL) = ↓4
+
+S → PART[EXISTENTIAL, POLARITY=POS] S_GAP_MAY_WANTED PART[LINK=NA] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓2 ∈ (↑ SUBJ ADJ)
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓2 SUBJ)
+    (↑ SUBJ) = ↓4
+    (↓2 REL-PRO PRED) = (↓4 PRED)
+
+S → PART[EXISTENTIAL, POLARITY=POS] S_GAP_MAY_LIKED PART[LINK=NA] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓2 ∈ (↑ SUBJ ADJ)
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓2 OBJ-AGENT)
+    (↑ SUBJ) = ↓4
+    (↓2 REL-PRO PRED) = (↓4 PRED)
+
+S → PART[EXISTENTIAL, POLARITY=POS] S_GAP_MAY_WANTED PART[LINK=NG] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓2 ∈ (↑ SUBJ ADJ)
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓2 SUBJ)
+    (↑ SUBJ) = ↓4
+    (↓2 REL-PRO PRED) = (↓4 PRED)
+
+S → PART[EXISTENTIAL, POLARITY=POS] S_GAP_MAY_LIKED PART[LINK=NG] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓2 ∈ (↑ SUBJ ADJ)
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓2 OBJ-AGENT)
+    (↑ SUBJ) = ↓4
+    (↓2 REL-PRO PRED) = (↓4 PRED)
+
+S → PART[EXISTENTIAL, POLARITY=POS] PART[LINK=NA] S_GAP_WANTER
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓3 REL-PRO PRED) = 'PRO'
+
+S → PART[EXISTENTIAL, POLARITY=POS] PART[LINK=NA] S_GAP_MAY_WANTED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓3 REL-PRO PRED) = 'PRO'
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=POS] PART[LINK=NA] S_GAP_MAY_WANTED PART[LINK=NA] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓5
+    (↓3 REL-PRO PRED) = (↓5 PRED)
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=POS] PART[LINK=NA] S_GAP_MAY_WANTED PART[LINK=NG] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓5
+    (↓3 REL-PRO PRED) = (↓5 PRED)
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=POS] PART[LINK=NA] S_GAP_MAY_LIKED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓3 REL-PRO PRED) = 'PRO'
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 OBJ-AGENT)
+
+S → PART[EXISTENTIAL, POLARITY=POS] PART[LINK=NA] S_GAP_MAY_LIKED PART[LINK=NA] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓5
+    (↓3 REL-PRO PRED) = (↓5 PRED)
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 OBJ-AGENT)
+
+S → PART[EXISTENTIAL, POLARITY=POS] PART[LINK=NA] S_GAP_MAY_LIKED PART[LINK=NG] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓5
+    (↓3 REL-PRO PRED) = (↓5 PRED)
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 OBJ-AGENT)
+
+S → PART[EXISTENTIAL, POLARITY=POS] PRON[CASE=NOM] PART[LINK=NA] S_GAP_NA_WANTED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓4 REL-PRO PRED) = 'PRO'
+    (↓4 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=POS] PRON[CASE=NOM] PART[LINK=NA] S_GAP_NA_WANTED PART[LINK=NA] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓6
+    (↓4 REL-PRO PRED) = (↓6 PRED)
+    (↓4 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=POS] PRON[CASE=NOM] PART[LINK=NA] N PART[LINK=NA] S_GAP_NA_WANTED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓6 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓4
+    (↓6 REL-PRO PRED) = (↓4 PRED)
+    (↓6 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓6 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=POS] PRON[CASE=NOM] PART[LINK=NA] S_GAP_NA_WANTED PART[LINK=NG] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓6
+    (↓4 REL-PRO PRED) = (↓6 PRED)
+    (↓4 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=POS] PRON[CASE=NOM] PART[LINK=NA] N PART[LINK=NG] S_GAP_NA_WANTED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓6 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓4
+    (↓6 REL-PRO PRED) = (↓4 PRED)
+    (↓6 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓6 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=POS] PRON[CASE=NOM] PART[LINK=NA] S_GAP_NA_MODAL
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓4 REL-PRO PRED) = 'PRO'
+    (↓4 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 SUBJ)
+    (↓4 PRED) ≠ 'DAPAT <SUBJ, XCOMP>'
+
+S → PART[EXISTENTIAL, POLARITY=POS] PRON[CASE=NOM] PART[LINK=NA] S_GAP_NA_LIKED PART[LINK=NA] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓6
+    (↓4 REL-PRO PRED) = (↓6 PRED)
+    (↓4 OBJ-AGENT) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 OBJ-AGENT)
+
+S → PART[EXISTENTIAL, POLARITY=POS] PRON[CASE=NOM] PART[LINK=NA] N PART[LINK=NA] S_GAP_NA_LIKED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓6 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓4
+    (↓6 REL-PRO PRED) = (↓4 PRED)
+    (↓6 OBJ-AGENT) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓6 OBJ-AGENT)
+
+S → PART[EXISTENTIAL, POLARITY=POS] PRON[CASE=NOM] PART[LINK=NA] S_GAP_NA_LIKED PART[LINK=NG] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓6
+    (↓4 REL-PRO PRED) = (↓6 PRED)
+    (↓4 OBJ-AGENT) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 OBJ-AGENT)
+
+S → PART[EXISTENTIAL, POLARITY=POS] PRON[CASE=NOM] PART[LINK=NA] N PART[LINK=NG] S_GAP_NA_LIKED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓6 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓4
+    (↓6 REL-PRO PRED) = (↓4 PRED)
+    (↓6 OBJ-AGENT) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓6 OBJ-AGENT)
+
+S → PART[EXISTENTIAL, POLARITY=POS] N PRON[CASE=NOM] PART[LINK=NA] S_GAP_NA_WANTED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓5 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓2
+    (↓5 REL-PRO PRED) = (↓2 PRED)
+    (↓5 SUBJ) = ↓3
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓5 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=POS] PART[LINK=NG] S_GAP_WANTER
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓3 REL-PRO PRED) = 'PRO'
+
+S → PART[EXISTENTIAL, POLARITY=POS] PART[LINK=NG] S_GAP_MAY_WANTED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓3 REL-PRO PRED) = 'PRO'
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=POS] PART[LINK=NG] S_GAP_MAY_WANTED PART[LINK=NA] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓5
+    (↓3 REL-PRO PRED) = (↓5 PRED)
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=POS] PART[LINK=NG] S_GAP_MAY_WANTED PART[LINK=NG] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓5
+    (↓3 REL-PRO PRED) = (↓5 PRED)
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=POS] PART[LINK=NG] S_GAP_MAY_LIKED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓3 REL-PRO PRED) = 'PRO'
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 OBJ-AGENT)
+
+S → PART[EXISTENTIAL, POLARITY=POS] PART[LINK=NG] S_GAP_MAY_LIKED PART[LINK=NA] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓5
+    (↓3 REL-PRO PRED) = (↓5 PRED)
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 OBJ-AGENT)
+
+S → PART[EXISTENTIAL, POLARITY=POS] PART[LINK=NG] S_GAP_MAY_LIKED PART[LINK=NG] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓5
+    (↓3 REL-PRO PRED) = (↓5 PRED)
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 OBJ-AGENT)
+
+S → PART[EXISTENTIAL, POLARITY=POS] PRON[CASE=NOM] PART[LINK=NG] S_GAP_NA_WANTED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓4 REL-PRO PRED) = 'PRO'
+    (↓4 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=POS] PRON[CASE=NOM] PART[LINK=NG] S_GAP_NA_WANTED PART[LINK=NA] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓6
+    (↓4 REL-PRO PRED) = (↓6 PRED)
+    (↓4 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=POS] PRON[CASE=NOM] PART[LINK=NG] N PART[LINK=NA] S_GAP_NA_WANTED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓6 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓4
+    (↓6 REL-PRO PRED) = (↓4 PRED)
+    (↓6 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓6 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=POS] PRON[CASE=NOM] PART[LINK=NG] S_GAP_NA_WANTED PART[LINK=NG] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓6
+    (↓4 REL-PRO PRED) = (↓6 PRED)
+    (↓4 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=POS] PRON[CASE=NOM] PART[LINK=NG] N PART[LINK=NG] S_GAP_NA_WANTED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓6 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓4
+    (↓6 REL-PRO PRED) = (↓4 PRED)
+    (↓6 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓6 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=POS] PRON[CASE=NOM] PART[LINK=NG] S_GAP_NA_MODAL
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓4 REL-PRO PRED) = 'PRO'
+    (↓4 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 SUBJ)
+    (↓4 PRED) ≠ 'DAPAT <SUBJ, XCOMP>'
+
+S → PART[EXISTENTIAL, POLARITY=POS] PRON[CASE=NOM] PART[LINK=NG] S_GAP_NA_LIKED PART[LINK=NA] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓6
+    (↓4 REL-PRO PRED) = (↓6 PRED)
+    (↓4 OBJ-AGENT) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 OBJ-AGENT)
+
+S → PART[EXISTENTIAL, POLARITY=POS] PRON[CASE=NOM] PART[LINK=NG] N PART[LINK=NA] S_GAP_NA_LIKED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓6 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓4
+    (↓6 REL-PRO PRED) = (↓4 PRED)
+    (↓6 OBJ-AGENT) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓6 OBJ-AGENT)
+
+S → PART[EXISTENTIAL, POLARITY=POS] PRON[CASE=NOM] PART[LINK=NG] S_GAP_NA_LIKED PART[LINK=NG] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓6
+    (↓4 REL-PRO PRED) = (↓6 PRED)
+    (↓4 OBJ-AGENT) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 OBJ-AGENT)
+
+S → PART[EXISTENTIAL, POLARITY=POS] PRON[CASE=NOM] PART[LINK=NG] N PART[LINK=NG] S_GAP_NA_LIKED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓6 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓4
+    (↓6 REL-PRO PRED) = (↓4 PRED)
+    (↓6 OBJ-AGENT) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓6 OBJ-AGENT)
+
+S → PART[EXISTENTIAL, POLARITY=POS] N PRON[CASE=NOM] PART[LINK=NG] S_GAP_NA_WANTED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓5 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓2
+    (↓5 REL-PRO PRED) = (↓2 PRED)
+    (↓5 SUBJ) = ↓3
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓5 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PART[LINK=NA] S_GAP_WANTER
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓3 REL-PRO PRED) = 'PRO'
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PART[LINK=NA] S_GAP_NA_MODAL
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓3 REL-PRO PRED) = 'PRO'
+    (↓3 SUBJ PRED) = 'PRO'
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PART[LINK=NA] S_GAP_MAY_WANTED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓3 REL-PRO PRED) = 'PRO'
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PART[LINK=NA] S_GAP_MAY_WANTED PART[LINK=NA] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓5
+    (↓3 REL-PRO PRED) = (↓5 PRED)
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PART[LINK=NA] S_GAP_MAY_WANTED PART[LINK=NG] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓5
+    (↓3 REL-PRO PRED) = (↓5 PRED)
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PART[LINK=NA] S_GAP_MAY_LIKED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓3 REL-PRO PRED) = 'PRO'
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 OBJ-AGENT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PART[LINK=NA] S_GAP_MAY_LIKED PART[LINK=NA] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓5
+    (↓3 REL-PRO PRED) = (↓5 PRED)
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 OBJ-AGENT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PART[LINK=NA] S_GAP_MAY_LIKED PART[LINK=NG] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓5
+    (↓3 REL-PRO PRED) = (↓5 PRED)
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 OBJ-AGENT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PRON[CASE=NOM] PART[LINK=NA] S_GAP_NA_WANTED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓4 REL-PRO PRED) = 'PRO'
+    (↓4 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PRON[CASE=NOM] PART[LINK=NA] S_GAP_NA_WANTED PART[LINK=NA] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓6
+    (↓4 REL-PRO PRED) = (↓6 PRED)
+    (↓4 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PRON[CASE=NOM] PART[LINK=NA] N PART[LINK=NA] S_GAP_NA_WANTED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓6 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓4
+    (↓6 REL-PRO PRED) = (↓4 PRED)
+    (↓6 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓6 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PRON[CASE=NOM] PART[LINK=NA] S_GAP_NA_WANTED PART[LINK=NG] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓6
+    (↓4 REL-PRO PRED) = (↓6 PRED)
+    (↓4 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PRON[CASE=NOM] PART[LINK=NA] N PART[LINK=NG] S_GAP_NA_WANTED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓6 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓4
+    (↓6 REL-PRO PRED) = (↓4 PRED)
+    (↓6 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓6 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PRON[CASE=NOM] PART[LINK=NA] S_GAP_NA_MODAL
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓4 REL-PRO PRED) = 'PRO'
+    (↓4 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PRON[CASE=NOM] PART[LINK=NA] S_GAP_NA_LIKED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓4 REL-PRO PRED) = 'PRO'
+    (↓4 OBJ-AGENT) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 OBJ-AGENT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PRON[CASE=NOM] PART[LINK=NA] S_GAP_NA_LIKED PART[LINK=NA] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓6
+    (↓4 REL-PRO PRED) = (↓6 PRED)
+    (↓4 OBJ-AGENT) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 OBJ-AGENT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PRON[CASE=NOM] PART[LINK=NA] N PART[LINK=NA] S_GAP_NA_LIKED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓6 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓4
+    (↓6 REL-PRO PRED) = (↓4 PRED)
+    (↓6 OBJ-AGENT) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓6 OBJ-AGENT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PRON[CASE=NOM] PART[LINK=NA] S_GAP_NA_LIKED PART[LINK=NG] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓6
+    (↓4 REL-PRO PRED) = (↓6 PRED)
+    (↓4 OBJ-AGENT) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 OBJ-AGENT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PRON[CASE=NOM] PART[LINK=NA] N PART[LINK=NG] S_GAP_NA_LIKED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓6 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓4
+    (↓6 REL-PRO PRED) = (↓4 PRED)
+    (↓6 OBJ-AGENT) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓6 OBJ-AGENT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PART[LINK=NG] S_GAP_WANTER
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓3 REL-PRO PRED) = 'PRO'
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PART[LINK=NG] S_GAP_NA_MODAL
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓3 REL-PRO PRED) = 'PRO'
+    (↓3 SUBJ PRED) = 'PRO'
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PART[LINK=NG] S_GAP_MAY_WANTED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓3 REL-PRO PRED) = 'PRO'
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PART[LINK=NG] S_GAP_MAY_WANTED PART[LINK=NA] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓5
+    (↓3 REL-PRO PRED) = (↓5 PRED)
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PART[LINK=NG] S_GAP_MAY_WANTED PART[LINK=NG] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓5
+    (↓3 REL-PRO PRED) = (↓5 PRED)
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PART[LINK=NG] S_GAP_MAY_LIKED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓3 REL-PRO PRED) = 'PRO'
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 OBJ-AGENT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PART[LINK=NG] S_GAP_MAY_LIKED PART[LINK=NA] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓5
+    (↓3 REL-PRO PRED) = (↓5 PRED)
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 OBJ-AGENT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PART[LINK=NG] S_GAP_MAY_LIKED PART[LINK=NG] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓5
+    (↓3 REL-PRO PRED) = (↓5 PRED)
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 OBJ-AGENT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PRON[CASE=NOM] PART[LINK=NG] S_GAP_NA_WANTED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓4 REL-PRO PRED) = 'PRO'
+    (↓4 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PRON[CASE=NOM] PART[LINK=NG] S_GAP_NA_WANTED PART[LINK=NA] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓6
+    (↓4 REL-PRO PRED) = (↓6 PRED)
+    (↓4 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PRON[CASE=NOM] PART[LINK=NG] N PART[LINK=NA] S_GAP_NA_WANTED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓6 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓4
+    (↓6 REL-PRO PRED) = (↓4 PRED)
+    (↓6 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓6 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PRON[CASE=NOM] PART[LINK=NG] S_GAP_NA_WANTED PART[LINK=NG] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓6
+    (↓4 REL-PRO PRED) = (↓6 PRED)
+    (↓4 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PRON[CASE=NOM] PART[LINK=NG] N PART[LINK=NG] S_GAP_NA_WANTED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓6 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓4
+    (↓6 REL-PRO PRED) = (↓4 PRED)
+    (↓6 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓6 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PRON[CASE=NOM] PART[LINK=NG] S_GAP_NA_MODAL
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓4 REL-PRO PRED) = 'PRO'
+    (↓4 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PRON[CASE=NOM] PART[LINK=NG] S_GAP_NA_LIKED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓4 REL-PRO PRED) = 'PRO'
+    (↓4 OBJ-AGENT) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 OBJ-AGENT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PRON[CASE=NOM] PART[LINK=NG] S_GAP_NA_LIKED PART[LINK=NA] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓6
+    (↓4 REL-PRO PRED) = (↓6 PRED)
+    (↓4 OBJ-AGENT) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 OBJ-AGENT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PRON[CASE=NOM] PART[LINK=NG] N PART[LINK=NA] S_GAP_NA_LIKED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓6 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓4
+    (↓6 REL-PRO PRED) = (↓4 PRED)
+    (↓6 OBJ-AGENT) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓6 OBJ-AGENT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PRON[CASE=NOM] PART[LINK=NG] S_GAP_NA_LIKED PART[LINK=NG] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓6
+    (↓4 REL-PRO PRED) = (↓6 PRED)
+    (↓4 OBJ-AGENT) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 OBJ-AGENT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PRON[CASE=NOM] PART[LINK=NG] N PART[LINK=NG] S_GAP_NA_LIKED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓6 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓4
+    (↓6 REL-PRO PRED) = (↓4 PRED)
+    (↓6 OBJ-AGENT) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓6 OBJ-AGENT)
+
+S → Q PART[LINK=NA] S_GAP_WANTER
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓3 REL-PRO PRED) = 'PRO'
+
+S → Q PART[LINK=NA] S_GAP_MAY_WANTED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓3 REL-PRO PRED) = 'PRO'
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 SUBJ)
+
+S → Q PART[LINK=NA] S_GAP_MAY_WANTED PART[LINK=NA] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓5
+    (↓3 REL-PRO PRED) = (↓5 PRED)
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 SUBJ)
+
+S → Q PART[LINK=NA] S_GAP_MAY_WANTED PART[LINK=NG] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓5
+    (↓3 REL-PRO PRED) = (↓5 PRED)
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 SUBJ)
+
+S → Q PART[LINK=NA] S_GAP_MAY_LIKED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓3 REL-PRO PRED) = 'PRO'
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 OBJ-AGENT)
+
+S → Q PART[LINK=NA] S_GAP_MAY_LIKED PART[LINK=NA] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓5
+    (↓3 REL-PRO PRED) = (↓5 PRED)
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 OBJ-AGENT)
+
+S → Q PART[LINK=NA] S_GAP_MAY_LIKED PART[LINK=NG] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓5
+    (↓3 REL-PRO PRED) = (↓5 PRED)
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 OBJ-AGENT)
+
+S → Q PRON[CASE=NOM] PART[LINK=NA] S_GAP_NA_WANTED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓4 REL-PRO PRED) = 'PRO'
+    (↓4 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 SUBJ)
+
+S → Q PRON[CASE=NOM] PART[LINK=NA] S_GAP_NA_WANTED PART[LINK=NA] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓6
+    (↓4 REL-PRO PRED) = (↓6 PRED)
+    (↓4 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 SUBJ)
+
+S → Q PRON[CASE=NOM] PART[LINK=NA] N PART[LINK=NA] S_GAP_NA_WANTED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓6 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓4
+    (↓6 REL-PRO PRED) = (↓4 PRED)
+    (↓6 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓6 SUBJ)
+
+S → Q PRON[CASE=NOM] PART[LINK=NA] S_GAP_NA_WANTED PART[LINK=NG] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓6
+    (↓4 REL-PRO PRED) = (↓6 PRED)
+    (↓4 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 SUBJ)
+
+S → Q PRON[CASE=NOM] PART[LINK=NA] N PART[LINK=NG] S_GAP_NA_WANTED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓6 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓4
+    (↓6 REL-PRO PRED) = (↓4 PRED)
+    (↓6 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓6 SUBJ)
+
+S → Q PRON[CASE=NOM] PART[LINK=NA] S_GAP_NA_MODAL
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓4 REL-PRO PRED) = 'PRO'
+    (↓4 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 SUBJ)
+    (↓4 PRED) ≠ 'DAPAT <SUBJ, XCOMP>'
+
+S → Q PRON[CASE=NOM] PART[LINK=NA] S_GAP_NA_LIKED PART[LINK=NA] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓6
+    (↓4 REL-PRO PRED) = (↓6 PRED)
+    (↓4 OBJ-AGENT) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 OBJ-AGENT)
+
+S → Q PRON[CASE=NOM] PART[LINK=NA] N PART[LINK=NA] S_GAP_NA_LIKED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓6 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓4
+    (↓6 REL-PRO PRED) = (↓4 PRED)
+    (↓6 OBJ-AGENT) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓6 OBJ-AGENT)
+
+S → Q PRON[CASE=NOM] PART[LINK=NA] S_GAP_NA_LIKED PART[LINK=NG] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓6
+    (↓4 REL-PRO PRED) = (↓6 PRED)
+    (↓4 OBJ-AGENT) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 OBJ-AGENT)
+
+S → Q PRON[CASE=NOM] PART[LINK=NA] N PART[LINK=NG] S_GAP_NA_LIKED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓6 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓4
+    (↓6 REL-PRO PRED) = (↓4 PRED)
+    (↓6 OBJ-AGENT) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓6 OBJ-AGENT)
+
+S → Q PART[LINK=NG] S_GAP_WANTER
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓3 REL-PRO PRED) = 'PRO'
+
+S → Q PART[LINK=NG] S_GAP_MAY_WANTED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓3 REL-PRO PRED) = 'PRO'
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 SUBJ)
+
+S → Q PART[LINK=NG] S_GAP_MAY_WANTED PART[LINK=NA] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓5
+    (↓3 REL-PRO PRED) = (↓5 PRED)
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 SUBJ)
+
+S → Q PART[LINK=NG] S_GAP_MAY_WANTED PART[LINK=NG] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓5
+    (↓3 REL-PRO PRED) = (↓5 PRED)
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 SUBJ)
+
+S → Q PART[LINK=NG] S_GAP_MAY_LIKED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓3 REL-PRO PRED) = 'PRO'
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 OBJ-AGENT)
+
+S → Q PART[LINK=NG] S_GAP_MAY_LIKED PART[LINK=NA] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓5
+    (↓3 REL-PRO PRED) = (↓5 PRED)
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 OBJ-AGENT)
+
+S → Q PART[LINK=NG] S_GAP_MAY_LIKED PART[LINK=NG] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓5
+    (↓3 REL-PRO PRED) = (↓5 PRED)
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 OBJ-AGENT)
+
+S → Q PRON[CASE=NOM] PART[LINK=NG] S_GAP_NA_WANTED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓4 REL-PRO PRED) = 'PRO'
+    (↓4 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 SUBJ)
+
+S → Q PRON[CASE=NOM] PART[LINK=NG] S_GAP_NA_WANTED PART[LINK=NA] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓6
+    (↓4 REL-PRO PRED) = (↓6 PRED)
+    (↓4 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 SUBJ)
+
+S → Q PRON[CASE=NOM] PART[LINK=NG] N PART[LINK=NA] S_GAP_NA_WANTED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓6 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓4
+    (↓6 REL-PRO PRED) = (↓4 PRED)
+    (↓6 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓6 SUBJ)
+
+S → Q PRON[CASE=NOM] PART[LINK=NG] S_GAP_NA_WANTED PART[LINK=NG] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓6
+    (↓4 REL-PRO PRED) = (↓6 PRED)
+    (↓4 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 SUBJ)
+
+S → Q PRON[CASE=NOM] PART[LINK=NG] N PART[LINK=NG] S_GAP_NA_WANTED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓6 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓4
+    (↓6 REL-PRO PRED) = (↓4 PRED)
+    (↓6 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓6 SUBJ)
+
+S → Q PRON[CASE=NOM] PART[LINK=NG] S_GAP_NA_MODAL
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓4 REL-PRO PRED) = 'PRO'
+    (↓4 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 SUBJ)
+    (↓4 PRED) ≠ 'DAPAT <SUBJ, XCOMP>'
+
+S → Q PRON[CASE=NOM] PART[LINK=NG] S_GAP_NA_LIKED PART[LINK=NA] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓6
+    (↓4 REL-PRO PRED) = (↓6 PRED)
+    (↓4 OBJ-AGENT) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 OBJ-AGENT)
+
+S → Q PRON[CASE=NOM] PART[LINK=NG] N PART[LINK=NA] S_GAP_NA_LIKED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓6 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓4
+    (↓6 REL-PRO PRED) = (↓4 PRED)
+    (↓6 OBJ-AGENT) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓6 OBJ-AGENT)
+
+S → Q PRON[CASE=NOM] PART[LINK=NG] S_GAP_NA_LIKED PART[LINK=NG] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓6
+    (↓4 REL-PRO PRED) = (↓6 PRED)
+    (↓4 OBJ-AGENT) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 OBJ-AGENT)
+
+S → Q PRON[CASE=NOM] PART[LINK=NG] N PART[LINK=NG] S_GAP_NA_LIKED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓6 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓4
+    (↓6 REL-PRO PRED) = (↓4 PRED)
+    (↓6 OBJ-AGENT) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓6 OBJ-AGENT)
+
+S → V[CTRL_CLASS=PSYCH] PART[LINK=NA] S_WANTED_BY_SUBJ
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓3
+    (↑ SUBJ) = (↑ XCOMP SUBJ)
+
+S → V[CTRL_CLASS=PSYCH] PART[LINK=NA] S_WANTED_BY_AGENT
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓3
+    (↑ SUBJ) = (↑ XCOMP OBJ-AGENT)
+
+S → V[CTRL_CLASS=PSYCH] PART[LINK=NA] S_WANTED_BY_CAUSER
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓3
+    (↑ SUBJ) = (↑ XCOMP OBJ-CAUSER)
+
+S → V[CTRL_CLASS=PSYCH] PART[LINK=NG] S_WANTED_BY_SUBJ
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓3
+    (↑ SUBJ) = (↑ XCOMP SUBJ)
+
+S → V[CTRL_CLASS=PSYCH] PART[LINK=NG] S_WANTED_BY_AGENT
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓3
+    (↑ SUBJ) = (↑ XCOMP OBJ-AGENT)
+
+S → V[CTRL_CLASS=PSYCH] PART[LINK=NG] S_WANTED_BY_CAUSER
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓3
+    (↑ SUBJ) = (↑ XCOMP OBJ-CAUSER)
+
+S → V[CTRL_CLASS=PSYCH, LEMMA=ayaw] S_WANTED_BY_SUBJ
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓2
+    (↑ SUBJ) = (↑ XCOMP SUBJ)
+
+S → V[CTRL_CLASS=PSYCH, LEMMA=ayaw] S_WANTED_BY_AGENT
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓2
+    (↑ SUBJ) = (↑ XCOMP OBJ-AGENT)
+
+S → V[CTRL_CLASS=PSYCH, LEMMA=ayaw] S_WANTED_BY_CAUSER
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓2
+    (↑ SUBJ) = (↑ XCOMP OBJ-CAUSER)
+
+S → V[CTRL_CLASS=PSYCH, LEMMA=ibig] S_WANTED_BY_SUBJ
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓2
+    (↑ SUBJ) = (↑ XCOMP SUBJ)
+
+S → V[CTRL_CLASS=PSYCH, LEMMA=ibig] S_WANTED_BY_AGENT
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓2
+    (↑ SUBJ) = (↑ XCOMP OBJ-AGENT)
+
+S → V[CTRL_CLASS=PSYCH, LEMMA=ibig] S_WANTED_BY_CAUSER
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓2
+    (↑ SUBJ) = (↑ XCOMP OBJ-CAUSER)
+
+S → V[CTRL_CLASS=PSYCH, LEMMA=nais] S_WANTED_BY_SUBJ
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓2
+    (↑ SUBJ) = (↑ XCOMP SUBJ)
+
+S → V[CTRL_CLASS=PSYCH, LEMMA=nais] S_WANTED_BY_AGENT
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓2
+    (↑ SUBJ) = (↑ XCOMP OBJ-AGENT)
+
+S → V[CTRL_CLASS=PSYCH, LEMMA=nais] S_WANTED_BY_CAUSER
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓2
+    (↑ SUBJ) = (↑ XCOMP OBJ-CAUSER)
+
+S → V[CTRL_CLASS=PSYCH] PART[LINK=NA] S
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓3
+    (↑ SUBJ) = (↑ XCOMP SUBJ)
+    (↓3 VOICE) =c 'AV'
+    (↓3 MOOD) ≠ 'NVOL'
+    (↓3 SUBJ CASE)
+
+S → V[CTRL_CLASS=PSYCH] PART[LINK=NG] S
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓3
+    (↑ SUBJ) = (↑ XCOMP SUBJ)
+    (↓3 VOICE) =c 'AV'
+    (↓3 MOOD) ≠ 'NVOL'
+    (↓3 SUBJ CASE)
+
+S → NOUN[CTRL_CLASS=HABIT] PART[LINK=NA] S_WANTED_BY_SUBJ
+    (↑ PRED) = 'BE-N <SUBJ, XCOMP>'
+    (↑ N_LEMMA) = ↓1 LEMMA
+    (↑ PREDICATIVE) = true
+    (↑ XCOMP) = ↓3
+    (↑ SUBJ) = (↑ XCOMP SUBJ)
+    (↓3 SUBJ CASE)
+
+S → NOUN[CTRL_CLASS=HABIT] PART[LINK=NA] S_WANTED_BY_AGENT
+    (↑ PRED) = 'BE-N <SUBJ, XCOMP>'
+    (↑ N_LEMMA) = ↓1 LEMMA
+    (↑ PREDICATIVE) = true
+    (↑ XCOMP) = ↓3
+    (↑ SUBJ) = (↑ XCOMP OBJ-AGENT)
+    (↓3 OBJ-AGENT CASE)
+
+S → NOUN[CTRL_CLASS=HABIT] PART[LINK=NA] S_WANTED_BY_CAUSER
+    (↑ PRED) = 'BE-N <SUBJ, XCOMP>'
+    (↑ N_LEMMA) = ↓1 LEMMA
+    (↑ PREDICATIVE) = true
+    (↑ XCOMP) = ↓3
+    (↑ SUBJ) = (↑ XCOMP OBJ-CAUSER)
+    (↓3 OBJ-CAUSER CASE)
+
+S → NOUN[CTRL_CLASS=HABIT] PART[LINK=NA] S
+    (↑ PRED) = 'BE-N <SUBJ, XCOMP>'
+    (↑ N_LEMMA) = ↓1 LEMMA
+    (↑ PREDICATIVE) = true
+    (↑ XCOMP) = ↓3
+    (↑ SUBJ) = (↑ XCOMP SUBJ)
+    (↓3 SUBJ CASE)
+    (↓3 VOICE) =c 'AV'
+    (↓3 MOOD) ≠ 'NVOL'
+
+S → NOUN[CTRL_CLASS=HABIT] PART[LINK=NG] S_WANTED_BY_SUBJ
+    (↑ PRED) = 'BE-N <SUBJ, XCOMP>'
+    (↑ N_LEMMA) = ↓1 LEMMA
+    (↑ PREDICATIVE) = true
+    (↑ XCOMP) = ↓3
+    (↑ SUBJ) = (↑ XCOMP SUBJ)
+    (↓3 SUBJ CASE)
+
+S → NOUN[CTRL_CLASS=HABIT] PART[LINK=NG] S_WANTED_BY_AGENT
+    (↑ PRED) = 'BE-N <SUBJ, XCOMP>'
+    (↑ N_LEMMA) = ↓1 LEMMA
+    (↑ PREDICATIVE) = true
+    (↑ XCOMP) = ↓3
+    (↑ SUBJ) = (↑ XCOMP OBJ-AGENT)
+    (↓3 OBJ-AGENT CASE)
+
+S → NOUN[CTRL_CLASS=HABIT] PART[LINK=NG] S_WANTED_BY_CAUSER
+    (↑ PRED) = 'BE-N <SUBJ, XCOMP>'
+    (↑ N_LEMMA) = ↓1 LEMMA
+    (↑ PREDICATIVE) = true
+    (↑ XCOMP) = ↓3
+    (↑ SUBJ) = (↑ XCOMP OBJ-CAUSER)
+    (↓3 OBJ-CAUSER CASE)
+
+S → NOUN[CTRL_CLASS=HABIT] PART[LINK=NG] S
+    (↑ PRED) = 'BE-N <SUBJ, XCOMP>'
+    (↑ N_LEMMA) = ↓1 LEMMA
+    (↑ PREDICATIVE) = true
+    (↑ XCOMP) = ↓3
+    (↑ SUBJ) = (↑ XCOMP SUBJ)
+    (↓3 SUBJ CASE)
+    (↓3 VOICE) =c 'AV'
+    (↓3 MOOD) ≠ 'NVOL'
+
+S → V[CTRL_CLASS=PSYCH] NP[CASE=GEN] S_XCOMP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ XCOMP) = ↓3
+    (↑ SUBJ) = (↑ XCOMP REL-PRO)
+    (↓2 MARKER)
+
+S → V[CTRL_CLASS=PSYCH] NP[CASE=GEN] PART[LINK=NA] S_DECL_COMP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ COMP) = ↓4
+    (↓4 SUBJ CASE)
+    (↓4 VOICE)
+
+S → V[CTRL_CLASS=PSYCH] NP[CASE=GEN] PART[LINK=NA] S_DECL_COMP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ COMP) = ↓4
+    (↓4 SUBJ CASE)
+    ¬ (↓4 VOICE)
+
+S → V[CTRL_CLASS=PSYCH] NP[CASE=GEN] PART[LINK=NA] S_DECL_COMP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ COMP) = ↓4
+    (↓4 CLAUSE_TYPE) =c 'EXISTENTIAL'
+
+S → V[CTRL_CLASS=PSYCH] NP[CASE=GEN] PART[LINK=NG] S_DECL_COMP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ COMP) = ↓4
+    (↓4 SUBJ CASE)
+    (↓4 VOICE)
+
+S → V[CTRL_CLASS=PSYCH] NP[CASE=GEN] PART[LINK=NG] S_DECL_COMP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ COMP) = ↓4
+    (↓4 SUBJ CASE)
+    ¬ (↓4 VOICE)
+
+S → V[CTRL_CLASS=PSYCH] NP[CASE=GEN] PART[LINK=NG] S_DECL_COMP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ COMP) = ↓4
+    (↓4 CLAUSE_TYPE) =c 'EXISTENTIAL'
+
+S → V[CTRL_CLASS=MODAL] NP[CASE=GEN] PART[LINK=NA] S_DECL_COMP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ COMP) = ↓4
+    (↓4 SUBJ CASE)
+    (↓4 VOICE)
+
+S → V[CTRL_CLASS=MODAL] NP[CASE=GEN] PART[LINK=NA] S_DECL_COMP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ COMP) = ↓4
+    (↓4 SUBJ CASE)
+    ¬ (↓4 VOICE)
+
+S → V[CTRL_CLASS=MODAL] NP[CASE=GEN] PART[LINK=NA] S_DECL_COMP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ COMP) = ↓4
+    (↓4 CLAUSE_TYPE) =c 'EXISTENTIAL'
+
+S → V[CTRL_CLASS=MODAL] NP[CASE=GEN] PART[LINK=NG] S_DECL_COMP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ COMP) = ↓4
+    (↓4 SUBJ CASE)
+    (↓4 VOICE)
+
+S → V[CTRL_CLASS=MODAL] NP[CASE=GEN] PART[LINK=NG] S_DECL_COMP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ COMP) = ↓4
+    (↓4 SUBJ CASE)
+    ¬ (↓4 VOICE)
+
+S → V[CTRL_CLASS=MODAL] NP[CASE=GEN] PART[LINK=NG] S_DECL_COMP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ COMP) = ↓4
+    (↓4 CLAUSE_TYPE) =c 'EXISTENTIAL'
+
+S → V[CTRL_CLASS=PSYCH] NP[CASE=GEN] NP[CASE=NOM] PART[LINK=NA] S_XCOMP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ COMP) = ↓5
+    (↑ COMP REL-PRO) = ↓3
+    (↓5 VOICE) =c 'AV'
+    ¬ (↓4 LEMMA)
+
+S → V[CTRL_CLASS=PSYCH] NP[CASE=NOM] NP[CASE=GEN] PART[LINK=NA] S_XCOMP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓3
+    (↑ COMP) = ↓5
+    (↑ COMP REL-PRO) = ↓2
+    (↓5 VOICE) =c 'AV'
+    ¬ (↓4 LEMMA)
+
+S → V[CTRL_CLASS=PSYCH] NP[CASE=GEN] NP[CASE=NOM] PART[LINK=NA] S_DECL_COMP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ COMP) = ↓5
+    (↑ COMP TOPIC) = ↓3
+    (↓3 MARKER)
+    (↓5 OBJ-AGENT CASE)
+    ¬ (↓5 OBJ-AGENT MARKER)
+    (↓5 SUBJ CASE)
+    ¬ (↓4 LEMMA)
+
+S → V[CTRL_CLASS=PSYCH] NP[CASE=GEN] NP[CASE=NOM] PART[LINK=NG] S_XCOMP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ COMP) = ↓5
+    (↑ COMP REL-PRO) = ↓3
+    (↓5 VOICE) =c 'AV'
+    ¬ (↓4 LEMMA)
+
+S → V[CTRL_CLASS=PSYCH] NP[CASE=NOM] NP[CASE=GEN] PART[LINK=NG] S_XCOMP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓3
+    (↑ COMP) = ↓5
+    (↑ COMP REL-PRO) = ↓2
+    (↓5 VOICE) =c 'AV'
+    ¬ (↓4 LEMMA)
+
+S → V[CTRL_CLASS=PSYCH] NP[CASE=GEN] NP[CASE=NOM] PART[LINK=NG] S_DECL_COMP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ COMP) = ↓5
+    (↑ COMP TOPIC) = ↓3
+    (↓3 MARKER)
+    (↓5 OBJ-AGENT CASE)
+    ¬ (↓5 OBJ-AGENT MARKER)
+    (↓5 SUBJ CASE)
+    ¬ (↓4 LEMMA)
+
+S → V[CTRL_CLASS=MODAL] NP[CASE=GEN] NP[CASE=NOM] PART[LINK=NA] S_XCOMP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ COMP) = ↓5
+    (↑ COMP REL-PRO) = ↓3
+    (↓5 VOICE) =c 'AV'
+    ¬ (↓4 LEMMA)
+
+S → V[CTRL_CLASS=MODAL] NP[CASE=NOM] NP[CASE=GEN] PART[LINK=NA] S_XCOMP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓3
+    (↑ COMP) = ↓5
+    (↑ COMP REL-PRO) = ↓2
+    (↓5 VOICE) =c 'AV'
+    ¬ (↓4 LEMMA)
+
+S → V[CTRL_CLASS=MODAL] NP[CASE=GEN] NP[CASE=NOM] PART[LINK=NA] S_DECL_COMP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ COMP) = ↓5
+    (↑ COMP TOPIC) = ↓3
+    (↓3 MARKER)
+    (↓5 OBJ-AGENT CASE)
+    ¬ (↓5 OBJ-AGENT MARKER)
+    (↓5 SUBJ CASE)
+    ¬ (↓4 LEMMA)
+
+S → V[CTRL_CLASS=MODAL] NP[CASE=GEN] NP[CASE=NOM] PART[LINK=NG] S_XCOMP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ COMP) = ↓5
+    (↑ COMP REL-PRO) = ↓3
+    (↓5 VOICE) =c 'AV'
+    ¬ (↓4 LEMMA)
+
+S → V[CTRL_CLASS=MODAL] NP[CASE=NOM] NP[CASE=GEN] PART[LINK=NG] S_XCOMP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓3
+    (↑ COMP) = ↓5
+    (↑ COMP REL-PRO) = ↓2
+    (↓5 VOICE) =c 'AV'
+    ¬ (↓4 LEMMA)
+
+S → V[CTRL_CLASS=MODAL] NP[CASE=GEN] NP[CASE=NOM] PART[LINK=NG] S_DECL_COMP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ COMP) = ↓5
+    (↑ COMP TOPIC) = ↓3
+    (↓3 MARKER)
+    (↓5 OBJ-AGENT CASE)
+    ¬ (↓5 OBJ-AGENT MARKER)
+    (↓5 SUBJ CASE)
+    ¬ (↓4 LEMMA)
+
+S → V[CTRL_CLASS=PSYCH] NP[CASE=GEN] NP[CASE=NOM] PART[LINK=NA] S_GAP_NA
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ XCOMP) = ↓5
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ XCOMP REL-PRO) = ↓3
+
+S → V[CTRL_CLASS=PSYCH] NP[CASE=NOM] NP[CASE=GEN] PART[LINK=NA] S_GAP_NA
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓3
+    (↑ XCOMP) = ↓5
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ XCOMP REL-PRO) = ↓2
+    ¬ (↓2 MARKER)
+    ¬ (↓3 MARKER)
+
+S → V[CTRL_CLASS=PSYCH] NP[CASE=NOM] PART[LINK=NA] S_GAP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓4
+    (↑ XCOMP REL-PRO) = ↓2
+    ¬ (↓2 MARKER)
+    (↓4 VOICE) ≠ 'AV'
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↓4 OBJ-AGENT MARKER)
+
+S → V[CTRL_CLASS=PSYCH] NP[CASE=NOM] PART[LINK=NA] S_GAP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓4
+    (↑ XCOMP REL-PRO) = ↓2
+    ¬ (↓2 MARKER)
+    (↓4 VOICE) ≠ 'AV'
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↓4 OBJ-AGENT COORD)
+
+S → V[CTRL_CLASS=PSYCH] NP[CASE=GEN] NP[CASE=NOM] PART[LINK=NA] S_GAP_NA_CAUSER
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ XCOMP) = ↓5
+    (↑ XCOMP OBJ-CAUSER) = (↑ SUBJ)
+    (↑ XCOMP REL-PRO) = ↓3
+
+S → V[CTRL_CLASS=PSYCH] NP[CASE=NOM] NP[CASE=GEN] PART[LINK=NA] S_GAP_NA_CAUSER
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓3
+    (↑ XCOMP) = ↓5
+    (↑ XCOMP OBJ-CAUSER) = (↑ SUBJ)
+    (↑ XCOMP REL-PRO) = ↓2
+    ¬ (↓2 MARKER)
+    ¬ (↓3 MARKER)
+
+S → V[CTRL_CLASS=PSYCH] NP[CASE=NOM] PART[LINK=NA] S_GAP_CAUSER
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓4
+    (↑ XCOMP REL-PRO) = ↓2
+    ¬ (↓2 MARKER)
+    (↓4 VOICE) ≠ 'AV'
+    (↑ XCOMP OBJ-CAUSER) = (↑ SUBJ)
+    (↓4 OBJ-CAUSER MARKER)
+
+S → V[CTRL_CLASS=PSYCH] NP[CASE=NOM] PART[LINK=NA] S_GAP_CAUSER
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓4
+    (↑ XCOMP REL-PRO) = ↓2
+    ¬ (↓2 MARKER)
+    (↓4 VOICE) ≠ 'AV'
+    (↑ XCOMP OBJ-CAUSER) = (↑ SUBJ)
+    (↓4 OBJ-CAUSER COORD)
+
+S → V[CTRL_CLASS=PSYCH] NP[CASE=GEN] NP[CASE=NOM] PART[LINK=NG] S_GAP_NA
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ XCOMP) = ↓5
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ XCOMP REL-PRO) = ↓3
+
+S → V[CTRL_CLASS=PSYCH] NP[CASE=NOM] NP[CASE=GEN] PART[LINK=NG] S_GAP_NA
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓3
+    (↑ XCOMP) = ↓5
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ XCOMP REL-PRO) = ↓2
+    ¬ (↓2 MARKER)
+    ¬ (↓3 MARKER)
+
+S → V[CTRL_CLASS=PSYCH] NP[CASE=NOM] PART[LINK=NG] S_GAP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓4
+    (↑ XCOMP REL-PRO) = ↓2
+    ¬ (↓2 MARKER)
+    (↓4 VOICE) ≠ 'AV'
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↓4 OBJ-AGENT MARKER)
+
+S → V[CTRL_CLASS=PSYCH] NP[CASE=NOM] PART[LINK=NG] S_GAP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓4
+    (↑ XCOMP REL-PRO) = ↓2
+    ¬ (↓2 MARKER)
+    (↓4 VOICE) ≠ 'AV'
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↓4 OBJ-AGENT COORD)
+
+S → V[CTRL_CLASS=PSYCH] NP[CASE=GEN] NP[CASE=NOM] PART[LINK=NG] S_GAP_NA_CAUSER
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ XCOMP) = ↓5
+    (↑ XCOMP OBJ-CAUSER) = (↑ SUBJ)
+    (↑ XCOMP REL-PRO) = ↓3
+
+S → V[CTRL_CLASS=PSYCH] NP[CASE=NOM] NP[CASE=GEN] PART[LINK=NG] S_GAP_NA_CAUSER
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓3
+    (↑ XCOMP) = ↓5
+    (↑ XCOMP OBJ-CAUSER) = (↑ SUBJ)
+    (↑ XCOMP REL-PRO) = ↓2
+    ¬ (↓2 MARKER)
+    ¬ (↓3 MARKER)
+
+S → V[CTRL_CLASS=PSYCH] NP[CASE=NOM] PART[LINK=NG] S_GAP_CAUSER
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓4
+    (↑ XCOMP REL-PRO) = ↓2
+    ¬ (↓2 MARKER)
+    (↓4 VOICE) ≠ 'AV'
+    (↑ XCOMP OBJ-CAUSER) = (↑ SUBJ)
+    (↓4 OBJ-CAUSER MARKER)
+
+S → V[CTRL_CLASS=PSYCH] NP[CASE=NOM] PART[LINK=NG] S_GAP_CAUSER
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓4
+    (↑ XCOMP REL-PRO) = ↓2
+    ¬ (↓2 MARKER)
+    (↓4 VOICE) ≠ 'AV'
+    (↑ XCOMP OBJ-CAUSER) = (↑ SUBJ)
+    (↓4 OBJ-CAUSER COORD)
+
+S → V[CTRL_CLASS=MODAL] NP[CASE=GEN] NP[CASE=NOM] PART[LINK=NA] S_GAP_NA
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ XCOMP) = ↓5
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ XCOMP REL-PRO) = ↓3
+    ¬ (↓3 MARKER)
+
+S → V[CTRL_CLASS=MODAL] NP[CASE=GEN] NP[CASE=NOM] PART[LINK=NA] S_GAP_NA
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ XCOMP) = ↓5
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ XCOMP REL-PRO) = ↓3
+    (↓3 MARKER)
+    (↑ PRED) =c 'KAILANGAN <SUBJ, XCOMP>'
+
+S → V[CTRL_CLASS=MODAL] NP[CASE=NOM] NP[CASE=GEN] PART[LINK=NA] S_GAP_NA
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓3
+    (↑ XCOMP) = ↓5
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ XCOMP REL-PRO) = ↓2
+    ¬ (↓2 MARKER)
+    ¬ (↓3 MARKER)
+
+S → V[CTRL_CLASS=MODAL] NP[CASE=NOM] PART[LINK=NA] S_GAP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓4
+    (↑ XCOMP REL-PRO) = ↓2
+    ¬ (↓2 MARKER)
+    (↓4 VOICE) ≠ 'AV'
+    (↑ SUBJ) = ↓2
+
+S → V[CTRL_CLASS=MODAL] NP[CASE=GEN] NP[CASE=NOM] PART[LINK=NA] S_GAP_NA_CAUSER
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ XCOMP) = ↓5
+    (↑ XCOMP OBJ-CAUSER) = (↑ SUBJ)
+    (↑ XCOMP REL-PRO) = ↓3
+    ¬ (↓3 MARKER)
+
+S → V[CTRL_CLASS=MODAL] NP[CASE=GEN] NP[CASE=NOM] PART[LINK=NA] S_GAP_NA_CAUSER
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ XCOMP) = ↓5
+    (↑ XCOMP OBJ-CAUSER) = (↑ SUBJ)
+    (↑ XCOMP REL-PRO) = ↓3
+    (↓3 MARKER)
+    (↑ PRED) =c 'KAILANGAN <SUBJ, XCOMP>'
+
+S → V[CTRL_CLASS=MODAL] NP[CASE=NOM] NP[CASE=GEN] PART[LINK=NA] S_GAP_NA_CAUSER
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓3
+    (↑ XCOMP) = ↓5
+    (↑ XCOMP OBJ-CAUSER) = (↑ SUBJ)
+    (↑ XCOMP REL-PRO) = ↓2
+    ¬ (↓2 MARKER)
+    ¬ (↓3 MARKER)
+
+S → V[CTRL_CLASS=MODAL] NP[CASE=GEN] NP[CASE=NOM] PART[LINK=NG] S_GAP_NA
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ XCOMP) = ↓5
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ XCOMP REL-PRO) = ↓3
+    ¬ (↓3 MARKER)
+
+S → V[CTRL_CLASS=MODAL] NP[CASE=GEN] NP[CASE=NOM] PART[LINK=NG] S_GAP_NA
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ XCOMP) = ↓5
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ XCOMP REL-PRO) = ↓3
+    (↓3 MARKER)
+    (↑ PRED) =c 'KAILANGAN <SUBJ, XCOMP>'
+
+S → V[CTRL_CLASS=MODAL] NP[CASE=NOM] NP[CASE=GEN] PART[LINK=NG] S_GAP_NA
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓3
+    (↑ XCOMP) = ↓5
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ XCOMP REL-PRO) = ↓2
+    ¬ (↓2 MARKER)
+    ¬ (↓3 MARKER)
+
+S → V[CTRL_CLASS=MODAL] NP[CASE=NOM] PART[LINK=NG] S_GAP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓4
+    (↑ XCOMP REL-PRO) = ↓2
+    ¬ (↓2 MARKER)
+    (↓4 VOICE) ≠ 'AV'
+    (↑ SUBJ) = ↓2
+
+S → V[CTRL_CLASS=MODAL] NP[CASE=GEN] NP[CASE=NOM] PART[LINK=NG] S_GAP_NA_CAUSER
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ XCOMP) = ↓5
+    (↑ XCOMP OBJ-CAUSER) = (↑ SUBJ)
+    (↑ XCOMP REL-PRO) = ↓3
+    ¬ (↓3 MARKER)
+
+S → V[CTRL_CLASS=MODAL] NP[CASE=GEN] NP[CASE=NOM] PART[LINK=NG] S_GAP_NA_CAUSER
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ XCOMP) = ↓5
+    (↑ XCOMP OBJ-CAUSER) = (↑ SUBJ)
+    (↑ XCOMP REL-PRO) = ↓3
+    (↓3 MARKER)
+    (↑ PRED) =c 'KAILANGAN <SUBJ, XCOMP>'
+
+S → V[CTRL_CLASS=MODAL] NP[CASE=NOM] NP[CASE=GEN] PART[LINK=NG] S_GAP_NA_CAUSER
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓3
+    (↑ XCOMP) = ↓5
+    (↑ XCOMP OBJ-CAUSER) = (↑ SUBJ)
+    (↑ XCOMP REL-PRO) = ↓2
+    ¬ (↓2 MARKER)
+    ¬ (↓3 MARKER)
+
+S → V[CTRL_CLASS=MODAL, LEMMA=dapat] NP[CASE=GEN] NP[CASE=NOM] S_GAP_NA
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ XCOMP) = ↓4
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ XCOMP REL-PRO) = ↓3
+    ¬ (↓3 MARKER)
+
+S → V[CTRL_CLASS=MODAL, LEMMA=dapat] NP[CASE=GEN] NP[CASE=NOM] S_GAP_NA
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ XCOMP) = ↓4
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ XCOMP REL-PRO) = ↓3
+    (↓3 MARKER)
+    (↑ PRED) =c 'KAILANGAN <SUBJ, XCOMP>'
+
+S → V[CTRL_CLASS=MODAL, LEMMA=dapat] NP[CASE=NOM] NP[CASE=GEN] S_GAP_NA
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓3
+    (↑ XCOMP) = ↓4
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ XCOMP REL-PRO) = ↓2
+    ¬ (↓2 MARKER)
+    ¬ (↓3 MARKER)
+
+S → V[CTRL_CLASS=MODAL, LEMMA=dapat] NP[CASE=NOM] S_GAP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓3
+    (↑ XCOMP REL-PRO) = ↓2
+    ¬ (↓2 MARKER)
+    (↓3 VOICE) ≠ 'AV'
+    (↑ SUBJ) = ↓2
+
+S → V[CTRL_CLASS=MODAL, LEMMA=dapat] NP[CASE=GEN] NP[CASE=NOM] S_GAP_NA_CAUSER
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ XCOMP) = ↓4
+    (↑ XCOMP OBJ-CAUSER) = (↑ SUBJ)
+    (↑ XCOMP REL-PRO) = ↓3
+    ¬ (↓3 MARKER)
+
+S → V[CTRL_CLASS=MODAL, LEMMA=dapat] NP[CASE=GEN] NP[CASE=NOM] S_GAP_NA_CAUSER
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ XCOMP) = ↓4
+    (↑ XCOMP OBJ-CAUSER) = (↑ SUBJ)
+    (↑ XCOMP REL-PRO) = ↓3
+    (↓3 MARKER)
+    (↑ PRED) =c 'KAILANGAN <SUBJ, XCOMP>'
+
+S → V[CTRL_CLASS=MODAL, LEMMA=dapat] NP[CASE=NOM] NP[CASE=GEN] S_GAP_NA_CAUSER
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓3
+    (↑ XCOMP) = ↓4
+    (↑ XCOMP OBJ-CAUSER) = (↑ SUBJ)
+    (↑ XCOMP REL-PRO) = ↓2
+    ¬ (↓2 MARKER)
+    ¬ (↓3 MARKER)
+
+S → ADJ[STATIVE_PRED] PRON[KITA]
+    (↑ PRED) = 'ADJ <SUBJ, OBJ-AGENT>'
+    (↑ OBJ-AGENT PERS) = '1'
+    (↑ OBJ-AGENT NUM) = 'SG'
+    (↑ OBJ-AGENT CASE) = 'GEN'
+    (↑ SUBJ PERS) = '2'
+    (↑ SUBJ NUM) = 'SG'
+    (↑ SUBJ CASE) = 'NOM'
+    (↓2 KITA) =c true
+    (↑ ADJ_LEMMA) = ↓1 LEMMA
+    (↑ PREDICATIVE) = true
+    (↑ STATIVE_PRED) = true
+
+S → V[CTRL_CLASS=PSYCH] PRON[KITA] PART[LINK=NA] S_GAP_NA
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓4
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ SUBJ PERS) = '1'
+    (↑ SUBJ NUM) = 'SG'
+    (↑ SUBJ CASE) = 'GEN'
+    (↑ XCOMP SUBJ PERS) = '2'
+    (↑ XCOMP SUBJ NUM) = 'SG'
+    (↑ XCOMP SUBJ CASE) = 'NOM'
+    (↓2 KITA) =c true
+
+S → V[CTRL_CLASS=PSYCH] PRON[KITA] PART[LINK=NA] S_GAP_NA_CAUSER
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓4
+    (↑ XCOMP OBJ-CAUSER) = (↑ SUBJ)
+    (↑ SUBJ PERS) = '1'
+    (↑ SUBJ NUM) = 'SG'
+    (↑ SUBJ CASE) = 'GEN'
+    (↑ XCOMP SUBJ PERS) = '2'
+    (↑ XCOMP SUBJ NUM) = 'SG'
+    (↑ XCOMP SUBJ CASE) = 'NOM'
+    (↓2 KITA) =c true
+
+S → V[CTRL_CLASS=PSYCH] PRON[KITA] PART[LINK=NA] S_XCOMP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ COMP) = ↓4
+    (↓4 VOICE) =c 'AV'
+    (↑ SUBJ PERS) = '1'
+    (↑ SUBJ NUM) = 'SG'
+    (↑ SUBJ CASE) = 'GEN'
+    (↑ COMP REL-PRO PERS) = '2'
+    (↑ COMP REL-PRO NUM) = 'SG'
+    (↑ COMP REL-PRO CASE) = 'NOM'
+    (↓2 KITA) =c true
+
+S → V[CTRL_CLASS=PSYCH] PRON[KITA] PART[LINK=NG] S_GAP_NA
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓4
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ SUBJ PERS) = '1'
+    (↑ SUBJ NUM) = 'SG'
+    (↑ SUBJ CASE) = 'GEN'
+    (↑ XCOMP SUBJ PERS) = '2'
+    (↑ XCOMP SUBJ NUM) = 'SG'
+    (↑ XCOMP SUBJ CASE) = 'NOM'
+    (↓2 KITA) =c true
+
+S → V[CTRL_CLASS=PSYCH] PRON[KITA] PART[LINK=NG] S_GAP_NA_CAUSER
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓4
+    (↑ XCOMP OBJ-CAUSER) = (↑ SUBJ)
+    (↑ SUBJ PERS) = '1'
+    (↑ SUBJ NUM) = 'SG'
+    (↑ SUBJ CASE) = 'GEN'
+    (↑ XCOMP SUBJ PERS) = '2'
+    (↑ XCOMP SUBJ NUM) = 'SG'
+    (↑ XCOMP SUBJ CASE) = 'NOM'
+    (↓2 KITA) =c true
+
+S → V[CTRL_CLASS=PSYCH] PRON[KITA] PART[LINK=NG] S_XCOMP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ COMP) = ↓4
+    (↓4 VOICE) =c 'AV'
+    (↑ SUBJ PERS) = '1'
+    (↑ SUBJ NUM) = 'SG'
+    (↑ SUBJ CASE) = 'GEN'
+    (↑ COMP REL-PRO PERS) = '2'
+    (↑ COMP REL-PRO NUM) = 'SG'
+    (↑ COMP REL-PRO CASE) = 'NOM'
+    (↓2 KITA) =c true
+
+S → V[CTRL_CLASS=MODAL] PRON[KITA] PART[LINK=NA] S_GAP_NA
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓4
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ SUBJ PERS) = '1'
+    (↑ SUBJ NUM) = 'SG'
+    (↑ SUBJ CASE) = 'GEN'
+    (↑ XCOMP SUBJ PERS) = '2'
+    (↑ XCOMP SUBJ NUM) = 'SG'
+    (↑ XCOMP SUBJ CASE) = 'NOM'
+    (↓2 KITA) =c true
+
+S → V[CTRL_CLASS=MODAL] PRON[KITA] PART[LINK=NA] S_GAP_NA_CAUSER
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓4
+    (↑ XCOMP OBJ-CAUSER) = (↑ SUBJ)
+    (↑ SUBJ PERS) = '1'
+    (↑ SUBJ NUM) = 'SG'
+    (↑ SUBJ CASE) = 'GEN'
+    (↑ XCOMP SUBJ PERS) = '2'
+    (↑ XCOMP SUBJ NUM) = 'SG'
+    (↑ XCOMP SUBJ CASE) = 'NOM'
+    (↓2 KITA) =c true
+
+S → V[CTRL_CLASS=MODAL] PRON[KITA] PART[LINK=NA] S_XCOMP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ COMP) = ↓4
+    (↓4 VOICE) =c 'AV'
+    (↑ SUBJ PERS) = '1'
+    (↑ SUBJ NUM) = 'SG'
+    (↑ SUBJ CASE) = 'GEN'
+    (↑ COMP REL-PRO PERS) = '2'
+    (↑ COMP REL-PRO NUM) = 'SG'
+    (↑ COMP REL-PRO CASE) = 'NOM'
+    (↓2 KITA) =c true
+
+S → V[CTRL_CLASS=MODAL] PRON[KITA] PART[LINK=NG] S_GAP_NA
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓4
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ SUBJ PERS) = '1'
+    (↑ SUBJ NUM) = 'SG'
+    (↑ SUBJ CASE) = 'GEN'
+    (↑ XCOMP SUBJ PERS) = '2'
+    (↑ XCOMP SUBJ NUM) = 'SG'
+    (↑ XCOMP SUBJ CASE) = 'NOM'
+    (↓2 KITA) =c true
+
+S → V[CTRL_CLASS=MODAL] PRON[KITA] PART[LINK=NG] S_GAP_NA_CAUSER
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓4
+    (↑ XCOMP OBJ-CAUSER) = (↑ SUBJ)
+    (↑ SUBJ PERS) = '1'
+    (↑ SUBJ NUM) = 'SG'
+    (↑ SUBJ CASE) = 'GEN'
+    (↑ XCOMP SUBJ PERS) = '2'
+    (↑ XCOMP SUBJ NUM) = 'SG'
+    (↑ XCOMP SUBJ CASE) = 'NOM'
+    (↓2 KITA) =c true
+
+S → V[CTRL_CLASS=MODAL] PRON[KITA] PART[LINK=NG] S_XCOMP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ COMP) = ↓4
+    (↓4 VOICE) =c 'AV'
+    (↑ SUBJ PERS) = '1'
+    (↑ SUBJ NUM) = 'SG'
+    (↑ SUBJ CASE) = 'GEN'
+    (↑ COMP REL-PRO PERS) = '2'
+    (↑ COMP REL-PRO NUM) = 'SG'
+    (↑ COMP REL-PRO CASE) = 'NOM'
+    (↓2 KITA) =c true
+
+S → V[CTRL_CLASS=PSYCH, LEMMA=ayaw] NP[CASE=GEN] NP[CASE=NOM]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓3
+    (↑ OBJ) = ↓2
+
+S → V[CTRL_CLASS=PSYCH, LEMMA=ayaw] NP[CASE=NOM] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ OBJ) = ↓3
+
+S → V[CTRL_CLASS=PSYCH, LEMMA=ayaw] NP[CASE=DAT] NP[CASE=NOM]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓3
+    (↑ OBL-GOAL) = ↓2
+
+S → V[CTRL_CLASS=PSYCH, LEMMA=ayaw] NP[CASE=NOM] NP[CASE=DAT]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ OBL-GOAL) = ↓3
+
+S → V[CTRL_CLASS=PSYCH, LEMMA=ayaw] NP[CASE=NOM] PART[LINK=NA] S_XCOMP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ XCOMP) = ↓4
+    (↑ XCOMP REL-PRO) = (↑ SUBJ)
+    (↓4 VOICE) =c 'AV'
+
+S → V[CTRL_CLASS=PSYCH, LEMMA=ayaw] PART[LINK=NA] S
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓3
+    (↑ SUBJ) = (↑ XCOMP SUBJ)
+    (↓3 VOICE) =c 'AV'
+    (↓3 SUBJ CASE)
+    ¬ (↓3 SUBJ MARKER)
+
+S → V[CTRL_CLASS=PSYCH, LEMMA=ayaw] NP[CASE=NOM] PART[LINK=NG] S_XCOMP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ XCOMP) = ↓4
+    (↑ XCOMP REL-PRO) = (↑ SUBJ)
+    (↓4 VOICE) =c 'AV'
+
+S → V[CTRL_CLASS=PSYCH, LEMMA=ayaw] PART[LINK=NG] S
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓3
+    (↑ SUBJ) = (↑ XCOMP SUBJ)
+    (↓3 VOICE) =c 'AV'
+    (↓3 SUBJ CASE)
+    ¬ (↓3 SUBJ MARKER)
 ```
 
 ## S_AY_COMMENT
@@ -10748,6 +13598,7 @@ S_GAP → ADJ[PREDICATIVE] V[VOICE=AV]
     (↑ ADJ_LEMMA) = ↓1 LEMMA
     (↑ PREDICATIVE) = true
     (↓1 PREDICATIVE) =c true
+    ¬ (↓1 STATIVE_PRED)
 
 S_GAP → ADJ[PREDICATIVE] V[VOICE=AV] NP[CASE=GEN]
     (↑ PRED) = 'ADJ <SUBJ, XCOMP>'
@@ -10758,6 +13609,7 @@ S_GAP → ADJ[PREDICATIVE] V[VOICE=AV] NP[CASE=GEN]
     (↑ ADJ_LEMMA) = ↓1 LEMMA
     (↑ PREDICATIVE) = true
     (↓1 PREDICATIVE) =c true
+    ¬ (↓1 STATIVE_PRED)
 
 S_GAP → ADJ[PREDICATIVE] V[VOICE=AV] NP[CASE=DAT]
     (↑ PRED) = 'ADJ <SUBJ, XCOMP>'
@@ -10768,6 +13620,7 @@ S_GAP → ADJ[PREDICATIVE] V[VOICE=AV] NP[CASE=DAT]
     (↑ ADJ_LEMMA) = ↓1 LEMMA
     (↑ PREDICATIVE) = true
     (↓1 PREDICATIVE) =c true
+    ¬ (↓1 STATIVE_PRED)
 
 S_GAP → S_GAP PP[TIME_FRAME=PERIODIC]
     (↑) = ↓1
@@ -10980,17 +13833,297 @@ S_GAP → PART[LOC_EXISTENTIAL]
     (↓1 LOC_EXISTENTIAL) =c true
     (↓1 DEIXIS)
 
+S_GAP → V[VOICE=DV, CAUS=NONE] NP[CASE=GEN] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↑ OBJ-AGENT) = ↓2
+    (↑ OBJ-PATIENT) = ↓3
+    (↓3 MARKER) =c 'NG'
+
 S_GAP → S_GAP PART[COORD=AND] S_GAP
     (↑) = ↓1
     ↓3 ∈ (↑ CONJUNCTS)
     (↓3 SUBJ) = (↑ SUBJ)
     (↓2 COORD) =c 'AND'
+    ¬ (↓3 OBJ-AGENT CASE)
+
+S_GAP → S_GAP PART[COORD=AND] S_GAP
+    (↑) = ↓1
+    ↓3 ∈ (↑ CONJUNCTS)
+    (↓3 SUBJ) = (↑ SUBJ)
+    (↓2 COORD) =c 'AND'
+    (↓3 OBJ-AGENT CASE)
+    (↓1 OBJ-AGENT CASE)
+
+S_GAP → S_GAP PART[COORD=AND] S_GAP
+    (↑) = ↓1
+    ↓3 ∈ (↑ CONJUNCTS)
+    (↓3 SUBJ) = (↑ SUBJ)
+    (↓2 COORD) =c 'AND'
+    (↓3 OBJ-AGENT CASE)
+    (↓1 VOICE) =c 'AV'
+
+S_GAP → S_GAP PART[COORD=AND] S_GAP
+    (↑) = ↓1
+    ↓3 ∈ (↑ CONJUNCTS)
+    (↓3 SUBJ) = (↑ SUBJ)
+    (↓2 COORD) =c 'AND'
+    (↓3 OBJ-AGENT CASE)
+    ¬ (↓1 VOICE)
 
 S_GAP → S_GAP PART[COORD=OR] S_GAP
     (↑) = ↓1
     ↓3 ∈ (↑ CONJUNCTS)
     (↓3 SUBJ) = (↑ SUBJ)
     (↓2 COORD) =c 'OR'
+    ¬ (↓3 OBJ-AGENT CASE)
+
+S_GAP → S_GAP PART[COORD=OR] S_GAP
+    (↑) = ↓1
+    ↓3 ∈ (↑ CONJUNCTS)
+    (↓3 SUBJ) = (↑ SUBJ)
+    (↓2 COORD) =c 'OR'
+    (↓3 OBJ-AGENT CASE)
+    (↓1 OBJ-AGENT CASE)
+
+S_GAP → S_GAP PART[COORD=OR] S_GAP
+    (↑) = ↓1
+    ↓3 ∈ (↑ CONJUNCTS)
+    (↓3 SUBJ) = (↑ SUBJ)
+    (↓2 COORD) =c 'OR'
+    (↓3 OBJ-AGENT CASE)
+    (↓1 VOICE) =c 'AV'
+
+S_GAP → S_GAP PART[COORD=OR] S_GAP
+    (↑) = ↓1
+    ↓3 ∈ (↑ CONJUNCTS)
+    (↓3 SUBJ) = (↑ SUBJ)
+    (↓2 COORD) =c 'OR'
+    (↓3 OBJ-AGENT CASE)
+    ¬ (↓1 VOICE)
+
+S_GAP → V[VOICE=OV, CAUS=DIRECT] NP[CASE=GEN] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↑ OBJ-CAUSER) = ↓2
+    (↑ OBJ-PATIENT) = ↓3
+    (↓3 MARKER) =c 'NG'
+
+S_GAP → V[VOICE=OV, CAUS=DIRECT] NP[CASE=GEN] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↑ OBJ-CAUSER) = ↓3
+    (↑ OBJ-PATIENT) = ↓2
+    (↓2 MARKER) =c 'NG'
+
+S_GAP → V[VOICE=DV, CAUS=DIRECT] NP[CASE=GEN] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↑ OBJ-CAUSER) = ↓2
+    (↑ OBJ-PATIENT) = ↓3
+    (↓3 MARKER) =c 'NG'
+
+S_GAP → V[VOICE=DV, CAUS=DIRECT] NP[CASE=GEN] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↑ OBJ-CAUSER) = ↓3
+    (↑ OBJ-PATIENT) = ↓2
+    (↓2 MARKER) =c 'NG'
+
+S_GAP → V[VOICE=DV, CAUS=NONE] NP[CASE=GEN] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↑ OBJ-AGENT) = ↓3
+    (↑ OBJ-PATIENT) = ↓2
+    (↓2 MARKER) =c 'NG'
+
+S_GAP → V[CTRL_CLASS=PSYCH, LEMMA=ayaw] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↑ OBJ) = ↓2
+
+S_GAP → V[CTRL_CLASS=PSYCH, LEMMA=ayaw] NP[CASE=DAT]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↑ OBL-GOAL) = ↓2
+
+S_GAP → S_GAP_NA PART[COORD=AND] S_GAP
+    (↑) = ↓1
+    ↓3 ∈ (↑ CONJUNCTS)
+    (↓3 SUBJ) = (↑ SUBJ)
+    (↑ OBJ-AGENT) = (↓3 OBJ-AGENT)
+    (↓2 COORD) =c 'AND'
+    (↓3 OBJ-AGENT CASE)
+
+S_GAP → S_GAP PART[COORD=AND] S_GAP_NA
+    (↑) = ↓1
+    ↓3 ∈ (↑ CONJUNCTS)
+    (↓3 SUBJ) = (↑ SUBJ)
+    (↑ OBJ-AGENT) = (↓3 OBJ-AGENT)
+    (↓2 COORD) =c 'AND'
+    (↓1 OBJ-AGENT CASE)
+
+S_GAP → ADJ[STATIVE_PRED] PART[COORD=AND] S_GAP
+    (↑ PRED) = 'ADJ <SUBJ, OBJ-AGENT>'
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↑ ADJ_LEMMA) = ↓1 LEMMA
+    (↑ PREDICATIVE) = true
+    (↑ STATIVE_PRED) = true
+    ↓3 ∈ (↑ CONJUNCTS)
+    (↓3 SUBJ) = (↑ SUBJ)
+    (↑ OBJ-AGENT) = (↓3 OBJ-AGENT)
+    (↓2 COORD) =c 'AND'
+    (↓3 STATIVE_PRED) =c true
+
+S_GAP → S_GAP_NA PART[COORD=OR] S_GAP
+    (↑) = ↓1
+    ↓3 ∈ (↑ CONJUNCTS)
+    (↓3 SUBJ) = (↑ SUBJ)
+    (↑ OBJ-AGENT) = (↓3 OBJ-AGENT)
+    (↓2 COORD) =c 'OR'
+    (↓3 OBJ-AGENT CASE)
+
+S_GAP → S_GAP PART[COORD=OR] S_GAP_NA
+    (↑) = ↓1
+    ↓3 ∈ (↑ CONJUNCTS)
+    (↓3 SUBJ) = (↑ SUBJ)
+    (↑ OBJ-AGENT) = (↓3 OBJ-AGENT)
+    (↓2 COORD) =c 'OR'
+    (↓1 OBJ-AGENT CASE)
+
+S_GAP → ADJ[STATIVE_PRED] PART[COORD=OR] S_GAP
+    (↑ PRED) = 'ADJ <SUBJ, OBJ-AGENT>'
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↑ ADJ_LEMMA) = ↓1 LEMMA
+    (↑ PREDICATIVE) = true
+    (↑ STATIVE_PRED) = true
+    ↓3 ∈ (↑ CONJUNCTS)
+    (↓3 SUBJ) = (↑ SUBJ)
+    (↑ OBJ-AGENT) = (↓3 OBJ-AGENT)
+    (↓2 COORD) =c 'OR'
+    (↓3 STATIVE_PRED) =c true
+```
+
+## S_GAP_CAUSER
+
+```text
+S_GAP_CAUSER → PART[POLARITY=NEG] S_GAP_CAUSER
+    (↑) = ↓2
+    (↑ POLARITY) = 'NEG'
+
+S_GAP_CAUSER → V[VOICE=OV, CAUS=DIRECT] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↑ OBJ-CAUSER) = ↓2
+
+S_GAP_CAUSER → V[VOICE=OV, CAUS=DIRECT] NP[CASE=GEN] NP[CASE=DAT]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↑ OBJ-CAUSER) = ↓2
+    ↓3 ∈ (↑ ADJUNCT)
+
+S_GAP_CAUSER → V[VOICE=OV, CAUS=DIRECT] NP[CASE=GEN] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↑ OBJ-CAUSER) = ↓2
+    (↑ OBJ-PATIENT) = ↓3
+    (↓3 MARKER) =c 'NG'
+
+S_GAP_CAUSER → V[VOICE=OV, CAUS=DIRECT] NP[CASE=GEN] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↑ OBJ-CAUSER) = ↓3
+    (↑ OBJ-PATIENT) = ↓2
+    (↓2 MARKER) =c 'NG'
+
+S_GAP_CAUSER → V[VOICE=DV, CAUS=DIRECT] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↑ OBJ-CAUSER) = ↓2
+
+S_GAP_CAUSER → V[VOICE=DV, CAUS=DIRECT] NP[CASE=GEN] NP[CASE=DAT]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↑ OBJ-CAUSER) = ↓2
+    ↓3 ∈ (↑ ADJUNCT)
+
+S_GAP_CAUSER → V[VOICE=DV, CAUS=DIRECT] NP[CASE=GEN] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↑ OBJ-CAUSER) = ↓2
+    (↑ OBJ-PATIENT) = ↓3
+    (↓3 MARKER) =c 'NG'
+
+S_GAP_CAUSER → V[VOICE=DV, CAUS=DIRECT] NP[CASE=GEN] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↑ OBJ-CAUSER) = ↓3
+    (↑ OBJ-PATIENT) = ↓2
+    (↓2 MARKER) =c 'NG'
 ```
 
 ## S_GAP_EXIST_NEG
@@ -11006,6 +14139,287 @@ S_GAP_EXIST_NEG → PART[EXISTENTIAL, POLARITY=NEG] PART[LINK=NG] N
     (↓1 EXISTENTIAL) =c true
     (↓1 POLARITY) =c 'NEG'
     (↓2 LINK) =c 'NG'
+```
+
+## S_GAP_MAY_LIKED
+
+```text
+S_GAP_MAY_LIKED → ADJ[STATIVE_PRED] NP[CASE=NOM]
+    (↑ PRED) = 'ADJ <SUBJ, OBJ-AGENT>'
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↑ ADJ_LEMMA) = ↓1 LEMMA
+    (↑ PREDICATIVE) = true
+    (↑ STATIVE_PRED) = true
+    (↓1 LEMMA) ≠ 'kailangan'
+    (↑ OBJ-AGENT) = ↓2
+```
+
+## S_GAP_MAY_WANTED
+
+```text
+S_GAP_MAY_WANTED → V[CTRL_CLASS=PSYCH] PART[LINK=NA] S_GAP_NA NP[CASE=NOM]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓4
+    (↑ XCOMP) = ↓3
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+
+S_GAP_MAY_WANTED → V[CTRL_CLASS=PSYCH] PART[LINK=NA] S_GAP_NA_CAUSER NP[CASE=NOM]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓4
+    (↑ XCOMP) = ↓3
+    (↑ XCOMP OBJ-CAUSER) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+
+S_GAP_MAY_WANTED → V[CTRL_CLASS=PSYCH] PART[LINK=NG] S_GAP_NA NP[CASE=NOM]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓4
+    (↑ XCOMP) = ↓3
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+
+S_GAP_MAY_WANTED → V[CTRL_CLASS=PSYCH] PART[LINK=NG] S_GAP_NA_CAUSER NP[CASE=NOM]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓4
+    (↑ XCOMP) = ↓3
+    (↑ XCOMP OBJ-CAUSER) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+
+S_GAP_MAY_WANTED → V[CTRL_CLASS=PSYCH, LEMMA=ayaw] S_GAP_NA NP[CASE=NOM]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓3
+    (↑ XCOMP) = ↓2
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+
+S_GAP_MAY_WANTED → V[CTRL_CLASS=PSYCH, LEMMA=ayaw] S_GAP_NA_CAUSER NP[CASE=NOM]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓3
+    (↑ XCOMP) = ↓2
+    (↑ XCOMP OBJ-CAUSER) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+
+S_GAP_MAY_WANTED → V[CTRL_CLASS=PSYCH, LEMMA=ibig] S_GAP_NA NP[CASE=NOM]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓3
+    (↑ XCOMP) = ↓2
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+
+S_GAP_MAY_WANTED → V[CTRL_CLASS=PSYCH, LEMMA=ibig] S_GAP_NA_CAUSER NP[CASE=NOM]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓3
+    (↑ XCOMP) = ↓2
+    (↑ XCOMP OBJ-CAUSER) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+
+S_GAP_MAY_WANTED → V[CTRL_CLASS=PSYCH, LEMMA=nais] S_GAP_NA NP[CASE=NOM]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓3
+    (↑ XCOMP) = ↓2
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+
+S_GAP_MAY_WANTED → V[CTRL_CLASS=PSYCH, LEMMA=nais] S_GAP_NA_CAUSER NP[CASE=NOM]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓3
+    (↑ XCOMP) = ↓2
+    (↑ XCOMP OBJ-CAUSER) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+
+S_GAP_MAY_WANTED → V[CTRL_CLASS=MODAL] PART[LINK=NA] S_GAP_NA NP[CASE=NOM]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓4
+    (↑ XCOMP) = ↓3
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+
+S_GAP_MAY_WANTED → V[CTRL_CLASS=MODAL] PART[LINK=NA] S_GAP_NA_CAUSER NP[CASE=NOM]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓4
+    (↑ XCOMP) = ↓3
+    (↑ XCOMP OBJ-CAUSER) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+
+S_GAP_MAY_WANTED → V[CTRL_CLASS=MODAL] PART[LINK=NG] S_GAP_NA NP[CASE=NOM]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓4
+    (↑ XCOMP) = ↓3
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+
+S_GAP_MAY_WANTED → V[CTRL_CLASS=MODAL] PART[LINK=NG] S_GAP_NA_CAUSER NP[CASE=NOM]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓4
+    (↑ XCOMP) = ↓3
+    (↑ XCOMP OBJ-CAUSER) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+
+S_GAP_MAY_WANTED → V[CTRL_CLASS=MODAL, LEMMA=dapat] S_GAP_NA NP[CASE=NOM]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓3
+    (↑ XCOMP) = ↓2
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+
+S_GAP_MAY_WANTED → V[CTRL_CLASS=MODAL, LEMMA=dapat] S_GAP_NA_CAUSER NP[CASE=NOM]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓3
+    (↑ XCOMP) = ↓2
+    (↑ XCOMP OBJ-CAUSER) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+
+S_GAP_MAY_WANTED → V[CTRL_CLASS=PSYCH] NP[CASE=NOM] PART[LINK=NA] S_GAP_NA
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ XCOMP) = ↓4
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+
+S_GAP_MAY_WANTED → V[CTRL_CLASS=PSYCH] NP[CASE=NOM] PART[LINK=NA] S_GAP_NA_CAUSER
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ XCOMP) = ↓4
+    (↑ XCOMP OBJ-CAUSER) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+
+S_GAP_MAY_WANTED → V[CTRL_CLASS=MODAL] NP[CASE=NOM] PART[LINK=NA] S_GAP_NA
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ XCOMP) = ↓4
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+
+S_GAP_MAY_WANTED → V[CTRL_CLASS=MODAL] NP[CASE=NOM] PART[LINK=NA] S_GAP_NA_CAUSER
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ XCOMP) = ↓4
+    (↑ XCOMP OBJ-CAUSER) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+
+S_GAP_MAY_WANTED → V[CTRL_CLASS=PSYCH] NP[CASE=NOM] PART[LINK=NG] S_GAP_NA
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ XCOMP) = ↓4
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+
+S_GAP_MAY_WANTED → V[CTRL_CLASS=PSYCH] NP[CASE=NOM] PART[LINK=NG] S_GAP_NA_CAUSER
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ XCOMP) = ↓4
+    (↑ XCOMP OBJ-CAUSER) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+
+S_GAP_MAY_WANTED → V[CTRL_CLASS=MODAL] NP[CASE=NOM] PART[LINK=NG] S_GAP_NA
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ XCOMP) = ↓4
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+
+S_GAP_MAY_WANTED → V[CTRL_CLASS=MODAL] NP[CASE=NOM] PART[LINK=NG] S_GAP_NA_CAUSER
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ XCOMP) = ↓4
+    (↑ XCOMP OBJ-CAUSER) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
 ```
 
 ## S_GAP_NA
@@ -11062,9 +14476,283 @@ S_GAP_NA → V[VOICE=IV] NP[CASE=DAT]
     (↑ SUBJ) = (↑ REL-PRO)
     ↓2 ∈ (↑ ADJUNCT)
 
+S_GAP_NA → V[VOICE=DV, CAUS=NONE] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↑ OBJ-PATIENT) = ↓2
+    (↓2 MARKER) =c 'NG'
+
 S_GAP_NA → PART[POLARITY=NEG] S_GAP_NA
     (↑) = ↓2
     (↑ POLARITY) = 'NEG'
+
+S_GAP_NA → V[CTRL_CLASS=TRANS] PART[LINK=NA] S_XCOMP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↑ XCOMP) = ↓3
+    (↑ SUBJ) = (↑ XCOMP REL-PRO)
+    ¬ (↓2 LEMMA)
+
+S_GAP_NA → V[CTRL_CLASS=TRANS] PART[LINK=NG] S_XCOMP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↑ XCOMP) = ↓3
+    (↑ SUBJ) = (↑ XCOMP REL-PRO)
+    ¬ (↓2 LEMMA)
+```
+
+## S_GAP_NA_CAUSER
+
+```text
+S_GAP_NA_CAUSER → PART[POLARITY=NEG] S_GAP_NA_CAUSER
+    (↑) = ↓2
+    (↑ POLARITY) = 'NEG'
+
+S_GAP_NA_CAUSER → V[VOICE=OV, CAUS=DIRECT]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = (↑ REL-PRO)
+
+S_GAP_NA_CAUSER → V[VOICE=OV, CAUS=DIRECT] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↑ OBJ-PATIENT) = ↓2
+    (↓2 MARKER) =c 'NG'
+
+S_GAP_NA_CAUSER → V[VOICE=OV, CAUS=DIRECT] NP[CASE=DAT]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = (↑ REL-PRO)
+    ↓2 ∈ (↑ ADJUNCT)
+
+S_GAP_NA_CAUSER → V[VOICE=DV, CAUS=DIRECT]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = (↑ REL-PRO)
+
+S_GAP_NA_CAUSER → V[VOICE=DV, CAUS=DIRECT] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↑ OBJ-PATIENT) = ↓2
+    (↓2 MARKER) =c 'NG'
+
+S_GAP_NA_CAUSER → V[VOICE=DV, CAUS=DIRECT] NP[CASE=DAT]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = (↑ REL-PRO)
+    ↓2 ∈ (↑ ADJUNCT)
+```
+
+## S_GAP_NA_LIKED
+
+```text
+S_GAP_NA_LIKED → ADJ[STATIVE_PRED]
+    (↑ PRED) = 'ADJ <SUBJ, OBJ-AGENT>'
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↑ ADJ_LEMMA) = ↓1 LEMMA
+    (↑ PREDICATIVE) = true
+    (↑ STATIVE_PRED) = true
+    (↓1 LEMMA) ≠ 'kailangan'
+```
+
+## S_GAP_NA_MODAL
+
+```text
+S_GAP_NA_MODAL → V[CTRL_CLASS=MODAL] PART[LINK=NA] S_GAP_NA
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓3
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+
+S_GAP_NA_MODAL → V[CTRL_CLASS=MODAL] PART[LINK=NA] S_GAP_NA_CAUSER
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓3
+    (↑ XCOMP OBJ-CAUSER) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+
+S_GAP_NA_MODAL → V[CTRL_CLASS=MODAL] PART[LINK=NG] S_GAP_NA
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓3
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+
+S_GAP_NA_MODAL → V[CTRL_CLASS=MODAL] PART[LINK=NG] S_GAP_NA_CAUSER
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓3
+    (↑ XCOMP OBJ-CAUSER) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+
+S_GAP_NA_MODAL → V[CTRL_CLASS=MODAL, LEMMA=dapat] S_GAP_NA
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓2
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+
+S_GAP_NA_MODAL → V[CTRL_CLASS=MODAL, LEMMA=dapat] S_GAP_NA_CAUSER
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓2
+    (↑ XCOMP OBJ-CAUSER) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+```
+
+## S_GAP_NA_WANTED
+
+```text
+S_GAP_NA_WANTED → V[CTRL_CLASS=PSYCH] PART[LINK=NA] S_GAP_NA
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓3
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+
+S_GAP_NA_WANTED → V[CTRL_CLASS=PSYCH] PART[LINK=NA] S_GAP_NA_CAUSER
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓3
+    (↑ XCOMP OBJ-CAUSER) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+
+S_GAP_NA_WANTED → V[CTRL_CLASS=PSYCH] PART[LINK=NG] S_GAP_NA
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓3
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+
+S_GAP_NA_WANTED → V[CTRL_CLASS=PSYCH] PART[LINK=NG] S_GAP_NA_CAUSER
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓3
+    (↑ XCOMP OBJ-CAUSER) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+
+S_GAP_NA_WANTED → V[CTRL_CLASS=PSYCH, LEMMA=ayaw] S_GAP_NA
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓2
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+
+S_GAP_NA_WANTED → V[CTRL_CLASS=PSYCH, LEMMA=ayaw] S_GAP_NA_CAUSER
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓2
+    (↑ XCOMP OBJ-CAUSER) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+
+S_GAP_NA_WANTED → V[CTRL_CLASS=PSYCH, LEMMA=ibig] S_GAP_NA
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓2
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+
+S_GAP_NA_WANTED → V[CTRL_CLASS=PSYCH, LEMMA=ibig] S_GAP_NA_CAUSER
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓2
+    (↑ XCOMP OBJ-CAUSER) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+
+S_GAP_NA_WANTED → V[CTRL_CLASS=PSYCH, LEMMA=nais] S_GAP_NA
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓2
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+
+S_GAP_NA_WANTED → V[CTRL_CLASS=PSYCH, LEMMA=nais] S_GAP_NA_CAUSER
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓2
+    (↑ XCOMP OBJ-CAUSER) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
 ```
 
 ## S_GAP_OBJ
@@ -11498,6 +15186,743 @@ S_GAP_PREDADJ → S_GAP_PREDADJ PART[COORD=OR] S_GAP_PREDADJ
     (↑ REL-PRO) = ↓3 REL-PRO
 ```
 
+## S_GAP_WANTED
+
+```text
+S_GAP_WANTED → V[CTRL_CLASS=PSYCH] NP[CASE=GEN] PART[LINK=NA] S_GAP_NA
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ XCOMP) = ↓4
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+    ¬ (↓3 LEMMA)
+
+S_GAP_WANTED → V[CTRL_CLASS=PSYCH] NP[CASE=GEN] PART[LINK=NA] S_GAP_NA_CAUSER
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ XCOMP) = ↓4
+    (↑ XCOMP OBJ-CAUSER) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+    ¬ (↓3 LEMMA)
+
+S_GAP_WANTED → V[CTRL_CLASS=PSYCH] NP[CASE=GEN] PART[LINK=NG] S_GAP_NA
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ XCOMP) = ↓4
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+    ¬ (↓3 LEMMA)
+
+S_GAP_WANTED → V[CTRL_CLASS=PSYCH] NP[CASE=GEN] PART[LINK=NG] S_GAP_NA_CAUSER
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ XCOMP) = ↓4
+    (↑ XCOMP OBJ-CAUSER) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+    ¬ (↓3 LEMMA)
+
+S_GAP_WANTED → V[CTRL_CLASS=MODAL] NP[CASE=GEN] PART[LINK=NA] S_GAP_NA
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ XCOMP) = ↓4
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+    ¬ (↓3 LEMMA)
+
+S_GAP_WANTED → V[CTRL_CLASS=MODAL] NP[CASE=GEN] PART[LINK=NA] S_GAP_NA_CAUSER
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ XCOMP) = ↓4
+    (↑ XCOMP OBJ-CAUSER) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+    ¬ (↓3 LEMMA)
+
+S_GAP_WANTED → V[CTRL_CLASS=MODAL] NP[CASE=GEN] PART[LINK=NG] S_GAP_NA
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ XCOMP) = ↓4
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+    ¬ (↓3 LEMMA)
+
+S_GAP_WANTED → V[CTRL_CLASS=MODAL] NP[CASE=GEN] PART[LINK=NG] S_GAP_NA_CAUSER
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ XCOMP) = ↓4
+    (↑ XCOMP OBJ-CAUSER) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+    ¬ (↓3 LEMMA)
+
+S_GAP_WANTED → V[CTRL_CLASS=PSYCH] PART[LINK=NA] S_GAP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓3
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+    (↓3 OBJ-AGENT CASE)
+
+S_GAP_WANTED → V[CTRL_CLASS=PSYCH] PART[LINK=NA] S_GAP_CAUSER
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓3
+    (↑ XCOMP OBJ-CAUSER) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+    (↓3 OBJ-CAUSER CASE)
+
+S_GAP_WANTED → V[CTRL_CLASS=PSYCH] PART[LINK=NG] S_GAP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓3
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+    (↓3 OBJ-AGENT CASE)
+
+S_GAP_WANTED → V[CTRL_CLASS=PSYCH] PART[LINK=NG] S_GAP_CAUSER
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓3
+    (↑ XCOMP OBJ-CAUSER) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+    (↓3 OBJ-CAUSER CASE)
+
+S_GAP_WANTED → V[CTRL_CLASS=PSYCH, LEMMA=ayaw] S_GAP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓2
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+    (↓2 OBJ-AGENT CASE)
+
+S_GAP_WANTED → V[CTRL_CLASS=PSYCH, LEMMA=ayaw] S_GAP_CAUSER
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓2
+    (↑ XCOMP OBJ-CAUSER) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+    (↓2 OBJ-CAUSER CASE)
+
+S_GAP_WANTED → V[CTRL_CLASS=PSYCH, LEMMA=ibig] S_GAP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓2
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+    (↓2 OBJ-AGENT CASE)
+
+S_GAP_WANTED → V[CTRL_CLASS=PSYCH, LEMMA=ibig] S_GAP_CAUSER
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓2
+    (↑ XCOMP OBJ-CAUSER) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+    (↓2 OBJ-CAUSER CASE)
+
+S_GAP_WANTED → V[CTRL_CLASS=PSYCH, LEMMA=nais] S_GAP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓2
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+    (↓2 OBJ-AGENT CASE)
+
+S_GAP_WANTED → V[CTRL_CLASS=PSYCH, LEMMA=nais] S_GAP_CAUSER
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓2
+    (↑ XCOMP OBJ-CAUSER) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+    (↓2 OBJ-CAUSER CASE)
+
+S_GAP_WANTED → V[CTRL_CLASS=MODAL] PART[LINK=NA] S_GAP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓3
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+    (↓3 OBJ-AGENT CASE)
+
+S_GAP_WANTED → V[CTRL_CLASS=MODAL] PART[LINK=NA] S_GAP_CAUSER
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓3
+    (↑ XCOMP OBJ-CAUSER) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+    (↓3 OBJ-CAUSER CASE)
+
+S_GAP_WANTED → V[CTRL_CLASS=MODAL] PART[LINK=NG] S_GAP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓3
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+    (↓3 OBJ-AGENT CASE)
+
+S_GAP_WANTED → V[CTRL_CLASS=MODAL] PART[LINK=NG] S_GAP_CAUSER
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓3
+    (↑ XCOMP OBJ-CAUSER) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+    (↓3 OBJ-CAUSER CASE)
+
+S_GAP_WANTED → V[CTRL_CLASS=MODAL, LEMMA=dapat] S_GAP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓2
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+    (↓2 OBJ-AGENT CASE)
+
+S_GAP_WANTED → V[CTRL_CLASS=MODAL, LEMMA=dapat] S_GAP_CAUSER
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓2
+    (↑ XCOMP OBJ-CAUSER) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+    (↓2 OBJ-CAUSER CASE)
+
+S_GAP_WANTED → V[CTRL_CLASS=MODAL] PART[LINK=NA] S_GAP_NA
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓3
+    (↑ SUBJ PRED) = 'PRO'
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+
+S_GAP_WANTED → V[CTRL_CLASS=MODAL] PART[LINK=NA] S_GAP_NA_CAUSER
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓3
+    (↑ SUBJ PRED) = 'PRO'
+    (↑ XCOMP OBJ-CAUSER) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+
+S_GAP_WANTED → V[CTRL_CLASS=MODAL] PART[LINK=NG] S_GAP_NA
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓3
+    (↑ SUBJ PRED) = 'PRO'
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+
+S_GAP_WANTED → V[CTRL_CLASS=MODAL] PART[LINK=NG] S_GAP_NA_CAUSER
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓3
+    (↑ SUBJ PRED) = 'PRO'
+    (↑ XCOMP OBJ-CAUSER) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+
+S_GAP_WANTED → V[CTRL_CLASS=MODAL, LEMMA=dapat] S_GAP_NA
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓2
+    (↑ SUBJ PRED) = 'PRO'
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+
+S_GAP_WANTED → V[CTRL_CLASS=MODAL, LEMMA=dapat] S_GAP_NA_CAUSER
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓2
+    (↑ SUBJ PRED) = 'PRO'
+    (↑ XCOMP OBJ-CAUSER) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+
+S_GAP_WANTED → V[CTRL_CLASS=PSYCH] PART[LINK=NA] V[VOICE=AV, TR=INTR] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓4
+    (↑ COMP) = ↓3
+    (↑ REL-PRO) = (↑ COMP SUBJ)
+    (↓3 PRED) =c 'YARI <SUBJ>'
+
+S_GAP_WANTED → V[CTRL_CLASS=PSYCH] PART[LINK=NG] V[VOICE=AV, TR=INTR] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓4
+    (↑ COMP) = ↓3
+    (↑ REL-PRO) = (↑ COMP SUBJ)
+    (↓3 PRED) =c 'YARI <SUBJ>'
+
+S_GAP_WANTED → V[CTRL_CLASS=PSYCH, LEMMA=ayaw] V[VOICE=AV, TR=INTR] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓3
+    (↑ COMP) = ↓2
+    (↑ REL-PRO) = (↑ COMP SUBJ)
+    (↓2 PRED) =c 'YARI <SUBJ>'
+
+S_GAP_WANTED → V[CTRL_CLASS=PSYCH, LEMMA=ibig] V[VOICE=AV, TR=INTR] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓3
+    (↑ COMP) = ↓2
+    (↑ REL-PRO) = (↑ COMP SUBJ)
+    (↓2 PRED) =c 'YARI <SUBJ>'
+
+S_GAP_WANTED → V[CTRL_CLASS=PSYCH, LEMMA=nais] V[VOICE=AV, TR=INTR] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓3
+    (↑ COMP) = ↓2
+    (↑ REL-PRO) = (↑ COMP SUBJ)
+    (↓2 PRED) =c 'YARI <SUBJ>'
+
+S_GAP_WANTED → V[CTRL_CLASS=PSYCH] NP[CASE=GEN] PART[LINK=NA] S_GAP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ COMP) = ↓4
+    (↑ REL-PRO) = (↑ COMP SUBJ)
+    ¬ (↓3 LEMMA)
+    (↓4 OBJ-AGENT CASE)
+
+S_GAP_WANTED → V[CTRL_CLASS=PSYCH] NP[CASE=GEN] PART[LINK=NA] S_GAP_CAUSER
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ COMP) = ↓4
+    (↑ REL-PRO) = (↑ COMP SUBJ)
+    ¬ (↓3 LEMMA)
+    (↓4 OBJ-CAUSER CASE)
+
+S_GAP_WANTED → V[CTRL_CLASS=PSYCH] NP[CASE=GEN] PART[LINK=NA] S_GAP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ COMP) = ↓4
+    (↑ REL-PRO) = (↑ COMP SUBJ)
+    ¬ (↓3 LEMMA)
+    (↓4 VOICE) =c 'AV'
+
+S_GAP_WANTED → V[CTRL_CLASS=PSYCH] NP[CASE=GEN] PART[LINK=NG] S_GAP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ COMP) = ↓4
+    (↑ REL-PRO) = (↑ COMP SUBJ)
+    ¬ (↓3 LEMMA)
+    (↓4 OBJ-AGENT CASE)
+
+S_GAP_WANTED → V[CTRL_CLASS=PSYCH] NP[CASE=GEN] PART[LINK=NG] S_GAP_CAUSER
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ COMP) = ↓4
+    (↑ REL-PRO) = (↑ COMP SUBJ)
+    ¬ (↓3 LEMMA)
+    (↓4 OBJ-CAUSER CASE)
+
+S_GAP_WANTED → V[CTRL_CLASS=PSYCH] NP[CASE=GEN] PART[LINK=NG] S_GAP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ COMP) = ↓4
+    (↑ REL-PRO) = (↑ COMP SUBJ)
+    ¬ (↓3 LEMMA)
+    (↓4 VOICE) =c 'AV'
+
+S_GAP_WANTED → V[CTRL_CLASS=MODAL] NP[CASE=GEN] PART[LINK=NA] S_GAP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ COMP) = ↓4
+    (↑ REL-PRO) = (↑ COMP SUBJ)
+    ¬ (↓3 LEMMA)
+    (↓4 OBJ-AGENT CASE)
+
+S_GAP_WANTED → V[CTRL_CLASS=MODAL] NP[CASE=GEN] PART[LINK=NA] S_GAP_CAUSER
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ COMP) = ↓4
+    (↑ REL-PRO) = (↑ COMP SUBJ)
+    ¬ (↓3 LEMMA)
+    (↓4 OBJ-CAUSER CASE)
+
+S_GAP_WANTED → V[CTRL_CLASS=MODAL] NP[CASE=GEN] PART[LINK=NA] S_GAP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ COMP) = ↓4
+    (↑ REL-PRO) = (↑ COMP SUBJ)
+    ¬ (↓3 LEMMA)
+    (↓4 VOICE) =c 'AV'
+
+S_GAP_WANTED → V[CTRL_CLASS=MODAL] NP[CASE=GEN] PART[LINK=NG] S_GAP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ COMP) = ↓4
+    (↑ REL-PRO) = (↑ COMP SUBJ)
+    ¬ (↓3 LEMMA)
+    (↓4 OBJ-AGENT CASE)
+
+S_GAP_WANTED → V[CTRL_CLASS=MODAL] NP[CASE=GEN] PART[LINK=NG] S_GAP_CAUSER
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ COMP) = ↓4
+    (↑ REL-PRO) = (↑ COMP SUBJ)
+    ¬ (↓3 LEMMA)
+    (↓4 OBJ-CAUSER CASE)
+
+S_GAP_WANTED → V[CTRL_CLASS=MODAL] NP[CASE=GEN] PART[LINK=NG] S_GAP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ COMP) = ↓4
+    (↑ REL-PRO) = (↑ COMP SUBJ)
+    ¬ (↓3 LEMMA)
+    (↓4 VOICE) =c 'AV'
+
+S_GAP_WANTED → PART[POLARITY=NEG] S_GAP_WANTED
+    (↑) = ↓2
+    (↑ POLARITY) = 'NEG'
+
+S_GAP_WANTED → V[CTRL_CLASS=PSYCH] NP[CASE=GEN] S_GAP_NA
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ XCOMP) = ↓3
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+    (↓2 MARKER)
+
+S_GAP_WANTED → V[CTRL_CLASS=PSYCH] NP[CASE=GEN] S_GAP_NA_CAUSER
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ XCOMP) = ↓3
+    (↑ XCOMP OBJ-CAUSER) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+    (↓2 MARKER)
+```
+
+## S_GAP_WANTER
+
+```text
+S_GAP_WANTER → V[CTRL_CLASS=PSYCH] PART[LINK=NA] S_XCOMP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↑ XCOMP) = ↓3
+    (↑ SUBJ) = (↑ XCOMP REL-PRO)
+
+S_GAP_WANTER → V[CTRL_CLASS=PSYCH] PART[LINK=NG] S_XCOMP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↑ XCOMP) = ↓3
+    (↑ SUBJ) = (↑ XCOMP REL-PRO)
+
+S_GAP_WANTER → V[CTRL_CLASS=PSYCH, LEMMA=ayaw] S_XCOMP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↑ XCOMP) = ↓2
+    (↑ SUBJ) = (↑ XCOMP REL-PRO)
+
+S_GAP_WANTER → V[CTRL_CLASS=PSYCH, LEMMA=ibig] S_XCOMP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↑ XCOMP) = ↓2
+    (↑ SUBJ) = (↑ XCOMP REL-PRO)
+
+S_GAP_WANTER → V[CTRL_CLASS=PSYCH, LEMMA=nais] S_XCOMP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↑ XCOMP) = ↓2
+    (↑ SUBJ) = (↑ XCOMP REL-PRO)
+
+S_GAP_WANTER → V[CTRL_CLASS=MODAL] PART[LINK=NA] S_XCOMP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↑ XCOMP) = ↓3
+    (↑ SUBJ) = (↑ XCOMP REL-PRO)
+
+S_GAP_WANTER → V[CTRL_CLASS=MODAL] PART[LINK=NG] S_XCOMP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↑ XCOMP) = ↓3
+    (↑ SUBJ) = (↑ XCOMP REL-PRO)
+
+S_GAP_WANTER → V[CTRL_CLASS=MODAL, LEMMA=dapat] S_XCOMP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↑ XCOMP) = ↓2
+    (↑ SUBJ) = (↑ XCOMP REL-PRO)
+
+S_GAP_WANTER → PART[EXISTENTIAL, POLARITY=POS] V[CTRL_CLASS=PSYCH] NP[CASE=GEN]
+    (↑ PRED) = ↓2 PRED
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↑ OBJ) = ↓3
+
+S_GAP_WANTER → PART[EXISTENTIAL, POLARITY=POS] V[CTRL_CLASS=PSYCH] NP[CASE=DAT]
+    (↑ PRED) = ↓2 PRED
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↑ OBL-GOAL) = ↓3
+
+S_GAP_WANTER → V[CTRL_CLASS=INTRANS, VOICE=AV] PART[LINK=NA] S_XCOMP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↑ XCOMP) = ↓3
+    (↑ SUBJ) = (↑ XCOMP REL-PRO)
+    ¬ (↓2 LEMMA)
+
+S_GAP_WANTER → V[CTRL_CLASS=TRANS] NP[CASE=GEN] PART[LINK=NA] S_XCOMP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↑ XCOMP) = ↓4
+    (↑ SUBJ) = (↑ XCOMP REL-PRO)
+    (↑ OBJ-AGENT) = ↓2
+    ¬ (↓3 LEMMA)
+
+S_GAP_WANTER → V[CTRL_CLASS=TRANS] PART[LINK=NA] S_XCOMP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↑ XCOMP) = ↓3
+    (↑ SUBJ) = (↑ XCOMP REL-PRO)
+    (↑ OBJ-AGENT PRED) = 'PRO'
+    ¬ (↓2 LEMMA)
+
+S_GAP_WANTER → V[CTRL_CLASS=INTRANS, VOICE=AV] PART[LINK=NG] S_XCOMP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↑ XCOMP) = ↓3
+    (↑ SUBJ) = (↑ XCOMP REL-PRO)
+    ¬ (↓2 LEMMA)
+
+S_GAP_WANTER → V[CTRL_CLASS=TRANS] NP[CASE=GEN] PART[LINK=NG] S_XCOMP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↑ XCOMP) = ↓4
+    (↑ SUBJ) = (↑ XCOMP REL-PRO)
+    (↑ OBJ-AGENT) = ↓2
+    ¬ (↓3 LEMMA)
+
+S_GAP_WANTER → V[CTRL_CLASS=TRANS] PART[LINK=NG] S_XCOMP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↑ XCOMP) = ↓3
+    (↑ SUBJ) = (↑ XCOMP REL-PRO)
+    (↑ OBJ-AGENT PRED) = 'PRO'
+    ¬ (↓2 LEMMA)
+
+S_GAP_WANTER → PART[POLARITY=NEG] S_GAP_WANTER
+    (↑) = ↓2
+    (↑ POLARITY) = 'NEG'
+```
+
 ## S_INTERROG_COMP
 
 ```text
@@ -11570,6 +15995,644 @@ S_TIMED → S SubordClause
     (↓1 XCOMP)
     ¬ (↓1 VOICE)
     (↓2 PRED) =c 'BE-TIME'
+```
+
+## S_WANTED_BY_AGENT
+
+```text
+S_WANTED_BY_AGENT → V[VOICE=OV, CAUS=NONE] NP[CASE=GEN] NP[CASE=NOM]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-AGENT) = ↓2
+    (↑ SUBJ) = ↓3
+
+S_WANTED_BY_AGENT → V[VOICE=OV, CAUS=NONE] NP[CASE=GEN] NP[CASE=NOM] NP[CASE=DAT]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-AGENT) = ↓2
+    (↑ SUBJ) = ↓3
+    ↓4 ∈ (↑ ADJUNCT)
+
+S_WANTED_BY_AGENT → V[VOICE=OV, CAUS=NONE] NP[CASE=NOM] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ OBJ-AGENT) = ↓3
+
+S_WANTED_BY_AGENT → V[VOICE=OV, CAUS=NONE] NP[CASE=NOM] NP[CASE=GEN] NP[CASE=DAT]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ OBJ-AGENT) = ↓3
+    ↓4 ∈ (↑ ADJUNCT)
+
+S_WANTED_BY_AGENT → V[VOICE=OV, CAUS=NONE] NP[CASE=GEN] NP[CASE=DAT] NP[CASE=NOM]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-AGENT) = ↓2
+    ↓3 ∈ (↑ ADJUNCT)
+    (↑ SUBJ) = ↓4
+
+S_WANTED_BY_AGENT → V[VOICE=OV, CAUS=NONE] NP[CASE=GEN] NP[CASE=DAT] NP[CASE=NOM] NP[CASE=DAT]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-AGENT) = ↓2
+    ↓3 ∈ (↑ ADJUNCT)
+    (↑ SUBJ) = ↓4
+    ↓5 ∈ (↑ ADJUNCT)
+
+S_WANTED_BY_AGENT → V[VOICE=DV, CAUS=NONE] NP[CASE=GEN] NP[CASE=NOM]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-AGENT) = ↓2
+    (↑ SUBJ) = ↓3
+
+S_WANTED_BY_AGENT → V[VOICE=DV, CAUS=NONE] NP[CASE=GEN] NP[CASE=NOM] NP[CASE=DAT]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-AGENT) = ↓2
+    (↑ SUBJ) = ↓3
+    ↓4 ∈ (↑ ADJUNCT)
+
+S_WANTED_BY_AGENT → V[VOICE=DV, CAUS=NONE] NP[CASE=NOM] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ OBJ-AGENT) = ↓3
+
+S_WANTED_BY_AGENT → V[VOICE=DV, CAUS=NONE] NP[CASE=NOM] NP[CASE=GEN] NP[CASE=DAT]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ OBJ-AGENT) = ↓3
+    ↓4 ∈ (↑ ADJUNCT)
+
+S_WANTED_BY_AGENT → V[VOICE=DV, CAUS=NONE] NP[CASE=GEN] NP[CASE=DAT] NP[CASE=NOM]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-AGENT) = ↓2
+    ↓3 ∈ (↑ ADJUNCT)
+    (↑ SUBJ) = ↓4
+
+S_WANTED_BY_AGENT → V[VOICE=DV, CAUS=NONE] NP[CASE=GEN] NP[CASE=DAT] NP[CASE=NOM] NP[CASE=DAT]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-AGENT) = ↓2
+    ↓3 ∈ (↑ ADJUNCT)
+    (↑ SUBJ) = ↓4
+    ↓5 ∈ (↑ ADJUNCT)
+
+S_WANTED_BY_AGENT → V[VOICE=DV, CAUS=NONE] NP[CASE=GEN] NP[CASE=GEN] NP[CASE=NOM]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-AGENT) = ↓2
+    (↑ OBJ-PATIENT) = ↓3
+    (↑ SUBJ) = ↓4
+    (↓3 MARKER) =c 'NG'
+
+S_WANTED_BY_AGENT → V[VOICE=DV, CAUS=NONE] NP[CASE=GEN] NP[CASE=GEN] NP[CASE=NOM] NP[CASE=DAT]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-AGENT) = ↓2
+    (↑ OBJ-PATIENT) = ↓3
+    (↑ SUBJ) = ↓4
+    (↓3 MARKER) =c 'NG'
+    ↓5 ∈ (↑ ADJUNCT)
+
+S_WANTED_BY_AGENT → V[VOICE=DV, CAUS=NONE] NP[CASE=GEN] NP[CASE=NOM] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-AGENT) = ↓2
+    (↑ OBJ-PATIENT) = ↓4
+    (↑ SUBJ) = ↓3
+    (↓4 MARKER) =c 'NG'
+
+S_WANTED_BY_AGENT → V[VOICE=DV, CAUS=NONE] NP[CASE=GEN] NP[CASE=NOM] NP[CASE=GEN] NP[CASE=DAT]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-AGENT) = ↓2
+    (↑ OBJ-PATIENT) = ↓4
+    (↑ SUBJ) = ↓3
+    (↓4 MARKER) =c 'NG'
+    ↓5 ∈ (↑ ADJUNCT)
+
+S_WANTED_BY_AGENT → V[VOICE=DV, CAUS=NONE] NP[CASE=NOM] NP[CASE=GEN] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-AGENT) = ↓3
+    (↑ OBJ-PATIENT) = ↓4
+    (↑ SUBJ) = ↓2
+    (↓4 MARKER) =c 'NG'
+
+S_WANTED_BY_AGENT → V[VOICE=DV, CAUS=NONE] NP[CASE=NOM] NP[CASE=GEN] NP[CASE=GEN] NP[CASE=DAT]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-AGENT) = ↓3
+    (↑ OBJ-PATIENT) = ↓4
+    (↑ SUBJ) = ↓2
+    (↓4 MARKER) =c 'NG'
+    ↓5 ∈ (↑ ADJUNCT)
+
+S_WANTED_BY_AGENT → V[VOICE=DV, CAUS=NONE] NP[CASE=GEN] NP[CASE=GEN] NP[CASE=NOM]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-AGENT) = ↓3
+    (↑ OBJ-PATIENT) = ↓2
+    (↑ SUBJ) = ↓4
+    (↓2 MARKER) =c 'NG'
+
+S_WANTED_BY_AGENT → V[VOICE=DV, CAUS=NONE] NP[CASE=GEN] NP[CASE=GEN] NP[CASE=NOM] NP[CASE=DAT]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-AGENT) = ↓3
+    (↑ OBJ-PATIENT) = ↓2
+    (↑ SUBJ) = ↓4
+    (↓2 MARKER) =c 'NG'
+    ↓5 ∈ (↑ ADJUNCT)
+
+S_WANTED_BY_AGENT → V[VOICE=IV] NP[CASE=GEN] NP[CASE=NOM]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-AGENT) = ↓2
+    (↑ SUBJ) = ↓3
+
+S_WANTED_BY_AGENT → V[VOICE=IV] NP[CASE=GEN] NP[CASE=NOM] NP[CASE=DAT]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-AGENT) = ↓2
+    (↑ SUBJ) = ↓3
+    ↓4 ∈ (↑ ADJUNCT)
+
+S_WANTED_BY_AGENT → V[VOICE=IV] NP[CASE=NOM] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ OBJ-AGENT) = ↓3
+
+S_WANTED_BY_AGENT → V[VOICE=IV] NP[CASE=NOM] NP[CASE=GEN] NP[CASE=DAT]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ OBJ-AGENT) = ↓3
+    ↓4 ∈ (↑ ADJUNCT)
+
+S_WANTED_BY_AGENT → V[VOICE=IV] NP[CASE=GEN] NP[CASE=DAT] NP[CASE=NOM]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-AGENT) = ↓2
+    ↓3 ∈ (↑ ADJUNCT)
+    (↑ SUBJ) = ↓4
+
+S_WANTED_BY_AGENT → V[VOICE=IV] NP[CASE=GEN] NP[CASE=DAT] NP[CASE=NOM] NP[CASE=DAT]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-AGENT) = ↓2
+    ↓3 ∈ (↑ ADJUNCT)
+    (↑ SUBJ) = ↓4
+    ↓5 ∈ (↑ ADJUNCT)
+```
+
+## S_WANTED_BY_CAUSER
+
+```text
+S_WANTED_BY_CAUSER → V[VOICE=OV, CAUS=DIRECT] NP[CASE=GEN] NP[CASE=NOM]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-CAUSER) = ↓2
+    (↑ SUBJ) = ↓3
+
+S_WANTED_BY_CAUSER → V[VOICE=OV, CAUS=DIRECT] NP[CASE=GEN] NP[CASE=NOM] NP[CASE=DAT]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-CAUSER) = ↓2
+    (↑ SUBJ) = ↓3
+    ↓4 ∈ (↑ ADJUNCT)
+
+S_WANTED_BY_CAUSER → V[VOICE=OV, CAUS=DIRECT] NP[CASE=NOM] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ OBJ-CAUSER) = ↓3
+
+S_WANTED_BY_CAUSER → V[VOICE=OV, CAUS=DIRECT] NP[CASE=NOM] NP[CASE=GEN] NP[CASE=DAT]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ OBJ-CAUSER) = ↓3
+    ↓4 ∈ (↑ ADJUNCT)
+
+S_WANTED_BY_CAUSER → V[VOICE=OV, CAUS=DIRECT] NP[CASE=GEN] NP[CASE=DAT] NP[CASE=NOM]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-CAUSER) = ↓2
+    ↓3 ∈ (↑ ADJUNCT)
+    (↑ SUBJ) = ↓4
+
+S_WANTED_BY_CAUSER → V[VOICE=OV, CAUS=DIRECT] NP[CASE=GEN] NP[CASE=DAT] NP[CASE=NOM] NP[CASE=DAT]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-CAUSER) = ↓2
+    ↓3 ∈ (↑ ADJUNCT)
+    (↑ SUBJ) = ↓4
+    ↓5 ∈ (↑ ADJUNCT)
+
+S_WANTED_BY_CAUSER → V[VOICE=OV, CAUS=DIRECT] NP[CASE=GEN] NP[CASE=GEN] NP[CASE=NOM]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-CAUSER) = ↓2
+    (↑ OBJ-PATIENT) = ↓3
+    (↑ SUBJ) = ↓4
+    (↓3 MARKER) =c 'NG'
+
+S_WANTED_BY_CAUSER → V[VOICE=OV, CAUS=DIRECT] NP[CASE=GEN] NP[CASE=GEN] NP[CASE=NOM] NP[CASE=DAT]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-CAUSER) = ↓2
+    (↑ OBJ-PATIENT) = ↓3
+    (↑ SUBJ) = ↓4
+    (↓3 MARKER) =c 'NG'
+    ↓5 ∈ (↑ ADJUNCT)
+
+S_WANTED_BY_CAUSER → V[VOICE=OV, CAUS=DIRECT] NP[CASE=GEN] NP[CASE=NOM] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-CAUSER) = ↓2
+    (↑ OBJ-PATIENT) = ↓4
+    (↑ SUBJ) = ↓3
+    (↓4 MARKER) =c 'NG'
+
+S_WANTED_BY_CAUSER → V[VOICE=OV, CAUS=DIRECT] NP[CASE=GEN] NP[CASE=NOM] NP[CASE=GEN] NP[CASE=DAT]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-CAUSER) = ↓2
+    (↑ OBJ-PATIENT) = ↓4
+    (↑ SUBJ) = ↓3
+    (↓4 MARKER) =c 'NG'
+    ↓5 ∈ (↑ ADJUNCT)
+
+S_WANTED_BY_CAUSER → V[VOICE=OV, CAUS=DIRECT] NP[CASE=NOM] NP[CASE=GEN] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-CAUSER) = ↓3
+    (↑ OBJ-PATIENT) = ↓4
+    (↑ SUBJ) = ↓2
+    (↓4 MARKER) =c 'NG'
+
+S_WANTED_BY_CAUSER → V[VOICE=OV, CAUS=DIRECT] NP[CASE=NOM] NP[CASE=GEN] NP[CASE=GEN] NP[CASE=DAT]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-CAUSER) = ↓3
+    (↑ OBJ-PATIENT) = ↓4
+    (↑ SUBJ) = ↓2
+    (↓4 MARKER) =c 'NG'
+    ↓5 ∈ (↑ ADJUNCT)
+
+S_WANTED_BY_CAUSER → V[VOICE=OV, CAUS=DIRECT] NP[CASE=GEN] NP[CASE=GEN] NP[CASE=NOM]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-CAUSER) = ↓3
+    (↑ OBJ-PATIENT) = ↓2
+    (↑ SUBJ) = ↓4
+    (↓2 MARKER) =c 'NG'
+
+S_WANTED_BY_CAUSER → V[VOICE=OV, CAUS=DIRECT] NP[CASE=GEN] NP[CASE=GEN] NP[CASE=NOM] NP[CASE=DAT]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-CAUSER) = ↓3
+    (↑ OBJ-PATIENT) = ↓2
+    (↑ SUBJ) = ↓4
+    (↓2 MARKER) =c 'NG'
+    ↓5 ∈ (↑ ADJUNCT)
+
+S_WANTED_BY_CAUSER → V[VOICE=DV, CAUS=DIRECT] NP[CASE=GEN] NP[CASE=NOM]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-CAUSER) = ↓2
+    (↑ SUBJ) = ↓3
+
+S_WANTED_BY_CAUSER → V[VOICE=DV, CAUS=DIRECT] NP[CASE=GEN] NP[CASE=NOM] NP[CASE=DAT]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-CAUSER) = ↓2
+    (↑ SUBJ) = ↓3
+    ↓4 ∈ (↑ ADJUNCT)
+
+S_WANTED_BY_CAUSER → V[VOICE=DV, CAUS=DIRECT] NP[CASE=NOM] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ OBJ-CAUSER) = ↓3
+
+S_WANTED_BY_CAUSER → V[VOICE=DV, CAUS=DIRECT] NP[CASE=NOM] NP[CASE=GEN] NP[CASE=DAT]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ OBJ-CAUSER) = ↓3
+    ↓4 ∈ (↑ ADJUNCT)
+
+S_WANTED_BY_CAUSER → V[VOICE=DV, CAUS=DIRECT] NP[CASE=GEN] NP[CASE=DAT] NP[CASE=NOM]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-CAUSER) = ↓2
+    ↓3 ∈ (↑ ADJUNCT)
+    (↑ SUBJ) = ↓4
+
+S_WANTED_BY_CAUSER → V[VOICE=DV, CAUS=DIRECT] NP[CASE=GEN] NP[CASE=DAT] NP[CASE=NOM] NP[CASE=DAT]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-CAUSER) = ↓2
+    ↓3 ∈ (↑ ADJUNCT)
+    (↑ SUBJ) = ↓4
+    ↓5 ∈ (↑ ADJUNCT)
+
+S_WANTED_BY_CAUSER → V[VOICE=DV, CAUS=DIRECT] NP[CASE=GEN] NP[CASE=GEN] NP[CASE=NOM]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-CAUSER) = ↓2
+    (↑ OBJ-PATIENT) = ↓3
+    (↑ SUBJ) = ↓4
+    (↓3 MARKER) =c 'NG'
+
+S_WANTED_BY_CAUSER → V[VOICE=DV, CAUS=DIRECT] NP[CASE=GEN] NP[CASE=GEN] NP[CASE=NOM] NP[CASE=DAT]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-CAUSER) = ↓2
+    (↑ OBJ-PATIENT) = ↓3
+    (↑ SUBJ) = ↓4
+    (↓3 MARKER) =c 'NG'
+    ↓5 ∈ (↑ ADJUNCT)
+
+S_WANTED_BY_CAUSER → V[VOICE=DV, CAUS=DIRECT] NP[CASE=GEN] NP[CASE=NOM] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-CAUSER) = ↓2
+    (↑ OBJ-PATIENT) = ↓4
+    (↑ SUBJ) = ↓3
+    (↓4 MARKER) =c 'NG'
+
+S_WANTED_BY_CAUSER → V[VOICE=DV, CAUS=DIRECT] NP[CASE=GEN] NP[CASE=NOM] NP[CASE=GEN] NP[CASE=DAT]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-CAUSER) = ↓2
+    (↑ OBJ-PATIENT) = ↓4
+    (↑ SUBJ) = ↓3
+    (↓4 MARKER) =c 'NG'
+    ↓5 ∈ (↑ ADJUNCT)
+
+S_WANTED_BY_CAUSER → V[VOICE=DV, CAUS=DIRECT] NP[CASE=NOM] NP[CASE=GEN] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-CAUSER) = ↓3
+    (↑ OBJ-PATIENT) = ↓4
+    (↑ SUBJ) = ↓2
+    (↓4 MARKER) =c 'NG'
+
+S_WANTED_BY_CAUSER → V[VOICE=DV, CAUS=DIRECT] NP[CASE=NOM] NP[CASE=GEN] NP[CASE=GEN] NP[CASE=DAT]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-CAUSER) = ↓3
+    (↑ OBJ-PATIENT) = ↓4
+    (↑ SUBJ) = ↓2
+    (↓4 MARKER) =c 'NG'
+    ↓5 ∈ (↑ ADJUNCT)
+
+S_WANTED_BY_CAUSER → V[VOICE=DV, CAUS=DIRECT] NP[CASE=GEN] NP[CASE=GEN] NP[CASE=NOM]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-CAUSER) = ↓3
+    (↑ OBJ-PATIENT) = ↓2
+    (↑ SUBJ) = ↓4
+    (↓2 MARKER) =c 'NG'
+
+S_WANTED_BY_CAUSER → V[VOICE=DV, CAUS=DIRECT] NP[CASE=GEN] NP[CASE=GEN] NP[CASE=NOM] NP[CASE=DAT]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-CAUSER) = ↓3
+    (↑ OBJ-PATIENT) = ↓2
+    (↑ SUBJ) = ↓4
+    (↓2 MARKER) =c 'NG'
+    ↓5 ∈ (↑ ADJUNCT)
+```
+
+## S_WANTED_BY_SUBJ
+
+```text
+S_WANTED_BY_SUBJ → V[VOICE=AV] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+
+S_WANTED_BY_SUBJ → V[VOICE=AV] NP[CASE=GEN] NP[CASE=DAT]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    ↓3 ∈ (↑ ADJUNCT)
+
+S_WANTED_BY_SUBJ → V[VOICE=AV, TR=TR] NP[CASE=GEN] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ OBJ) = ↓3
+
+S_WANTED_BY_SUBJ → V[VOICE=AV, TR=TR] NP[CASE=GEN] NP[CASE=GEN] NP[CASE=DAT]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ OBJ) = ↓3
+    ↓4 ∈ (↑ ADJUNCT)
+
+S_WANTED_BY_SUBJ → V[VOICE=AV, TR=TR] NP[CASE=GEN] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ) = ↓2
+    (↑ SUBJ) = ↓3
+
+S_WANTED_BY_SUBJ → V[VOICE=AV, TR=TR] NP[CASE=GEN] NP[CASE=GEN] NP[CASE=DAT]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ) = ↓2
+    (↑ SUBJ) = ↓3
+    ↓4 ∈ (↑ ADJUNCT)
 ```
 
 ## S_WEATHER
@@ -11802,6 +16865,58 @@ S_XCOMP → V[VOICE=IV] NP[CASE=NOM]
     (↑ SUBJ) = ↓2
     (↑ OBJ-AGENT) = (↑ REL-PRO)
 
+S_XCOMP → V[VOICE=OV, CAUS=NONE] NP[CASE=DAT] NP[CASE=NOM]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓3
+    ↓2 ∈ (↑ ADJUNCT)
+    (↑ OBJ-AGENT) = (↑ REL-PRO)
+
+S_XCOMP → V[VOICE=DV, CAUS=NONE] NP[CASE=DAT] NP[CASE=NOM]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓3
+    ↓2 ∈ (↑ ADJUNCT)
+    (↑ OBJ-AGENT) = (↑ REL-PRO)
+
+S_XCOMP → V[VOICE=IV] NP[CASE=DAT] NP[CASE=NOM]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓3
+    ↓2 ∈ (↑ ADJUNCT)
+    (↑ OBJ-AGENT) = (↑ REL-PRO)
+
+S_XCOMP → V[VOICE=DV, CAUS=NONE] NP[CASE=NOM] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ OBJ-PATIENT) = ↓3
+    (↓3 MARKER) =c 'NG'
+    (↑ OBJ-AGENT) = (↑ REL-PRO)
+
+S_XCOMP → V[VOICE=DV, CAUS=NONE] NP[CASE=GEN] NP[CASE=NOM]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓3
+    (↑ OBJ-PATIENT) = ↓2
+    (↓2 MARKER) =c 'NG'
+    (↑ OBJ-AGENT) = (↑ REL-PRO)
+
 S_XCOMP → V[VOICE=IV] NP[CASE=NOM] NP[CASE=GEN]
     (↑ PRED) = ↓1 PRED
     (↑ VOICE) = ↓1 VOICE
@@ -11923,6 +17038,17 @@ S_XCOMP[SUBJ_GAP=true] → V[CTRL_CLASS=TRANS] NP[CASE=GEN] PART[LINK=NA] S_XCOM
     (↑ XCOMP) = ↓4
     (↑ SUBJ) = (↑ XCOMP REL-PRO)
 
+S_XCOMP[SUBJ_GAP=true] → V[CTRL_CLASS=TRANS] PART[LINK=NA] S_XCOMP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-AGENT PRED) = 'PRO'
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↑ XCOMP) = ↓3
+    (↑ SUBJ) = (↑ XCOMP REL-PRO)
+
 S_XCOMP[SUBJ_GAP=true] → V[CTRL_CLASS=PSYCH] PART[LINK=NG] S_XCOMP
     (↑ PRED) = ↓1 PRED
     (↑ VOICE) = ↓1 VOICE
@@ -11966,6 +17092,17 @@ S_XCOMP[SUBJ_GAP=true] → V[CTRL_CLASS=TRANS] NP[CASE=GEN] PART[LINK=NG] S_XCOM
     (↑ XCOMP) = ↓4
     (↑ SUBJ) = (↑ XCOMP REL-PRO)
 
+S_XCOMP[SUBJ_GAP=true] → V[CTRL_CLASS=TRANS] PART[LINK=NG] S_XCOMP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-AGENT PRED) = 'PRO'
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↑ XCOMP) = ↓3
+    (↑ SUBJ) = (↑ XCOMP REL-PRO)
+
 S_XCOMP → PART[POLARITY=NEG] S_XCOMP
     (↑) = ↓2
     (↑ POLARITY) = 'NEG'
@@ -11999,6 +17136,26 @@ S_XCOMP[SUBJ_GAP=true] → V[CTRL_CLASS=RAISING_BARE] S_XCOMP
     (↑ XCOMP) = ↓2
     (↑ SUBJ) = (↑ XCOMP SUBJ)
     (↑ SUBJ) = (↑ REL-PRO)
+
+S_XCOMP → V[CTRL_CLASS=INTRANS, VOICE=DV] PART[LINK=NA] S_XCOMP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-AGENT) = (↑ REL-PRO)
+    (↑ SUBJ) = ↓3
+    (↑ OBJ-AGENT) = (↑ SUBJ REL-PRO)
+
+S_XCOMP → V[CTRL_CLASS=INTRANS, VOICE=DV] PART[LINK=NG] S_XCOMP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-AGENT) = (↑ REL-PRO)
+    (↑ SUBJ) = ↓3
+    (↑ OBJ-AGENT) = (↑ SUBJ REL-PRO)
 
 S_XCOMP → S_XCOMP PART[COORD=AND] S_XCOMP
     ↓1 ∈ (↑ CONJUNCTS)

@@ -214,6 +214,35 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑ OBJ-AGENT) = (↑ REL-PRO)",
         ),
     ))
+    # A *sa* phrase before the *ang* phrase, and what is given (#330):
+    # ``Gusto kong ibigay sa iyo ang libro.``, ``Gusto kong bigyan si Linda
+    # ng pera.``
+    for verb in (
+        "V[VOICE=OV, CAUS=NONE]", "V[VOICE=DV, CAUS=NONE]", "V[VOICE=IV]"
+    ):
+        rules.append(Rule(
+            "S_XCOMP",
+            [verb, "NP[CASE=DAT]", "NP[CASE=NOM]"],
+            _eqs(
+                "(↑ SUBJ) = ↓3",
+                "↓2 ∈ (↑ ADJUNCT)",
+                "(↑ OBJ-AGENT) = (↑ REL-PRO)",
+            ),
+        ))
+    for order, person, given in (
+        (["NP[CASE=NOM]", "NP[CASE=GEN]"], 2, 3),
+        (["NP[CASE=GEN]", "NP[CASE=NOM]"], 3, 2),
+    ):
+        rules.append(Rule(
+            "S_XCOMP",
+            ["V[VOICE=DV, CAUS=NONE]", *order],
+            _eqs(
+                f"(↑ SUBJ) = ↓{person}",
+                f"(↑ OBJ-PATIENT) = ↓{given}",
+                f"(↓{given} MARKER) =c 'NG'",
+                "(↑ OBJ-AGENT) = (↑ REL-PRO)",
+            ),
+        ))
     # Phase 5d Commit 9: IV multi-GEN (3-arg) under control.
     # Phase 5b admitted top-level multi-GEN-NP IV-BEN frames
     # (``Ipinaggawa ng nanay ng silya ang kapatid``) with three
@@ -425,6 +454,18 @@ def register_rules(rules: list[Rule]) -> None:
                 "(↑ SUBJ) = (↑ XCOMP REL-PRO)",
             ),
         ))
+        # The same if nobody is said to force or order it (#330): *ang
+        # batang inutusang kumain*, *Ayaw kong mapilitang umalis*
+        rules.append(Rule(
+            "S_XCOMP[SUBJ_GAP=true]",
+            ["V[CTRL_CLASS=TRANS]", f"PART[LINK={link}]", "S_XCOMP"],
+            _eqs(
+                "(↑ OBJ-AGENT PRED) = 'PRO'",
+                "(↑ SUBJ) = (↑ REL-PRO)",
+                "(↑ XCOMP) = ↓3",
+                "(↑ SUBJ) = (↑ XCOMP REL-PRO)",
+            ),
+        ))
     # Inner negation under control: ``Gusto kong hindi kumain``
     # — the embedded clause is negated. Mirrors the S / S_GAP
     # negation rule shape.
@@ -549,6 +590,13 @@ def register_rules(rules: list[Rule]) -> None:
                 f"(↓1 CTRL_CLASS) =c '{ctrl_class}'",
             ),
         ))
+    # ``Gusto ko sa bahay.`` "I want to be at home.", ``Ayaw ko kay
+    # Pedro.`` "I don't like Pedro." (S&O types 1 and 3; #330).
+    rules.append(Rule(
+        "S",
+        ["V[CTRL_CLASS=PSYCH]", "NP[CASE=GEN]", "NP[CASE=DAT]"],
+        _eqs("(↑ SUBJ) = ↓2", "(↑ OBL-GOAL) = ↓3"),
+    ))
 
     # --- Phase 5j Commit 7: modal control wrap -----------------------
     #
@@ -946,6 +994,38 @@ def register_rules(rules: list[Rule]) -> None:
             ),
         ))
 
+        # *Iniwasan kong tumingin kay Lorna* (Kroeger 1991 ch. 2,
+        # example 35c; #330). In DV the clause is the subject, as what
+        # is avoided, and the GEN agent does what it says.
+        rules.append(Rule(
+            "S",
+            [
+                "V[CTRL_CLASS=INTRANS, VOICE=DV]",
+                "NP[CASE=GEN]",
+                f"PART[LINK={link}]",
+                "S_XCOMP",
+            ],
+            _eqs(
+                "(↑ OBJ-AGENT) = ↓2",
+                "(↑ SUBJ) = ↓4",
+                "(↑ OBJ-AGENT) = (↑ SUBJ REL-PRO)",
+            ),
+        ))
+        # The same after another such word: *Dapat kong iwasang kumain*
+        rules.append(Rule(
+            "S_XCOMP",
+            [
+                "V[CTRL_CLASS=INTRANS, VOICE=DV]",
+                f"PART[LINK={link}]",
+                "S_XCOMP",
+            ],
+            _eqs(
+                "(↑ OBJ-AGENT) = (↑ REL-PRO)",
+                "(↑ SUBJ) = ↓3",
+                "(↑ OBJ-AGENT) = (↑ SUBJ REL-PRO)",
+            ),
+        ))
+
     # **Transitive control** (pilit OV, utos DV): NOM-marked
     # pivot is matrix SUBJ (forcee / orderee); GEN-marked agent
     # is matrix OBJ-AGENT (typed under the Phase 5b
@@ -1027,6 +1107,24 @@ def register_rules(rules: list[Rule]) -> None:
                 "(↑ OBJ-AGENT) = ↓2",
                 "(↑ XCOMP) = ↓4",
                 "(↑ SUBJ PRED) = 'PRO'",
+                "(↑ SUBJ) = (↑ XCOMP REL-PRO)",
+            ),
+        ))
+        # Nobody is said to force or order it: *Inutusan tayong
+        # magsiyasat*, and always with *napilitan* "was forced by
+        # circumstances" (Kroeger 1991 ch. 4, example 36; #330).
+        rules.append(Rule(
+            "S",
+            [
+                "V[CTRL_CLASS=TRANS]",
+                "NP[CASE=NOM]",
+                f"PART[LINK={link}]",
+                "S_XCOMP",
+            ],
+            _eqs(
+                "(↑ SUBJ) = ↓2",
+                "(↑ XCOMP) = ↓4",
+                "(↑ OBJ-AGENT PRED) = 'PRO'",
                 "(↑ SUBJ) = (↑ XCOMP REL-PRO)",
             ),
         ))

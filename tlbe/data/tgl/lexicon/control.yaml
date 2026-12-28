@@ -4,25 +4,33 @@
 # Control verb lex entries — Phase 5n.C.4 Commit 16.
 #
 # Five sub-classes by ``CTRL_CLASS``:
-#   * PSYCH    — gusto / ayaw / kaya. GEN experiencer is matrix
-#                SUBJ; pseudo-verbs (no morphological voice).
-#                gusto / ayaw also take a ng object (their second
-#                entry; #287).
+#   * PSYCH    — gusto / ayaw / ibig / nais / kaya. GEN experiencer
+#                is matrix SUBJ; pseudo-verbs (no morphological voice).
+#                All but kaya also take a ng object (#287), a sa
+#                phrase, and a clause with its own subject as COMP
+#                (#330).
 #   * KNOW     — alam / akala / isip / naririnig / naaalala.
 #                COMP complement (vs XCOMP); same SUBJ binding.
 #   * MODAL    — dapat / puwede / maaari / kailangan. AGENT-pivot
 #                modal pseudo-verbs. kailangan also takes a ng
-#                object (#287).
-#   * INTRANS  — payag (AV-inflected). AGENT pivot, XCOMP.
-#   * TRANS    — pilit (OV) / utos (DV). 3-arg control with
+#                object (#287), and a clause with its own subject
+#                as COMP (#330).
+#   * INTRANS  — payag (AV-inflected) / iwas (AV and DV). The
+#                AGENT does what the clause says. In AV the clause
+#                is XCOMP, and in DV it is the subject, as what is
+#                avoided (#330).
+#   * TRANS    — pilit (OV and DV) / utos (DV). 3-arg control with
 #                a syntactic argument controlling the XCOMP SUBJ.
 #   * RAISING  — mukha / baka / parang / tila. Bare COMPLEMENT
 #                (no thematic role) with structure-sharing onto
 #                XCOMP.SUBJ via the grammar's raising binding.
 #
+# The verbs of INTRANS and TRANS also have a frame without a clause
+# (#330): *Pumayag si Ed*, *Inutusan ko siya*, *Umiwas siya*.
+#
 # Pseudo-verbs (PSYCH / KNOW / MODAL / RAISING) carry no ``voice``
 # field — their morph_constraints have only CTRL_CLASS. Inflected
-# control verbs (payag / pilit / utos) include voice.
+# control verbs (payag / iwas / pilit / utos) include voice.
 
 # === PSYCH (XCOMP) ===
 - lemma: gusto
@@ -71,6 +79,131 @@
   gf_defaults:
     EXPERIENCER: SUBJ
     COMPLEMENT: XCOMP
+  morph_constraints:
+    CTRL_CLASS: PSYCH
+  intrinsic: PSYCH_CONTROL
+
+- lemma: ibig
+  pred: "WISH <SUBJ, XCOMP>"
+  a_structure: [EXPERIENCER, COMPLEMENT]
+  gf_defaults:
+    EXPERIENCER: SUBJ
+    COMPLEMENT: XCOMP
+  morph_constraints:
+    CTRL_CLASS: PSYCH
+  intrinsic: PSYCH_CONTROL
+
+- lemma: nais
+  pred: "WISH <SUBJ, XCOMP>"
+  a_structure: [EXPERIENCER, COMPLEMENT]
+  gf_defaults:
+    EXPERIENCER: SUBJ
+    COMPLEMENT: XCOMP
+  morph_constraints:
+    CTRL_CLASS: PSYCH
+  intrinsic: PSYCH_CONTROL
+
+# A *ng* object, and a *sa* phrase (S&O 1972 §4.21, types 1 to 3; #330). The
+# *sa* phrase is the place where someone wants to be, or the person who is
+# liked: *Ayaw nila kay Maria* can mean both, so there is one role for them.
+- lemma: ibig
+  pred: "WISH <SUBJ, OBJ>"
+  a_structure: [EXPERIENCER, THEME]
+  gf_defaults:
+    EXPERIENCER: SUBJ
+    THEME: OBJ
+  morph_constraints:
+    CTRL_CLASS: PSYCH
+  intrinsic: PSYCH_OBJECT
+
+- lemma: nais
+  pred: "WISH <SUBJ, OBJ>"
+  a_structure: [EXPERIENCER, THEME]
+  gf_defaults:
+    EXPERIENCER: SUBJ
+    THEME: OBJ
+  morph_constraints:
+    CTRL_CLASS: PSYCH
+  intrinsic: PSYCH_OBJECT
+
+- lemma: gusto
+  pred: "WANT <SUBJ, OBL-GOAL>"
+  a_structure: [EXPERIENCER, GOAL]
+  gf_defaults:
+    EXPERIENCER: SUBJ
+    GOAL: OBL-GOAL
+  morph_constraints:
+    CTRL_CLASS: PSYCH
+  intrinsic: PSYCH_GOAL
+
+- lemma: ayaw
+  pred: "DISLIKE <SUBJ, OBL-GOAL>"
+  a_structure: [EXPERIENCER, GOAL]
+  gf_defaults:
+    EXPERIENCER: SUBJ
+    GOAL: OBL-GOAL
+  morph_constraints:
+    CTRL_CLASS: PSYCH
+  intrinsic: PSYCH_GOAL
+
+- lemma: ibig
+  pred: "WISH <SUBJ, OBL-GOAL>"
+  a_structure: [EXPERIENCER, GOAL]
+  gf_defaults:
+    EXPERIENCER: SUBJ
+    GOAL: OBL-GOAL
+  morph_constraints:
+    CTRL_CLASS: PSYCH
+  intrinsic: PSYCH_GOAL
+
+- lemma: nais
+  pred: "WISH <SUBJ, OBL-GOAL>"
+  a_structure: [EXPERIENCER, GOAL]
+  gf_defaults:
+    EXPERIENCER: SUBJ
+    GOAL: OBL-GOAL
+  morph_constraints:
+    CTRL_CLASS: PSYCH
+  intrinsic: PSYCH_GOAL
+
+# Wanting someone else to do something: *gusto ni Maria na gawin ni Juan*
+# (S&O 1972 §4.21, type 5; #330). *Kaya* can't be used like this.
+- lemma: gusto
+  pred: "WANT <SUBJ, COMP>"
+  a_structure: [EXPERIENCER, COMPLEMENT]
+  gf_defaults:
+    EXPERIENCER: SUBJ
+    COMPLEMENT: COMP
+  morph_constraints:
+    CTRL_CLASS: PSYCH
+  intrinsic: PSYCH_CONTROL
+
+- lemma: ayaw
+  pred: "DISLIKE <SUBJ, COMP>"
+  a_structure: [EXPERIENCER, COMPLEMENT]
+  gf_defaults:
+    EXPERIENCER: SUBJ
+    COMPLEMENT: COMP
+  morph_constraints:
+    CTRL_CLASS: PSYCH
+  intrinsic: PSYCH_CONTROL
+
+- lemma: ibig
+  pred: "WISH <SUBJ, COMP>"
+  a_structure: [EXPERIENCER, COMPLEMENT]
+  gf_defaults:
+    EXPERIENCER: SUBJ
+    COMPLEMENT: COMP
+  morph_constraints:
+    CTRL_CLASS: PSYCH
+  intrinsic: PSYCH_CONTROL
+
+- lemma: nais
+  pred: "WISH <SUBJ, COMP>"
+  a_structure: [EXPERIENCER, COMPLEMENT]
+  gf_defaults:
+    EXPERIENCER: SUBJ
+    COMPLEMENT: COMP
   morph_constraints:
     CTRL_CLASS: PSYCH
   intrinsic: PSYCH_CONTROL
@@ -177,7 +310,18 @@
     CTRL_CLASS: MODAL
   intrinsic: AV_TR_AGENT_THEME
 
-# === Inflected intransitive control: payag (AV) ===
+# *Kailangan ni John na umalis si Paul*: someone else acts (#330).
+- lemma: kailangan
+  pred: "KAILANGAN <SUBJ, COMP>"
+  a_structure: [AGENT, COMPLEMENT]
+  gf_defaults:
+    AGENT: SUBJ
+    COMPLEMENT: COMP
+  morph_constraints:
+    CTRL_CLASS: MODAL
+  intrinsic: INTRANS_CONTROL
+
+# === Inflected intransitive control: payag (AV), iwas (AV, DV) ===
 - lemma: payag
   voice: AV
   pred: "AGREE <SUBJ, XCOMP>"
@@ -189,7 +333,62 @@
     CTRL_CLASS: INTRANS
   intrinsic: INTRANS_CONTROL
 
-# === Inflected transitive control: pilit (OV), utos (DV) ===
+- lemma: payag
+  voice: AV
+  pred: "AGREE <SUBJ>"
+  a_structure: [AGENT]
+  gf_defaults:
+    AGENT: SUBJ
+  morph_constraints:
+    CTRL_CLASS: INTRANS
+  intrinsic: AV_INTR_AGENT
+
+- lemma: iwas
+  voice: AV
+  pred: "AVOID <SUBJ, XCOMP>"
+  a_structure: [AGENT, COMPLEMENT]
+  gf_defaults:
+    AGENT: SUBJ
+    COMPLEMENT: XCOMP
+  morph_constraints:
+    CTRL_CLASS: INTRANS
+  intrinsic: INTRANS_CONTROL
+
+- lemma: iwas
+  voice: AV
+  pred: "AVOID <SUBJ, OBJ>"
+  a_structure: [AGENT, PATIENT]
+  gf_defaults:
+    AGENT: SUBJ
+    PATIENT: OBJ
+  morph_constraints:
+    CTRL_CLASS: INTRANS
+  intrinsic: AV_TR_AGENT_PATIENT
+
+- lemma: iwas
+  voice: AV
+  pred: "AVOID <SUBJ>"
+  a_structure: [AGENT]
+  gf_defaults:
+    AGENT: SUBJ
+  morph_constraints:
+    CTRL_CLASS: INTRANS
+  intrinsic: AV_INTR_AGENT
+
+# With and without a second verb: *Iniwasan kong tumingin* (Kroeger 1991
+# ch. 2, example 35) and *Iniwasan ko si Lorna*
+- lemma: iwas
+  voice: DV
+  pred: "AVOID <SUBJ, OBJ-AGENT>"
+  a_structure: [AGENT, RECIPIENT]
+  gf_defaults:
+    RECIPIENT: SUBJ
+    AGENT: OBJ-AGENT
+  morph_constraints:
+    CTRL_CLASS: INTRANS
+  intrinsic: DV_TR_AGENT_RECIPIENT
+
+# === Inflected transitive control: pilit (OV, DV), utos (DV) ===
 - lemma: pilit
   voice: OV
   pred: "FORCE <SUBJ, OBJ-AGENT, XCOMP>"
@@ -202,6 +401,42 @@
     CTRL_CLASS: TRANS
   intrinsic: OV_TRANS_CONTROL
 
+- lemma: pilit
+  voice: OV
+  pred: "FORCE <SUBJ, OBJ-AGENT>"
+  a_structure: [AGENT, PATIENT]
+  gf_defaults:
+    PATIENT: SUBJ
+    AGENT: OBJ-AGENT
+  morph_constraints:
+    CTRL_CLASS: TRANS
+  intrinsic: OV_TR_AGENT_PATIENT
+
+# *Napilitan* "was forced by circumstances" (Kroeger 1991 ch. 4, example 36).
+# Its agent is never said.
+- lemma: pilit
+  voice: DV
+  pred: "FORCE <SUBJ, OBJ-AGENT, XCOMP>"
+  a_structure: [AGENT, RECIPIENT, COMPLEMENT]
+  gf_defaults:
+    RECIPIENT: SUBJ
+    AGENT: OBJ-AGENT
+    COMPLEMENT: XCOMP
+  morph_constraints:
+    CTRL_CLASS: TRANS
+  intrinsic: DV_TRANS_CONTROL
+
+- lemma: pilit
+  voice: DV
+  pred: "FORCE <SUBJ, OBJ-AGENT>"
+  a_structure: [AGENT, RECIPIENT]
+  gf_defaults:
+    RECIPIENT: SUBJ
+    AGENT: OBJ-AGENT
+  morph_constraints:
+    CTRL_CLASS: TRANS
+  intrinsic: DV_TR_AGENT_RECIPIENT
+
 - lemma: utos
   voice: DV
   pred: "ORDER <SUBJ, OBJ-AGENT, XCOMP>"
@@ -213,6 +448,17 @@
   morph_constraints:
     CTRL_CLASS: TRANS
   intrinsic: DV_TRANS_CONTROL
+
+- lemma: utos
+  voice: DV
+  pred: "ORDER <SUBJ, OBJ-AGENT>"
+  a_structure: [AGENT, RECIPIENT]
+  gf_defaults:
+    RECIPIENT: SUBJ
+    AGENT: OBJ-AGENT
+  morph_constraints:
+    CTRL_CLASS: TRANS
+  intrinsic: DV_TR_AGENT_RECIPIENT
 
 # === Raising verbs (no thematic argument; XCOMP only) ===
 - lemma: mukha

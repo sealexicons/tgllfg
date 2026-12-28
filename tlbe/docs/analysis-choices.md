@@ -677,6 +677,24 @@ which case-marked NP fills the matrix SUBJ slot:
   this is the canonical Tagalog control pattern under the
   OBJ-uniform analysis.
 
+Two verbs were completed in #330:
+
+- **Avoiding** (``iwas``) is in the intransitive class. In AV it is like
+  ``pumayag``: ``Umiwas akong tumingin kay Lorna``. In DV, ``iniwasan``,
+  the clause is the subject, as with ``sinabi``: it is what is avoided.
+  Its actor is the GEN agent: ``Iniwasan kong tumingin kay Lorna``, with
+  ``(↑ OBJ-AGENT) = (↑ SUBJ REL-PRO)``. The voice of either verb doesn't
+  change who acts (Kroeger 1991 ch. 2, example 35).
+- **Being forced** (``napilitan``) has no agent that could be named,
+  since it is by circumstances (Kroeger 1991 ch. 4, example 36). Its
+  ``OBJ-AGENT`` is a ``PRO``, as in ``Inutusan tayong mag-aral`` "we were
+  told to study".
+
+All of these also have a frame without a clause: ``Pumayag si Ed``. The
+clause doesn't describe the person if it could be what the person should
+do, so ``Pumayag si Mariang kumain`` still has one reading
+(``lmt/wanting.py``).
+
 ### Psych predicates take GEN-marked SUBJ
 
 ``gusto``-class predicates take a GEN-marked experiencer that
@@ -702,19 +720,30 @@ the uniform NOM→SUBJ mapping.
 
 ### What is wanted: clause, *ng* phrase or *ang* phrase
 
-*Gusto*, *ayaw* and *kailangan* have three analyses (#287):
+*Gusto*, *ayaw*, *nais* and *ibig* have five analyses (#287, #330):
 
 | Sentence | PRED | The person | What is wanted |
 | --- | --- | --- | --- |
 | *Gusto kong kumain.* | ``WANT <SUBJ, XCOMP>`` | SUBJ | XCOMP |
+| *Gusto kong kumain si Ana.* | ``WANT <SUBJ, COMP>`` | SUBJ | COMP |
 | *Gusto ko ng isda.* | ``WANT <SUBJ, OBJ>`` | SUBJ | OBJ |
+| *Gusto ko sa bahay.* | ``WANT <SUBJ, OBL-GOAL>`` | SUBJ | OBL-GOAL |
 | *Gusto ko ang isda.* | ``ADJ <SUBJ, OBJ-AGENT>`` | OBJ-AGENT | SUBJ |
 
-With a *ng* object there is no *ang* phrase, and every clause needs
-a SUBJ, so the person is SUBJ, as before a clause. With an *ang*
-object the *ang* phrase is SUBJ, as everywhere else. Only what is SUBJ
-can be asked about or relativized, so *Ano ang gusto mo?* and *ang
-batang gusto ko* use the third analysis.
+*Kailangan* has all but the *sa* phrase, and *kaya* only the first.
+
+With a *ng* object there is usually no *ang* phrase, and every clause
+needs a SUBJ, so the person is SUBJ, as before a clause. With an *ang*
+object the *ang* phrase is SUBJ, as everywhere else. *Ayaw* can also
+have the person as the *ang* phrase: *Ayaw ng mansanas si Juan* is
+``DISLIKE <SUBJ, OBJ>``, with Juan as SUBJ. Whether it is that or *Ayaw
+ng bata ang isda* depends on which noun is a person
+(``SEM_CLASS: PERSON`` in the lexicon).
+
+Only a SUBJ can be asked about or relativized, so *Ano ang gusto mo?*
+and *ang batang gusto ko* use the last analysis. In *Ano ang gusto mong
+kainin?* it is the SUBJ of the XCOMP, and in *Ano ang gusto ni Maria na
+gawin ni Juan?* that of the COMP (ADR-0031).
 
 The *ng* object is indefinite and is never a phrase with *ni* or a
 personal pronoun (Schachter & Otanes 1972 §4.21). *Kaya*, *dapat*,
@@ -958,6 +987,10 @@ The check generalises the existing rule for "PRON preceded by a
 control verb" (`Kaya namin na kumain`, Phase 4 §7.10): both
 patterns have a control verb in the immediate left context that
 needs a linker for its XCOMP.
+
+Since #330 these verbs don't always have a clause. At the end of a
+clause or before a noun phrase, ``na`` is "already": ``Inuutusan ka
+na``, ``Pumayag na si Ed``.
 
 ### Negation composes at any level
 

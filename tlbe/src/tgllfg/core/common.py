@@ -44,6 +44,10 @@ class MorphAnalysis:
     # ``/lex/search`` (which only worked for the LEMMA-bearing word classes,
     # never verbs).
     gloss: str = ""
+    # The affix class of the paradigm cell that made a verb form. It tells
+    # *kumain*, which is both perfective and the basic form, from *naglinis*,
+    # which is only perfective (#330). Empty for other words.
+    affix_class: str = ""
 
 
 @dataclass

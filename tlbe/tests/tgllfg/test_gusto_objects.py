@@ -199,9 +199,6 @@ class TestWantedClauseIsNotARelative:
         assert "OBJ" not in f.feats
 
     @pytest.mark.parametrize("text", [
-        # The question is about the object of the second verb, which the
-        # grammar can't express yet.
-        "Ano ang gusto ni Maria na gawin ni Juan?",
         # "You Filipinos", not "Filipinos you love"
         "Mahal ninyong mga Pilipino ang bayan ninyo.",
         "Mahal kong mga Pilipino ang bata.",

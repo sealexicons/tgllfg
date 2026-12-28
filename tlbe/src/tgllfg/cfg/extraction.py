@@ -256,6 +256,8 @@ def register_rules(rules: list[Rule]) -> None:
     #      ``taong mahilig magtanim ng bulaklak``
     #   3. V + DAT-PP (locative / sa-OBL):
     #      ``taong mahilig pumunta sa Maynila``
+    #
+    # Not *ayaw*: ``Sino ang ayaw kumain?`` is in cfg/wanting.py.
     rules.append(Rule(
         "S_GAP",
         ["ADJ[PREDICATIVE]", "V[VOICE=AV]"],
@@ -267,6 +269,7 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑ ADJ_LEMMA) = ↓1 LEMMA",
             "(↑ PREDICATIVE) = true",
             "(↓1 PREDICATIVE) =c true",
+            "¬ (↓1 STATIVE_PRED)",
         ],
     ))
     rules.append(Rule(
@@ -281,6 +284,7 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑ ADJ_LEMMA) = ↓1 LEMMA",
             "(↑ PREDICATIVE) = true",
             "(↓1 PREDICATIVE) =c true",
+            "¬ (↓1 STATIVE_PRED)",
         ],
     ))
     rules.append(Rule(
@@ -295,6 +299,7 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑ ADJ_LEMMA) = ↓1 LEMMA",
             "(↑ PREDICATIVE) = true",
             "(↓1 PREDICATIVE) =c true",
+            "¬ (↓1 STATIVE_PRED)",
         ],
     ))
 
@@ -1528,6 +1533,21 @@ def register_rules(rules: list[Rule]) -> None:
                 "↓2 ∈ (↑ ADJUNCT)",
             ),
         ))
+    # With what is given (#330): ``Gusto ko siyang bigyan ng pera.``, and
+    # with the giver too: ``ang batang binigyan ni Linda ng pera``. Only a
+    # verb with a frame for it, such as *bigyan*, can have an OBJ-PATIENT.
+    for gap, agent in (("S_GAP_NA", []), ("S_GAP", ["NP[CASE=GEN]"])):
+        given = 2 + len(agent)
+        rules.append(Rule(
+            gap,
+            ["V[VOICE=DV, CAUS=NONE]", *agent, "NP[CASE=GEN]"],
+            _eqs(
+                "(↑ SUBJ) = (↑ REL-PRO)",
+                *(["(↑ OBJ-AGENT) = ↓2"] if agent else []),
+                f"(↑ OBJ-PATIENT) = ↓{given}",
+                f"(↓{given} MARKER) =c 'NG'",
+            ),
+        ))
     rules.append(Rule(
         "S_GAP_NA",
         ["PART[POLARITY=NEG]", "S_GAP_NA"],
@@ -2694,6 +2714,9 @@ def register_rules(rules: list[Rule]) -> None:
                 np_cat,
                 [np_cat, f"PART[LINK={link}]", "S_GAP"],
                 [
+                    # not *nang*, which has a LEMMA: *Umirap siya nang
+                    # utusan ko* is not about "him, whom I sent" (#330)
+                    "¬ (↓2 LEMMA)",
                     "(↑) = ↓1",
                     "↓3 ∈ (↑ ADJ)",
                     "(↓3 REL-PRO PRED) = (↓1 PRED)",
