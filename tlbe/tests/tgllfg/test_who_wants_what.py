@@ -6,49 +6,18 @@ the *ang* phrase, wanting someone else to act, and a pronoun that belongs to
 the action.
 
 References: Schachter & Otanes 1972 §4.21, types 4 to 7 ("S&O"); Kroeger 1991
-§2.3, §2.5 and ch. 6 ("K").
+§2.2.4 and ch. 6 ("K"), whose example numbers follow the chapter.
 """
 
 import pytest
 
 from tgllfg.core.common import FStructure
-from tgllfg.core.pipeline import parse_text
 
-
-def _all(text: str) -> list[FStructure]:
-    return [p[1] for p in parse_text(text, n_best=10)]
-
-
-def _best(text: str) -> FStructure:
-    found = _all(text)
-    assert found, text
-    return found[0]
-
-
-def _sub(f: FStructure, *names: str) -> FStructure:
-    for name in names:
-        value = f.feats[name]
-        assert isinstance(value, FStructure), name
-        f = value
-    return f
-
-
-def _only(f: FStructure, name: str) -> FStructure:
-    members = f.feats[name]
-    assert isinstance(members, frozenset)
-    [member] = members
-    assert isinstance(member, FStructure)
-    return member
-
-
-def _who(f: FStructure, *path: str) -> str:
-    """The lemma of a noun or name, or the case of a pronoun."""
-    f = _sub(f, *path)
-    return str(f.feats["LEMMA"] if "LEMMA" in f.feats else f.feats["CASE"])
+from .fstructures import best, only, readings, sub, word_at
 
 
 def _preds(text: str) -> set[object]:
-    return {f.feats["PRED"] for f in _all(text)}
+    return {f.feats["PRED"] for f in readings(text)}
 
 
 class TestSomeoneElseActs:
@@ -73,10 +42,11 @@ class TestSomeoneElseActs:
     def test_actor_voice(
         self, text: str, pred: str, wants: str, acts: str
     ) -> None:
-        f = _best(text)
+        f = best(text)
         assert f.feats["PRED"] == f"{pred} <SUBJ, COMP>"
-        assert _who(f, "SUBJ") == wants
-        assert _who(f, "COMP", "SUBJ") == acts
+        assert word_at(f, "SUBJ") == wants
+        assert word_at(f, "COMP", "SUBJ") == acts
+        assert sub(f, "SUBJ").id != sub(f, "COMP", "SUBJ").id
 
     @pytest.mark.parametrize(("text", "wants", "acts", "undergoes"), [
         ("Gusto kong lutuin ni Maria ang pagkain.", "GEN", "maria", "pagkain"),
@@ -85,15 +55,80 @@ class TestSomeoneElseActs:
         ("Gusto kong tawagan ni Maria si Juan.", "GEN", "maria", "juan"),
         ("Gusto kong mahalin mo ako.", "GEN", "GEN", "NOM"),
         ("Gusto niyang tulungan ko siya.", "GEN", "GEN", "NOM"),
+        ("Gusto ni Maria na tulungan siya ni Juan.", "maria", "juan", "NOM"),
+        ("Gusto kong tulungan ako ni Maria.", "GEN", "maria", "NOM"),
+        ("Gusto kong tulungan ka ng guro.", "GEN", "guro", "NOM"),
     ])
     def test_other_voices(
         self, text: str, wants: str, acts: str, undergoes: str
     ) -> None:
-        f = _best(text)
+        f = best(text)
         assert f.feats["PRED"] == "WANT <SUBJ, COMP>"
-        assert _who(f, "SUBJ") == wants
-        assert _who(f, "COMP", "OBJ-AGENT") == acts
-        assert _who(f, "COMP", "SUBJ") == undergoes
+        assert word_at(f, "SUBJ") == wants
+        assert word_at(f, "COMP", "OBJ-AGENT") == acts
+        assert word_at(f, "COMP", "SUBJ") == undergoes
+        assert sub(f, "SUBJ").id != sub(f, "COMP", "OBJ-AGENT").id
+
+    @pytest.mark.parametrize(("text", "pred"), [
+        ("Gusto kong tulungan ako ni Maria.", "WANT"),
+        ("Ayaw kong tulungan siya ng guro.", "DISLIKE"),
+        ("Kailangan kong tulungan ka ni Maria.", "KAILANGAN"),
+    ])
+    def test_nobody_owns_a_pronoun(self, text: str, pred: str) -> None:
+        # not "I want to help Maria's me"
+        assert _preds(text) == {f"{pred} <SUBJ, COMP>"}
+
+    @pytest.mark.parametrize(("text", "feeds"), [
+        ("Gusto kong pakainin ng nanay ang bata.", "nanay"),
+        ("Gusto kong pakainin ni Maria ang bata.", "maria"),
+    ])
+    def test_making_someone_eat(self, text: str, feeds: str) -> None:
+        f = best(text)
+        assert f.feats["PRED"] == "WANT <SUBJ, COMP>"
+        assert word_at(f, "COMP", "OBJ-CAUSER") == feeds
+        assert word_at(f, "COMP", "SUBJ") == "bata"
+
+    def test_feeding_fish(self) -> None:
+        f = best("Gusto kong pakainin ng isda ang bata.")
+        assert word_at(f, "XCOMP", "OBJ-CAUSER") == "GEN"
+        assert word_at(f, "XCOMP", "OBJ-PATIENT") == "isda"
+
+    @pytest.mark.parametrize("text", [
+        "Gusto kong pakainin ng dalawang isda ang bata.",
+        "Gusto kong pakainin ng maraming isda ang bata.",
+        "Gusto kong bigyan ng dalawang isda ang bata.",
+    ])
+    def test_two_fish(self, text: str) -> None:
+        # not "I want the child to be a fish that two feed"
+        f = best(text)
+        assert word_at(f, "XCOMP", "OBJ-PATIENT") == "isda"
+        assert word_at(f, "XCOMP", "SUBJ") == "bata"
+
+    def test_many_want_it(self) -> None:
+        assert "WANT <SUBJ, COMP>" in _preds("Gusto ng marami na narito siya.")
+
+    def test_two_children(self) -> None:
+        # not "the two want the book to be a child"
+        assert _preds("Gusto ng dalawang bata ang libro.") == {
+            "ADJ <SUBJ, OBJ-AGENT>", "BE-N <SUBJ>",
+        }
+
+    @pytest.mark.parametrize("text", [
+        "Gusto kong ibalik sa kanya ang libro.",
+        "Kailangan kong ipadala sa Maynila ang libro.",
+    ])
+    def test_an_unknown_verb(self, text: str) -> None:
+        # not "I want the book to be his"
+        assert readings(text) == []
+
+    def test_maria_and_i(self) -> None:
+        # *Kami ni Maria* is "Maria and I", but I don't want to talk to myself
+        f = best("Gusto kong kausapin kami ni Maria.")
+        assert word_at(f, "COMP", "OBJ-AGENT") == "maria"
+
+    def test_the_one_forced_is_not_described(self) -> None:
+        [f] = readings("Gusto kong mapilitang umalis.")
+        assert str(sub(f, "XCOMP").feats["PRED"]).startswith("FORCE ")
 
     @pytest.mark.parametrize(("text", "pred", "wants", "subject"), [
         ("Kailangan kong naroon siya.", "KAILANGAN", "GEN", "NOM"),
@@ -105,10 +140,10 @@ class TestSomeoneElseActs:
     def test_no_verb(
         self, text: str, pred: str, wants: str, subject: str
     ) -> None:
-        f = _best(text)
+        f = best(text)
         assert f.feats["PRED"] == f"{pred} <SUBJ, COMP>"
-        assert _who(f, "SUBJ") == wants
-        assert _who(f, "COMP", "SUBJ") == subject
+        assert word_at(f, "SUBJ") == wants
+        assert word_at(f, "COMP", "SUBJ") == subject
 
     def test_the_person_can_still_have_a_relative_clause(self) -> None:
         # "Marco, who took medicine, likes Susan"
@@ -130,19 +165,18 @@ class TestSomeoneElseActs:
     def test_not_the_owner(
         self, text: str, undergoes: str, owner: str
     ) -> None:
-        f = _best(text)
+        f = best(text)
         assert str(f.feats["PRED"]).endswith("<SUBJ, XCOMP>")
-        assert _who(f, "XCOMP", "SUBJ") == undergoes
-        assert _who(f, "XCOMP", "SUBJ", "POSS") == owner
+        assert word_at(f, "XCOMP", "SUBJ") == undergoes
+        assert word_at(f, "XCOMP", "SUBJ", "POSS") == owner
 
     def test_the_first_clause_is_what_is_wanted(self) -> None:
         # Not "you, who gargle water, need there to be salt"
-        text = "Kailangan mong magmumog ng tubig na may asin."
-        assert "KAILANGAN <SUBJ, COMP>" not in _preds(text)
+        assert readings("Kailangan mong magmumog ng tubig na may asin.") == []
 
     def test_talking_together(self) -> None:
-        f = _best("Gusto kong mag-usap sila.")
-        assert _who(f, "COMP", "SUBJ") == "NOM"
+        f = best("Gusto kong mag-usap sila.")
+        assert word_at(f, "COMP", "SUBJ") == "NOM"
 
     @pytest.mark.parametrize(("text", "pred"), [
         ("Gusto kong tawagin si Maria.", "WANT <SUBJ, XCOMP>"),
@@ -151,7 +185,7 @@ class TestSomeoneElseActs:
         ("Kailangan kong kumain.", "KAILANGAN <SUBJ, XCOMP>"),
     ])
     def test_the_one_who_wants_acts(self, text: str, pred: str) -> None:
-        assert _best(text).feats["PRED"] == pred
+        assert best(text).feats["PRED"] == pred
         assert not {p for p in _preds(text) if "<SUBJ, COMP>" in str(p)}
 
 
@@ -173,10 +207,10 @@ class TestActorBeforeTheLinker:
     def test_who_acts(
         self, text: str, pred: str, wants: str, acts: str
     ) -> None:
-        f = _best(text)
+        f = best(text)
         assert f.feats["PRED"] == f"{pred} <SUBJ, COMP>"
-        assert _who(f, "SUBJ") == wants
-        assert _who(f, "COMP", "SUBJ") == acts
+        assert word_at(f, "SUBJ") == wants
+        assert word_at(f, "COMP", "SUBJ") == acts
 
     @pytest.mark.parametrize("text", [
         "Gusto ko ang batang nag-aaral.", "Gusto ko ang batang nag-aral.",
@@ -188,7 +222,7 @@ class TestActorBeforeTheLinker:
     def test_a_noun_is_more_likely_to_have_a_relative_clause(self) -> None:
         # "the child who ran", or "I want the child to run"
         text = "Gusto ko ang batang tumakbo."
-        assert _best(text).feats["PRED"] == "ADJ <SUBJ, OBJ-AGENT>"
+        assert best(text).feats["PRED"] == "ADJ <SUBJ, OBJ-AGENT>"
         assert _preds(text) == {"ADJ <SUBJ, OBJ-AGENT>", "WANT <SUBJ, COMP>"}
 
     @pytest.mark.parametrize("text", [
@@ -197,17 +231,15 @@ class TestActorBeforeTheLinker:
         "Ibig ako ni Manuel na patayin ng komunista.",  # K 6:15b
     ])
     def test_not_in_another_voice(self, text: str) -> None:
-        assert not {
-            pred for pred in _preds(text) if "COMP" in str(pred)
-        }
+        assert readings(text) == []
 
     def test_with_a_pronoun_for_the_actor(self) -> None:
         # K 2:18a
-        f = _best("Gusto ko si Charlie na lutuin niya ang suman.")
+        f = best("Gusto ko si Charlie na lutuin niya ang suman.")
         assert f.feats["PRED"] == "WANT <SUBJ, COMP>"
-        assert _who(f, "COMP", "TOPIC") == "charlie"
-        assert _who(f, "COMP", "OBJ-AGENT") == "GEN"
-        assert _who(f, "COMP", "SUBJ") == "suman"
+        assert word_at(f, "COMP", "TOPIC") == "charlie"
+        assert word_at(f, "COMP", "OBJ-AGENT") == "GEN"
+        assert word_at(f, "COMP", "SUBJ") == "suman"
 
 
 class TestObjectBeforeTheLinker:
@@ -234,11 +266,48 @@ class TestObjectBeforeTheLinker:
     def test_who_acts(
         self, text: str, pred: str, wants: str, undergoes: str
     ) -> None:
-        [f] = _all(text)
+        [f] = readings(text)
         assert f.feats["PRED"] == f"{pred} <SUBJ, XCOMP>"
-        assert _who(f, "SUBJ") == wants
-        assert _sub(f, "XCOMP", "OBJ-AGENT").id == _sub(f, "SUBJ").id
-        assert _who(f, "XCOMP", "SUBJ") == undergoes
+        assert word_at(f, "SUBJ") == wants
+        assert sub(f, "XCOMP", "OBJ-AGENT").id == sub(f, "SUBJ").id
+        assert word_at(f, "XCOMP", "SUBJ") == undergoes
+
+    @pytest.mark.parametrize(("text", "wants"), [
+        ("Gusto ko siyang pakainin.", "GEN"),
+        ("Gusto ko siyang pakainin ng isda.", "GEN"),
+        ("Hindi ko siya gustong pakainin.", "GEN"),
+        ("Kailangan ko siyang painumin ng gamot.", "GEN"),
+        ("Gusto siyang pakainin ni Maria.", "maria"),
+        ("Gusto siyang pakainin ng isda ni Maria.", "maria"),
+        ("Gusto ko siyang pakainin sa bahay.", "GEN"),
+        ("Gusto ko siyang hindi pakainin.", "GEN"),
+    ])
+    def test_making_someone_eat(self, text: str, wants: str) -> None:
+        f = best(text)
+        assert word_at(f, "SUBJ") == wants
+        assert sub(f, "XCOMP", "OBJ-CAUSER").id == sub(f, "SUBJ").id
+        assert word_at(f, "XCOMP", "SUBJ") == "NOM"
+
+    def test_joined_people(self) -> None:
+        f = best("Gusto siyang tulungan ni Juan at ni Maria.")
+        assert "CONJUNCTS" in sub(f, "SUBJ").feats
+        assert sub(f, "XCOMP", "OBJ-AGENT").id == sub(f, "SUBJ").id
+
+    def test_a_pronoun_comes_first(self) -> None:
+        assert readings("Gusto siyang tawagin ko.") == []
+
+    def test_nobody_said_to_want_it(self) -> None:
+        assert readings("Gusto siyang pakainin ng isda.") == []
+
+    @pytest.mark.parametrize("text", [
+        "Gusto ko siyang utusang umalis.", "Dapat ko siyang utusang umalis.",
+    ])
+    def test_ordering(self, text: str) -> None:
+        f = best(text)
+        action = sub(f, "XCOMP")
+        assert action.feats["PRED"] == "ORDER <SUBJ, OBJ-AGENT, XCOMP>"
+        assert sub(action, "OBJ-AGENT").id == sub(f, "SUBJ").id
+        assert sub(action, "SUBJ").id == sub(action, "XCOMP", "SUBJ").id
 
     @pytest.mark.parametrize(("text", "pred", "acts"), [
         ("Dapat siyang paluin ng guro.", "DAPAT", "guro"),
@@ -247,30 +316,30 @@ class TestObjectBeforeTheLinker:
     ])
     def test_modal(self, text: str, pred: str, acts: str) -> None:
         # K 6:17, 20. *Dapat* says nothing about who wants it.
-        f = _best(text)
+        f = best(text)
         assert f.feats["PRED"] == f"{pred} <SUBJ, XCOMP>"
-        assert _who(f, "SUBJ") == "NOM"
-        assert _sub(f, "XCOMP", "SUBJ").id == _sub(f, "SUBJ").id
-        assert _who(f, "XCOMP", "OBJ-AGENT") == acts
+        assert word_at(f, "SUBJ") == "NOM"
+        assert sub(f, "XCOMP", "SUBJ").id == sub(f, "SUBJ").id
+        assert word_at(f, "XCOMP", "OBJ-AGENT") == acts
 
     @pytest.mark.parametrize("text", [
         "Gusto ako ni Manuel na patayin.",  # K 6:71a
         "Dapat ang diyaryong basahin ni Miguel.",  # K 6:16b
     ])
     def test_not_after_the_person(self, text: str) -> None:
-        assert not {pred for pred in _preds(text) if "COMP" in str(pred)}
+        assert readings(text) == []
 
 
 class TestKita:
-    """*Kita* is *ko* and *ka* in one word (S&O §3.2)."""
+    """*Kita* is *ko* and *ka* in one word (S&O §3.3)."""
 
     @staticmethod
     def _is_person(f: FStructure, *path: str, pers: str) -> bool:
-        return _sub(f, *path).feats["PERS"] == pers
+        return sub(f, *path).feats["PERS"] == pers
 
     @pytest.mark.parametrize("text", ["Gusto kita.", "Mahal kita."])
     def test_liking(self, text: str) -> None:
-        [f] = _all(text)
+        [f] = readings(text)
         assert f.feats["PRED"] == "ADJ <SUBJ, OBJ-AGENT>"
         assert self._is_person(f, "OBJ-AGENT", pers="1")
         assert self._is_person(f, "SUBJ", pers="2")
@@ -281,14 +350,14 @@ class TestKita:
         ("Puwede ba kitang tawagin?", "PUWEDE"),
     ])
     def test_wanting_to_do_something(self, text: str, pred: str) -> None:
-        [f] = _all(text)
+        [f] = readings(text)
         assert f.feats["PRED"] == f"{pred} <SUBJ, XCOMP>"
         assert self._is_person(f, "SUBJ", pers="1")
         assert self._is_person(f, "XCOMP", "OBJ-AGENT", pers="1")
         assert self._is_person(f, "XCOMP", "SUBJ", pers="2")
 
     def test_wanting_you_to_do_something(self) -> None:
-        [f] = _all("Ayaw kitang umalis.")
+        [f] = readings("Ayaw kitang umalis.")
         assert f.feats["PRED"] == "DISLIKE <SUBJ, COMP>"
         assert self._is_person(f, "SUBJ", pers="1")
         assert self._is_person(f, "COMP", "SUBJ", pers="2")
@@ -299,31 +368,34 @@ class TestGiving:
 
     @pytest.mark.parametrize(("text", "gives", "gets"), [
         ("Gusto ko siyang bigyan ng pera.", "GEN", "NOM"),
+        ("Gusto akong bigyan ng pera ni Maria.", "maria", "NOM"),
+        ("Gusto akong bigyan ni Maria ng pera.", "maria", "NOM"),
+        ("Gusto siyang bigyan ng pera ng guro.", "guro", "NOM"),
         ("Gusto kong bigyan si Linda ng pera.", "GEN", "linda"),
         ("Gusto kong bigyan ng pera si Linda.", "GEN", "linda"),
         ("Hindi ako dapat bigyan ni Linda ng pera.", "linda", "NOM"),
     ])
     def test_wanting_to_give(self, text: str, gives: str, gets: str) -> None:
-        action = _sub(_best(text), "XCOMP")
+        action = sub(best(text), "XCOMP")
         assert action.feats["PRED"] == "GIVE-TO <SUBJ, OBJ-AGENT, OBJ-PATIENT>"
-        assert _who(action, "OBJ-AGENT") == gives
-        assert _who(action, "OBJ-PATIENT") == "pera"
-        assert _who(action, "SUBJ") == gets
+        assert word_at(action, "OBJ-AGENT") == gives
+        assert word_at(action, "OBJ-PATIENT") == "pera"
+        assert word_at(action, "SUBJ") == gets
 
     def test_after_a_noun(self) -> None:
-        f = _best("Dumating ang batang binigyan ni Linda ng pera.")
-        clause = _only(_sub(f, "SUBJ"), "ADJ")
-        assert _who(clause, "OBJ-AGENT") == "linda"
-        assert _who(clause, "OBJ-PATIENT") == "pera"
+        f = best("Dumating ang batang binigyan ni Linda ng pera.")
+        clause = only(sub(f, "SUBJ"), "ADJ")
+        assert word_at(clause, "OBJ-AGENT") == "linda"
+        assert word_at(clause, "OBJ-PATIENT") == "pera"
 
     @pytest.mark.parametrize(("text", "what"), [
         ("Gusto kong ibigay sa iyo ang libro.", "libro"),
         ("Gusto kong ipakilala sa iyo si Nick.", "nick"),
     ])
     def test_sa_phrase_first(self, text: str, what: str) -> None:
-        [f] = _all(text)
-        assert _who(f, "XCOMP", "SUBJ") == what
-        assert _only(_sub(f, "XCOMP"), "ADJUNCT").feats["CASE"] == "DAT"
+        [f] = readings(text)
+        assert word_at(f, "XCOMP", "SUBJ") == what
+        assert only(sub(f, "XCOMP"), "ADJUNCT").feats["CASE"] == "DAT"
 
 
 class TestAyawAndAngPerson:
@@ -339,10 +411,10 @@ class TestAyawAndAngPerson:
         ("Hindi ayaw ng isda si Juan.", "juan", "isda"),
     ])
     def test_ng_object(self, text: str, who: str, what: str) -> None:
-        f = _best(text)
+        f = best(text)
         assert f.feats["PRED"] == "DISLIKE <SUBJ, OBJ>"
-        assert _who(f, "SUBJ") == who
-        assert _who(f, "OBJ") == what
+        assert word_at(f, "SUBJ") == who
+        assert word_at(f, "OBJ") == what
 
     @pytest.mark.parametrize(("text", "who", "goal"), [
         ("Ayaw sa tindahan si Juan.", "juan", "tindahan"),
@@ -351,43 +423,49 @@ class TestAyawAndAngPerson:
         ("Ayaw kay Pedro si Juan.", "juan", "pedro"),
     ])
     def test_sa_phrase(self, text: str, who: str, goal: str) -> None:
-        f = _best(text)
+        f = best(text)
         assert f.feats["PRED"] == "DISLIKE <SUBJ, OBL-GOAL>"
-        assert _who(f, "SUBJ") == who
-        assert _who(f, "OBL-GOAL") == goal
+        assert word_at(f, "SUBJ") == who
+        assert word_at(f, "OBL-GOAL") == goal
 
     @pytest.mark.parametrize(("text", "function", "what"), [
         ("Umiyak ang batang ayaw ng isda.", "OBJ", "isda"),
         ("Umiyak ang batang ayaw sa doktor.", "OBL-GOAL", "doktor"),
     ])
     def test_after_a_noun(self, text: str, function: str, what: str) -> None:
-        f = _best(text)
-        clause = _only(_sub(f, "SUBJ"), "ADJ")
+        f = best(text)
+        clause = only(sub(f, "SUBJ"), "ADJ")
         assert clause.feats["PRED"] == f"DISLIKE <SUBJ, {function}>"
-        assert _who(clause, function) == what
+        assert word_at(clause, function) == what
 
     @pytest.mark.parametrize("text", [
         "Sino ang ayaw ng isda?", "Marami ang ayaw ng isda.",
     ])
     def test_question(self, text: str) -> None:
-        f = _best(text)
-        clause = _only(_sub(f, "SUBJ"), "ADJ")
+        f = best(text)
+        clause = only(sub(f, "SUBJ"), "ADJ")
         assert clause.feats["PRED"] == "DISLIKE <SUBJ, OBJ>"
-        assert _who(clause, "OBJ") == "isda"
+        assert word_at(clause, "OBJ") == "isda"
 
     @pytest.mark.parametrize(("text", "who", "what"), [
         ("Ayaw ng bata ang isda.", "bata", "isda"),
         ("Ayaw ng bata si Juan.", "bata", "juan"),
         ("Ayaw ni Pedro itong baro.", "pedro", "baro"),
         ("Ayaw ka niya.", "GEN", "NOM"),
+        ("Ayaw ng dalawang babae si Juan.", "babae", "juan"),
+        ("Ayaw ng maraming bata si Juan.", "bata", "juan"),
+        ("Ayaw ng bawat bata ang gulay.", "bata", "gulay"),
+        ("Ayaw ng presidente si Juan.", "presidente", "juan"),
+        ("Ayaw ng mga Pilipino ang plano.", "pilipino", "plano"),
     ])
     def test_a_ng_person_is_the_one(
         self, text: str, who: str, what: str
     ) -> None:
-        [f] = _all(text)
+        f = best(text)
         assert f.feats["PRED"] == "ADJ <SUBJ, OBJ-AGENT>"
-        assert _who(f, "OBJ-AGENT") == who
-        assert _who(f, "SUBJ") == what
+        assert word_at(f, "OBJ-AGENT") == who
+        assert word_at(f, "SUBJ") == what
+        assert "DISLIKE <SUBJ, OBJ>" not in _preds(text)
 
     def test_the_lexicon_does_not_say(self) -> None:
         # The government may dislike Juan, or he the government
@@ -402,7 +480,7 @@ class TestAyawAndAngPerson:
         "Gusto ng isda si Juan.",
     ])
     def test_the_ang_phrase_is_not_the_one(self, text: str) -> None:
-        for f in _all(text):
+        for f in readings(text):
             assert "DISLIKE" not in str(f.feats) + str(f.feats.get("SUBJ"))
             assert "WANT <SUBJ, OBJ>" != f.feats["PRED"]
 
@@ -412,22 +490,22 @@ class TestAyawAndAngPerson:
     ])
     def test_action(self, text: str) -> None:
         # S&O p. 270
-        f = _best(text)
-        assert _who(f, "SUBJ") == "NOM"
-        assert _sub(f, "XCOMP", "SUBJ").id == _sub(f, "SUBJ").id
-        assert str(_sub(f, "XCOMP").feats["PRED"]).startswith("ISDA ")
+        f = best(text)
+        assert word_at(f, "SUBJ") == "NOM"
+        assert sub(f, "XCOMP", "SUBJ").id == sub(f, "SUBJ").id
+        assert str(sub(f, "XCOMP").feats["PRED"]).startswith("ISDA ")
 
     def test_action_with_a_place(self) -> None:
-        f = _best("Ayaw akong pumunta sa doktor.")
+        f = best("Ayaw akong pumunta sa doktor.")
         assert f.feats["PRED"] == "DISLIKE <SUBJ, XCOMP>"
-        assert _who(f, "SUBJ") == "NOM"
+        assert word_at(f, "SUBJ") == "NOM"
 
     @pytest.mark.parametrize("text", [
         "Gusto siyang pumunta sa tindahan.", "Gustong pumunta siya sa tindahan.",
     ])
     def test_a_pronoun_only_with_ayaw(self, text: str) -> None:
         # S&O p. 270
-        assert not {pred for pred in _preds(text) if "WANT" in str(pred)}
+        assert readings(text) == []
 
 
 class TestPronounBeforeThePerson:
@@ -443,7 +521,7 @@ class TestPronounBeforeThePerson:
         ("Kailangan ka ng bayan.", "bayan"),
     ])
     def test_who_likes(self, text: str, who: str) -> None:
-        f = _best(text)
+        f = best(text)
         assert f.feats["PRED"] == "ADJ <SUBJ, OBJ-AGENT>"
-        assert _who(f, "OBJ-AGENT") == who
-        assert _who(f, "SUBJ") == "NOM"
+        assert word_at(f, "OBJ-AGENT") == who
+        assert word_at(f, "SUBJ") == "NOM"

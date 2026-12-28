@@ -454,6 +454,18 @@ def register_rules(rules: list[Rule]) -> None:
                 "(↑ SUBJ) = (↑ XCOMP REL-PRO)",
             ),
         ))
+        # The same if nobody is said to force or order it (#330): *ang
+        # batang inutusang kumain*, *Ayaw kong mapilitang umalis*
+        rules.append(Rule(
+            "S_XCOMP[SUBJ_GAP=true]",
+            ["V[CTRL_CLASS=TRANS]", f"PART[LINK={link}]", "S_XCOMP"],
+            _eqs(
+                "(↑ OBJ-AGENT PRED) = 'PRO'",
+                "(↑ SUBJ) = (↑ REL-PRO)",
+                "(↑ XCOMP) = ↓3",
+                "(↑ SUBJ) = (↑ XCOMP REL-PRO)",
+            ),
+        ))
     # Inner negation under control: ``Gusto kong hindi kumain``
     # — the embedded clause is negated. Mirrors the S / S_GAP
     # negation rule shape.

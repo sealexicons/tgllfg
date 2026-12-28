@@ -34,6 +34,8 @@ in [definitions.md](../../tlbe/docs/definitions.md).
   f-structure with its case marker and noun
 - [ADR-0030](0030-actor-voice-without-an-object.md): Actor-voice verbs don't need an
   object
+- [ADR-0031](0031-gap-in-a-wanted-clause.md): The gap can be the subject of a wanted
+  clause
 
 ## Engine
 

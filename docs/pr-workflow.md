@@ -32,13 +32,16 @@ something that exists).
 
 1. **When the user says to start an issue** ("Proceed" or "Continue" after the
    last pause below), create its branch from `main` and push the empty branch
-   (`git push -u`) before the first edit.
+   (`git push -u`) before the first edit. The branch prefix matches the kind
+   label: `bugfix/`, `feature/` or `enhancement/`, then the issue number and a
+   short name.
 2. **Implement test-first**, then review the diff twice: against the repo's
    standards and against the issue. Fix what the reviews find, and run the
    gates (`docs/build-and-test.md`) on the final state of the files. A change
    to the grammar, lexicon or morphology also needs the steps below.
-3. **Pause** with a summary and the files to stage, one per line. If a file
-   changes after it was staged, say which ones to stage again.
+3. **Pause** with a summary and the files to stage, one per line, and say how
+   many there are. If a file changes after it was staged, say which ones to
+   stage again.
 4. **On `/commit-message`**, write the message from what is staged, ending
    with `Closes #<n>`.
 5. **Pause after the user has pushed**, until they ask for the PR crank.
@@ -67,15 +70,17 @@ for each item or for a few that share a rule. The backlog
 with these differences:
 
 1. Save the top parses of the audit sentences once, before the first commit.
-2. For each commit, work test-first, run `uv run poe check` and `test-fast`,
-   and **pause** with the files to stage. On `/commit-message`, write the
-   message, ending with `Commit <k> of issue #<n>.` **Pause again** when the
-   user says that it is committed and pushed, so that they can compact the
-   session. Start the next commit on their next "Proceed" or "Continue".
-3. Leave the shared generated files out of these commits: the audit baseline,
-   the pinned parses, `tlbe/docs/grammar.md` and the entry in
-   `tlbe/docs/coverage.md`. If `test-fast` fails only because one of them is
-   out of date, say so in the summary and the commit message.
+2. For each commit, work test-first. If it changes a rule, regenerate
+   `tlbe/docs/grammar.md` (`uv run tgllfg docs grammar`). Run
+   `uv run poe check` and `test-fast`, and **pause** with the files to stage and
+   their number. On `/commit-message`, write the message, ending with
+   `Commit <k> of issue #<n>.` **Pause again** when the user says that it is
+   committed and pushed, so that they can compact the session. Start the next
+   commit on their next "Proceed" or "Continue".
+3. Leave the other generated files out of these commits: the audit baseline,
+   the pinned parses and the entry in `tlbe/docs/coverage.md`. If `test-fast`
+   fails only because one of them is out of date, say so in the summary and the
+   commit message.
 4. The last commit covers the batch as a whole: compare the audit parses with
    the saved ones, review the full diff against `main` twice, fix the findings,
    refresh the generated files, and run the final gate. Its message has the
@@ -84,6 +89,11 @@ with these differences:
    for the PR crank.
 
 ## Changes to the grammar, lexicon or morphology
+
+Check a point of grammar in both Schachter & Otanes 1972 and Kroeger 1991
+before writing a rule or a test for it, and in Zamar 2023 for current usage. Cite
+what you used, and say where they differ. The texts are in
+`tlbe/data/tgl/references/` (`docs/plans-and-references.md`).
 
 1. **Before the first edit**, save the top parses of every audit sentence to
    `tlbe/tmp/`. Save them again after the last edit and compare: explain each

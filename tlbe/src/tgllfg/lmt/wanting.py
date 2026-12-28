@@ -27,13 +27,18 @@ rules alone would allow readings that :func:`check_wanting` rejects:
   about a child who dislikes fish (#330);
 * an inflected verb as what somebody should do: *Gusto ko ang batang
   nag-aaral* is about a child who studies, and *Gusto ko ang batang mag-aral*
-  about what I want the child to do (#330).
+  about what I want the child to do (#330);
+* a clause that lacks a word or a person: the unknown verb that the parser
+  skipped in *Gusto kong ibalik sa kanya ang libro*, or somebody else who
+  calls her in *Gusto kong tawagin si Maria* (#330).
 
 What it says about relative clauses, inflected verbs and owners also holds for
 *pumayag*, *umiwas*, *pilitin* and *utusan*, which can have a clause or not
 (#330). *Pumayag si Mariang kumain* is not about "Maria, who ate", *Pumayag ang
 batang nag-aaral* is about a child who studies, and *Inutusan ako ng doktor*
-says who gave the order. And in *Nakakausap ko si Maria* the verb is in object
+says who gave the order. In an action after any of these words, a *ng* phrase
+isn't the owner of a pronoun either: in *Gusto kong tulungan ako ni Maria*, it
+is Maria who should help. And in *Nakakausap ko si Maria* the verb is in object
 voice, and *ko* is who talks: a person is not the *ng* object of its actor
 voice.
 
@@ -43,132 +48,234 @@ These conditions depend on what kind of phrase fills a role, and on two
 of its features together, which the equation language can't negate.
 """
 
-from ..core.common import FStructure
+from collections.abc import Callable, Iterator
+from functools import cached_property
+from itertools import pairwise
+from typing import NamedTuple
+
+from ..core.common import FStructure, LexicalEntry, MorphAnalysis
 from ..fstruct import DiagKind, Diagnostic
 from ..fstruct.checks import walk_fstructures
 from .unclaimed_object import PERSON_MARKERS, LexItems, can_own, members
 
 
-def _phrase_frames(lex_items: LexItems) -> set[str]:
-    """The PREDs of *gusto* and its kind with a *ng* object or a *sa*
-    phrase, and no clause."""
-    return {
-        entry.pred
-        for candidates in lex_items
-        for ma, entry in candidates
-        if entry is not None
-        and ma.feats.get("CTRL_CLASS") in ("PSYCH", "MODAL")
-        and not {"OBJ", "OBL-GOAL"}.isdisjoint(entry.gf_defaults.values())
-    }
+class _Sentence:
+    """An f-structure, and what the lexicon says about its words. The PREDs
+    and lemmas below are those that the sentence has."""
 
+    def __init__(self, f: FStructure, lex_items: LexItems) -> None:
+        self.f = f
+        self._lex_items = lex_items
 
-def _action_frames(
-    lex_items: LexItems, function: str, *classes: str
-) -> set[str]:
-    """The PREDs of *gusto* and its kind before an action, which is the
-    XCOMP, or the COMP if someone else acts."""
-    return {
-        entry.pred
-        for candidates in lex_items
-        for ma, entry in candidates
-        if entry is not None
-        and ma.feats.get("CTRL_CLASS") in classes
-        and function in entry.gf_defaults.values()
-    }
+    def _lemmas(self, test: Callable[[MorphAnalysis], bool]) -> set[str]:
+        return {
+            ma.lemma
+            for candidates in self._lex_items
+            for ma, _ in candidates
+            if test(ma)
+        }
 
-
-def _verbs_with_ng_phrase(lex_items: LexItems) -> set[str]:
-    """The PREDs of actor-voice verbs that can have a *ng* phrase: an object
-    (*kumain ng isda*), or the place left (*lumabas ng bahay*)."""
-    return {
-        entry.pred
-        for candidates in lex_items
-        for ma, entry in candidates
-        if entry is not None
-        and ma.feats.get("VOICE") == "AV"
-        and (ma.feats.get("TR") == "TR" or ma.feats.get("LEAVE_CLASS") is True)
-    }
-
-
-def _can_want(f: FStructure, has_object: bool) -> bool:
-    """Whether a *ng* phrase after the action can be the one who wants it: a
-    person, or *ng mga nanonood* if the object is there too."""
-    if "COORD" in f.feats and any(
-        _can_want(m, has_object) for m in members(f, "CONJUNCTS")
-    ):
-        return True
-    return (
-        f.feats.get("HUMAN") is True
-        or f.feats.get("SEM_CLASS") == "PERSON"
-        or (
-            has_object
-            and f.feats.get("PRED") == "PRO"
-            and "DEIXIS" not in f.feats
+    def _lemmas_of(self, ctrl_class: str) -> set[str]:
+        return self._lemmas(
+            lambda ma: ma.feats.get("CTRL_CLASS") == ctrl_class
         )
-    )
 
+    def _preds(
+        self, test: Callable[[MorphAnalysis, LexicalEntry], bool]
+    ) -> set[str]:
+        return {
+            entry.pred
+            for candidates in self._lex_items
+            for ma, entry in candidates
+            if entry is not None and test(ma, entry)
+        }
 
-def _wanting_words(lex_items: LexItems) -> set[str]:
-    """Those of *gusto*, *ayaw*, *nais* and *ibig* that the sentence has."""
-    return {
-        ma.lemma
-        for candidates in lex_items
-        for ma, _ in candidates
-        if ma.feats.get("CTRL_CLASS") == "PSYCH"
-    }
+    def _preds_of(self, functions: set[str], *classes: str) -> set[str]:
+        """The PREDs of words in these control classes that have one of these
+        functions."""
+        return self._preds(lambda ma, entry: (
+            ma.feats.get("CTRL_CLASS") in classes
+            and not functions.isdisjoint(entry.gf_defaults.values())
+        ))
 
+    @cached_property
+    def wanting(self) -> set[str]:
+        """Those of *gusto*, *ayaw*, *nais*, *ibig* and *kaya*."""
+        return self._lemmas_of("PSYCH")
 
-def _habit_nouns(lex_items: LexItems) -> set[str]:
-    """Those of *ugali* and *hilig* that the sentence has."""
-    return {
-        ma.lemma
-        for candidates in lex_items
-        for ma, _ in candidates
-        if ma.feats.get("CTRL_CLASS") == "HABIT"
-    }
+    @cached_property
+    def modals(self) -> set[str]:
+        """The lemmas that can mean "can" or "need", such as *maaari* and
+        *kailangan*. Both are also nouns."""
+        return self._lemmas_of("MODAL")
 
+    @cached_property
+    def habits(self) -> set[str]:
+        """Those of *ugali* and *hilig*."""
+        return self._lemmas_of("HABIT")
 
-def _modals(lex_items: LexItems) -> set[str]:
-    """The lemmas in the sentence that can mean "can" or "need", such as
-    *maaari* and *kailangan*. Both are also nouns."""
-    return {
-        ma.lemma
-        for candidates in lex_items
-        for ma, _ in candidates
-        if ma.feats.get("CTRL_CLASS") == "MODAL"
-    }
+    @cached_property
+    def persons(self) -> set[str]:
+        """The nouns for people. In *dalawang babae* the f-structure lacks the
+        noun's SEM_CLASS."""
+        return self._lemmas(lambda ma: (
+            ma.feats.get("HUMAN") is True
+            or ma.feats.get("SEM_CLASS") == "PERSON"
+        ))
 
+    @cached_property
+    def wants_phrase(self) -> set[str]:
+        """*Gusto* and its kind with a *ng* object or a *sa* phrase, and no
+        clause."""
+        return self._preds_of({"OBJ", "OBL-GOAL"}, "PSYCH", "MODAL")
 
-def _pfv_basic_forms(lex_items: LexItems) -> set[str]:
-    """The PREDs of verbs like *kumain*, which is a basic form too."""
-    return {
-        entry.pred
-        for candidates in lex_items
-        for ma, entry in candidates
-        if entry is not None
-        and ma.affix_class == "um"
-        and ma.feats.get("ASPECT") == "PFV"
-    }
+    @cached_property
+    def wants_action(self) -> set[str]:
+        """*Gusto* and its kind before an action of the one who wants."""
+        return self._preds_of({"XCOMP"}, "PSYCH")
 
+    @cached_property
+    def before_action(self) -> set[str]:
+        """Both of these."""
+        return self.wants_action | self.modal_action
 
-def _ordering_frames(lex_items: LexItems) -> dict[str, tuple[str, ...]]:
-    """The PREDs of *pumayag*, *umiwas*, *pilitin* and *utusan*, with or
-    without a clause, and the functions of the people involved. The subject of
-    *iwasan* is what is avoided: *Iniwasan ko ang batang kumain*."""
-    return {
-        entry.pred: (
-            ("OBJ-AGENT",)
-            if ma.lemma == "iwas" and ma.feats.get("VOICE") == "DV"
-            else ("SUBJ", "OBJ-AGENT")
+    @cached_property
+    def modal_action(self) -> set[str]:
+        """*Dapat* and its kind before an action."""
+        return self._preds_of({"XCOMP"}, "MODAL")
+
+    @cached_property
+    def wants_clause(self) -> set[str]:
+        """*Gusto* and its kind, and *kailangan*, if someone else acts."""
+        return self._preds_of({"COMP"}, "PSYCH", "MODAL")
+
+    @cached_property
+    def with_ng_phrase(self) -> set[str]:
+        """Actor-voice verbs that can have a *ng* phrase: an object (*kumain
+        ng isda*), or the place left (*lumabas ng bahay*)."""
+        return self._preds(lambda ma, _: (
+            ma.feats.get("VOICE") == "AV"
+            and (
+                ma.feats.get("TR") == "TR"
+                or ma.feats.get("LEAVE_CLASS") is True
+            )
+        ))
+
+    @cached_property
+    def without_given(self) -> set[str]:
+        """Verbs like *bigyan* and *pakainin* without what is given or fed,
+        which they could have."""
+        return {
+            entry.pred
+            for candidates in self._lex_items
+            if any(
+                entry is not None and "OBJ-PATIENT" in entry.gf_defaults.values()
+                for _, entry in candidates
+            )
+            for _, entry in candidates
+            if entry is not None
+            and "OBJ-PATIENT" not in entry.gf_defaults.values()
+        }
+
+    @cached_property
+    def has_unknown_action(self) -> bool:
+        """Whether an unknown word follows a linker: *Gusto kong ibalik sa kanya
+        ang libro*. The parser skips such a word."""
+        return any(
+            any("LINK" in ma.feats for ma, _ in linker)
+            and all(ma.pos == "_UNK" for ma, _ in word)
+            for linker, word in pairwise(self._lex_items)
         )
-        for candidates in lex_items
-        for ma, entry in candidates
-        if entry is not None
-        and ma.feats.get("CTRL_CLASS") in ("INTRANS", "TRANS")
-        # *Nagpakain ang nanay na kumain* can be about a mother who ate
-        # (#283)
-        and ma.feats.get("CAUS") not in ("DIRECT", "INDIRECT")
-    }
+
+    @cached_property
+    def basic(self) -> set[str]:
+        """Verbs like *kumain*, whose completed form is a basic form too."""
+        return self._preds(lambda ma, _: (
+            ma.affix_class == "um" and ma.feats.get("ASPECT") == "PFV"
+        ))
+
+    @cached_property
+    def meeting(self) -> set[str]:
+        """Actor-voice verbs whose form is also in object voice, such as
+        *nakakausap* and *makasama*."""
+        return {
+            entry.pred
+            for candidates in self._lex_items
+            if any(ma.affix_class == "ma_obj" for ma, _ in candidates)
+            for ma, entry in candidates
+            if entry is not None and ma.feats.get("VOICE") == "AV"
+        }
+
+    @cached_property
+    def ordering(self) -> dict[str, tuple[str, ...]]:
+        """*Pumayag*, *umiwas*, *pilitin* and *utusan*, with or without a
+        clause, and the functions of the people involved. The subject of
+        *iwasan* is what is avoided: *Iniwasan ko ang batang kumain*."""
+        return {
+            entry.pred: (
+                ("OBJ-AGENT",)
+                if ma.lemma == "iwas" and ma.feats.get("VOICE") == "DV"
+                else ("SUBJ", "OBJ-AGENT")
+            )
+            for candidates in self._lex_items
+            for ma, entry in candidates
+            if entry is not None
+            and ma.feats.get("CTRL_CLASS") in ("INTRANS", "TRANS")
+            # *Nagpakain ang nanay na kumain* can be about a mother who ate
+            # (#283)
+            and ma.feats.get("CAUS") not in ("DIRECT", "INDIRECT")
+        }
+
+    @cached_property
+    def described(self) -> dict[int, FStructure]:
+        """The noun that each relative clause describes, by the id of the
+        clause. After *sino* "who" and *marami* "many" it is that word:
+        *Marami ang ayaw ng gulay*."""
+        nouns: dict[int, FStructure] = {}
+        asked: dict[int, FStructure] = {}
+        for node, _ in walk_fstructures(self.f):
+            for clause in _relatives(node):
+                nouns[clause.id] = node
+            who = node.feats.get("SUBJ")
+            if _counts_people(node) and isinstance(who, FStructure):
+                asked |= {clause.id: node for clause in _relatives(who)}
+        return nouns | asked
+
+    def can_want(self, f: FStructure, has_object: bool = False) -> bool:
+        """Whether a common noun can be the one who wants something: a person,
+        or *ng mga nanonood* if the object is there too."""
+        if "COORD" in f.feats and any(
+            self.can_want(m, has_object) for m in members(f, "CONJUNCTS")
+        ):
+            return True
+        return (
+            f.feats.get("LEMMA") in self.persons
+            or f.feats.get("HUMAN") is True
+            or f.feats.get("SEM_CLASS") == "PERSON"
+            or (
+                has_object
+                and f.feats.get("PRED") == "PRO"
+                and "DEIXIS" not in f.feats
+            )
+        )
+
+    def ang_phrase_can_want(self, clause: FStructure) -> bool:
+        """Whether the *ang* phrase of `clause` is a person. In a relative
+        clause, it is what the clause describes."""
+        person = self.described.get(clause.id, clause.feats.get("SUBJ"))
+        return isinstance(person, FStructure) and (
+            _counts_people(person)
+            or person.feats.get("PRED") != "PRO"
+            and (_is_person(person) or self.can_want(person))
+        )
+
+    def is_inflected(self, clause: FStructure) -> bool:
+        """Whether the verb of `clause` has begun or is going on, and so isn't
+        in the basic form that says what somebody should do."""
+        aspect = clause.feats.get("ASPECT")
+        return aspect == "IPFV" or (
+            aspect == "PFV" and clause.feats.get("PRED") not in self.basic
+        )
 
 
 def _is_person(f: FStructure) -> bool:
@@ -178,6 +285,14 @@ def _is_person(f: FStructure) -> bool:
     return f.feats.get("MARKER") in PERSON_MARKERS or (
         "PRED" not in f.feats and "CARDINAL_VALUE" not in f.feats
     )
+
+
+def _is_pronoun(f: FStructure) -> bool:
+    return _is_person(f) and "MARKER" not in f.feats and "COORD" not in f.feats
+
+
+def _counts_people(f: FStructure) -> bool:
+    return f.feats.get("WH_LEMMA") == "sino" or "Q_LEMMA" in f.feats
 
 
 def _relatives(f: FStructure) -> list[FStructure]:
@@ -198,64 +313,32 @@ def _has_bare_relative(f: FStructure) -> bool:
     )
 
 
-def _also_in_object_voice(lex_items: LexItems) -> set[str]:
-    """The PREDs of actor-voice verbs whose form is also in object voice, such
-    as *nakakausap* and *makasama*."""
-    return {
-        entry.pred
-        for candidates in lex_items
-        if any(
-            ma.affix_class == "ma_obj" for ma, _ in candidates
-        )
-        for ma, entry in candidates
-        if entry is not None and ma.feats.get("VOICE") == "AV"
-    }
+def _lacks_action(clause: FStructure, s: _Sentence) -> bool:
+    """Whether `clause` is about ordering or agreeing, without saying what
+    should be done: *utusan*, and *gusto mong utusan*."""
+    actions = [action for _, action in _at(clause, "XCOMP", "COMP")]
+    if actions:
+        return _lacks_action(actions[0], s)
+    return clause.feats.get("PRED") in s.ordering
 
 
-def _is_inflected(clause: FStructure, basic: set[str]) -> bool:
-    """Whether the verb of `clause` has begun or is going on, and so isn't in
-    the basic form that says what somebody should do. `basic` has the verbs
-    like *kumain*, whose basic form is the same as the completed one."""
-    aspect = clause.feats.get("ASPECT")
-    return aspect == "IPFV" or (
-        aspect == "PFV" and clause.feats.get("PRED") not in basic
-    )
-
-
-def _is_pronoun(f: FStructure) -> bool:
-    return _is_person(f) and "MARKER" not in f.feats and "COORD" not in f.feats
-
-
-def _counts_people(f: FStructure) -> bool:
-    return f.feats.get("WH_LEMMA") == "sino" or "Q_LEMMA" in f.feats
-
-
-def _described(f: FStructure) -> dict[int, FStructure]:
-    """The noun that each relative clause in `f` describes, by the id of the
-    clause. After *sino* "who" and *marami* "many" it is that word: *Marami ang
-    ayaw ng gulay*."""
-    nouns: dict[int, FStructure] = {}
-    asked: dict[int, FStructure] = {}
-    for node, _ in walk_fstructures(f):
-        for clause in _relatives(node):
-            nouns[clause.id] = node
-        who = node.feats.get("SUBJ")
-        if _counts_people(node) and isinstance(who, FStructure):
-            asked |= {clause.id: node for clause in _relatives(who)}
-    return nouns | asked
-
-
-def _ang_phrase_can_want(
-    clause: FStructure, described: dict[int, FStructure]
+def _has_two_descriptions(
+    f: FStructure, s: _Sentence, first: set[int]
 ) -> bool:
-    """Whether the *ang* phrase of `clause` is a person. In a relative
-    clause, it is what the clause describes."""
-    person = described.get(clause.id, clause.feats.get("SUBJ"))
-    return isinstance(person, FStructure) and (
-        _counts_people(person)
-        or person.feats.get("PRED") != "PRO"
-        and (_is_person(person) or _can_want(person, False))
+    """Whether `f` is described by one of the clauses `first`, and by another
+    one that could be what somebody should do, and so belong to the first."""
+    return bool(first) and any(
+        "VOICE" in r.feats and not s.is_inflected(r)
+        for r in _relatives(f) if r.id not in first
     )
+
+
+def _at(f: FStructure, *names: str) -> Iterator[tuple[str, FStructure]]:
+    """Those of these functions that `f` has, with what fills them."""
+    for name in names:
+        value = f.feats.get(name)
+        if isinstance(value, FStructure):
+            yield name, value
 
 
 def unlikely_wanting(f: FStructure, lex_items: LexItems) -> int:
@@ -273,325 +356,493 @@ def unlikely_wanting(f: FStructure, lex_items: LexItems) -> int:
       this order too;
     * a thing is who should act: *Gusto kong bigyan ng pera si Linda*. Again,
       the lexicon doesn't say what is a thing;
+    * a person is what is given or fed: *Gusto kong pakainin ng nanay ang
+      bata*. Also if a thing gives the person, whatever the sentence is about:
+      *Sino ang binigyan ng libro ng guro?*;
+    * the *ng* phrase after a pronoun belongs to it: *Gusto kong kausapin kami
+      ni Maria* is not about Maria and me, but about who should talk to us;
+    * the one asked about is needed, and does something: *Sino ang kailangan
+      mong kumanta?* asks who should sing;
     * a noun before the linker is who should act, if a relative clause is
       possible: *Gusto ko ang batang tumakbo*, "the child who ran". Schachter
-      & Otanes call the other reading less common (1972 p. 267);
+      & Otanes find a noun less common there than a name or a pronoun (1972
+      p. 267);
     * the person met is the one who should act: *Gusto kong makasama si
       Maria*, "I want to be with Maria", can also mean "I want Maria to be
       able to come along". In the same way, *Nakakausap ng doktor si Maria*
       is first about whom the doctor talks to.
     """
-    wanting = _wanting_words(lex_items)
-    words = wanting | _modals(lex_items)
-    meeting = _also_in_object_voice(lex_items)
-    if not words and not meeting:
+    s = _Sentence(f, lex_items)
+    words = s.wanting | s.modals
+    if not words and not s.meeting and not s.without_given:
         return 0
-    described = _described(f)
     count = 0
     for node, _ in walk_fstructures(f):
-        count += "OBJ" in node.feats and node.feats.get("PRED") in meeting
+        count += "OBJ" in node.feats and node.feats.get("PRED") in s.meeting
+        count += any(s.can_want(p) for _, p in _at(node, "OBJ-PATIENT")) and any(
+            not _is_person(giver) and not s.can_want(giver)
+            for _, giver in _at(node, "OBJ-AGENT", "OBJ-CAUSER")
+        )
         if (
             node.feats.get("ADJ_LEMMA") in words
             or node.feats.get("N_LEMMA") in words
         ):
             count += node.feats.get("PRED") == "ADJ <SUBJ>"
             count += any(
-                isinstance(person, FStructure)
-                and any(
-                    "VOICE" in r.feats and _is_person(person)
-                    or gf == "OBJ-AGENT" and "CLAUSE_TYPE" in r.feats
-                    for r in _relatives(person)
-                )
-                for gf in ("SUBJ", "OBJ-AGENT", "POSS")
-                for person in [node.feats.get(gf)]
+                "VOICE" in r.feats and _is_person(person)
+                or gf == "OBJ-AGENT" and "CLAUSE_TYPE" in r.feats
+                for gf, person in _at(node, "SUBJ", "OBJ-AGENT", "POSS")
+                for r in _relatives(person)
             )
         if node.feats.get("ADJ_LEMMA") == "ayaw":
-            wanter = node.feats.get("OBJ-AGENT")
-            count += (
-                isinstance(wanter, FStructure)
-                and not _is_person(wanter)
-                and not _can_want(wanter, False)
-                and _ang_phrase_can_want(node, described)
+            count += any(
+                not _is_person(wanter)
+                and not s.can_want(wanter)
+                and s.ang_phrase_can_want(node)
+                for _, wanter in _at(node, "OBJ-AGENT")
             )
-        action = node.feats.get("COMP")
-        if isinstance(action, FStructure) and "REL-PRO" not in node.feats:
-            actor = action.feats.get("REL-PRO")
-            count += action.feats.get("PRED") in meeting
-            count += (
-                action.feats.get("ASPECT") == "PFV"
-                and isinstance(actor, FStructure)
-                and not _is_person(actor)
+        for _, asked in _at(node, "SUBJ"):
+            if "WH_LEMMA" in node.feats:
+                count += _unlikely_question(node.feats["WH_LEMMA"], asked, s)
+        count += _has_two_descriptions(node, s, {
+            r.id for r in _relatives(node)
+            if r.feats.get("STATIVE_PRED") is True
+            and r.feats.get("ADJ_LEMMA") in words
+        })
+        for _, action in _at(node, "XCOMP"):
+            count += any(
+                s.can_want(given) for _, given in _at(action, "OBJ-PATIENT")
             )
-            agent = action.feats.get("OBJ-AGENT")
-            count += (
-                isinstance(agent, FStructure)
-                and not _is_person(agent)
-                and not _can_want(agent, False)
+            count += any(
+                _is_pronoun(whom) and "POSS" in whom.feats
+                for _, whom in _at(action, "SUBJ")
+            )
+        for _, action in _at(node, "COMP"):
+            count += any(
+                not _is_person(agent) and not s.can_want(agent)
+                for _, agent in _at(action, "OBJ-AGENT", "OBJ-CAUSER")
+            )
+            if "REL-PRO" in node.feats:
+                continue
+            count += action.feats.get("PRED") in s.meeting
+            count += action.feats.get("ASPECT") == "PFV" and any(
+                not _is_person(actor) for _, actor in _at(action, "REL-PRO")
             )
     return count
 
 
-def check_wanting(f: FStructure, lex_items: LexItems) -> list[Diagnostic]:
-    """Return a blocking diagnostic for each misread clause in `f`."""
-    diagnostics: list[Diagnostic] = []
+def _unlikely_question(wh: object, asked: FStructure, s: _Sentence) -> int:
+    """The same for what follows *ang* in a question with `wh`.
 
-    def reject(
-        kind: DiagKind, message: str, path: tuple[str, ...]
-    ) -> None:
-        diagnostics.append(Diagnostic(kind=kind, message=message, path=path))
+    * *Ano* "what" doesn't ask who should act: *Ano ang gusto ng batang
+      umiyak?* is about a child who cried.
+    * After *kailangan*, a clause that could be what is needed seldom describes
+      the person: *Sino ang kailangan ng doktor na uminom ng gamot?*
+    """
+    relatives = _relatives(asked)
+    count = wh == "ano" and any(
+        action.feats.get("VOICE") == "AV"
+        for r in relatives for _, action in _at(r, "COMP")
+    )
+    needs = [r for r in relatives if r.feats.get("ADJ_LEMMA") in s.modals]
+    if asked.feats.get("LEMMA") in s.modals:
+        needs.append(asked)
+    return count + any(
+        "VOICE" in r.feats
+        and not s.is_inflected(r)
+        and (wh != "ano" or r.feats["VOICE"] != "AV")
+        for need in needs
+        for _, person in _at(need, "OBJ-AGENT", "POSS")
+        for r in _relatives(person)
+    )
 
-    preds = _phrase_frames(lex_items)
-    wanting = _wanting_words(lex_items)
-    wants_action = _action_frames(lex_items, "XCOMP", "PSYCH")
-    wants_clause = _action_frames(lex_items, "COMP", "PSYCH", "MODAL")
-    with_ng_phrase = _verbs_with_ng_phrase(lex_items)
-    modals = _modals(lex_items)
-    basic = _pfv_basic_forms(lex_items)
-    ordering = _ordering_frames(lex_items)
-    meeting = _also_in_object_voice(lex_items)
-    described = _described(f)
-    habits = _habit_nouns(lex_items)
-    for node, path in walk_fstructures(f):
-        if node.feats.get("LEMMA") in modals:
-            # ang kailangang gawin, ang kailangan mong gawin
-            owner = node.feats.get("POSS")
-            relatives = _relatives(node)
-            if isinstance(owner, FStructure) and _is_person(owner):
-                relatives += _relatives(owner)
-            if any("VOICE" in r.feats for r in relatives):
-                reject("wanted-clause-read-as-relative",
-                       "a clause after maaari or kailangan is not a relative",
-                       (*path, "ADJ"))
+
+class _Misreading(NamedTuple):
+    kind: DiagKind
+    message: str
+    where: tuple[str, ...]
+
+
+def _as_relative(*where: str) -> _Misreading:
+    return _Misreading(
+        "wanted-clause-read-as-relative",
+        "the clause is what somebody wants or should do, and doesn't describe "
+        "a noun or a person",
+        (*where, "ADJ"),
+    )
+
+
+def _as_owner(*where: str) -> _Misreading:
+    return _Misreading(
+        "object-read-as-owner",
+        "the ng phrase owns something that can't have an owner, instead of "
+        "having its own role",
+        (*where, "POSS"),
+    )
+
+
+def _person_as_object(*where: str) -> _Misreading:
+    return _Misreading(
+        "person-as-ng-object", "a person can't be the ng object", where
+    )
+
+
+def _inflected(*where: str) -> _Misreading:
+    return _Misreading(
+        "inflected-verb-read-as-wanted",
+        "what somebody should do has a basic verb form",
+        where,
+    )
+
+
+def _nouns_and_clauses(
+    node: FStructure, s: _Sentence
+) -> Iterator[_Misreading]:
+    """A clause that belongs to a word before it describes a noun."""
+    relatives = _relatives(node)
+    if node.feats.get("LEMMA") in s.modals:
+        # ang kailangang gawin, ang kailangan mong gawin
+        owners = [owner for _, owner in _at(node, "POSS")]
+        of_owner = [
+            r for owner in owners if _is_person(owner)
+            for r in _relatives(owner)
+        ]
+        if any("VOICE" in r.feats for r in relatives + of_owner) or any(
+            # ang kailangan ng guro na gawin
+            _has_bare_relative(owner) for owner in owners
+        ):
+            yield _as_relative()
+    if any(r.feats.get("STATIVE_PRED") is True for r in relatives) and (
+        _has_bare_relative(node)
+        # ang gusto kong mangyari
+        or node.feats.get("PRED") == "PRO"
+        and any(r.feats.get("ASPECT") == "CTPL" for r in relatives)
+    ):
+        yield _as_relative()
+    # ang inutusan kong bumili, ang batang pumayag na kumain
+    if _has_two_descriptions(node, s, {
+        r.id for r in relatives if _lacks_action(r, s)
+    }):
+        yield _as_relative()
+
+
+def _actions(node: FStructure, s: _Sentence) -> Iterator[_Misreading]:
+    """The people in an action that somebody wants, or should do."""
+    pred = node.feats.get("PRED")
+    if pred in s.before_action:
+        for gf, person in _at(node, "SUBJ"):
+            if _is_pronoun(person) and any(
+                "VOICE" in r.feats for r in _relatives(person)
+            ):
+                # Gusto kong mapilitang umalis
+                yield _as_relative(gf)
+    for gf, action in _at(node, "XCOMP", "COMP"):
+        for _, whom in _at(action, "SUBJ"):
+            for _, owner in _at(whom, "POSS"):
+                if _is_pronoun(whom) and not can_own(owner, whom):
+                    # Gusto kong tulungan ako ni Maria
+                    yield _as_owner(gf, "SUBJ")
+        for _, given in _at(action, "OBJ-PATIENT"):
+            if _is_person(given):
+                yield _person_as_object(gf, "OBJ-PATIENT")
+    for _, action in _at(node, "XCOMP"):
+        for _, eaten in _at(action, "OBJ"):
+            if _is_person(eaten) and pred in s.ordering:
+                # Pinilit akong kumain ni Maria
+                yield _person_as_object("XCOMP", "OBJ")
         if (
-            any(r.feats.get("STATIVE_PRED") is True for r in _relatives(node))
-            and (
-                _has_bare_relative(node)
-                # ang gusto kong mangyari
-                or node.feats.get("PRED") == "PRO"
-                and any(
-                    r.feats.get("ASPECT") == "CTPL" for r in _relatives(node)
+            pred not in s.before_action
+            # Ugaling kumain ng isda
+            and node.feats.get("N_LEMMA") not in s.habits
+        ):
+            continue
+        before_linker = [person.id for _, person in _at(action, "REL-PRO")]
+        for _, person in _at(node, "SUBJ"):
+            # Gustong kumain siya, but Ayaw na kumain siya is right
+            if (
+                not before_linker
+                and pred not in s.modal_action
+                and _is_pronoun(person)
+                and not (
+                    str(pred).startswith("DISLIKE ")
+                    and person.feats.get("CASE") == "NOM"
                 )
-            )
-        ):
-            reject("wanted-clause-read-as-relative",
-                   "what is wanted is a clause, not a second relative",
-                   (*path, "ADJ"))
-        action = node.feats.get("XCOMP")
-        if (
-            (
-                node.feats.get("PRED") in wants_action
-                # Ugaling kumain ng isda
-                or node.feats.get("N_LEMMA") in habits
-            )
-            and isinstance(action, FStructure)
-            # Gusto ng aso na kumain has a REL-PRO
-            and "REL-PRO" not in action.feats
-            and action.feats.get("PRED") in with_ng_phrase
-        ):
+            ):
+                yield _Misreading(
+                    "wanted-clause-misread",
+                    "a pronoun that wants something comes before the action",
+                    ("SUBJ",),
+                )
+        things = [thing for _, thing in _at(action, "OBJ-PATIENT")]
+        roles: tuple[str, ...] = ()
+        if action.feats.get("PRED") in s.with_ng_phrase:
             # Ayaw kumain ng isda
-            wanter, eaten = action.feats.get("SUBJ"), action.feats.get("OBJ")
-            if (
-                isinstance(wanter, FStructure)
-                and wanter.feats.get("CASE") == "GEN"
-                and not _can_want(wanter, "OBJ" in action.feats)
-            ):
-                reject("object-read-as-wanter",
-                       "the ng phrase after the action is not who wants it",
-                       (*path, "XCOMP", "SUBJ"))
-            if isinstance(eaten, FStructure) and _is_person(eaten):
-                reject("person-as-ng-object",
-                       "a person can't be the ng object",
-                       (*path, "XCOMP", "OBJ"))
-        if node.feats.get("ADJ_LEMMA") in wanting:
-            # Ayaw kumain ni Juan
-            action = node.feats.get("SUBJ")
-            if isinstance(action, FStructure) and "VOICE" in action.feats:
-                eaten = action.feats.get("OBJ")
-                if isinstance(eaten, FStructure) and _is_person(eaten):
-                    reject("person-as-ng-object",
-                           "a person can't be the ng object",
-                           (*path, "SUBJ", "OBJ"))
-        if node.feats.get("CLAUSE_TYPE") == "EXISTENTIAL":
-            liked = node.feats.get("SUBJ")
-            if isinstance(liked, FStructure) and any(
-                r.feats.get("ADJ_LEMMA") in wanting for r in _relatives(liked)
-            ):
-                # May gusto si Juan kay Maria
-                owner = liked.feats.get("POSSESSOR")
-                places = members(node, "ADJUNCT")
-                if isinstance(owner, FStructure):
-                    places += members(owner, "ADJUNCT")
-                if any(
-                    p.feats.get("CASE") == "DAT" and _is_person(p)
-                    for p in places
-                ):
-                    reject("person-as-place",
-                           "the person after sa or kay is the one liked",
-                           (*path, "ADJUNCT"))
-        if (
-            node.feats.get("ADJ_LEMMA") in wanting | modals
-            or node.feats.get("N_LEMMA") in modals
+            roles = ("SUBJ",)
+        elif action.feats.get("PRED") in s.without_given or any(
+            s.can_want(thing) for thing in things
         ):
-            for gf in ("SUBJ", "OBJ-AGENT", "POSS"):
-                # Gusto kong umalis ka, Gusto ko siyang tawagin
-                person = node.feats.get(gf)
-                if isinstance(person, FStructure) and (
-                    _has_bare_relative(person)
-                    or _is_pronoun(person) and _relatives(person)
-                ):
-                    reject("wanted-clause-read-as-relative",
-                           "what is wanted is a clause, not a relative on a "
-                           "person",
-                           (*path, gf, "ADJ"))
-            liked = node.feats.get("SUBJ")
+            # Gustong bigyan ng pera ang bata, and *ng libro* in Gustong
+            # bigyan ng libro ng guro ang bata
+            roles = ("OBJ-AGENT", "OBJ-CAUSER")
+        for gf, wanter in _at(action, *roles):
             if (
-                isinstance(liked, FStructure)
-                and _is_pronoun(liked)
-                and "POSS" in liked.feats
+                wanter.feats.get("CASE") == "GEN"
+                # Not in Gusto ng aso na kumain
+                and wanter.id not in before_linker
+                and not _is_person(wanter)
+                and not s.can_want(wanter, "OBJ" in action.feats)
             ):
-                reject("object-read-as-owner",
-                       "the ng phrase is who likes or needs the person",
-                       (*path, "SUBJ", "POSS"))
-        person = node.feats.get("SUBJ")
-        if (
-            node.feats.get("PRED") in wants_clause
-            and isinstance(person, FStructure)
-            and _is_person(person)
-            and any("VOICE" in r.feats for r in _relatives(person))
+                yield _Misreading(
+                    "object-read-as-wanter",
+                    "the ng phrase after the action is not who wants it",
+                    ("XCOMP", gf),
+                )
+        if action.feats.get("PRED") in s.with_ng_phrase:
+            for _, eaten in _at(action, "OBJ"):
+                if _is_person(eaten):
+                    yield _person_as_object("XCOMP", "OBJ")
+    if node.feats.get("ADJ_LEMMA") in s.wanting:
+        # Ayaw kumain ni Juan
+        for _, action in _at(node, "SUBJ"):
+            for _, eaten in _at(action, "OBJ"):
+                if "VOICE" in action.feats and _is_person(eaten):
+                    yield _person_as_object("SUBJ", "OBJ")
+
+
+def _may(node: FStructure, s: _Sentence) -> Iterator[_Misreading]:
+    """*May gusto si Juan kay Maria*: Maria is not a place. *May inutusan akong
+    bumili ng tinapay*: I didn't buy it."""
+    if node.feats.get("CLAUSE_TYPE") != "EXISTENTIAL":
+        return
+    for _, liked in _at(node, "SUBJ"):
+        for gf, owner in _at(liked, "POSSESSOR"):
+            if (
+                liked.feats.get("V_PRED") in s.ordering
+                and _is_pronoun(owner)
+                and _relatives(owner)
+            ):
+                yield _as_relative("SUBJ", gf)
+        if not any(
+            r.feats.get("ADJ_LEMMA") in s.wanting for r in _relatives(liked)
+        ):
+            continue
+        places = members(node, "ADJUNCT")
+        for _, owner in _at(liked, "POSSESSOR"):
+            places += members(owner, "ADJUNCT")
+        if any(
+            p.feats.get("CASE") == "DAT" and _is_person(p) for p in places
+        ):
+            yield _Misreading(
+                "person-as-place",
+                "the person after sa or kay is the one liked",
+                ("ADJUNCT",),
+            )
+
+
+def _liking(node: FStructure, s: _Sentence) -> Iterator[_Misreading]:
+    """Clauses like *Gusto ko siya* and *Kailangan ko siya*."""
+    if (
+        node.feats.get("ADJ_LEMMA") not in s.wanting | s.modals
+        and node.feats.get("N_LEMMA") not in s.modals
+    ):
+        return
+    for gf, person in _at(node, "SUBJ", "OBJ-AGENT", "POSS"):
+        # Gusto kong umalis ka, Gusto ko siyang tawagin
+        if _has_bare_relative(person) or (
+            _is_pronoun(person) and _relatives(person)
+        ):
+            yield _as_relative(gf)
+    for _, liked in _at(node, "SUBJ"):
+        if _is_pronoun(liked) and "POSS" in liked.feats:
+            yield _as_owner("SUBJ")
+
+
+def _someone_else_acts(
+    node: FStructure, s: _Sentence
+) -> Iterator[_Misreading]:
+    """Clauses like *Gusto kong umalis ka*."""
+    if node.feats.get("PRED") not in s.wants_clause:
+        return
+    for _, person in _at(node, "SUBJ"):
+        if _is_person(person) and any(
+            "VOICE" in r.feats for r in _relatives(person)
         ):
             # Kailangan mong magmumog ng tubig na may asin
-            reject("wanted-clause-read-as-relative",
-                   "the first clause is what is wanted, not a relative on the "
-                   "person",
-                   (*path, "SUBJ", "ADJ"))
-        action = node.feats.get("COMP")
-        if (
-            node.feats.get("PRED") in wants_clause
-            and "REL-PRO" not in node.feats
-            and isinstance(action, FStructure)
-            and action.feats.get("VOICE") == "AV"
-        ):
-            aspect = action.feats.get("ASPECT")
-            if (
-                aspect == "PFV" and action.feats.get("PRED") not in basic
-                or "REL-PRO" in action.feats
-                and aspect != "PFV"
-                and action.feats.get("MOOD") != "SOC"
+            yield _as_relative("SUBJ")
+    for _, person in _at(node, "SUBJ"):
+        for _, action in _at(node, "COMP"):
+            # *Dalawa* counts *bata* in Gusto ng dalawang bata ang libro
+            counts_noun = "N_LEMMA" in action.feats and (
+                "CARDINAL_VALUE" in person.feats
+                and "LEMMA" not in person.feats
+                or "QUANT" in person.feats
+                and person.feats.get("PRED") == "PRO"
+            )
+            # Gusto kong tawagin si Maria: nobody else calls her
+            nobody_acts = action.feats.get("VOICE") not in (None, "AV") and all(
+                "CASE" not in agent.feats and "COORD" not in agent.feats
+                for _, agent in _at(action, "OBJ-AGENT", "OBJ-CAUSER")
+            )
+            if nobody_acts or "VOICE" not in action.feats and (
+                counts_noun or s.has_unknown_action
             ):
-                reject("inflected-verb-read-as-wanted",
-                       "what somebody should do has a basic verb form",
-                       (*path, "COMP"))
-        met = node.feats.get("OBJ")
-        if (
-            node.feats.get("PRED") in meeting
-            and isinstance(met, FStructure)
-            and _is_person(met)
+                yield _Misreading(
+                    "wanted-clause-misread",
+                    "the clause that is wanted lacks a word, or doesn't say "
+                    "who acts",
+                    ("COMP",),
+                )
+    if "REL-PRO" in node.feats:
+        return
+    for _, action in _at(node, "COMP"):
+        aspect = action.feats.get("ASPECT")
+        if action.feats.get("VOICE") == "AV" and (
+            aspect == "PFV" and action.feats.get("PRED") not in s.basic
+            or "REL-PRO" in action.feats
+            and aspect != "PFV"
+            and action.feats.get("MOOD") != "SOC"
         ):
-            # Nakakausap ko si Maria
-            reject("person-as-ng-object",
-                   "a person can't be the ng object",
-                   (*path, "OBJ"))
-        people = ordering.get(str(node.feats.get("PRED")), ())
-        if people:
-            person = node.feats.get(people[0])
-            for gf in ("SUBJ", "XCOMP"):
-                # Pumayag ang batang nag-aaral, but not Pumayag siyang natulog
-                action = node.feats.get(gf)
-                if (
-                    isinstance(action, FStructure)
-                    and "REL-PRO" in action.feats
-                    and _is_inflected(action, basic)
-                    and isinstance(person, FStructure)
-                    and not _is_person(person)
-                ):
-                    reject("inflected-verb-read-as-wanted",
-                           "what somebody should do has a basic verb form",
-                           (*path, gf))
-            whom, agent = node.feats.get("SUBJ"), node.feats.get("OBJ-AGENT")
+            yield _inflected("COMP")
+
+
+def _meeting(node: FStructure, s: _Sentence) -> Iterator[_Misreading]:
+    """*Nakakausap ko si Maria*: I am not the one talked to."""
+    if node.feats.get("PRED") in s.meeting:
+        for _, met in _at(node, "OBJ"):
+            if _is_person(met):
+                yield _person_as_object("OBJ")
+
+
+def _ordering(node: FStructure, s: _Sentence) -> Iterator[_Misreading]:
+    """Clauses with *pumayag*, *umiwas*, *pilitin* and *utusan*."""
+    people = s.ordering.get(str(node.feats.get("PRED")))
+    if people is None:
+        return
+    for _, person in _at(node, people[0]):
+        for gf, action in _at(node, "SUBJ", "XCOMP"):
+            # Pumayag ang batang nag-aaral, but not Pumayag siyang natulog
             if (
-                isinstance(whom, FStructure)
-                and isinstance(agent, FStructure)
-                and "CASE" not in agent.feats
-                and isinstance(owner := whom.feats.get("POSS"), FStructure)
-                and not can_own(owner, whom)
+                "REL-PRO" in action.feats
+                and s.is_inflected(action)
+                and not _is_person(person)
             ):
-                # Inutusan ako ng doktor
-                reject("object-read-as-owner",
-                       "the ng phrase is who forces, orders or avoids",
-                       (*path, "SUBJ", "POSS"))
-            for gf in people if "XCOMP" not in node.feats else ():
-                # Pumayag si Mariang kumain
-                person = node.feats.get(gf)
-                if isinstance(person, FStructure) and any(
-                    "VOICE" in r.feats
-                    and (_is_person(person) or not _is_inflected(r, basic))
-                    for r in _relatives(person)
-                ):
-                    reject("wanted-clause-read-as-relative",
-                           "the clause is what somebody should do, not a "
-                           "relative on the person",
-                           (*path, gf, "ADJ"))
-        wanted = None
-        if node.feats.get("PRED") in preds:
-            person_gf, wanted = "SUBJ", node.feats.get("OBJ")
-            wanter = node.feats.get("SUBJ")
-            if (
-                isinstance(wanted, FStructure)
-                and isinstance(wanter, FStructure)
-                and wanter.feats.get("CASE") == "NOM"
-                # May gusto si Juan ng isda
-                and str(node.feats.get("PRED")).startswith("DISLIKE ")
-                and (
-                    _can_want(wanted, False)
-                    or not _ang_phrase_can_want(node, described)
+                yield _inflected(gf)
+    for _, whom in _at(node, "SUBJ"):
+        for _, owner in _at(whom, "POSS"):
+            # Inutusan ako ng doktor, Inutusan ako ng doktor na uminom ng
+            # gamot. Nobody said to give the order has no CASE.
+            if not can_own(owner, whom) and (
+                _is_pronoun(whom)
+                or any(
+                    "CASE" not in agent.feats
+                    for _, agent in _at(node, "OBJ-AGENT")
                 )
             ):
-                # Ayaw ng bata ang isda
-                reject("object-read-as-wanter",
-                       "the ang phrase is not who doesn't want it",
-                       (*path, "SUBJ"))
-        elif (
-            node.feats.get("STATIVE_PRED") is True and "REL-PRO" in node.feats
-        ):
-            # ang gusto ni Maria. The same reading of a main clause
-            # stays, but isn't ranked first: Gusto ni Maria na uminom ng
-            # gamot si Juan.
-            person_gf = "OBJ-AGENT"
-        else:
-            continue
-        person = node.feats.get(person_gf)
-        if isinstance(person, FStructure):
-            owner = person.feats.get("POSS")
-            if isinstance(owner, FStructure) and not can_own(owner, person):
-                reject("object-read-as-owner",
-                       "a ng phrase owns the person who wants something",
-                       (*path, person_gf, "POSS"))
-            if _has_bare_relative(person) or any(
-                _is_person(p) and _relatives(p)
-                # Ayaw ng nanay kong sumakay sa eroplano
-                for p in (person, owner)
-                if isinstance(p, FStructure)
+                yield _as_owner("SUBJ")
+    if "XCOMP" not in node.feats:
+        for gf, person in _at(node, *people):
+            # Pumayag si Mariang kumain
+            if any(
+                "VOICE" in r.feats
+                and (_is_person(person) or not s.is_inflected(r))
+                for r in _relatives(person)
             ):
-                reject("wanted-clause-read-as-relative",
-                       "what is wanted is a clause, not a relative on the "
-                       "person who wants it",
-                       (*path, person_gf, "ADJ"))
-            goal = node.feats.get("OBL-GOAL")
-            if isinstance(goal, FStructure) and _has_bare_relative(goal):
+                yield _as_relative(gf)
+
+
+def _who_wants_what(node: FStructure, s: _Sentence) -> Iterator[_Misreading]:
+    """Clauses like *Gusto ko ng isda*, and relative clauses like *ang gusto ni
+    Maria*. The same reading of a main clause stays, but isn't ranked first:
+    *Gusto ni Maria na uminom ng gamot si Juan*."""
+    pred = node.feats.get("PRED")
+    if pred in s.wants_phrase:
+        person_gf = "SUBJ"
+    elif node.feats.get("STATIVE_PRED") is True and "REL-PRO" in node.feats:
+        person_gf = "OBJ-AGENT"
+    else:
+        if pred in s.wants_action | s.wants_clause:
+            # Gustong bigyan ni Maria ng pera ang bata
+            for _, person in _at(node, "SUBJ"):
+                for _, owner in _at(person, "POSS"):
+                    if not can_own(owner, person):
+                        yield _as_owner("SUBJ")
+        return
+    for _, person in _at(node, person_gf):
+        owners = [owner for _, owner in _at(person, "POSS")]
+        if any(not can_own(owner, person) for owner in owners):
+            yield _as_owner(person_gf)
+        if _has_bare_relative(person) or any(
+            # Ayaw ng nanay kong sumakay sa eroplano
+            _is_person(p) and _relatives(p) for p in (person, *owners)
+        ):
+            yield _as_relative(person_gf)
+        for _, goal in _at(node, "OBL-GOAL"):
+            if _has_bare_relative(goal):
                 # Gusto ko iyong mag-aral: iyon, and not iyo
-                reject("wanted-clause-read-as-relative",
-                       "what is wanted is a clause, not a relative",
-                       (*path, "OBL-GOAL", "ADJ"))
-        if isinstance(wanted, FStructure):
+                yield _as_relative("OBL-GOAL")
+        if person_gf != "SUBJ":
+            continue
+        for _, wanted in _at(node, "OBJ"):
+            if (
+                person.feats.get("CASE") == "NOM"
+                # May gusto si Juan ng isda
+                and str(pred).startswith("DISLIKE ")
+                and (s.can_want(wanted) or not s.ang_phrase_can_want(node))
+            ):
+                # Ayaw ng bata ang isda
+                yield _Misreading(
+                    "object-read-as-wanter",
+                    "the ang phrase is not who doesn't want it",
+                    ("SUBJ",),
+                )
             if _is_person(wanted):
-                reject("person-as-ng-object",
-                       "a person can't be the ng object",
-                       (*path, "OBJ"))
+                yield _person_as_object("OBJ")
             if _has_bare_relative(wanted):
-                reject("wanted-clause-read-as-relative",
-                       "what is wanted is a clause, not a relative",
-                       (*path, "OBJ", "ADJ"))
-    return diagnostics
+                yield _as_relative("OBJ")
+
+
+def _questions(node: FStructure, s: _Sentence) -> Iterator[_Misreading]:
+    """*Ano ang gusto mong binili?* In a question about what somebody wants,
+    the verb must have a basic form, or one for the future. If someone else
+    acts, it can also be going on (Schachter & Otanes 1972 pp. 266-269)."""
+    if "REL-PRO" not in node.feats:
+        return
+    if node.feats.get("PRED") in s.wants_action:
+        for _, action in _at(node, "XCOMP"):
+            if s.is_inflected(action):
+                yield _inflected("XCOMP")
+    if node.feats.get("PRED") in s.wants_clause:
+        for _, action in _at(node, "COMP"):
+            if (
+                action.feats.get("ASPECT") == "PFV" and s.is_inflected(action)
+            ):
+                yield _inflected("COMP")
+
+
+_CHECKS = (
+    _nouns_and_clauses,
+    _actions,
+    _may,
+    _liking,
+    _someone_else_acts,
+    _meeting,
+    _ordering,
+    _who_wants_what,
+    _questions,
+)
+
+
+def check_wanting(f: FStructure, lex_items: LexItems) -> list[Diagnostic]:
+    """Return a blocking diagnostic for each misread clause in `f`."""
+    s = _Sentence(f, lex_items)
+    return [
+        Diagnostic(
+            kind=found.kind, message=found.message, path=(*path, *found.where)
+        )
+        for node, path in walk_fstructures(f)
+        for check in _CHECKS
+        for found in check(node, s)
+    ]
 
 
 __all__ = ["check_wanting", "unlikely_wanting"]

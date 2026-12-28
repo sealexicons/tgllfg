@@ -385,6 +385,7 @@
 - citation: aleman
   pos: NOUN
   gloss: German
+  feats: {SEM_CLASS: PERSON}
   subclass: [NATIONAL]
   source: audit-corpus
   loan: SPANISH
@@ -487,6 +488,7 @@
 - citation: amerikano
   pos: NOUN
   gloss: American
+  feats: {SEM_CLASS: PERSON}
   subclass: [NATIONAL]
   source: audit-corpus
 
@@ -550,6 +552,7 @@
 - citation: announcer
   pos: NOUN
   gloss: announcer
+  feats: {SEM_CLASS: PERSON}
   source: audit-corpus
   loan: ENGLISH
 
@@ -591,6 +594,7 @@
 - citation: apo
   pos: NOUN
   gloss: grandchild
+  feats: {SEM_CLASS: PERSON}
 
 - citation: apoy
   pos: NOUN
@@ -616,6 +620,7 @@
 - citation: arkitekto
   pos: NOUN
   gloss: architect
+  feats: {SEM_CLASS: PERSON}
   source: audit-corpus
   loan: SPANISH
 
@@ -646,6 +651,7 @@
 - citation: artista
   pos: NOUN
   gloss: artist, actor; performer
+  feats: {SEM_CLASS: PERSON}
   source: audit-corpus
   loan: SPANISH
 
@@ -930,11 +936,13 @@
 - citation: bantay
   pos: NOUN
   gloss: guard, watchman
+  feats: {SEM_CLASS: PERSON}
   source: audit-corpus
 
 - citation: banyaga
   pos: NOUN
   gloss: foreigner
+  feats: {SEM_CLASS: PERSON}
   source: audit-corpus
 
 - citation: banyo
@@ -986,6 +994,7 @@
 - citation: barkada
   pos: NOUN
   gloss: group of friends
+  feats: {SEM_CLASS: PERSON}
   source: audit-corpus
   loan: SPANISH
 
@@ -1221,6 +1230,7 @@
 - citation: bilanggo
   pos: NOUN
   gloss: prisoner
+  feats: {SEM_CLASS: PERSON}
   source: audit-corpus
 
 - citation: bilangguan
@@ -1304,6 +1314,7 @@
 - citation: binibini
   pos: NOUN
   gloss: Miss, address term for young unmarried female (formal)
+  feats: {SEM_CLASS: PERSON}
   source: audit-corpus
 
 - citation: bintana
@@ -1568,6 +1579,7 @@
 - citation: bumbero
   pos: NOUN
   gloss: firefighter
+  feats: {SEM_CLASS: PERSON}
   source: audit-corpus
   loan: SPANISH
 
@@ -1837,6 +1849,7 @@
 - citation: dayuhan
   pos: NOUN
   gloss: foreigner, stranger
+  feats: {SEM_CLASS: PERSON}
   source: audit-corpus
 
 - citation: dekorasyon
@@ -1848,6 +1861,7 @@
 - citation: dentista
   pos: NOUN
   gloss: dentist
+  feats: {SEM_CLASS: PERSON}
   source: audit-corpus
   loan: SPANISH
 
@@ -2093,6 +2107,7 @@
 - citation: duwag
   pos: NOUN
   gloss: coward
+  feats: {SEM_CLASS: PERSON}
   source: audit-corpus
 
 - citation: dyeta
@@ -2177,6 +2192,7 @@
 - citation: empleyado
   pos: NOUN
   gloss: employee
+  feats: {SEM_CLASS: PERSON}
   source: audit-corpus
   loan: SPANISH
 
@@ -2242,6 +2258,7 @@
 - citation: espiya
   pos: NOUN
   gloss: spy
+  feats: {SEM_CLASS: PERSON}
   source: audit-corpus
   loan: SPANISH
 
@@ -2385,6 +2402,7 @@
 - citation: ginang
   pos: NOUN
   gloss: Mrs., Madam, address term for married or older female (formal)
+  feats: {SEM_CLASS: PERSON}
   source: audit-corpus
 
 - citation: ginataan
@@ -2413,6 +2431,7 @@
 - citation: ginoo
   pos: NOUN
   gloss: Sir, address term for adult male (formal)
+  feats: {SEM_CLASS: PERSON}
   source: audit-corpus
 
 - citation: gisa
@@ -3320,6 +3339,7 @@
 - citation: kalaban
   pos: NOUN
   gloss: opponent, enemy, rival
+  feats: {SEM_CLASS: PERSON}
   source: audit-corpus
 
 - citation: kalabaw
@@ -3534,6 +3554,7 @@
 - citation: kandidato
   pos: NOUN
   gloss: candidate
+  feats: {SEM_CLASS: PERSON}
   source: audit-corpus
   loan: SPANISH
 
@@ -3739,6 +3760,7 @@
 - citation: kartero
   pos: NOUN
   gloss: mailman, postman
+  feats: {SEM_CLASS: PERSON}
   source: audit-corpus
   loan: SPANISH
 
@@ -3806,6 +3828,7 @@
 - citation: kasapi
   pos: NOUN
   gloss: member
+  feats: {SEM_CLASS: PERSON}
   source: audit-corpus
 
 - citation: kasaysayan
@@ -4152,6 +4175,7 @@
 - citation: kristiyano
   pos: NOUN
   gloss: Christian
+  feats: {SEM_CLASS: PERSON}
   source: audit-corpus
   loan: SPANISH
 
@@ -4471,7 +4495,7 @@
 - citation: Intsik
   pos: NOUN
   gloss: Chinese (person, ethnonym)
-  feats: {LEMMA: Intsik, SUBCLASS: PERSON}
+  feats: {LEMMA: Intsik, SUBCLASS: PERSON, SEM_CLASS: PERSON}
   source: audit-corpus
 
 # Phase 10.J.post-11: ``internet`` NOUN — English loanword,
@@ -4941,6 +4965,7 @@
 - citation: mag-asawa
   pos: NOUN
   gloss: married couple
+  feats: {SEM_CLASS: PERSON}
   source: audit-corpus
 
 - citation: magasin
@@ -4958,21 +4983,25 @@
 - citation: magkaibigan
   pos: NOUN
   gloss: mutual friends; pair or group of friends
+  feats: {SEM_CLASS: PERSON}
   source: audit-corpus
 
 - citation: magkakaibigan
   pos: NOUN
   gloss: friends of one another
+  feats: {SEM_CLASS: PERSON}
   source: audit-corpus
 
 - citation: magkakapatid
   pos: NOUN
   gloss: brothers and sisters of one another
+  feats: {SEM_CLASS: PERSON}
   source: audit-corpus
 
 - citation: magkapatid
   pos: NOUN
   gloss: two siblings
+  feats: {SEM_CLASS: PERSON}
   source: audit-corpus
 
 - citation: magkumpadre
@@ -4990,17 +5019,20 @@
 - citation: magnanakaw
   pos: NOUN
   gloss: thief
+  feats: {SEM_CLASS: PERSON}
   source: audit-corpus
 
 - citation: magnobyo
   pos: NOUN
   gloss: sweethearts, engaged couple
+  feats: {SEM_CLASS: PERSON}
   source: audit-corpus
   loan: SPANISH
 
 - citation: magpinsan
   pos: NOUN
   gloss: cousins of each other
+  feats: {SEM_CLASS: PERSON}
   source: audit-corpus
 
 # 9.X.c18: agent-N derivations. ``magsasaka`` and ``mag-aaral`` are
@@ -5015,6 +5047,7 @@
 - citation: magsasaka
   pos: NOUN
   gloss: farmer
+  feats: {SEM_CLASS: PERSON}
   source: audit-corpus
 
 - citation: mag-aaral
@@ -5026,6 +5059,7 @@
 - citation: mag-anak
   pos: NOUN
   gloss: family
+  feats: {SEM_CLASS: PERSON}
   source: audit-corpus
 
 - citation: magulang
@@ -5098,6 +5132,7 @@
 - citation: mamamayan
   pos: NOUN
   gloss: citizen
+  feats: {SEM_CLASS: PERSON}
   source: audit-corpus
 
 - citation: mana
@@ -5127,6 +5162,7 @@
 - citation: manganganta
   pos: NOUN
   gloss: singer
+  feats: {SEM_CLASS: PERSON}
   source: audit-corpus
 
 - citation: mangga
@@ -5136,6 +5172,7 @@
 - citation: manggagawa
   pos: NOUN
   gloss: worker, laborer
+  feats: {SEM_CLASS: PERSON}
   source: audit-corpus
 
 - citation: manggas
@@ -5219,6 +5256,7 @@
 - citation: manunulat
   pos: NOUN
   gloss: writer, author
+  feats: {SEM_CLASS: PERSON}
   source: audit-corpus
 
 - citation: manyika
@@ -5284,6 +5322,7 @@
 - citation: may-ari
   pos: NOUN
   gloss: owner
+  feats: {SEM_CLASS: PERSON}
   source: audit-corpus
 
 - citation: maybahay
@@ -5325,6 +5364,7 @@
 - citation: mekaniko
   pos: NOUN
   gloss: mechanic
+  feats: {SEM_CLASS: PERSON}
   source: audit-corpus
   loan: SPANISH
 
@@ -5398,6 +5438,7 @@
 - citation: milyunaryo
   pos: NOUN
   gloss: millionaire
+  feats: {SEM_CLASS: PERSON}
   source: audit-corpus
   loan: SPANISH
 
@@ -5442,6 +5483,7 @@
 - citation: miyembro
   pos: NOUN
   gloss: member (of a group, club, organization)
+  feats: {SEM_CLASS: PERSON}
   source: audit-corpus
   loan: SPANISH
 
@@ -5607,6 +5649,7 @@
 - citation: negosyante
   pos: NOUN
   gloss: businessperson
+  feats: {SEM_CLASS: PERSON}
   source: audit-corpus
   loan: SPANISH
 
@@ -6733,6 +6776,7 @@
 - citation: pilipino
   pos: NOUN
   gloss: Filipino
+  feats: {SEM_CLASS: PERSON}
   subclass: [NATIONAL]
   source: audit-corpus
 
@@ -6754,7 +6798,7 @@
 - citation: pinay
   pos: NOUN
   gloss: Filipino
-  feats: {REGISTER: COLLOQUIAL}
+  feats: {REGISTER: COLLOQUIAL, SEM_CLASS: PERSON}
   subclass: [NATIONAL, FEMALE]
   source: ref-grammar
 
@@ -6766,7 +6810,7 @@
 - citation: pinoy
   pos: NOUN
   gloss: Filipino
-  feats: {REGISTER: COLLOQUIAL}
+  feats: {REGISTER: COLLOQUIAL, SEM_CLASS: PERSON}
   subclass: [NATIONAL]
   source: ref-grammar
 
@@ -7004,6 +7048,7 @@
 - citation: presidente
   pos: NOUN
   gloss: president
+  feats: {SEM_CLASS: PERSON}
   source: audit-corpus
   loan: SPANISH
 
@@ -7028,6 +7073,7 @@
 - citation: prinsipal
   pos: NOUN
   gloss: principal (school administrator)
+  feats: {SEM_CLASS: PERSON}
   source: audit-corpus
   loan: SPANISH
 
@@ -7477,6 +7523,7 @@
 - citation: salanta
   pos: NOUN
   gloss: damaged or weakened person; victim
+  feats: {SEM_CLASS: PERSON}
   source: audit-corpus
 
 # Phase 10.J.post-8.5.1: ``salin`` NOUN — "translation, transfer,
@@ -7902,6 +7949,7 @@
 - citation: siyentipiko
   pos: NOUN
   gloss: scientist
+  feats: {SEM_CLASS: PERSON}
   source: audit-corpus
   loan: SPANISH
 
@@ -8396,6 +8444,7 @@
 - citation: taongbahay
   pos: NOUN
   gloss: homebody, housewife
+  feats: {SEM_CLASS: PERSON}
   source: audit-corpus
 
 - citation: tapat
@@ -8662,6 +8711,7 @@
 - citation: trabahador
   pos: NOUN
   gloss: worker, laborer
+  feats: {SEM_CLASS: PERSON}
   source: audit-corpus
   loan: SPANISH
 
@@ -8775,6 +8825,7 @@
 - citation: tsino
   pos: NOUN
   gloss: Chinese
+  feats: {SEM_CLASS: PERSON}
   subclass: [NATIONAL]
   source: audit-corpus
   loan: SPANISH
@@ -9079,6 +9130,7 @@
 - citation: weyter
   pos: NOUN
   gloss: waiter
+  feats: {SEM_CLASS: PERSON}
   source: audit-corpus
   loan: ENGLISH
 

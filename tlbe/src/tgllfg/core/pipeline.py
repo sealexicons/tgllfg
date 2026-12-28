@@ -2443,15 +2443,17 @@ def _reported_clauses(ctree: CNode) -> int:
     After *gusto* and *kailangan* it counts against the clause if the one who
     acts comes after the *ang* phrase (#330). ``Kailangan mong hugasan ang
     kamay mo.`` is about your hands, and not about you as a second person who
-    washes them.
+    washes them. The same goes for a clause that begins with a description of
+    its predicate: ``Gusto kong pakainin ng dalawang isda ang bata.`` isn't
+    about a child who is a fish.
     """
     count = 0
     for i, child in enumerate(ctree.children):
         count += _reported_clauses(child)
         if child.label == "S_DECL_COMP" and i > 1:
             actor, link = ctree.children[i - 2:i]
-            if _is_wanting_word(ctree.children[0]) and _has_agent_after_ang(
-                child
+            if _is_wanting_word(ctree.children[0]) and (
+                _has_agent_after_ang(child) or _starts_with_relative(child)
             ):
                 count -= 1
                 continue
@@ -2478,16 +2480,28 @@ def _is_wanting_word(word: CNode) -> bool:
 def _has_agent_after_ang(clause: CNode) -> bool:
     """True if a *ng* phrase follows the verb and the *ang* phrase, as in
     ``Hugasan ang kamay mo.`` with *mo* as the one who acts. In actor voice
-    such a phrase is the object."""
+    such a phrase is the object, and an *ang* pronoun always comes first:
+    ``Tulungan ako ni Ana.``"""
     labels = [c.label for c in clause.children]
     if labels[0] == "V":
         return "(↑ VOICE) = 'AV'" not in clause.children[0].equations and (
             labels[1:3] == ["NP[CASE=NOM]", "NP[CASE=GEN]"]
+            and clause.children[1].children[0].label != "PRON"
         )
     return any(
         _has_agent_after_ang(c) for c in clause.children
         if c.label.partition("[")[0] == "S"
     )
+
+
+def _starts_with_relative(clause: CNode) -> bool:
+    """True if the first word belongs to a clause that describes the next
+    noun, as in *pakaining isda*."""
+    while clause.children:
+        clause = clause.children[0]
+        if clause.label.startswith("S_GAP"):
+            return True
+    return False
 
 
 def _is_named_or_pronoun(phrase: CNode) -> bool:

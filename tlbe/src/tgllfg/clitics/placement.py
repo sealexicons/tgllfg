@@ -1610,6 +1610,11 @@ def disambiguate_homophone_clitics(
             prev_prev = analyses[i - 2] if i >= 2 else None
             is_ctrl_pron_seq = (
                 "PRON" in prev_pos
+                # Gusto mo na bang kumain? But *na* is the linker in
+                # Kailangan mo na raw umuwi, which has no other.
+                and not (
+                    is_before_clitic and not _is_only_linker(analyses, i)
+                )
                 and prev_prev is not None
                 and any(
                     ma.pos == "VERB"
@@ -1774,6 +1779,19 @@ def _starts_with_subject(
     return False
 
 
+def _is_only_linker(analyses: list[list[MorphAnalysis]], i: int) -> bool:
+    """True if a verb directly follows the pronouns and particles after *na* at
+    ``analyses[i]``: ``Kailangan mo na raw umuwi.`` In ``Gusto mo na bang
+    umuwi?`` there is another linker, and ``Dapat mo na siya tawagin.`` needs
+    none (#330)."""
+    if any(ma.lemma == "dapat" for c in analyses[max(i - 2, 0):i] for ma in c):
+        return False
+    after = next(
+        (c for c in analyses[i + 1:] if not _is_clitic_token(c)), []
+    )
+    return _is_verb_token(after)
+
+
 def _is_na_without_clause(
     analyses: list[list[MorphAnalysis]], i: int
 ) -> bool:
@@ -1784,7 +1802,12 @@ def _is_na_without_clause(
     ko na si Ana ang umalis* it is a clause."""
     if _is_na_at_clause_boundary(analyses, i):
         return True
-    if i + 1 >= len(analyses) or _starts_with_subject(analyses, i):
+    if (
+        i + 1 >= len(analyses)
+        or _starts_with_subject(analyses, i)
+        # Puwede mo na siya tawagin
+        or _is_only_linker(analyses, i)
+    ):
         return False
     word = analyses[i - 1 if _is_verb_token(analyses[i - 1]) else i - 2]
     if not any(

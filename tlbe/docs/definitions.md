@@ -41,6 +41,8 @@ group.
 | DayP | Time that points to a day | Non-terminal for *kahapon*, *kagabi*, *bukas ng gabi* and *mamayang gabi*, which are also `AdvP`. It can start a clause: `Kahapon siya kumain.` (#291) |
 | ClockTime | Clock time | Non-terminal for *alas otso*, *alasotso*, *alas otso y medya* and *alas otso ng gabi*, but no other time noun. It can start a clause: `Alas otso siya kumain.` (#291) |
 | S_CLOCK | Clause that is a clock time | Non-terminal for "it is eight", made from `ClockTime`. Only two of them can be joined: `nang alas otso o alas nuwebe` (#291). |
+| S_GAP_WANTED | Clause about what is wanted | Non-terminal for *gusto mong kainin*, where the gap is what is eaten: `Ano ang gusto mong kainin?` `S_GAP_WANTER` (*gustong kumain*, *pumayag na umalis*) has the person as the gap. Both can stand where `S_GAP` can. See `cfg/wanting.py`, which has more of them for *may gusto* (#330). |
+| S_WANTED_BY_* | Action with the one who wants it | Non-terminals for *kumain ni Maria* in `Gustong kumain ni Maria.`, by the function of that person: `SUBJ`, `AGENT` or `CAUSER` (#330). |
 | NP_LONG_LIST_NOM | Left-recursive coord NP | Non-terminal for Phase 5n.A 4+-conjunct flat NOM coordination. Combined with the 4+-wrap rule produces flat `CONJUNCTS` sets of arbitrary arity; Phase 6.C strict matcher unblocks 5+-conjunct; Phase 6.H stress-tests through 10 conjuncts. |
 | AVM | Attribute-Value Matrix | The shape of an f-structure. |
 | a-structure | Argument structure | The thematic-role list a verb projects (e.g. `[AGENT, PATIENT]`). |
@@ -166,7 +168,7 @@ group.
 | COMPLEMENT | Open-complement target | The XCOMP-bound argument of control verbs (gusto, payag, iwas, pilit, utos). Off the [±r, ±o] truth table. |
 | CONVEYED | Conveyed | The object conveyed in IV (e.g. *liham* in *isinulat ang liham*). |
 | EVENT | Caused event | XCOMP-bound argument of `magpa-` indirect causatives. Off the [±r, ±o] truth table. |
-| EXPERIENCER | Experiencer | Mental subject of psych control verbs (gusto, ayaw, kaya). GEN-marked but maps to SUBJ — see `docs/lmt.md`. |
+| EXPERIENCER | Experiencer | Mental subject of psych control verbs (gusto, ayaw, ibig, nais, kaya). GEN-marked but maps to SUBJ — see `docs/lmt.md`. |
 | GOAL | Goal | The endpoint / recipient in DV. Used by the synthesizer fallback for DV; Phase 4 BASE entries use RECIPIENT instead. |
 | INSTR | Instrument | The instrument argument; typed `OBL-INSTR`. No current Phase 4 BASE entry emits one. |
 | LOC | Location | The location argument; typed `OBL-LOC` for motion verbs (e.g. `lakad`). |
@@ -244,7 +246,7 @@ links back here for glosses. Type column: `Binary` (`true` / absent),
 | REDUP | Enum | `FULL` (whole-base reduplication; Phase 10.A–10.E). Marks the output of full-redup paradigm cells (`adj_redup`, `card_redup`, etc.); cross-cuts with `REDUP_SEM` for productive-vs-lexicalized analysis. |
 | REDUP_SEM | Enum | `DISTR` (10.B place-redup), `FREQ` (10.A time-redup), `QUANT` (10.D card-redup), `ITER` (10.E.3 v-stem productive iter), `ATTEN` (10.E.4 atten-form), `INTENS` (10.E.1 ang-exclamative), `CASUAL` (10.E.3.post-1). Lifts to matrix f-structure via the redup cell's POS-flip path; disambiguates surface-collision cases (e.g. ADJ `mura-mura` "rather cheap" REDUP_SEM=None vs. VERB-iter `mura-mura` "cursing" REDUP_SEM=ITER post-11.Y). |
 | RESULTATIVE | Binary | Phase 5n.A `naka-` resultative stative-locative marker. |
-| SEM_CLASS | Enum | `REFLEXIVE` (`sarili`), `SEASON` (`tag-`-prefixed), `TIME` (clock), `PERSON` (`asawa`, `kaibigan`; #288), `PERIOD` (`oras`, `araw`, `buwan`, `taon`; #291), `AMBIENT` (adjectives that can describe the surroundings without a subject: `mainit`, `madilim`; #292), `STATE` (states that are usually nouns after *ang* and make no exclamation there: `gutom`, `handa`; #292), etc. Lifts to NP via Phase 6.G SHARE+SHARE. |
+| SEM_CLASS | Enum | `REFLEXIVE` (`sarili`), `SEASON` (`tag-`-prefixed), `TIME` (clock), `PERSON` (`asawa`, `kaibigan`, `guro`; #288. Also tells who can want something: #330), `PERIOD` (`oras`, `araw`, `buwan`, `taon`; #291), `AMBIENT` (adjectives that can describe the surroundings without a subject: `mainit`, `madilim`; #292), `STATE` (states that are usually nouns after *ang* and make no exclamation there: `gutom`, `handa`; #292), etc. Lifts to NP via Phase 6.G SHARE+SHARE. |
 | SUBJ_GAP | Binary | Phase 11.B.1 — c-structure-level gap-category restriction on S_XCOMP. Tagged on the 15 SUBJ-gap S_XCOMP rules in `cfg/control.py` (4 AV plain + 8 nested PSYCH/INTRANS/MODAL/TRANS + 3 raising); the L47 LDD RC wrap narrows its S_XCOMP daughter to `S_XCOMP[SUBJ_GAP=true]`. Encodes the Kroeger 1993 SUBJ-only relativization restriction at the c-structure level, making the L47 wrap's defining `=` form (post-10.M) safe by construction. |
 | TIME_N | f-structure | What narrows a time: *gabi* in *kahapon ng gabi*, *mamayang gabi* and *alas otso ng gabi*, or *alas otso* in *kaninang alas otso* (Phase 9.W, #291). |
 | UNIV | Binary | Phase 5m universal-quantifier marker (`kahit-X` family). |

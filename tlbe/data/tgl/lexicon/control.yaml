@@ -21,16 +21,16 @@
 #                avoided (#330).
 #   * TRANS    — pilit (OV and DV) / utos (DV). 3-arg control with
 #                a syntactic argument controlling the XCOMP SUBJ.
-#
-# The verbs of INTRANS and TRANS also have a frame without a clause
-# (#330): *Pumayag si Ed*, *Inutusan ko siya*, *Umiwas siya*.
 #   * RAISING  — mukha / baka / parang / tila. Bare COMPLEMENT
 #                (no thematic role) with structure-sharing onto
 #                XCOMP.SUBJ via the grammar's raising binding.
 #
+# The verbs of INTRANS and TRANS also have a frame without a clause
+# (#330): *Pumayag si Ed*, *Inutusan ko siya*, *Umiwas siya*.
+#
 # Pseudo-verbs (PSYCH / KNOW / MODAL / RAISING) carry no ``voice``
 # field — their morph_constraints have only CTRL_CLASS. Inflected
-# control verbs (payag / pilit / utos) include voice.
+# control verbs (payag / iwas / pilit / utos) include voice.
 
 # === PSYCH (XCOMP) ===
 - lemma: gusto

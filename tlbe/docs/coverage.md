@@ -5559,6 +5559,61 @@ The other 10 are removed:
 - **Ability with *maka-*:** *imbita*, *patawad*
 - ***Haranahan*:** the dictionaries define `haranahin`, which replaces it
 
+## Clauses with *gusto*, *ayaw* and similar words (#330)
+
+Questions, relative clauses and other patterns with *gusto*, *ayaw*, *nais*, *ibig*, *kaya*, *kailangan* and
+*dapat*, and with verbs of ordering, forcing, agreeing and avoiding. They follow Schachter & Otanes 1972 §4.21 and
+Kroeger 1991 ch. 6, on top of #287.
+
+| Source | Before | After |
+| ------ | ------ | ----- |
+| Wave 1 | 146 / 211 (69.2%) | 146 / 211 (69.2%) |
+| Ramos 1971 | 194 / 206 (94.2%) | 194 / 206 (94.2%) |
+| Ramos & Cena 1990 | 662 / 981 (67.5%) | 672 / 981 (68.5%) |
+| Ramos & Goulet, *Intermediate* | 1,208 / 1,902 (63.5%) | 1,229 / 1,902 (64.6%) |
+| Ramos & Goulet, *Conversational* | 529 / 648 (81.6%) | 536 / 648 (82.7%) |
+| Schachter & Otanes 1972 | 615 / 902 (68.2%) | 617 / 902 (68.4%) |
+| Kroeger 1991 | 137 / 215 (63.7%) | 156 / 215 (72.6%) |
+| Zamar 2023 | 410 / 500 (82.0%) | 412 / 500 (82.4%) |
+| Domigpe & Domingo 2012 | 1,078 / 1,484 (72.6%) | 1,092 / 1,484 (73.6%) |
+| Unattributed | 168 / 168 | 168 / 168 |
+| All | 5,147 / 7,217 (71.3%) | 5,222 / 7,217 (72.4%) |
+
+- **Questions about what is wanted:** `Ano ang gustong gawin ni Miriam?`, `Sino ang gustong magpasyal sa
+  karnabal?`, `Ano ang gusto ni B na gawin ni A?`, `Ano ba ang dapat kong gawin?` The same clauses describe a noun
+  (`maraming mga dagat na puwedeng puntahan`) and follow *may*, *mayroon*, *wala* and *marami*. ADR-0031 has the
+  reasoning.
+- **Someone else acts:** in `Gusto ni Marco na uminom ng gamot si Susan.`, Susan takes the medicine. It was read as
+  "Marco, who took medicine, wants Susan".
+- **Phrases:** `Gustong-gusto niya sa Pilipinas.`, `Ayoko na sa iyo.`, `Ibig niya ng mayamang lalaki.`
+- ***Ayaw* with the person as the *ang* phrase:** `Ayaw ng mansanas si Juan.` The lexicon says which nouns are
+  people. 56 more nouns are marked, such as *presidente* and *magsasaka*.
+- **The person after the action:** `Ayaw pumunta ng bata sa doktor.`, `Gustong paluin ni Linda si Jessica.`
+- **Pronouns before the action:** `Dapat ko siyang makausap.`, `Dapat kang gantihan ng amo mo.`
+- **Ordering, forcing, agreeing, avoiding:** `Inutusan ng tiya niya ang pamangking babae.`, `Pumayag ba si Ed?`,
+  `Iniwasan kong tumingin kay Lorna.` Each can have a second verb or not.
+- ***Makausap*, *makilala*, *makasama*:** the *ang* phrase is the person talked to, met or accompanied.
+
+No sentence was lost. Counting each text once, 74 more parse, 21 have the same first parse but others below it,
+and 193 have a new first parse:
+
+- **129** only have `SEM_CLASS=PERSON` on a noun.
+- **64** have another analysis. Most say who wants, acts or is met where they didn't before, or no longer treat a
+  wanted clause as a description of a person (`Gusto kong tawagan ni Maria si Juan.`) or *kailangang* as an adverb
+  (`Kailangang uminom ka ng gamot.`). In some only a name or feature changed (`Iwasan ang paninigaw at pamamalo.`
+  has the verb's new name, `AVOID`).
+
+Six of the 1,461 pinned parses changed too, all for the better: in `Ng kanin ay pinakain ng nanay ang bata.` the
+mother feeds the child rice, and the rice no longer feeds the child a mother.
+
+Known wrong parses:
+
+- *Asahan* "expect" with the pronoun of the second verb: `Inasahan siya ni Lindang mahalikan ng pangulo.` is first
+  read as "Linda, whom the president would kiss". `Inasahan ni Lindang mahalikan siya ng pangulo.` is right.
+- If the lexicon doesn't say that a noun is a person, *ayaw* is read as in the *mansanas* sentence first:
+  `Ayaw ng gobyerno si Juan.` The other reading is second.
+- What is given can be who gives, if neither noun is a person: `Gustong bigyan ng pera ng gobyerno ang bata.`
+
 ## How to regenerate
 
 ```sh
