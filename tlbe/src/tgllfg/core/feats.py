@@ -87,6 +87,7 @@ BINARY_FEATS: frozenset[str] = frozenset(
         "NEG_TAG",
         "ORDINAL",
         "ORTHOGRAPHIC_TERMINATOR",
+        "OTHER_ACTOR",
         "POLITE_MARKER",
         "PANG_DERIVED",
         "PLURAL_MARKER",

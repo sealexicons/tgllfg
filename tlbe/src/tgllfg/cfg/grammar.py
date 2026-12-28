@@ -84,6 +84,7 @@ class Grammar:
             negation,
             nominal,
             reported_speech,
+            same_actor,
             shared_subjects,
             side_by_side,
             subordination,
@@ -108,5 +109,6 @@ class Grammar:
         joined_verbs.register_rules(rules)
         side_by_side.register_rules(rules)
         reported_speech.register_rules(rules)
+        same_actor.register_rules(rules)
 
         return Grammar(rules)

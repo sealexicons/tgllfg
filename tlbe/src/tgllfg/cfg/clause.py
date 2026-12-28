@@ -246,7 +246,7 @@ def register_rules(rules: list[Rule]) -> None:
     #     (↑) = ↓1                       matrix f-structure shared
     #                                    with first V (head)
     #     (↓2 LEMMA) =c 'nang'           gate the middle particle
-    #     (↓3 LEMMA) = (↓1 LEMMA)        lemma-match
+    #     (↓3 PRED) = (↓1 PRED)          the same verb
     #     (↓3 ASPECT) = (↓1 ASPECT)      aspect-match
     #     (↑ SUBJ) = ↓4                  SUBJ binds to the NOM-NP
     #     (↑ INTENSIFIER) = true         intensifier marker on matrix
@@ -266,7 +266,8 @@ def register_rules(rules: list[Rule]) -> None:
         _eqs(
             "(↑) = ↓1",
             "(↓2 LEMMA) =c 'nang'",
-            "(↓3 LEMMA) = (↓1 LEMMA)",
+            # Not ``Kumain nang umiyak ang bata.`` (#332)
+            "(↓3 PRED) = (↓1 PRED)",
             "(↓3 ASPECT) = (↓1 ASPECT)",
             "(↑ SUBJ) = ↓4",
             "(↑ INTENSIFIER) = true",
@@ -292,7 +293,7 @@ def register_rules(rules: list[Rule]) -> None:
         _eqs(
             "(↑) = ↓1",
             "(↓3 LEMMA) =c 'nang'",
-            "(↓4 LEMMA) = (↓1 LEMMA)",
+            "(↓4 PRED) = (↓1 PRED)",
             "(↓4 ASPECT) = (↓1 ASPECT)",
             "(↑ SUBJ) = ↓2",
             "(↑ OBJ) = ↓5",

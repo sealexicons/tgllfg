@@ -25,6 +25,9 @@
 #                (no thematic role) with structure-sharing onto
 #                XCOMP.SUBJ via the grammar's raising binding.
 #
+# Other verbs of INTRANS, such as *subok*, *balak* and *takot* (#332), have
+# no entry here: core/lexicon.py makes theirs from the same feature.
+#
 # The verbs of INTRANS and TRANS also have a frame without a clause
 # (#330): *Pumayag si Ed*, *Inutusan ko siya*, *Umiwas siya*.
 #
@@ -309,6 +312,18 @@
   gf_defaults:
     AGENT: SUBJ
     COMPLEMENT: XCOMP
+  morph_constraints:
+    CTRL_CLASS: INTRANS
+  intrinsic: INTRANS_CONTROL
+
+# *Pumayag siyang umalis si Juan*: someone else acts (Kroeger 1991 §4.5.1; #332)
+- lemma: payag
+  voice: AV
+  pred: "AGREE <SUBJ, COMP>"
+  a_structure: [AGENT, COMPLEMENT]
+  gf_defaults:
+    AGENT: SUBJ
+    COMPLEMENT: COMP
   morph_constraints:
     CTRL_CLASS: INTRANS
   intrinsic: INTRANS_CONTROL

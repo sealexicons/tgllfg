@@ -22,6 +22,7 @@ Currently exports:
   rule-specific extras passed by the caller. Used 100+ times in the
   Phase 4 / 5 / 5f rule corpus; the only contract is that ``↓1`` is
   the verb.
+* ``_i_and_you`` — the equations for *kita* "I ... you".
 * ``_number_of`` — the equations that copy a number, or its two parts.
 * ``_object_after_dat`` — the constraints that let a *ng* phrase after
   a *sa* phrase be the verb's object.
@@ -66,6 +67,17 @@ _NG_ACTOR = "{OBJ-AGENT | OBJ-CAUSER}"
 def _no_ng_actor(clause: str) -> tuple[str, str]:
     """Constraints: `clause` has no actor in a *ng* phrase."""
     return f"¬ ({clause} OBJ-AGENT)", f"¬ ({clause} OBJ-CAUSER)"
+
+
+def _i_and_you(me: str, you: str) -> list[str]:
+    """*Kita* is *ko* and *ka* in one word (S&O 1972 §3.3): the functions
+    `me` and `you`. The word is ``↓2``."""
+    return [
+        f"({path} {feat}) = '{value}'"
+        for path, values in ((me, ("1", "SG", "GEN")),
+                             (you, ("2", "SG", "NOM")))
+        for feat, value in zip(("PERS", "NUM", "CASE"), values, strict=True)
+    ] + ["(↓2 KITA) =c true"]
 
 
 def _number_of(daughter: str) -> list[str]:

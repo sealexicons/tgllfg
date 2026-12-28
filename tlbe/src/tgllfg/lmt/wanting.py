@@ -208,13 +208,15 @@ class _Sentence:
 
     @cached_property
     def ordering(self) -> dict[str, tuple[str, ...]]:
-        """*Pumayag*, *umiwas*, *pilitin* and *utusan*, with or without a
-        clause, and the functions of the people involved. The subject of
-        *iwasan* is what is avoided: *Iniwasan ko ang batang kumain*."""
+        """*Pumayag*, *umiwas*, *subukan*, *pilitin* and *utusan*, with or
+        without a clause, and the functions of the people involved. The
+        subject of *iwasan* and *subukan* is what is avoided or tried:
+        *Iniwasan ko ang batang kumain*."""
         return {
             entry.pred: (
                 ("OBJ-AGENT",)
-                if ma.lemma == "iwas" and ma.feats.get("VOICE") == "DV"
+                if ma.feats["CTRL_CLASS"] == "INTRANS"
+                and ma.feats.get("VOICE") != "AV"
                 else ("SUBJ", "OBJ-AGENT")
             )
             for candidates in self._lex_items
@@ -333,6 +335,14 @@ def _has_two_descriptions(
     )
 
 
+def _nobody_acts(clause: FStructure) -> bool:
+    """Whether `clause` doesn't say who acts: *tawagin si Maria*."""
+    return clause.feats.get("VOICE") not in (None, "AV") and all(
+        "CASE" not in agent.feats and "COORD" not in agent.feats
+        for _, agent in _at(clause, "OBJ-AGENT", "OBJ-CAUSER")
+    )
+
+
 def _at(f: FStructure, *names: str) -> Iterator[tuple[str, FStructure]]:
     """Those of these functions that `f` has, with what fills them."""
     for name in names:
@@ -370,14 +380,23 @@ def unlikely_wanting(f: FStructure, lex_items: LexItems) -> int:
     * the person met is the one who should act: *Gusto kong makasama si
       Maria*, "I want to be with Maria", can also mean "I want Maria to be
       able to come along". In the same way, *Nakakausap ng doktor si Maria*
-      is first about whom the doctor talks to.
+      is first about whom the doctor talks to;
+    * a pronoun after a noun acts instead of whoever plans it: in *Binalak ni
+      Mariang bisitahin ang kapatid niya*, it is her own sister (#332).
     """
     s = _Sentence(f, lex_items)
     words = s.wanting | s.modals
-    if not words and not s.meeting and not s.without_given:
+    if not (words or s.meeting or s.without_given or s.ordering):
         return 0
     count = 0
     for node, _ in walk_fstructures(f):
+        if node.feats.get("PRED") in s.ordering:
+            count += any(
+                _is_pronoun(actor) and not s.is_inflected(action)
+                for _, action in _at(node, "SUBJ", "OBJ", "COMP")
+                if "VOICE" in action.feats and "REL-PRO" not in action.feats
+                for _, actor in _at(action, "OBJ-AGENT", "OBJ-CAUSER")
+            )
         count += "OBJ" in node.feats and node.feats.get("PRED") in s.meeting
         count += any(s.can_want(p) for _, p in _at(node, "OBJ-PATIENT")) and any(
             not _is_person(giver) and not s.can_want(giver)
@@ -679,11 +698,7 @@ def _someone_else_acts(
                 and person.feats.get("PRED") == "PRO"
             )
             # Gusto kong tawagin si Maria: nobody else calls her
-            nobody_acts = action.feats.get("VOICE") not in (None, "AV") and all(
-                "CASE" not in agent.feats and "COORD" not in agent.feats
-                for _, agent in _at(action, "OBJ-AGENT", "OBJ-CAUSER")
-            )
-            if nobody_acts or "VOICE" not in action.feats and (
+            if _nobody_acts(action) or "VOICE" not in action.feats and (
                 counts_noun or s.has_unknown_action
             ):
                 yield _Misreading(
@@ -714,7 +729,7 @@ def _meeting(node: FStructure, s: _Sentence) -> Iterator[_Misreading]:
 
 
 def _ordering(node: FStructure, s: _Sentence) -> Iterator[_Misreading]:
-    """Clauses with *pumayag*, *umiwas*, *pilitin* and *utusan*."""
+    """Clauses with *pumayag*, *umiwas*, *subukan*, *pilitin* and *utusan*."""
     people = s.ordering.get(str(node.feats.get("PRED")))
     if people is None:
         return
@@ -727,7 +742,22 @@ def _ordering(node: FStructure, s: _Sentence) -> Iterator[_Misreading]:
                 and not _is_person(person)
             ):
                 yield _inflected(gf)
+    if any("CASE" in person.feats for _, person in _at(node, *people)):
+        for gf, action in _at(node, "SUBJ", "OBJ", "COMP"):
+            # Sinubukan niyang isara ang pinto: nobody else closes it
+            if _nobody_acts(action) and not s.is_inflected(action):
+                yield _Misreading(
+                    "wanted-clause-misread",
+                    "the person of the first verb also acts in the clause",
+                    (gf,),
+                )
     for _, whom in _at(node, "SUBJ"):
+        if _is_pronoun(whom) and any(
+            "VOICE" in r.feats and not s.is_inflected(r)
+            for r in _relatives(whom)
+        ):
+            # Sinubukan ko siyang tawagin
+            yield _as_relative("SUBJ")
         for _, owner in _at(whom, "POSS"):
             # Inutusan ako ng doktor, Inutusan ako ng doktor na uminom ng
             # gamot. Nobody said to give the order has no CASE.

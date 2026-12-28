@@ -40,7 +40,7 @@ References: Schachter & Otanes 1972 §4.21, types 4 to 7; Kroeger 1991 ch. 6.
 
 from itertools import product
 
-from ._helpers import _eqs
+from ._helpers import _eqs, _i_and_you
 from .grammar import Rule
 
 _WANT = "V[CTRL_CLASS=PSYCH]"
@@ -818,17 +818,9 @@ def _kita_rules() -> list[Rule]:
     ``Gusto kita.``, ``Mahal kita.``, ``Gusto kitang tawagin.`` "I want to
     call you.", ``Ayaw kitang umalis.`` "I don't want you to leave."
     """
-    def i_and_you(me: str, you: str) -> list[str]:
-        return [
-            f"({path} {feat}) = '{value}'"
-            for path, values in ((me, ("1", "SG", "GEN")),
-                                 (you, ("2", "SG", "NOM")))
-            for feat, value in zip(("PERS", "NUM", "CASE"), values, strict=True)
-        ] + ["(↓2 KITA) =c true"]
-
     rules = [Rule("S", ["ADJ[STATIVE_PRED]", "PRON[KITA]"], [
         "(↑ PRED) = 'ADJ <SUBJ, OBJ-AGENT>'",
-        *i_and_you("↑ OBJ-AGENT", "↑ SUBJ"),
+        *_i_and_you("↑ OBJ-AGENT", "↑ SUBJ"),
         "(↑ ADJ_LEMMA) = ↓1 LEMMA",
         "(↑ PREDICATIVE) = true",
         "(↑ STATIVE_PRED) = true",
@@ -838,12 +830,12 @@ def _kita_rules() -> list[Rule]:
             *(Rule("S", [word, "PRON[KITA]", link, verb], _eqs(
                 "(↑ XCOMP) = ↓4",
                 f"(↑ XCOMP {actor}) = (↑ SUBJ)",
-                *i_and_you("↑ SUBJ", "↑ XCOMP SUBJ"),
+                *_i_and_you("↑ SUBJ", "↑ XCOMP SUBJ"),
             )) for verb, actor in _NO_ACTOR),
             Rule("S", [word, "PRON[KITA]", link, "S_XCOMP"], _eqs(
                 "(↑ COMP) = ↓4",
                 "(↓4 VOICE) =c 'AV'",
-                *i_and_you("↑ SUBJ", "↑ COMP REL-PRO"),
+                *_i_and_you("↑ SUBJ", "↑ COMP REL-PRO"),
             )),
         ]
     return rules

@@ -28,7 +28,7 @@ Tatoeba.
 
 from itertools import product
 
-from ._helpers import _eqs
+from ._helpers import _eqs, _i_and_you
 from .grammar import Rule
 
 _COMMA = "PUNCT[PUNCT_CLASS=COMMA]"
@@ -142,10 +142,7 @@ def _told_rules() -> list[Rule]:
             )))
         # ``Tinanong kita kung umalis si Ana.`` "I asked you ..."
         rules.append(Rule("S", [f"V[{verb}]", "PRON[KITA]", clause], _eqs(
-            "(↑ SUBJ PERS) = '2'", "(↑ SUBJ NUM) = 'SG'",
-            "(↑ SUBJ CASE) = 'NOM'", "(↑ OBJ-AGENT PERS) = '1'",
-            "(↑ OBJ-AGENT NUM) = 'SG'", "(↑ OBJ-AGENT CASE) = 'GEN'",
-            "(↑ COMP) = ↓3",
+            *_i_and_you("↑ OBJ-AGENT", "↑ SUBJ"), "(↑ COMP) = ↓3",
         )))
     return rules
 

@@ -2321,8 +2321,9 @@ def _parse_rank(
     (:func:`_reported_clauses`), and nouns that look like verbs
     (:func:`_nouns_as_relatives`), who wants what
     (:func:`~tgllfg.lmt.wanting.unlikely_wanting`), people who rain
-    (:func:`_raining_people`), who acts in both clauses
-    (:func:`_shared_actors`), *mabuti at* "it's good that"
+    (:func:`_raining_people`), states read as abilities
+    (:func:`_states_as_abilities`), who acts in both clauses
+    (:func:`_shared_actors`, :func:`_same_actors`), *mabuti at* "it's good that"
     (:func:`_remarks`), and particles in the wrong clause
     (:func:`_late_particles`). Worse than such a particle, and counted twice,
     are "and other food" as a clause (:func:`_others_as_clauses`) and "then"
@@ -2332,10 +2333,12 @@ def _parse_rank(
         _nouns_as_relatives(f, lex_items)
         + unlikely_wanting(f, lex_items)
         + _raining_people(f, lex_items)
+        + _states_as_abilities(f, lex_items)
         + _late_particles(ctree)
         + 2 * (_others_as_clauses(f) + _misread_then(ctree))
         - _reported_clauses(ctree)
         - _shared_actors(f)
+        - _same_actors(f, lex_items)
         - _remarks(ctree),
         _rank_key(ctree),
         -_ilan_questions(f, lex_items),
@@ -2579,6 +2582,22 @@ def _raining_people(f: FStructure, lex_items: LexItems) -> int:
     ) if weather else 0
 
 
+def _states_as_abilities(f: FStructure, lex_items: LexItems) -> int:
+    """How many words such as *maisip* "thoughtful" are read as "can be
+    thought of", though nobody is said to do it: ``Maisip na siya.`` (#332)."""
+    abilities = {
+        entry.pred
+        for cands in lex_items
+        if any(ma.pos == "ADJ" for ma, _ in cands)
+        for ma, entry in cands
+        if entry is not None and ma.affix_class == "ma_obj"
+    }
+    return sum(
+        node.feats.get("PRED") in abilities and _has_no_overt_agent(node)
+        for node, _ in walk_fstructures(f)
+    ) if abilities else 0
+
+
 def _others_as_clauses(f: FStructure) -> int:
     """How many joined clauses say only that there are others or a few, as in
     "they eat duck eggs, and there is other food" for ``Kumakain sila ng balut
@@ -2605,6 +2624,39 @@ def _shared_actors(f: FStructure) -> int:
             for clause in members(node, "ADJUNCT")
         )
     return count
+
+
+def _same_actors(f: FStructure, lex_items: LexItems) -> int:
+    """How many people try, plan or fear to do something, and do it too
+    (:mod:`tgllfg.cfg.same_actor`, #332). ``Natuksong bumili ng kotse si
+    Manuel.`` isn't "Manuel bought a car, tempted", and in ``Binalak ni Mariang
+    bisitahin ang kapatid niya.`` it is Maria who visits her sister."""
+    preds = {
+        entry.pred
+        for cands in lex_items
+        for ma, entry in cands
+        if entry is not None
+        and ma.feats.get("CTRL_CLASS") == "INTRANS"
+        # Not *nagpapakain nang nagpapakain*
+        and ma.feats.get("CAUS") not in ("DIRECT", "INDIRECT")
+    }
+    return sum(
+        isinstance(person := node.feats.get(person_gf), FStructure)
+        and isinstance(clause := node.feats.get(clause_gf), FStructure)
+        and any(
+            isinstance(actor := clause.feats.get(gf), FStructure)
+            and actor.id == person.id
+            for gf in ("SUBJ", "OBJ-AGENT", "OBJ-CAUSER")
+        )
+        for node, _ in walk_fstructures(f)
+        if node.feats.get("PRED") in preds
+        # Wala akong balak na umalis
+        or node.feats.get("CTRL_CLASS") == "HABIT"
+        for person_gf, clause_gf in (
+            ("SUBJ", "XCOMP"), ("OBJ-AGENT", "SUBJ"), ("POSSESSOR", "XCOMP"),
+            ("POSS", "XCOMP"),
+        )
+    )
 
 
 def _remarks(ctree: CNode) -> int:

@@ -65,6 +65,7 @@
   gloss: wait and watch for
   transitivity: TR
   affix_class: [mag, an_oblig]
+  feats: {CTRL_CLASS: INTRANS}
   source: audit-corpus
 
 - citation: abogado
@@ -586,6 +587,7 @@
   gloss: hesitate
   transitivity: INTR
   affix_class: [mag]
+  feats: {CTRL_CLASS: INTRANS, OTHER_ACTOR: true}
   source: audit-corpus
 
 - citation: awa
@@ -759,6 +761,7 @@
   gloss: plan, intend
   transitivity: TR
   affix_class: [mag, in_oblig, maka]
+  feats: {CTRL_CLASS: INTRANS, SAY_CLASS: true}
 
 - citation: balat
   pos: VERB
@@ -1960,6 +1963,7 @@
   gloss: be glad, rejoice
   transitivity: INTR
   affix_class: [ma, ma_inf, ika]
+  feats: {CTRL_CLASS: INTRANS, OTHER_ACTOR: true}
   source: audit-corpus
 
 - citation: galang
@@ -2633,6 +2637,7 @@
   # wave-1 sent-7 ``Ang nadadalian ay ang hindi nahihiyang
   # magkamali.`` target — ``nahihiya`` is the IPFV NVOL form.
   affix_class: [ma, nakaka_adj, magka_an]
+  feats: {CTRL_CLASS: INTRANS, OTHER_ACTOR: true}
   sandhi_flags: [no_h_epenthesis]
 
 - citation: hiya
@@ -2948,8 +2953,8 @@
   pos: VERB
   gloss: think
   transitivity: TR
-  affix_class: [mag, ma, in_oblig, maka, pag_gerund, ma_an, pag_an]
-  feats: {SAY_CLASS: true}
+  affix_class: [mag, ma_obj, in_oblig, maka, pag_gerund, ma_an, pag_an]
+  feats: {CTRL_CLASS: INTRANS, SAY_CLASS: true}
 
 - citation: istrayk
   pos: VERB
@@ -3097,7 +3102,7 @@
   gloss: forget
   transitivity: TR
   affix_class: [an_oblig, ma_an]
-  feats: {SAY_CLASS: true, LEMMA: limot, AV_ABSOL: true}
+  feats: {CTRL_CLASS: INTRANS, SAY_CLASS: true, LEMMA: limot, AV_ABSOL: true}
   source: audit-corpus
 
 - citation: kaliwa
@@ -4075,7 +4080,7 @@
   gloss: forget
   transitivity: TR
   affix_class: [um, in_oblig, an_oblig, ma, ma_an, maka]
-  feats: {SAY_CLASS: true, AV_ABSOL: true}
+  feats: {CTRL_CLASS: INTRANS, SAY_CLASS: true, AV_ABSOL: true}
 
 - citation: lindol
   pos: VERB
@@ -4198,6 +4203,7 @@
   gloss: be pleased
   transitivity: INTR
   affix_class: [ma, ma_inf, ka_an]
+  feats: {CTRL_CLASS: INTRANS, OTHER_ACTOR: true}
   sandhi_flags: [medial_vowel_syncope]
   source: audit-corpus
 
@@ -4254,6 +4260,7 @@
   gloss: be sad
   transitivity: INTR
   affix_class: [ma, nakaka_adj, ika]
+  feats: {CTRL_CLASS: INTRANS, OTHER_ACTOR: true}
 
 - citation: lunod
   pos: VERB
@@ -4974,7 +4981,7 @@
   # pamilya.` — the decision-OBJ is implicit / unspecified, the
   # pivot is the deciding agent). Parallel to ``sunod`` /
   # ``kilala`` / ``maneho`` / ``kuwento`` / ``sagot`` etc.
-  feats: {AV_ABSOL: true}
+  feats: {CTRL_CLASS: INTRANS, SAY_CLASS: true, AV_ABSOL: true}
   affix_class: [mag, in_oblig, maka, pag_an]
   source: audit-corpus
 
@@ -5088,7 +5095,7 @@
   gloss: agree
   transitivity: INTR
   affix_class: [um, maka]
-  feats: {CTRL_CLASS: INTRANS}
+  feats: {OTHER_ACTOR: true, CTRL_CLASS: INTRANS}
 
 - citation: payag
   pos: VERB
@@ -5901,6 +5908,7 @@
   gloss: strive; destroy, damage
   transitivity: TR
   affix_class: [mag, in_oblig, an_oblig, pag_an, maka]
+  feats: {CTRL_CLASS: INTRANS}
 
 - citation: sikat
   pos: VERB
@@ -5952,6 +5960,7 @@
   gloss: start, begin
   transitivity: TR
   affix_class: [um, mag, an_oblig, maka, pag_gerund]
+  feats: {CTRL_CLASS: INTRANS}
   sandhi_flags: [a_deletion]
 
 - citation: sindi
@@ -6102,6 +6111,7 @@
   gloss: try, test
   transitivity: TR
   affix_class: [um, an_oblig, pag_gerund, in_oblig]
+  feats: {CTRL_CLASS: INTRANS}
   source: audit-corpus
 
 - citation: subsob
@@ -6547,6 +6557,7 @@
   gloss: be afraid
   transitivity: INTR
   affix_class: [ma, ma_inf, ika_short, nakaka_adj, ika]
+  feats: {CTRL_CLASS: INTRANS, OTHER_ACTOR: true}
 
 - citation: takot
   pos: VERB
@@ -6611,6 +6622,7 @@
   gloss: feel lazy
   transitivity: INTR
   affix_class: [in_exp]
+  feats: {CTRL_CLASS: INTRANS}
   sandhi_flags: [d_to_r]
   source: audit-corpus
 
@@ -6719,6 +6731,15 @@
   transitivity: INTR
   affix_class: [um, pa_in]
   source: audit-corpus
+
+- citation: tangka
+  pos: VERB
+  gloss: attempt, intend
+  transitivity: TR
+  affix_class: [mag, in_oblig]
+  sandhi_flags: [no_h_epenthesis]
+  feats: {CTRL_CLASS: INTRANS}
+  source: Ramos-1971
 
 - citation: tangkad
   pos: VERB
@@ -6910,6 +6931,7 @@
   gloss: stop
   transitivity: INTR
   affix_class: [um, mag, i_oblig, maka, pa_in, magpa, pag_gerund]
+  feats: {CTRL_CLASS: INTRANS}
 
 - citation: tihaya
   pos: VERB
@@ -7079,8 +7101,17 @@
   pos: VERB
   gloss: tease, tempt
   transitivity: TR
-  affix_class: [mang, mang_inf, in_oblig, ma, ma_inf]
+  affix_class: [mang, mang_inf, in_oblig]
   source: audit-corpus
+
+# *Natukso si Mariang bilhin ang kuwintas* (S&O 1972 p. 391): the one tempted
+- citation: tukso
+  pos: VERB
+  gloss: be tempted
+  transitivity: INTR
+  affix_class: [ma, ma_inf]
+  feats: {CTRL_CLASS: INTRANS}
+  source: S&O-1972
 
 - citation: tulak
   pos: VERB
@@ -7227,7 +7258,8 @@
   pos: VERB
   gloss: be glad
   transitivity: INTR
-  affix_class: [ma, ma_inf, nakaka_adj]
+  affix_class: [ma, ma_inf, nakaka_adj, ika]
+  feats: {CTRL_CLASS: INTRANS, OTHER_ACTOR: true}
   sandhi_flags: [no_h_epenthesis]
   source: audit-corpus
 
@@ -7327,6 +7359,7 @@
   gloss: start, begin
   transitivity: TR
   affix_class: [mag, an_oblig, maka]
+  feats: {CTRL_CLASS: INTRANS}
   loan: SPANISH
 
 - citation: umpog

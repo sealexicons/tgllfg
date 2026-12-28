@@ -211,6 +211,19 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑ OBJ-AGENT) = (↑ REL-PRO)",
         ),
     ))
+    # With a *sa* phrase too: ``Nag-atubili siyang ipagpagawa kay Rosa ng damit
+    # ang bata.`` (S&O 1972 p. 392; #332)
+    rules.append(Rule(
+        "S_XCOMP[ACTOR_GAP=true]",
+        ["V[VOICE=IV]", "NP[CASE=DAT]", "NP[CASE=GEN]", "NP[CASE=NOM]"],
+        _eqs(
+            "(↑ SUBJ) = ↓4",
+            "↓2 ∈ (↑ ADJUNCT)",
+            "(↑ OBJ-PATIENT) = ↓3",
+            "(↓3 MARKER) =c 'NG'",
+            "(↑ OBJ-AGENT) = (↑ REL-PRO)",
+        ),
+    ))
     # Phase 5d Commit 8: pa-OV / pa-DV (CAUS=DIRECT) embedded
     # under control. In monoclausal direct causatives the actor
     # is the typed ``OBJ-CAUSER`` slot (not ``OBJ-AGENT``), so
@@ -933,12 +946,13 @@ def register_rules(rules: list[Rule]) -> None:
         ))
 
         # *Iniwasan kong tumingin kay Lorna* (Kroeger 1991 ch. 2,
-        # example 35c; #330). In DV the clause is the subject, as what
-        # is avoided, and the GEN agent does what it says.
+        # example 35c; #330), *Binalak kong umalis* (#332). Outside
+        # the actor voice the clause is the subject, as what is
+        # avoided, and the GEN agent does what it says.
         rules.append(Rule(
             "S",
             [
-                "V[CTRL_CLASS=INTRANS, VOICE=DV]",
+                "V[CTRL_CLASS=INTRANS]",
                 "NP[CASE=GEN]",
                 f"PART[LINK={link}]",
                 "S_XCOMP",
@@ -947,13 +961,14 @@ def register_rules(rules: list[Rule]) -> None:
                 "(↑ OBJ-AGENT) = ↓2",
                 "(↑ SUBJ) = ↓4",
                 "(↑ OBJ-AGENT) = (↑ SUBJ REL-PRO)",
+                "(↓1 VOICE) ≠ 'AV'",
             ),
         ))
         # The same after another such word: *Dapat kong iwasang kumain*
         rules.append(Rule(
             "S_XCOMP[ACTOR_GAP=true]",
             [
-                "V[CTRL_CLASS=INTRANS, VOICE=DV]",
+                "V[CTRL_CLASS=INTRANS]",
                 f"PART[LINK={link}]",
                 "S_XCOMP",
             ],
@@ -961,6 +976,7 @@ def register_rules(rules: list[Rule]) -> None:
                 "(↑ OBJ-AGENT) = (↑ REL-PRO)",
                 "(↑ SUBJ) = ↓3",
                 "(↑ OBJ-AGENT) = (↑ SUBJ REL-PRO)",
+                "(↓1 VOICE) ≠ 'AV'",
             ),
         ))
 

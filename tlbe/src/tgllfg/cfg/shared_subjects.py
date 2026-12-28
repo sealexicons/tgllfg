@@ -59,6 +59,8 @@ def _lacking_rules() -> list[Rule]:
         for gap, equations in (
             ("PRED_GAP", subject),
             ("S_GAP", subject),
+            # ``dahil natatakot magkamali``
+            ("S_GAP_WANTER", subject),
             ("S_GAP", (*agent, "(↓1 VOICE) =c 'AV'", "(↓1 OBJ)")),
             ("S_GAP_NA", (*subject, *_shares("OBJ-AGENT", _NG_ACTOR))),
             ("S_GAP_NA_CAUSER",
