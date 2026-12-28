@@ -25,7 +25,7 @@ sources:
 <!-- markdownlint-disable MD013 -->
 | Module | Purpose |
 | --------------------------- | ------------------------------------------------------------------ |
-| `alembic/` | Schema migrations. Migration 0001 is the §6.2 baseline; 0002 adds `paradigm_cell` and `lemma.transitivity` / `lemma.affix_class`; 0004 adds `lemma_sense`; 0008 adds the fields that seeding used to drop; 0009 adds `proper_name`; 0010 adds the lookup tables and keeps the order of features. |
+| `alembic/` | Schema migrations. Migration 0001 is the §6.2 baseline; 0002 adds `paradigm_cell` and `lemma.transitivity` / `lemma.affix_class`; 0004 adds `lemma_sense`; 0008 adds the fields that seeding used to drop; 0009 adds `proper_name`; 0010 adds the lookup tables and the synonyms, and keeps the order of features. |
 | `src/tgllfg/lex/models.py` | SQLAlchemy 2.x ORM mirroring the migrations. |
 | `src/tgllfg/lex/cache.py` | Frozen-dataclass `LexCache` + `build_cache(session)`. Parser-facing, no SQLAlchemy types leak. |
 | `src/tgllfg/lex/repo.py` | `AsyncLexRepository` for ad-hoc reads. |
@@ -124,8 +124,7 @@ A new field on a root, name, cell, particle or pronoun
 (`morph/paradigms.py`) therefore needs a column (`lex/models.py` and a
 migration), a value in `lex/seed.py`, and a line in `lex/cache.py` and
 `lex/adapter.py`. Once an entry in the YAML uses the field, the
-comparison fails until it has them. It leaves out the `synonyms` of a root,
-which the database doesn't store and the analyzer doesn't use.
+comparison fails until it has them, even if the analyzer doesn't use it.
 
 ### Values that repeat
 
@@ -143,6 +142,11 @@ it by ID:
 They are on `lemma_sense`, not on `lemma`, because a word can have several
 entries in the YAML, each with its own source. `lemma.import_source_id`
 is something else: the source that `tgllfg lex import` was given.
+
+The `synonyms` of a root work in the same way, but refer to words:
+`lemma_sense_synonym` has one row for each synonym, in order, with the ID
+of its `lemma`. The loader therefore rejects a synonym that isn't a root
+with the same part of speech.
 
 Seeding adds the values that the YAML uses. The full citations of the
 sources come from `sources.yaml`.

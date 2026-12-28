@@ -195,10 +195,6 @@ async def _upsert_lemmas(
     )
     lemma_by_key = {(lemma.citation_form, lemma.pos): lemma for lemma in result}
 
-    await _delete_removed_lemmas(
-        session, [lemma.id for key, lemma in lemma_by_key.items() if key not in by_key]
-    )
-
     # Replace senses for every touched lemma. The simplest idempotent
     # strategy: delete all senses for these lemmas, then insert the
     # group ordered as Roots appeared in the YAML.
@@ -207,12 +203,17 @@ async def _upsert_lemmas(
             m.LemmaSense.lemma_id.in_([lemma_by_key[k].id for k in by_key])
         )
     )
+    # Only now, because those senses may refer to a removed lemma as a synonym.
+    await _delete_removed_lemmas(
+        session, [lemma.id for key, lemma in lemma_by_key.items() if key not in by_key]
+    )
     loan_ids = await _lookup_ids(session, m.Loan, (r.loan for r in roots))
     subclass_ids = await _lookup_ids(
         session, m.Subclass, (s for r in roots for s in r.subclass)
     )
     sense_rows = []
     subclass_rows = []
+    synonym_rows = []
     for key, group in by_key.items():
         lemma = lemma_by_key[key]
         for sense_index, (ordering, r) in enumerate(group):
@@ -240,9 +241,19 @@ async def _upsert_lemmas(
                 }
                 for position, subclass in enumerate(r.subclass)
             ]
+            synonym_rows += [
+                {
+                    "lemma_sense_id": sense_id,
+                    "position": position,
+                    "synonym_id": lemma_by_key[synonym, r.pos].id,
+                }
+                for position, synonym in enumerate(r.synonyms)
+            ]
     await session.execute(pg_insert(m.LemmaSense), sense_rows)
     if subclass_rows:
-        await session.execute(pg_insert(m.LemmaSenseSubclass).values(subclass_rows))
+        await session.execute(pg_insert(m.LemmaSenseSubclass), subclass_rows)
+    if synonym_rows:
+        await session.execute(pg_insert(m.LemmaSenseSynonym), synonym_rows)
     return len(lemma_rows)
 
 

@@ -81,6 +81,7 @@ class LemmaSenseEntry:
     source: str | None = None
     loan: str | None = None
     subclass: tuple[str, ...] = ()
+    synonyms: tuple[str, ...] = ()
     morph_overrides: Mapping[str, Any] = field(default_factory=dict)
     ordering: int | None = None
 
@@ -291,6 +292,12 @@ async def build_cache(session: AsyncSession) -> LexCache:
         select(m.LemmaSenseSubclass).order_by(m.LemmaSenseSubclass.position)
     ):
         subclasses_by_sense[link.lemma_sense_id].append(subclasses[link.subclass_id])
+    citations = {lemma.id: lemma.citation_form for lemma in lemmas}
+    synonyms_by_sense: dict[UUID, list[str]] = defaultdict(list)
+    for synonym in await session.scalars(
+        select(m.LemmaSenseSynonym).order_by(m.LemmaSenseSynonym.position)
+    ):
+        synonyms_by_sense[synonym.lemma_sense_id].append(citations[synonym.synonym_id])
     lemma_senses = [
         LemmaSenseEntry(
             id=r.id,
@@ -301,6 +308,7 @@ async def build_cache(session: AsyncSession) -> LexCache:
             source=source_names.get(r.source_id),
             loan=loans.get(r.loan_id),
             subclass=tuple(subclasses_by_sense.get(r.id, ())),
+            synonyms=tuple(synonyms_by_sense.get(r.id, ())),
             morph_overrides=r.morph_overrides,
             ordering=r.ordering,
         )

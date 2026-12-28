@@ -15,10 +15,9 @@ order of their keys, so the tests compare the ``repr`` of an entry.
 
 import asyncio
 from collections.abc import AsyncIterator
-from dataclasses import fields, replace
+from dataclasses import fields
 from itertools import zip_longest
 from pathlib import Path
-from typing import Any
 
 import pytest
 import pytest_asyncio
@@ -71,19 +70,6 @@ async def seeded_engine(
         await engine.dispose()
 
 
-# ``Root`` fields that the database doesn't store, because the analyzer
-# doesn't use them. The test below fails if the YAML uses any other field
-# that is lost.
-_UNSEEDED_ROOT_FIELDS: dict[str, Any] = {
-    "synonyms": [],
-}
-
-
-def _yaml_as_seeded() -> MorphData:
-    data = load_morph_data()
-    return replace(data, roots=[replace(r, **_UNSEEDED_ROOT_FIELDS) for r in data.roots])
-
-
 def _assert_same_lexicon(actual: MorphData, expected: MorphData) -> None:
     for f in fields(MorphData):
         pairs = zip_longest(getattr(expected, f.name), getattr(actual, f.name))
@@ -94,7 +80,7 @@ def _assert_same_lexicon(actual: MorphData, expected: MorphData) -> None:
 async def test_db_morph_data_equals_yaml_morph_data(
     postgres_container: PostgresContainer, seeded_engine: AsyncEngine
 ) -> None:
-    yaml_data = _yaml_as_seeded()
+    yaml_data = load_morph_data()
     db_data = await aload_morph_data_from_url(postgres_container.get_connection_url())
 
     for f in fields(MorphData):
@@ -159,7 +145,7 @@ async def test_db_equals_yaml_after_seeding_twice(
     await seed_database(postgres_container.get_connection_url())
 
     db_data = await aload_morph_data_from_url(postgres_container.get_connection_url())
-    _assert_same_lexicon(db_data, _yaml_as_seeded())
+    _assert_same_lexicon(db_data, load_morph_data())
 
 
 async def test_listed_name_comes_before_an_imported_noun(
@@ -174,7 +160,7 @@ async def test_listed_name_comes_before_an_imported_noun(
     )
     await import_lemmas_csv(url, csv_path, source_short_name="S", source_full_citation="C")
 
-    _assert_same_lexicon(await aload_morph_data_from_url(url), _yaml_as_seeded())
+    _assert_same_lexicon(await aload_morph_data_from_url(url), load_morph_data())
 
 
 async def test_upgrading_a_seeded_database(
@@ -206,7 +192,7 @@ async def test_upgrading_a_seeded_database(
         await aload_morph_data_from_url(url)
 
     await seed_database(url)
-    _assert_same_lexicon(await aload_morph_data_from_url(url), _yaml_as_seeded())
+    _assert_same_lexicon(await aload_morph_data_from_url(url), load_morph_data())
 
 
 async def test_analyzer_off_db_generates_same_kain_paradigm(

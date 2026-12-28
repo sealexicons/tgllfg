@@ -163,7 +163,7 @@ async def _import_verbs(url: str, tmp_path: Path, *verbs: str) -> None:
     await import_lemmas_csv(url, csv_path, source_short_name="S", source_full_citation="C")
 
 
-async def _test_verbs(url: str) -> dict[str, Root]:
+async def _test_words(url: str) -> dict[str, Root]:
     data = await aload_morph_data_from_url(url)
     return {r.citation: r for r in data.roots if r.citation.endswith("-salita")}
 
@@ -185,7 +185,7 @@ async def test_seed_deletes_lemmas_removed_from_the_yaml(
 
     await seed_database(url)
 
-    assert await _test_verbs(url) == {
+    assert await _test_words(url) == {
         verb: _imported(verb) for verb in ("bagong-salita", "hiram-salita")
     }
     async with empty_migrated_engine.connect() as conn:
@@ -193,6 +193,35 @@ async def test_seed_deletes_lemmas_removed_from_the_yaml(
             text("SELECT count(*) FROM lemma_sense WHERE feats -> 'OLD' IS NOT NULL")
         )
     assert senses == 0
+
+
+async def test_seed_replaces_synonyms(
+    postgres_container: PostgresContainer,
+    empty_migrated_engine: AsyncEngine,
+    tmp_path: Path,
+) -> None:
+    """In the order of the YAML. A synonym can leave the YAML, alone or
+    together with the word that refers to it."""
+    url = postgres_container.get_connection_url()
+    words = {
+        "una-salita": ["tatlo-salita", "dalawa-salita"],
+        "dalawa-salita": ["una-salita"],
+        "tatlo-salita": [],
+    }
+
+    async def seeded(words: dict[str, list[str]], name: str) -> dict[str, list[str]]:
+        data_dir = _yaml_with(tmp_path / name)
+        with (data_dir / "nouns.yaml").open("a", encoding="utf-8") as fh:
+            for word, synonyms in words.items():
+                entry = {"citation": word, "pos": "NOUN", "synonyms": synonyms}
+                fh.write("\n" + yaml.safe_dump([entry]))
+        await seed_database(url, data_dir)
+        return {word: root.synonyms for word, root in (await _test_words(url)).items()}
+
+    assert await seeded(words, "all") == words
+    fewer = {"una-salita": ["dalawa-salita"], "dalawa-salita": []}
+    assert await seeded(fewer, "fewer") == fewer
+    assert await seeded({}, "none") == {}
 
 
 async def test_import_is_intact_after_the_yaml_had_the_word(
@@ -205,13 +234,13 @@ async def test_import_is_intact_after_the_yaml_had_the_word(
     await _import_verbs(url, tmp_path, "hiram-salita")
 
     await seed_database(url, _yaml_with(tmp_path, "hiram-salita"))
-    in_yaml = (await _test_verbs(url))["hiram-salita"]
+    in_yaml = (await _test_words(url))["hiram-salita"]
     assert (in_yaml.gloss, in_yaml.transitivity, in_yaml.affix_class, in_yaml.suffix_stem) == (
         "from the YAML", "TR", ["mag"], "salit"
     )
 
     await seed_database(url)
-    assert await _test_verbs(url) == {"hiram-salita": _imported("hiram-salita")}
+    assert await _test_words(url) == {"hiram-salita": _imported("hiram-salita")}
 
 
 async def test_imports_and_removed_words_after_a_migration(
@@ -248,7 +277,7 @@ async def test_imports_and_removed_words_after_a_migration(
         ))).one() == ("Bob", "PERSON", "MALE", "R&C-1990")
     await seed_database(url)
 
-    assert await _test_verbs(url) == {
+    assert await _test_words(url) == {
         verb: _imported(verb) for verb in ("bagong-salita", "hiram-salita")
     }
 
@@ -296,7 +325,7 @@ async def test_seed_has_room_for_more_words(
     verbs = [f"v{i}-salita" for i in range(2000)]
     url = postgres_container.get_connection_url()
     await seed_database(url, _yaml_with(tmp_path, *verbs))
-    assert (await _test_verbs(url)).keys() == set(verbs)
+    assert (await _test_words(url)).keys() == set(verbs)
 
 
 async def test_seed_rejects_a_directory_without_a_lexicon(

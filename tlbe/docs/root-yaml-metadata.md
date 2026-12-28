@@ -71,6 +71,20 @@ loan: ENGLISH    # boss, party
 loan: CHINESE    # susi "key", pansit, madyong
 ```
 
+### `synonyms:` — other roots with the same meaning
+
+A list of citations. Each must be a root with the same part of speech,
+so add a missing word first. A synonym doesn't have to name this word in
+return: colloquial *eskwela* lists *paaralan*, but not the other way
+round.
+
+```yaml
+- citation: aklat
+  pos: NOUN
+  gloss: book
+  synonyms: [libro]
+```
+
 ### `orth_variants:` — list of alternate surfaces / OCR variants
 
 Strings indexed by the analyzer as alternate surfaces pointing at

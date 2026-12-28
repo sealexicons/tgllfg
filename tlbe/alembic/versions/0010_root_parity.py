@@ -12,6 +12,7 @@ keys, and the parser builds equations in that order.
 
 Senses get the source, loan language and subclasses of a root. These,
 and the kind, gender and source of a name, refer to lookup tables.
+Senses also get the synonyms of a root, which refer to lemmas.
 ``lemma.import_source_id`` replaces ``lemma.source_ref``. Only an import
 sets it, so it marks the words that seeding must keep.
 
@@ -63,6 +64,14 @@ _REFERENCES = (
     ("proper_name", "kind", "kind_id", "name_kind", False),
     ("proper_name", "gender", "gender_id", "gender", True),
     ("proper_name", "source", "source_id", "source", True),
+)
+
+
+# Each holds a list that a sense has: the table, the column with a foreign
+# key, and the table that it refers to.
+_SENSE_LISTS = (
+    ("lemma_sense_subclass", "subclass_id", "subclass"),
+    ("lemma_sense_synonym", "synonym_id", "lemma"),
 )
 
 
@@ -132,26 +141,28 @@ def upgrade() -> None:
     op.drop_column("lemma_sense", "source_ref")
     op.add_column("lemma_sense", _foreign_key("source_id", "source"))
     op.add_column("lemma_sense", _foreign_key("loan_id", "loan"))
-    op.create_table(
-        "lemma_sense_subclass",
-        sa.Column(
-            "lemma_sense_id",
-            postgresql.UUID(as_uuid=True),
-            sa.ForeignKey("lemma_sense.id", ondelete="CASCADE"),
-            primary_key=True,
-        ),
-        sa.Column("position", sa.Integer, primary_key=True),
-        sa.Column(
-            "subclass_id",
-            postgresql.UUID(as_uuid=True),
-            sa.ForeignKey("subclass.id"),
-            nullable=False,
-        ),
-    )
+    for table, key, referred in _SENSE_LISTS:
+        op.create_table(
+            table,
+            sa.Column(
+                "lemma_sense_id",
+                postgresql.UUID(as_uuid=True),
+                sa.ForeignKey("lemma_sense.id", ondelete="CASCADE"),
+                primary_key=True,
+            ),
+            sa.Column("position", sa.Integer, primary_key=True),
+            sa.Column(
+                key,
+                postgresql.UUID(as_uuid=True),
+                sa.ForeignKey(f"{referred}.id"),
+                nullable=False,
+            ),
+        )
 
 
 def downgrade() -> None:
-    op.drop_table("lemma_sense_subclass")
+    for table, _, _ in _SENSE_LISTS:
+        op.drop_table(table)
     op.drop_column("lemma_sense", "loan_id")
     op.drop_column("lemma_sense", "source_id")
     # Empty, because version 0.3.0 takes a sense with a source for an import.

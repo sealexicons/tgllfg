@@ -49,6 +49,7 @@ _EXPECTED_TABLES = {
     "loan",
     "subclass",
     "lemma_sense_subclass",
+    "lemma_sense_synonym",
     "name_kind",
     "gender",
 }
@@ -183,7 +184,13 @@ async def test_repeated_values_are_foreign_keys(
         inspector = inspect(conn)
         return {
             (table, key["constrained_columns"][0], key["referred_table"])
-            for table in ("lemma", "lemma_sense", "lemma_sense_subclass", "proper_name")
+            for table in (
+                "lemma",
+                "lemma_sense",
+                "lemma_sense_subclass",
+                "lemma_sense_synonym",
+                "proper_name",
+            )
             for key in inspector.get_foreign_keys(table)
         }
 
@@ -195,6 +202,8 @@ async def test_repeated_values_are_foreign_keys(
         ("lemma_sense", "loan_id", "loan"),
         ("lemma_sense_subclass", "lemma_sense_id", "lemma_sense"),
         ("lemma_sense_subclass", "subclass_id", "subclass"),
+        ("lemma_sense_synonym", "lemma_sense_id", "lemma_sense"),
+        ("lemma_sense_synonym", "synonym_id", "lemma"),
         ("proper_name", "kind_id", "name_kind"),
         ("proper_name", "gender_id", "gender"),
         ("proper_name", "source_id", "source"),

@@ -68,24 +68,26 @@ def load_morph_data(data_dir: Path | None = None) -> MorphData:
     if not base.is_dir():
         return MorphData()
 
+    # The seed lexicon is split by POS: verbs.yaml first (so the
+    # paradigm-generating VERB roots get indexed in their original
+    # order), then nouns.yaml, then adjectives.yaml. Together they
+    # reproduce the iteration order of the pre-split
+    # data/tgl/roots.yaml plus the Phase 5g adjective additions.
+    roots = (
+        _load_roots(base / "verbs.yaml")
+        + _load_roots(base / "nouns.yaml")
+        + _load_roots(base / "adjectives.yaml")
+        # Phase 5n.C.3 Commit 3 (§18 L31): NUM-pos roots for the
+        # cardinal numerals. These drive the ``tig_distrib``
+        # paradigm cell (and any future ``base_pos: NUM``
+        # paradigms). Bare-NUM lookup continues to come from
+        # ``particles.yaml``; the NUM-roots are paradigm inputs
+        # only — they are NOT indexed as bare surfaces.
+        + _load_roots(base / "numerals.yaml")
+    )
+    _check_synonyms(roots, base)
     return MorphData(
-        # The seed lexicon is split by POS: verbs.yaml first (so the
-        # paradigm-generating VERB roots get indexed in their original
-        # order), then nouns.yaml, then adjectives.yaml. Together they
-        # reproduce the iteration order of the pre-split
-        # data/tgl/roots.yaml plus the Phase 5g adjective additions.
-        roots=(
-            _load_roots(base / "verbs.yaml")
-            + _load_roots(base / "nouns.yaml")
-            + _load_roots(base / "adjectives.yaml")
-            # Phase 5n.C.3 Commit 3 (§18 L31): NUM-pos roots for the
-            # cardinal numerals. These drive the ``tig_distrib``
-            # paradigm cell (and any future ``base_pos: NUM``
-            # paradigms). Bare-NUM lookup continues to come from
-            # ``particles.yaml``; the NUM-roots are paradigm inputs
-            # only — they are NOT indexed as bare surfaces.
-            + _load_roots(base / "numerals.yaml")
-        ),
+        roots=roots,
         names=_load_names(base / "names.yaml"),
         paradigm_cells=_load_paradigm_cells(base / "paradigms.yaml"),
         adjective_cells=_load_adjective_cells(base / "adj_paradigms.yaml"),
@@ -276,6 +278,18 @@ def _load_roots(path: Path) -> list[Root]:
             loan=loan_raw,
         ))
     return out
+
+
+def _check_synonyms(roots: list[Root], base: Path) -> None:
+    """Reject a synonym that isn't itself a root with the same part of
+    speech. The database refers to it by ID."""
+    known = {(r.citation, r.pos) for r in roots}
+    for r in roots:
+        for synonym in r.synonyms:
+            if (synonym, r.pos) not in known:
+                raise ValueError(
+                    f"{base}: {r.citation!r}: the synonym {synonym!r} isn't a {r.pos} root"
+                )
 
 
 def _load_paradigm_cells(path: Path) -> list[VerbalCell]:

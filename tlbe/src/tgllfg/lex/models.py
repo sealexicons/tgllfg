@@ -217,6 +217,22 @@ class LemmaSenseSubclass(Base):
     )
 
 
+class LemmaSenseSynonym(Base):
+    """One item in the list of synonyms of a sense. It refers to a lemma,
+    because the YAML doesn't say which sense of the synonym is meant."""
+
+    __tablename__ = "lemma_sense_synonym"
+    lemma_sense_id: Mapped[UUID] = mapped_column(
+        PG_UUID(as_uuid=True),
+        ForeignKey("lemma_sense.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    position: Mapped[int] = mapped_column(Integer, primary_key=True)
+    synonym_id: Mapped[UUID] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("lemma.id"), nullable=False
+    )
+
+
 class LexEntry(Base):
     __tablename__ = "lex_entry"
     id: Mapped[UUID] = mapped_column(
@@ -417,6 +433,7 @@ __all__ = [
     "Lemma",
     "LemmaSense",
     "LemmaSenseSubclass",
+    "LemmaSenseSynonym",
     "LexEntry",
     "LexMetadata",
     "Loan",

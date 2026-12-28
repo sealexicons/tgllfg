@@ -61,7 +61,8 @@ class Root:
     # become grammar-visible category features; bool/non-str values
     # ride through f-equations only.
     feats: dict[str, object] = field(default_factory=dict)
-    # Synonyms — other lex citations that share the gloss. Phase 5f
+    # Synonyms — the citations of other roots with the same part of
+    # speech that share the gloss (checked at load time). Phase 5f
     # Commit 4 introduces this field to record native / Spanish-
     # borrowed pairs (``aklat`` / ``libro``, ``kape`` / ``kapeng``)
     # and dialect / register variants. The parser does not currently

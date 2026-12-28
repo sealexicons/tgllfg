@@ -54,6 +54,7 @@ def _root(lemma: LemmaEntry, sense: LemmaSenseEntry | None) -> Root:
         gloss=sense.gloss or root.gloss,
         feats=dict(sense.feats),
         subclass=list(sense.subclass),
+        synonyms=list(sense.synonyms),
         source=sense.source or "",
         loan=sense.loan or "",
         **sense.morph_overrides,
