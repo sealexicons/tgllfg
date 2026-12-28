@@ -190,7 +190,7 @@ async def test_seed_deletes_lemmas_removed_from_the_yaml(
     }
     async with empty_migrated_engine.connect() as conn:
         senses = await conn.scalar(
-            text("SELECT count(*) FROM lemma_sense WHERE feats ? 'OLD'")
+            text("SELECT count(*) FROM lemma_sense WHERE feats -> 'OLD' IS NOT NULL")
         )
     assert senses == 0
 
@@ -250,6 +250,10 @@ async def test_seeded_affixes_and_voice_aliases_equal_the_yaml(
 
     assert affixes and aliases
     assert [without_blanks(r) for r in affix_rows] == [without_blanks(r) for r in affixes]
+    # Two dicts are equal whatever the order of their keys.
+    assert [list(r["features"]) for r in affix_rows] == [
+        list(r.get("features", {})) for r in affixes
+    ]
     by_label = {r["label"]: without_blanks(r) for r in alias_rows}
     assert by_label == {r["label"]: without_blanks(r) for r in aliases}
 

@@ -66,7 +66,7 @@ class ProperNameEntry:
 
 @dataclass(frozen=True)
 class LemmaSenseEntry:
-    """One sense of a lemma, carrying per-sense ``feats`` JSONB.
+    """One sense of a lemma, carrying per-sense ``feats``.
 
     Phase 5n.C.4 Commit 9: polysemous lemmas (``kuwarto`` ROOM vs.
     FRACTION) materialize as one ``LemmaEntry`` plus N

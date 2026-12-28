@@ -113,9 +113,12 @@ keep working without any database (`TGLLFG_LEX_BACKEND` unset →
 ### Both backends give the same lexicon
 
 A freshly seeded database gives the same entries as the YAML, in the
-same order, and so the same words with the same analyses.
-`test_lex_adapter.py` compares the two in full, and `uv run poe
-test-gate`, the final gate before a commit, always runs it.
+same order, and so the same words with the same analyses. The keys of
+the features are in the same order too, because the parser builds
+equations in that order. That is why features are stored as `json`, not
+as `jsonb`, which reorders keys. `test_lex_adapter.py` compares the two
+in full, and `uv run poe test-gate`, the final gate before a commit,
+always runs it.
 
 A new field on a root, name, cell, particle or pronoun
 (`morph/paradigms.py`) therefore needs a column (`lex/models.py` and a

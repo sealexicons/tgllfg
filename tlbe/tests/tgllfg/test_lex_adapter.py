@@ -7,8 +7,10 @@ After migrating + seeding a Postgres testcontainer, the
 ``aload_morph_data_from_url`` path must produce a ``MorphData`` that
 equals the YAML-loaded one, entry by entry and in the same order,
 and gives the analyzer the same word indexes. Order matters: the last
-of two pronoun rows with one spelling wins, and parses of an ambiguous
-word follow the order of its entries.
+of two pronoun rows with one spelling wins, parses of an ambiguous
+word follow the order of its entries, and the equations of a parse
+follow the order of the features. Two dicts are equal whatever the
+order of their keys, so the tests compare the ``repr`` of an entry.
 """
 
 import asyncio
@@ -25,6 +27,8 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 from testcontainers.community.postgres import PostgresContainer  # type: ignore[import-untyped]
 
+from tgllfg.core.common import CNode
+from tgllfg.core.pipeline import parse_text
 from tgllfg.lex import (
     aload_morph_data_from_url,
     build_alembic_config,
@@ -41,6 +45,7 @@ from tgllfg.lex.seed import seed_database
 from tgllfg.morph import Analyzer, load_morph_data
 from tgllfg.morph.analyzer import generate_form
 from tgllfg.morph.paradigms import MorphData
+from tgllfg.renderers import render_a, render_c, render_f
 
 pytestmark = pytest.mark.postgres
 
@@ -82,6 +87,13 @@ def _yaml_as_seeded() -> MorphData:
     return replace(data, roots=[replace(r, **_UNSEEDED_ROOT_FIELDS) for r in data.roots])
 
 
+def _assert_same_lexicon(actual: MorphData, expected: MorphData) -> None:
+    for f in fields(MorphData):
+        pairs = zip_longest(getattr(expected, f.name), getattr(actual, f.name))
+        differing = [(e, a) for e, a in pairs if repr(e) != repr(a)]
+        assert not differing, f"{f.name}: {len(differing)} differ, first {differing[0]}"
+
+
 async def test_db_morph_data_equals_yaml_morph_data(
     postgres_container: PostgresContainer, seeded_engine: AsyncEngine
 ) -> None:
@@ -89,10 +101,8 @@ async def test_db_morph_data_equals_yaml_morph_data(
     db_data = await aload_morph_data_from_url(postgres_container.get_connection_url())
 
     for f in fields(MorphData):
-        expected, actual = getattr(yaml_data, f.name), getattr(db_data, f.name)
-        assert expected, f"no {f.name} in the YAML: nothing is compared"
-        differing = [(e, a) for e, a in zip_longest(expected, actual) if e != a]
-        assert not differing, f"{f.name}: {len(differing)} differ, first {differing[0]}"
+        assert getattr(yaml_data, f.name), f"no {f.name} in the YAML: nothing is compared"
+    _assert_same_lexicon(db_data, yaml_data)
 
 
 async def test_db_word_indexes_equal_yaml_word_indexes(
@@ -107,9 +117,43 @@ async def test_db_word_indexes_equal_yaml_word_indexes(
         actual = db_tables[name]
         assert expected, f"no {name} in the YAML index: nothing is compared"
         differing = sorted(
-            w for w in expected.keys() | actual.keys() if expected.get(w) != actual.get(w)
+            w
+            for w in expected.keys() | actual.keys()
+            if repr(expected.get(w)) != repr(actual.get(w))
         )
         assert not differing, f"{name}: {len(differing)} words differ: {differing[:10]}"
+
+
+def _parses_as_text(sentence: str) -> list[tuple[str, ...]]:
+    """Every parse of ``sentence``, with the equations of its c-tree."""
+
+    def equations(node: CNode) -> str:
+        return repr((node.label, node.equations, [equations(c) for c in node.children]))
+
+    return [
+        (equations(ctree), render_c(ctree), render_f(fstr), render_a(astr))
+        for ctree, fstr, astr, _ in parse_text(sentence)
+    ]
+
+
+async def test_both_backends_give_identical_parses(
+    postgres_container: PostgresContainer,
+    seeded_engine: AsyncEngine,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """As text, so that the order of features counts."""
+    sentences = [
+        "Huwag nakabasa ang bata.",
+        "Kumain ang aso ng isda.",
+        "Hindi niya binasa ang libro.",
+        "Maganda ang bahay ni Juan.",
+    ]
+    from_yaml = [_parses_as_text(s) for s in sentences]
+    assert all(from_yaml)
+
+    db_data = await aload_morph_data_from_url(postgres_container.get_connection_url())
+    monkeypatch.setattr("tgllfg.morph.analyzer._default_analyzer", Analyzer(db_data))
+    assert [_parses_as_text(s) for s in sentences] == from_yaml
 
 
 async def test_db_equals_yaml_after_seeding_twice(
@@ -118,7 +162,7 @@ async def test_db_equals_yaml_after_seeding_twice(
     await seed_database(postgres_container.get_connection_url())
 
     db_data = await aload_morph_data_from_url(postgres_container.get_connection_url())
-    assert db_data == _yaml_as_seeded()
+    _assert_same_lexicon(db_data, _yaml_as_seeded())
 
 
 async def test_listed_name_comes_before_an_imported_noun(
@@ -133,16 +177,20 @@ async def test_listed_name_comes_before_an_imported_noun(
     )
     await import_lemmas_csv(url, csv_path, source_short_name="S", source_full_citation="C")
 
-    assert await aload_morph_data_from_url(url) == _yaml_as_seeded()
+    _assert_same_lexicon(await aload_morph_data_from_url(url), _yaml_as_seeded())
 
 
 async def test_upgrading_a_seeded_database(
     postgres_container: PostgresContainer, seeded_engine: AsyncEngine
 ) -> None:
-    """A database seeded before revision 0009 must be seeded again
+    """A database seeded before revision 0010 must be seeded again
     before the parser accepts it, and then equals the YAML."""
     url = postgres_container.get_connection_url()
     cfg = build_alembic_config(url)
+
+    await asyncio.to_thread(command.downgrade, cfg, "0009")
+    with pytest.raises(IncompatibleDataVersionError, match="lex migrate"):
+        await aload_morph_data_from_url(url)
 
     await asyncio.to_thread(command.downgrade, cfg, "0008")
     with pytest.raises(IncompatibleDataVersionError, match="lex migrate"):
@@ -161,7 +209,7 @@ async def test_upgrading_a_seeded_database(
         await aload_morph_data_from_url(url)
 
     await seed_database(url)
-    assert await aload_morph_data_from_url(url) == _yaml_as_seeded()
+    _assert_same_lexicon(await aload_morph_data_from_url(url), _yaml_as_seeded())
 
 
 async def test_analyzer_off_db_generates_same_kain_paradigm(

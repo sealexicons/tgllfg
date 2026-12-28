@@ -43,7 +43,7 @@ from tgllfg.lex import models as m
 from tgllfg.morph.loader import load_morph_data
 from tgllfg.morph.paradigms import ParadigmCell, ProperName, Root, VerbalCell
 
-DATA_VERSION = "0.3.0"
+DATA_VERSION = "0.4.0"
 DEFAULT_LANGUAGE_ISO = "tgl"
 DEFAULT_LANGUAGE_NAME = "Tagalog"
 

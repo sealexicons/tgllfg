@@ -17,7 +17,7 @@ from typing import Any
 from uuid import UUID
 
 from sqlalchemy import Boolean, ForeignKey, Integer, Text, UniqueConstraint, text
-from sqlalchemy.dialects.postgresql import JSONB, UUID as PG_UUID
+from sqlalchemy.dialects.postgresql import JSON, JSONB, UUID as PG_UUID
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -26,6 +26,9 @@ class Base(DeclarativeBase):
 
 
 _UUID_PK_DEFAULT = text("gen_random_uuid()")
+
+# Features are ``JSON``, not ``JSONB``, which doesn't keep the order of keys.
+# The parser builds equations in that order.
 
 # The ``Root`` fields that ``lemma`` stores in a column of the same name.
 # ``lemma_sense.morph_overrides`` may replace any of them.
@@ -140,7 +143,7 @@ class LemmaSense(Base):
     )
     sense_index: Mapped[int] = mapped_column(Integer, nullable=False)
     feats: Mapped[Any] = mapped_column(
-        JSONB, nullable=False, server_default=text("'{}'::jsonb")
+        JSON, nullable=False, server_default=text("'{}'::json")
     )
     morph_overrides: Mapped[Any] = mapped_column(
         JSONB, nullable=False, server_default=text("'{}'::jsonb")
@@ -182,7 +185,7 @@ class Affix(Base):
     )
     shape: Mapped[str] = mapped_column(Text, nullable=False)
     type: Mapped[str] = mapped_column(Text, nullable=False)
-    features: Mapped[Any] = mapped_column(JSONB, nullable=False)
+    features: Mapped[Any] = mapped_column(JSON, nullable=False)
     position: Mapped[int | None] = mapped_column(Integer)
     notes: Mapped[str | None] = mapped_column(Text)
 
@@ -235,7 +238,7 @@ class Particle(Base):
     )
     surface: Mapped[str] = mapped_column(Text, nullable=False)
     pos: Mapped[str] = mapped_column(Text, nullable=False)
-    features: Mapped[Any] = mapped_column(JSONB, nullable=False)
+    features: Mapped[Any] = mapped_column(JSON, nullable=False)
     is_clitic: Mapped[bool] = mapped_column(Boolean, nullable=False)
     clitic_class: Mapped[str | None] = mapped_column(Text)
     affix_class: Mapped[Any] = mapped_column(
@@ -254,7 +257,7 @@ class Pronoun(Base):
         PG_UUID(as_uuid=True), ForeignKey("language.id"), nullable=False
     )
     surface: Mapped[str] = mapped_column(Text, nullable=False)
-    features: Mapped[Any] = mapped_column(JSONB, nullable=False)
+    features: Mapped[Any] = mapped_column(JSON, nullable=False)
     is_clitic: Mapped[bool] = mapped_column(Boolean, nullable=False)
     affix_class: Mapped[Any] = mapped_column(
         JSONB, nullable=False, server_default=text("'[]'::jsonb")
@@ -324,7 +327,7 @@ class ParadigmCellRow(Base):
     affix_class: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("''"))
     operations: Mapped[Any] = mapped_column(JSONB, nullable=False)
     feats: Mapped[Any] = mapped_column(
-        JSONB, nullable=False, server_default=text("'{}'::jsonb")
+        JSON, nullable=False, server_default=text("'{}'::json")
     )
     lemma_redup_hyphen: Mapped[bool] = mapped_column(
         Boolean, nullable=False, server_default=text("false")
