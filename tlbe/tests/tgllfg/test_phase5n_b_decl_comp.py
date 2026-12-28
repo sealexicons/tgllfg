@@ -58,8 +58,6 @@ class TestDeclarativeCompPerPredicate:
         ("Alam kong kumain ang aso.",       "KNOW"),
         ("Akala kong kumain si Maria.",     "BELIEVE"),
         ("Isip kong kumain ang bata.",      "THINK"),
-        ("Naririnig kong pumunta siya.",    "HEAR"),
-        ("Naaalala kong tumakbo si Juan.",  "REMEMBER"),
     ])
     def test_decl_comp_parses(
         self, sentence: str, pred_prefix: str

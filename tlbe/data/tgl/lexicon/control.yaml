@@ -239,26 +239,6 @@
     CTRL_CLASS: KNOW
   intrinsic: PSYCH_CONTROL
 
-- lemma: naririnig
-  pred: "HEAR <SUBJ, COMP>"
-  a_structure: [EXPERIENCER, COMPLEMENT]
-  gf_defaults:
-    EXPERIENCER: SUBJ
-    COMPLEMENT: COMP
-  morph_constraints:
-    CTRL_CLASS: KNOW
-  intrinsic: PSYCH_CONTROL
-
-- lemma: naaalala
-  pred: "REMEMBER <SUBJ, COMP>"
-  a_structure: [EXPERIENCER, COMPLEMENT]
-  gf_defaults:
-    EXPERIENCER: SUBJ
-    COMPLEMENT: COMP
-  morph_constraints:
-    CTRL_CLASS: KNOW
-  intrinsic: PSYCH_CONTROL
-
 # === MODAL (XCOMP, AGENT subject) ===
 - lemma: dapat
   pred: "DAPAT <SUBJ, XCOMP>"

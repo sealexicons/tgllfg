@@ -55,6 +55,7 @@ from .common import intrinsics_for, stipulated_gfs_for
 from .legacy import apply_lmt
 from .oblique_classifier import classify_oblique_slots
 from .principles import compute_mapping
+from .reported_speech import check_reported_speech
 from .shared_subjects import check_shared_subjects
 from .side_by_side import check_side_by_side
 from .surroundings import check_surroundings
@@ -305,9 +306,10 @@ def apply_lmt_with_check(
     what, :func:`check_commands` one that joins unlike commands,
     :func:`check_surroundings` one that wrongly reads an adjective as
     "it is ...", :func:`check_shared_subjects` one in which the wrong
-    person acts in a clause that doesn't say who does, and
+    person acts in a clause that doesn't say who does,
     :func:`check_side_by_side` one that takes a comma for what joins two
-    clauses.
+    clauses, and :func:`check_reported_speech` one that takes *ang balita na
+    narinig ko* for news about my hearing.
     """
     misreadings = [
         *check_unclaimed_object(f, lex_items),
@@ -317,6 +319,7 @@ def apply_lmt_with_check(
         *check_surroundings(f, lex_items),
         *check_shared_subjects(f, lex_items),
         *check_side_by_side(f, lex_items),
+        *check_reported_speech(f),
     ]
     le = find_matrix_lex_entry(f, lex_items)
     if le is None:

@@ -50,11 +50,15 @@ group.
 | S_NG_ACTOR | Actor-voice clause with a *ng* subject | Non-terminal for *kumain ni Ana* after *pagkatapos*: `Umalis siya pagkatapos kumain ni Ana.` (#332). |
 | S_THEN | Clause that starts with "then" | Non-terminal for *pagkatapos, aalis kami* and *tapos aalis kami* after another clause. The two are joined with `COORD=AND` (#332). |
 | Remark | What the speaker thinks of a fact | Non-terminal for *mabuti na lang* and *salamat sa Diyos* before *at*: `Mabuti na lang at umalis si Ben.` "It's a good thing that Ben left." The clause after *at* is the main one, and the remark joins its `ADJUNCT`. See `cfg/side_by_side.py` (#332). |
+| SaidClause | What is said, thought or asked | Non-terminal for a linker and `S_DECL_COMP`, or `S_INTERROG_COMP`, after a verb of saying, a quotation tag or a noun: `Sinabi niya na umalis si Ana.` See `cfg/reported_speech.py` (#332). |
+| SpeechTag, AngTag | Quotation tag | Non-terminals for *sabi ni Nanay* and *ang sabi niya*, *ang sinabi ni Ben* (`SaidGap` is what follows *ang* here) and *ang totoo*. With a clause they make a sentence whose `PRED` is `BE-CLAUSE <SUBJ, COMP>`: the tag is the `SUBJ`, and the clause the `COMP` (Schachter & Otanes 1972 §3.28; #332). |
+| AboutClause | Noun and the clause that spells it out | Non-terminal for *balita na umalis si Juan*, and for *magandang balita ni Ana na …* through `ContentN`. The clause is the noun's `COMP` (Ramos & Cena 1990 pp. 165-166; #332). |
+| Judgement | What a *kung* clause would be | Non-terminal for *mabuti*, *mahirap na* and *hindi kayabangan* before `S_COND_COMP`, the *kung* clause that is its `SUBJ`: `Mabuti kung aalis kayo.` (Zamar 2023 p. 167; #332). |
 | NP_LONG_LIST_NOM | Left-recursive coord NP | Non-terminal for Phase 5n.A 4+-conjunct flat NOM coordination. Combined with the 4+-wrap rule produces flat `CONJUNCTS` sets of arbitrary arity; Phase 6.C strict matcher unblocks 5+-conjunct; Phase 6.H stress-tests through 10 conjuncts. |
 | AVM | Attribute-Value Matrix | The shape of an f-structure. |
 | a-structure | Argument structure | The thematic-role list a verb projects (e.g. `[AGENT, PATIENT]`). |
 | CFG | Context-Free Grammar | The c-structure layer of LFG; productions live in seven per-area modules under `src/tgllfg/cfg/` (`nominal`, `clause`, `clitic`, `negation`, `extraction`, `control`, `discourse`); `cfg/grammar.py` composes them. |
-| COMP | Clausal complement | Closed sentential argument; governable. |
+| COMP | Clausal complement | Closed sentential argument; governable. A noun with `CONTENT` may have one although its `PRED` doesn't name it: *ang balita na umalis si Juan* (#332). |
 | c-structure | Constituent structure | Phrase-structure tree produced by the parser. |
 | f-structure | Functional structure | AVM produced by unification; carries grammatical functions. |
 | FOCUS | Focus | Discourse function; non-governable in the LFG sense. |
@@ -216,7 +220,8 @@ links back here for glosses. Type column: `Binary` (`true` / absent),
 | CARDINAL | Binary | Marks cardinal-numeral surfaces (vs. ordinal). |
 | CARDINAL_VALUE | Numeric-string | The cardinal's numeric payload (e.g. `'2'` for `dalawa`). Lifts to matrix NP via Phase 5f cardinal-NP rule, and to the clause when a number phrase is the predicate (`Limang taon na ang bata.`, #293). With *daan*, *libo* and *milyon* it says how many of them: *dalawang daan* has `2` beside the lemma `daan`. |
 | COMP_DEGREE | Enum | `COMPARATIVE`, `SUPERLATIVE`, `EQUATIVE`, `INTENSIVE`, `INTENSIFIER`, `CONTRASTIVE`. Phase 5h comparison morphology. |
-| COMP_TYPE | Enum | `INTERROG`, `YES_NO_INTERROG`, `DECL`. Phase 5i / 5n.B sentential-complement type. |
+| COMP_TYPE | Enum | On a clause: `DECLARATIVE` (after a linker), `INTERROG` (after *kung* "whether") or `COND` (the *kung* clause of `Mabuti kung aalis kayo.`; #332). On the word that opens a clause, what kind of clause it opens, such as `TEMP_WHILE` for *habang*. |
+| CONTENT | Binary | A noun that a clause can spell out: *sabi*, *tanong*, *balita*, *bagay*, *pag-asa*, *problema* (`Sabi niya, umalis si Ana.`, *ang balita na umalis si Ana*; Schachter & Otanes 1972 §3.28, Ramos & Cena 1990 p. 165; #332). |
 | COORD | Enum | What joins the members of `CONJUNCTS`: `AND` (*at*), `OR` (*o*), `BUT` (*pero*), `BUT_NOT` (*hindi*, *kundi*), `SO` (*kaya*), or, for clauses with only a comma between them, `JUXT` (`Kumain ako, wala siya.`, `Maaga pa, madilim na.`; #332). With *at* before the last of three clauses it is `AND`. |
 | SUBORD_TYPE | Enum | How a clause in ADJUNCT is related to the main one: `COND` (*kung*, *kapag*, *sakaling*), `CONC` (*kahit*, *gayong*), `REAS` (*dahil*, *kasi*, *palibhasa'y*), `CAUSE` (*sapagkat*), `PURP` (*para*, *nang sa gayon ay*), `TEMP_WHEN` (*nang*, *noong*, *pagdating niya*), `TEMP_EVERY` (*tuwing*, #332), `TEMP_BEFORE`, `TEMP_AFTER` (*pagkatapos*, *matapos*, *pagkagising ko*), `TEMP_WHILE`, `TEMP_UNTIL`, `TEMP_SINCE`, `INSTEAD` (*imbes na*, *sa halip na*, #332). The opening word has the same value as COMP_TYPE. A gerund has it itself. |
 | SUBORD_VARIANT | Enum | A shade of SUBORD_TYPE: `PAST` for *noong*, `IMMEDIATE` for *pagdating na pagdating* "as soon as" and *oras na*, *sa sandaling* "the moment that" (#332). |

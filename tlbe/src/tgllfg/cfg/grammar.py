@@ -38,7 +38,8 @@ in ``cfg/`` — :mod:`nominal`, :mod:`clause`, :mod:`clitic`,
 :mod:`negation`, :mod:`extraction`, :mod:`control`,
 :mod:`coordination` (Phase 5k), :mod:`subordination` (Phase 5l),
 :mod:`discourse`, :mod:`wanting` (#330), :mod:`time_clauses` (#332),
-:mod:`shared_subjects`, :mod:`joined_verbs` and :mod:`side_by_side` (#332).
+:mod:`shared_subjects`, :mod:`joined_verbs`, :mod:`side_by_side` and
+:mod:`reported_speech` (#332).
 Each exports a single ``register_rules(rules)`` function;
 ``Grammar.load_default`` calls them in order. Per-area linguistic context (negation
 overlays, the ``S_GAP`` / ``S_XCOMP`` gap-category designs, etc.)
@@ -82,6 +83,7 @@ class Grammar:
             joined_verbs,
             negation,
             nominal,
+            reported_speech,
             shared_subjects,
             side_by_side,
             subordination,
@@ -105,5 +107,6 @@ class Grammar:
         shared_subjects.register_rules(rules)
         joined_verbs.register_rules(rules)
         side_by_side.register_rules(rules)
+        reported_speech.register_rules(rules)
 
         return Grammar(rules)

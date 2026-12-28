@@ -414,8 +414,8 @@ async def test_frames_refer_to_the_word_that_they_are_for(
         (word, "VERB")
         for word in (
             "akala", "alam", "ayaw", "baka", "dapat", "gusto", "ibig", "isip",
-            "kailangan", "katatapos", "kaya", "maaari", "mukha", "naaalala", "nais",
-            "naririnig", "parang", "puwede", "tila",
+            "kailangan", "katatapos", "kaya", "maaari", "mukha", "nais",
+            "parang", "puwede", "tila",
         )
     }
 

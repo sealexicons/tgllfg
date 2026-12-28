@@ -411,6 +411,20 @@ def _synthesize_verb_entries(ma: MorphAnalysis) -> list[LexicalEntry]:
         )
         return [tr_entry, intr_entry]
     pred_non_av = f"{pred_name} <SUBJ, OBJ-AGENT>"
+    # Who is told or asked: ``Sinabihan ko si Pedro na umalis si Ana.``,
+    # ``Tinanong si Ben kung umalis si Ana.`` (#332)
+    told = [LexicalEntry(
+        lemma=ma.lemma, pred=f"{pred_name} <SUBJ, OBJ-AGENT, COMP>",
+        a_structure=["AGENT", "RECIPIENT", "COMPLEMENT"],
+        morph_constraints={},
+        gf_defaults={
+            "RECIPIENT": "SUBJ", "AGENT": "OBJ-AGENT", "COMPLEMENT": "COMP",
+        },
+        intrinsic_classification=_DV_TRANS_CONTROL,
+    )] if ma.feats.get("MOOD") != "NVOL" and (
+        voice == "DV" and ma.feats.get("SAY_CLASS") is True
+        or voice in ("OV", "DV") and ma.feats.get("ASK_CLASS") is True
+    ) else []
     if voice == "DV":
         dv_tr_entry = LexicalEntry(
             lemma=ma.lemma, pred=pred_non_av,
@@ -437,8 +451,8 @@ def _synthesize_verb_entries(ma: MorphAnalysis) -> list[LexicalEntry]:
                 gf_defaults={"AGENT": "SUBJ"},
                 intrinsic_classification=_AV_INTR_ACTOR,
             )
-            return [dv_tr_entry, dv_intr_entry]
-        return [dv_tr_entry]
+            return [dv_tr_entry, dv_intr_entry, *told]
+        return [dv_tr_entry, *told]
     if voice == "IV":
         return [LexicalEntry(
             lemma=ma.lemma, pred=pred_non_av,
@@ -472,8 +486,8 @@ def _synthesize_verb_entries(ma: MorphAnalysis) -> list[LexicalEntry]:
             gf_defaults={"PATIENT": "SUBJ"},
             intrinsic_classification=_OV_INTR_PATIENT,
         )
-        return [ov_tr_entry, ov_intr_entry]
-    return [ov_tr_entry]
+        return [ov_tr_entry, ov_intr_entry, *told]
+    return [ov_tr_entry, *told]
 
 
 def _synthesize_verb_entry(ma: MorphAnalysis) -> LexicalEntry:

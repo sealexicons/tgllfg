@@ -201,7 +201,7 @@
   # Phase 10.J.post-8.5.5.1: opt into pag_gerund for ``pag-aalala``
   # / ``pagaalala`` "the worrying / the concern" (PAMILYA/sent-14
   # ``sa pag-aalala ng pamilya``).
-  affix_class: [um, mag, ma, in_oblig, maka, pag_gerund, ipa]
+  affix_class: [um, mag, ma, in_oblig, maka, pag_gerund]
   feats: {SAY_CLASS: true, LEMMA: alaala, AV_ABSOL: true}
 
 - citation: alalay
@@ -490,6 +490,7 @@
   # form ``pag-aralin`` ("make X study / teach X") used in PAMILYA/
   # sent-8's third V-conjunct: ``pag-aralin ang mga miyembro``.
   affix_class: [mag, in_oblig, an_oblig, maka, pag_gerund, pag_in, makapag, pag_an]
+  feats: {ASK_CLASS: true}
 
 # Stem of pangarap, for mangarap and pangarapin.
 - citation: arap
@@ -1362,6 +1363,14 @@
   transitivity: TR
   affix_class: [um, mag, in_oblig, maka]
 
+- citation: bunyag
+  pos: VERB
+  gloss: reveal, disclose
+  transitivity: TR
+  affix_class: [mag, i_oblig]
+  feats: {SAY_CLASS: true}
+  source: R&C-1990
+
 - citation: buo
   pos: VERB
   gloss: form, put together, complete
@@ -1523,6 +1532,14 @@
   gloss: chatter, babble
   transitivity: INTR
   affix_class: [mag, v_iter_redup]
+
+- citation: daldal
+  pos: VERB
+  gloss: tell everyone, blab about
+  transitivity: TR
+  affix_class: [i_oblig]
+  feats: {SAY_CLASS: true}
+  source: R&C-1990
 
 - citation: dali
   pos: VERB
@@ -2082,6 +2099,13 @@
   gloss: wake up
   transitivity: INTR
   affix_class: [um, mag, ma, ma_inf, maka, pagka_gerund, pag_gerund]
+
+- citation: gising
+  pos: VERB
+  gloss: wake (somebody)
+  transitivity: TR
+  affix_class: [in_oblig]
+  source: R&C-1990
 
 - citation: gradweyt
   pos: VERB
@@ -2847,6 +2871,14 @@
   affix_class: [mag, in_oblig]
   source: audit-corpus
 
+- citation: ino
+  pos: VERB
+  gloss: notice
+  transitivity: TR
+  affix_class: [ma_obj]
+  feats: {SAY_CLASS: true}
+  source: R&C-1990
+
 - citation: inom
   pos: VERB
   gloss: drink
@@ -2872,6 +2904,7 @@
 - citation: intindi
   pos: VERB
   gloss: understand
+  feats: {SAY_CLASS: true}
   transitivity: TR
   affix_class: [um, in_oblig, ma_an, maka, magka_an]
   source: audit-corpus
@@ -3064,7 +3097,7 @@
   gloss: forget
   transitivity: TR
   affix_class: [an_oblig, ma_an]
-  feats: {LEMMA: limot, AV_ABSOL: true}
+  feats: {SAY_CLASS: true, LEMMA: limot, AV_ABSOL: true}
   source: audit-corpus
 
 - citation: kaliwa
@@ -4042,7 +4075,7 @@
   gloss: forget
   transitivity: TR
   affix_class: [um, in_oblig, an_oblig, ma, ma_an, maka]
-  feats: {AV_ABSOL: true}
+  feats: {SAY_CLASS: true, AV_ABSOL: true}
 
 - citation: lindol
   pos: VERB
@@ -4408,6 +4441,14 @@
   affix_class: [mag]
   source: audit-corpus
 
+- citation: matyag
+  pos: VERB
+  gloss: watch, observe
+  transitivity: TR
+  affix_class: [mag, an_oblig, ma_an]
+  feats: {SAY_CLASS: true}
+  source: R&C-1990
+
 - citation: may-ari
   pos: VERB
   gloss: own
@@ -4639,6 +4680,14 @@
   source: audit-corpus
   loan: ENGLISH
 
+- citation: paalala
+  pos: VERB
+  gloss: remind
+  transitivity: TR
+  affix_class: [mag, i_oblig]
+  feats: {SAY_CLASS: true}
+  source: audit-corpus
+
 - citation: paalam
   pos: VERB
   gloss: say goodbye, take leave
@@ -4651,6 +4700,14 @@
   transitivity: TR
   affix_class: [ipag_obj]
   source: audit-corpus
+
+- citation: pabulaan
+  pos: VERB
+  gloss: deny, disprove
+  transitivity: TR
+  affix_class: [an_oblig]
+  feats: {SAY_CLASS: true}
+  source: R&C-1990
 
 - citation: padyak
   pos: VERB
@@ -4980,6 +5037,30 @@
   gloss: lay on top
   transitivity: TR
   affix_class: [mag, i_oblig, an_oblig, maka, pag_an]
+
+- citation: patotohan
+  pos: VERB
+  gloss: confirm, attest to
+  transitivity: TR
+  affix_class: [an_oblig]
+  feats: {SAY_CLASS: true, LEMMA: patotoo}
+  source: R&C-1990
+
+- citation: patotoo
+  pos: VERB
+  gloss: confirm, attest to
+  transitivity: TR
+  affix_class: [mag]
+  feats: {SAY_CLASS: true}
+  source: R&C-1990
+
+- citation: patutuhan
+  pos: VERB
+  gloss: confirm (R&C 1990 spelling of *patotohanan*)
+  transitivity: TR
+  affix_class: [an_oblig]
+  feats: {SAY_CLASS: true, LEMMA: patotoo}
+  source: R&C-1990
 
 - citation: pawalang-halaga
   pos: VERB
@@ -7090,6 +7171,7 @@
 - citation: turo
   pos: VERB
   gloss: teach
+  feats: {SAY_CLASS: true}
   transitivity: TR
   affix_class: [mag, i_oblig, an_oblig, maka, pag_gerund, pag_an, makapag, magpa, papag_in]
   sandhi_flags: [no_h_epenthesis]
@@ -7131,6 +7213,7 @@
   # ma- + cv_redup paradigm gives ``matututo`` (CTPL NVOL); the bare
   # cell adds ``matuto`` without redup for the INF reading.
   affix_class: [ma, mag, maka, ma_an, ma_inf]
+  feats: {SAY_CLASS: true}
   sandhi_flags: [also_n_epenthesis]
 
 - citation: tutol

@@ -1332,6 +1332,11 @@ def _joined_clause_start(analyses: list[list[MorphAnalysis]]) -> int | None:
     phrases, so it counts only after a comma and before a predicate, or
     between a whole clause and a verb: ``Umalis na si Ana | at umuulan.``"""
     # In ``Dahil din sa init, umalis siya.`` the opener has no clause
+    tag = _speech_tag_end(analyses, 0)
+    if tag is not None and (
+        _is_comma_token(analyses[tag]) or _starts_predicate(analyses[tag])
+    ):
+        return tag
     has_opener = any("COMP_TYPE" in ma.feats for ma in analyses[0]) and (
         not any(ma.pos == "ADP" for cands in analyses[1:3] for ma in cands)
     )
@@ -1344,6 +1349,8 @@ def _joined_clause_start(analyses: list[list[MorphAnalysis]]) -> int | None:
             return i + 1  # *B: Maganda siya.*
         if "AND" in joins and _is_remark(analyses[:i]):
             return i
+        if is_comma and _speech_tag_end(analyses, i + 1) is not None:
+            return i  # ``Umalis na raw siya, sabi ni Ana.``
         if is_comma:
             is_clause = any(
                 _is_predicate(cands) for cands in analyses[i:]
@@ -1358,6 +1365,26 @@ def _joined_clause_start(analyses: list[list[MorphAnalysis]]) -> int | None:
         ):
             return i
     return None
+
+
+def _speech_tag_end(
+    analyses: list[list[MorphAnalysis]], i: int
+) -> int | None:
+    """Where the words after *sabi niya*, *tanong ni Ana* or *akala ko* at `i`
+    begin (#332), or None if there is no such phrase or nothing follows. The
+    owner may be a pronoun, or *ni*, *ng* or *nina* and one word."""
+    words = analyses[i:]
+    if len(words) < 3 or not any(
+        "CONTENT" in ma.feats or ma.feats.get("CTRL_CLASS") == "KNOW"
+        for ma in words[0]
+    ):
+        return None
+    is_ng = [
+        any(ma.pos == pos and ma.feats.get("CASE") == "GEN" for ma in words[1])
+        for pos in ("PRON", "ADP")
+    ]
+    end = i + 2 if is_ng[0] else i + 3
+    return end if any(is_ng) and end < len(analyses) else None
 
 
 def _is_remark(before: list[list[MorphAnalysis]]) -> bool:
@@ -2043,6 +2070,7 @@ def _is_na_of_reported_clause(
     is_nang = any("COMP_TYPE" in ma.feats for ma in analyses[i])
     return (
         _next_content_is_verb(analyses, i)
+        or any(_is_huwag(cands) for cands in analyses[i + 1:i + 2])
         or _starts_with_time(analyses, i)
         or _starts_with_subject(analyses, i)
         # ``Isinulat niya nang maganda ang aklat.``

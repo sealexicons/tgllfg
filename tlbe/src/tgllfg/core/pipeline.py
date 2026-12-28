@@ -2374,12 +2374,13 @@ def _late_particles(ctree: CNode) -> int:
 
 def _has_later_clause(clause: CNode) -> bool:
     """Whether `clause` is two whole ones with *pero*, or a comma and *at*:
-    ``Mayaman na siya, pero nagtatrabaho pa rin siya.`` Each has its own
-    particles: see ``_joined_clause_start`` in clitics/placement.py."""
+    ``Mayaman na siya, pero nagtatrabaho pa rin siya.``, or one after *sabi
+    niya* or *akala ko*. Each has its own particles: see
+    ``_joined_clause_start`` in clitics/placement.py."""
     labels = [c.label.partition("[")[0] for c in clause.children]
     return "(↑ COORD) = 'BUT'" in clause.equations and labels[-1] == "S" or (
         labels == ["S", "PUNCT", "PART", "S"]
-    )
+    ) or labels[-1] == "S" and f"(↑ COMP) = ↓{len(labels)}" in clause.equations
 
 
 def _misread_then(ctree: CNode) -> int:
@@ -2412,7 +2413,8 @@ def _reported_clauses(ctree: CNode) -> int:
     *Nakita ng anak na babae ang pusa* is about a daughter, and *Nakita ng
     batang umalis si Ana* about the child who left. There a clause counts
     only after *na*, and only if it has a verb or says what somebody said
-    (*sabi*).
+    (*sabi*). It always counts after *balita* and its kind, after *sabi niya*,
+    after *kung*, and in quotation marks (#332).
 
     After *gusto* and *kailangan* it counts against the clause if the one who
     acts comes after the *ang* phrase (#330). ``Kailangan mong hugasan ang
@@ -2421,27 +2423,48 @@ def _reported_clauses(ctree: CNode) -> int:
     its predicate: ``Gusto kong pakainin ng dalawang isda ang bata.`` isn't
     about a child who is a fish.
     """
-    count = 0
-    for i, child in enumerate(ctree.children):
-        count += _reported_clauses(child)
-        if child.label == "S_DECL_COMP" and i > 1:
-            actor, link = ctree.children[i - 2:i]
-            if _is_wanting_word(ctree.children[0]) and (
-                _has_agent_after_ang(child) or _starts_with_relative(child)
-            ):
-                count -= 1
-                continue
-            count += _is_named_or_pronoun(actor) or (
-                "(↑ LINK) = 'NA'" in link.equations
-                and (
-                    _has_verb(child)
-                    or any(
-                        eq.startswith("(↑ PRED) = 'SABI ")
-                        for eq in ctree.children[0].equations
-                    )
-                )
-            )
-    return count
+    count = "(↑ PRED) = 'BE-CLAUSE <SUBJ, COMP>'" in ctree.equations
+    return count + sum(
+        _reported_clauses(child) + _counts_as_reported(ctree, i)
+        for i, child in enumerate(ctree.children)
+    )
+
+
+def _counts_as_reported(ctree: CNode, i: int) -> int:
+    """1 if a child of `ctree` is likely to be what is said, and -1 if that
+    is unlikely: see :func:`_reported_clauses`."""
+    head, child = ctree.children[0], ctree.children[i]
+    if i == 0 or head.label == "SpeechTag":
+        return 0
+    if child.label == "SaidClause":
+        before, clause = ctree.children[i - 1], child.children[-1]
+        link = child.children[0]
+    elif i > 1:
+        before, link = ctree.children[i - 2:i]
+        clause = child
+    else:
+        before, link, clause = head, head, child
+    if clause.label == "S_INTERROG_COMP":
+        return 1
+    if clause.label != "S_DECL_COMP":
+        # ``Nagsabi siya, "Wala akong pera."``
+        return int(
+            clause.label.startswith("S") and before.label.startswith("NP")
+            and head.label == "V" and link.label.startswith("PUNCT")
+        )
+    if ctree.label == "AboutClause":
+        return 1  # *ang balitang umalis si Juan* (#332)
+    if _is_wanting_word(head) and (
+        _has_agent_after_ang(clause) or _starts_with_relative(clause)
+    ):
+        return -1
+    return _is_named_or_pronoun(before) or (
+        "(↑ LINK) = 'NA'" in link.equations
+        and (
+            _has_verb(clause)
+            or any(eq.startswith("(↑ PRED) = 'SABI ") for eq in head.equations)
+        )
+    )
 
 
 def _is_wanting_word(word: CNode) -> bool:

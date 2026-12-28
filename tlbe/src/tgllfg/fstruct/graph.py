@@ -160,6 +160,7 @@ DiagKind = Literal[
     # clauses that something else than a comma joins. Both blocking.
     "wrong-shared-subject",
     "not-side-by-side",
+    "not-what-it-is-about",
     # Informational only — do not block a parse from being returned.
     "deferred",
     "unsupported",

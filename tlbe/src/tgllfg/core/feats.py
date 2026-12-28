@@ -33,6 +33,7 @@ BINARY_FEATS: frozenset[str] = frozenset(
         "CLOCK_MARKER",
         "COLLABORATIVE",
         "COMPARATIVE",
+        "CONTENT",
         "COPULA",
         "CORREL",
         "COUNTERFACTUAL",

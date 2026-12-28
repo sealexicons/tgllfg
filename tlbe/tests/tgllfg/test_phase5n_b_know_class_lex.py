@@ -3,24 +3,25 @@
 
 """Phase 5n.B Commit 12: additional KNOW-class predicates (§18 L55).
 
-Closes §18.1 deferral L55 (``Akala / isip / naririnig / naaalala``
-KNOW-class) by adding four new uninflected pseudo-verb lex entries
-that pattern syntactically like ``alam`` (Phase 5i Commit 8):
+Closes §18.1 deferral L55 (``Akala / isip`` KNOW-class) by adding new
+uninflected pseudo-verb lex entries that pattern syntactically like
+``alam`` (Phase 5i Commit 8):
 
     Akala ko kung kumain ang aso.        BELIEVE
     Isip ko kung sino kumain.            THINK
-    Naririnig ko kung sino ang kumain.   HEAR
-    Naaalala ko kung saan pumunta siya.  REMEMBER
 
 Each new predicate carries ``CTRL_CLASS=KNOW`` (so the existing
 Phase 5i indirect-Q wrap rule fires) and a distinct ``PRED``
-template (BELIEVE / THINK / HEAR / REMEMBER) so downstream
-consumers can distinguish the matrix predicate.
+template (BELIEVE / THINK) so downstream consumers can distinguish the
+matrix predicate.
+
+*Naririnig* and *naaalala* were here too. They are forms of the verbs
+*dinig* and *alaala* (#332): see ``test_reported_speech.py``.
 
 This commit is purely additive lex — no new grammar rules. The
 existing ``S → V[CTRL_CLASS=KNOW] NP[CASE=GEN] S_INTERROG_COMP``
-wrap from ``cfg/control.py`` (Phase 5i C8 + 5n.B C11) handles all
-four predicates uniformly.
+wrap from ``cfg/control.py`` (Phase 5i C8 + 5n.B C11) handles both
+predicates uniformly.
 """
 
 import pytest
@@ -50,8 +51,6 @@ class TestWhIndirectQ:
     @pytest.mark.parametrize("sentence,pred_prefix", [
         ("Akala ko kung sino ang kumain.",     "BELIEVE"),
         ("Isip ko kung sino ang kumain.",      "THINK"),
-        ("Naririnig ko kung sino ang kumain.", "HEAR"),
-        ("Naaalala ko kung sino ang kumain.",  "REMEMBER"),
     ])
     def test_wh_indirect_q_parses(
         self, sentence: str, pred_prefix: str
@@ -78,8 +77,6 @@ class TestYesNoIndirectQ:
     @pytest.mark.parametrize("sentence,pred_prefix", [
         ("Akala ko kung kumain ang aso.",      "BELIEVE"),
         ("Isip ko kung pumunta si Maria.",     "THINK"),
-        ("Naririnig ko kung tumakbo si Juan.", "HEAR"),
-        ("Naaalala ko kung kumain ang bata.",  "REMEMBER"),
     ])
     def test_yes_no_indirect_q_parses(
         self, sentence: str, pred_prefix: str
@@ -104,8 +101,6 @@ class TestAdverbialWhIndirectQ:
     @pytest.mark.parametrize("sentence,pred_prefix", [
         ("Akala ko kung saan pumunta siya.",     "BELIEVE"),
         ("Isip ko kung kailan kumain ang aso.",  "THINK"),
-        ("Naririnig ko kung paano kumain siya.", "HEAR"),
-        ("Naaalala ko kung bakit kumain ako.",   "REMEMBER"),
     ])
     def test_adverbial_wh_indirect_q(
         self, sentence: str, pred_prefix: str
@@ -123,7 +118,7 @@ class TestAdverbialWhIndirectQ:
 
 class TestAlamUnchanged:
     """The original ``alam`` KNOW-class lex entry (Phase 5i C8)
-    continues to fire unchanged — adding the four new entries
+    continues to fire unchanged — adding the new entries
     doesn't introduce ambiguity or regressions on the canonical
     Phase 5i indirect-Q surfaces."""
 

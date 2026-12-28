@@ -759,6 +759,7 @@
 - citation: bagay
   pos: NOUN
   gloss: thing, object; matter
+  feats: {CONTENT: true}
   source: audit-corpus
 
 - citation: bagoong
@@ -867,6 +868,7 @@
 - citation: balita
   pos: NOUN
   gloss: news
+  feats: {CONTENT: true}
   source: audit-corpus
 
 - citation: balkonahe
@@ -1324,6 +1326,7 @@
 - citation: bintang
   pos: NOUN
   gloss: accusation, suspicion
+  feats: {CONTENT: true}
   source: audit-corpus
 
 - citation: binti
@@ -1576,6 +1579,12 @@
   source: audit-corpus
   loan: SPANISH
 
+- citation: bulungan
+  pos: NOUN
+  gloss: whispering, rumor
+  feats: {CONTENT: true}
+  source: R&C-1990
+
 - citation: bumbero
   pos: NOUN
   gloss: firefighter
@@ -1758,6 +1767,12 @@
 - citation: dagat
   pos: NOUN
   gloss: sea
+
+- citation: dahilan
+  pos: NOUN
+  gloss: reason, cause
+  feats: {CONTENT: true}
+  source: Ramos-1971
 
 - citation: dahon
   pos: NOUN
@@ -3917,6 +3932,7 @@
 - citation: katotohanan
   pos: NOUN
   gloss: truth, reality
+  feats: {CONTENT: true}
   source: audit-corpus
 
 - citation: katulong
@@ -4336,6 +4352,7 @@
 - citation: kuwento
   pos: NOUN
   gloss: story, tale
+  feats: {CONTENT: true}
   source: audit-corpus
 
 - citation: kuwintas
@@ -5582,6 +5599,7 @@
 - citation: mungkahi
   pos: NOUN
   gloss: suggestion
+  feats: {CONTENT: true}
   source: audit-corpus
 
 # Phase 10.final.pre-1: curse-root mura — NOUN sense "profanity,
@@ -5831,6 +5849,7 @@
 - citation: paalala
   pos: NOUN
   gloss: reminder
+  feats: {CONTENT: true}
   source: audit-corpus
 
 - citation: paanyaya
@@ -5884,6 +5903,7 @@
 - citation: pag-asa
   pos: NOUN
   gloss: hope
+  feats: {CONTENT: true}
   source: audit-corpus
 
 - citation: pag-ibig
@@ -6098,6 +6118,7 @@
 - citation: palagay
   pos: NOUN
   gloss: opinion, view
+  feats: {CONTENT: true}
   source: audit-corpus
 
 - citation: palaka
@@ -6157,6 +6178,7 @@
 - citation: paliwanag
   pos: NOUN
   gloss: explanation
+  feats: {CONTENT: true}
   source: audit-corpus
 
 - citation: pamagat
@@ -6331,6 +6353,7 @@
 - citation: pangako
   pos: NOUN
   gloss: promise
+  feats: {CONTENT: true}
   source: audit-corpus
 
 - citation: pangalan
@@ -6623,6 +6646,12 @@
   gloss: passport
   source: audit-corpus
   loan: ENGLISH
+
+- citation: pasya
+  pos: NOUN
+  gloss: decision
+  feats: {CONTENT: true}
+  source: S&O-1972
 
 - citation: pasyal
   pos: NOUN
@@ -7091,6 +7120,7 @@
 - citation: problema
   pos: NOUN
   gloss: problem
+  feats: {CONTENT: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -7424,7 +7454,14 @@
 - citation: sabi
   pos: NOUN
   gloss: saying, statement (parallel NOUN sense; sabi VERB "say" in verbs.yaml)
+  feats: {CONTENT: true}
   source: audit-corpus
+
+- citation: sabi-sabi
+  pos: NOUN
+  gloss: rumor, hearsay
+  feats: {CONTENT: true}
+  source: R&C-1990
 
 - citation: sabon
   pos: NOUN
@@ -7459,6 +7496,7 @@
 - citation: sagot
   pos: NOUN
   gloss: answer, reply
+  feats: {CONTENT: true}
   source: audit-corpus
 
 - citation: sagutan
@@ -7717,6 +7755,7 @@
 - citation: sekreto
   pos: NOUN
   gloss: secret
+  feats: {CONTENT: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -7789,6 +7828,7 @@
 - citation: sigaw
   pos: NOUN
   gloss: a shout, scream, yell
+  feats: {CONTENT: true}
 
 - citation: sikmura
   pos: NOUN
@@ -8075,6 +8115,12 @@
   pos: NOUN
   gloss: letter
   source: audit-corpus
+
+- citation: suliranin
+  pos: NOUN
+  gloss: problem
+  feats: {CONTENT: true}
+  source: S&O-1972
 
 - citation: sulok
   pos: NOUN
@@ -8426,6 +8472,7 @@
 - citation: tanong
   pos: NOUN
   gloss: question
+  feats: {CONTENT: true}
   source: audit-corpus
 
 - citation: tao
@@ -8836,6 +8883,7 @@
   # sina Marina at Ester dahil sa tsismis.`` "Marina and Ester
   # quarreled because of gossip". Originally Sp. ``chismes``.
   gloss: gossip, rumor
+  feats: {CONTENT: true}
   loan: SPANISH
 
 - citation: tsit
@@ -9100,6 +9148,12 @@
   gloss: debt, loan owed
   source: audit-corpus
 
+- citation: utos
+  pos: NOUN
+  gloss: order, command
+  feats: {CONTENT: true}
+  source: S&O-1972
+
 - citation: uwak
   pos: NOUN
   gloss: crow
@@ -9136,6 +9190,7 @@
 - citation: wika
   pos: NOUN
   gloss: language
+  feats: {CONTENT: true}
 
 - citation: x-ray
   pos: NOUN

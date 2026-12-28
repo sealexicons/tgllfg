@@ -133,7 +133,7 @@ class TestUnderstoodPlace:
     def test_not_the_subject_of_the_main_clause(self) -> None:
         """*Ka* belongs to *wala*: not "you aren't complete"."""
         for f in _all("Hindi kumpleto kung wala ka."):
-            assert "SUBJ" not in f.feats
+            _assert_understood_place(_sub(f, "SUBJ"))
 
 
 class TestTimeIsNotThePlace:
