@@ -16,9 +16,8 @@ editing. The database serves fuzzy search and the API.
 
 ## Consequences
 
-- The `db` setting covers roots, names, particles, pronouns, paradigms, the argument
-  frames in `data/tgl/lexicon/` and clitic order. Multiword expressions always load from
-  YAML.
+- The `db` setting covers the whole lexicon: with it, the parser reads no YAML. Seeding
+  therefore has to store every kind of data that the parser uses.
 
 Details: [lexicon.md](../../tlbe/docs/lexicon.md);
 [lex-yaml-schema.md](../../tlbe/docs/lex-yaml-schema.md).

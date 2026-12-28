@@ -10,8 +10,8 @@ Postgres-backed schema. Idempotent: re-running produces zero diffs.
 Seeded tables: ``language``, ``source``, ``lemma``, ``lemma_sense``,
 ``proper_name`` and the lookup tables these refer to, ``affix``,
 ``paradigm_cell``, ``sandhi_rule``, ``particle``, ``pronoun``,
-``lex_entry``, ``clitic_priority``, ``voice_alias``, plus a ``data_version`` row in
-``lex_metadata``. ``paradigm`` and ``paradigm_slot`` stay empty.
+``lex_entry``, ``clitic_priority``, ``multiword_expression``,
+``voice_alias``, plus a ``data_version`` row in ``lex_metadata``. ``paradigm`` and ``paradigm_slot`` stay empty.
 
 Idempotency strategy:
 
@@ -47,6 +47,7 @@ from tgllfg.core.common import Frame
 from tgllfg.lex import models as m
 from tgllfg.morph.loader import load_morph_data, load_sources
 from tgllfg.morph.paradigms import (
+    MWE,
     CliticPriority,
     ParadigmCell,
     ProperName,
@@ -82,6 +83,7 @@ class SeedReport:
     pronouns: int
     frames: int
     clitic_priorities: int
+    mwes: int
     voice_aliases: int
     metadata_keys: int
 
@@ -576,6 +578,32 @@ async def _replace_clitic_priorities(
     await session.execute(pg_insert(m.CliticPriority).values(rows))
 
 
+async def _replace_mwes(
+    session: AsyncSession, language_id: UUID, mwes: list[MWE]
+) -> None:
+    await session.execute(
+        delete(m.MultiwordExpression).where(
+            m.MultiwordExpression.language_id == language_id
+        )
+    )
+    if not mwes:
+        return
+    loan_ids = await _lookup_ids(session, m.Loan, (e.loan for e in mwes))
+    rows = [
+        {
+            "language_id": language_id,
+            "surface": e.surface,
+            "pos": e.pos,
+            "gloss": e.gloss or None,
+            "features": e.feats,
+            "loan_id": loan_ids[e.loan] if e.loan else None,
+            "ordering": i,
+        }
+        for i, e in enumerate(mwes)
+    ]
+    await session.execute(pg_insert(m.MultiwordExpression).values(rows))
+
+
 async def _replace_voice_aliases(
     session: AsyncSession, language_id: UUID, alias_records: list[dict[str, Any]]
 ) -> int:
@@ -668,6 +696,7 @@ async def seed_database(
                 await _replace_clitic_priorities(
                     session, language_id, morph.clitic_priorities
                 )
+                await _replace_mwes(session, language_id, morph.mwes)
                 await _replace_voice_aliases(session, language_id, voice_alias_records)
                 await _upsert_metadata(session, "data_version", data_version)
 
@@ -683,6 +712,7 @@ async def seed_database(
                     pronouns=await _count(session, "pronoun"),
                     frames=await _count(session, "lex_entry"),
                     clitic_priorities=await _count(session, "clitic_priority"),
+                    mwes=await _count(session, "multiword_expression"),
                     voice_aliases=await _count(session, "voice_alias"),
                     metadata_keys=await _count(session, "lex_metadata"),
                 )

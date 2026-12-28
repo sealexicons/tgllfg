@@ -54,6 +54,7 @@ _EXPECTED_TABLES = {
     "gender",
     "intrinsic_profile",
     "clitic_priority",
+    "multiword_expression",
 }
 
 _EXPECTED_EXTENSIONS = {"pgcrypto", "pg_trgm"}
@@ -193,6 +194,7 @@ async def test_repeated_values_are_foreign_keys(
                 "lemma_sense_subclass",
                 "lemma_sense_synonym",
                 "lex_entry",
+                "multiword_expression",
                 "proper_name",
             )
             for key in inspector.get_foreign_keys(table)
@@ -211,6 +213,7 @@ async def test_repeated_values_are_foreign_keys(
         ("lex_entry", "lemma_sense_id", "lemma_sense"),
         ("lex_entry", "particle_id", "particle"),
         ("lex_entry", "intrinsic_profile_id", "intrinsic_profile"),
+        ("multiword_expression", "loan_id", "loan"),
         ("proper_name", "kind_id", "name_kind"),
         ("proper_name", "gender_id", "gender"),
         ("proper_name", "source_id", "source"),

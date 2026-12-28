@@ -273,6 +273,7 @@ def main(argv: Sequence[str] | None = None) -> None:
             f"sandhi_rule={report.sandhi_rules} particle={report.particles} "
             f"pronoun={report.pronouns} lex_entry={report.frames} "
             f"clitic_priority={report.clitic_priorities} "
+            f"multiword_expression={report.mwes} "
             f"voice_alias={report.voice_aliases} "
             f"metadata={report.metadata_keys}\n"
         )

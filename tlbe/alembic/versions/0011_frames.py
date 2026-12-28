@@ -1,7 +1,7 @@
 # Copyright (c) 2025-2026 G & R Associates LLC
 # SPDX-License-Identifier: MIT OR Apache-2.0
 
-"""Store the argument frames of verbs and the order of clitics.
+"""Store argument frames, the order of clitics, and multiword expressions.
 
 Revision ID: 0011
 Revises: 0010
@@ -13,8 +13,9 @@ values that follow from that: the voice, whether it is transitive, the
 extra constraints, and the name of its intrinsic profile.
 Its ``jsonb`` columns become ``json``, which keeps the order of keys.
 
-``clitic_priority`` has the entries of ``clitics.yaml``, which the parser
-read from the file with either backend.
+``clitic_priority`` has the entries of ``clitics.yaml``, and
+``multiword_expression`` those of ``mwe.yaml``. The parser read both files
+with either backend.
 
 ``tgllfg lex seed`` has to follow.
 """
@@ -119,8 +120,37 @@ def upgrade() -> None:
         ),
     )
 
+    op.create_table(
+        "multiword_expression",
+        sa.Column(
+            "id",
+            postgresql.UUID(as_uuid=True),
+            primary_key=True,
+            server_default=sa.text("gen_random_uuid()"),
+        ),
+        sa.Column(
+            "language_id",
+            postgresql.UUID(as_uuid=True),
+            sa.ForeignKey("language.id"),
+            nullable=False,
+        ),
+        sa.Column("surface", sa.Text, nullable=False),
+        sa.Column("pos", sa.Text, nullable=False),
+        sa.Column("gloss", sa.Text),
+        sa.Column("features", postgresql.JSON, nullable=False),
+        sa.Column("loan_id", postgresql.UUID(as_uuid=True), sa.ForeignKey("loan.id")),
+        sa.Column("ordering", sa.Integer, nullable=False),
+        sa.UniqueConstraint(
+            "language_id",
+            "surface",
+            "pos",
+            name="uq_multiword_expression_lang_surface_pos",
+        ),
+    )
+
 
 def downgrade() -> None:
+    op.drop_table("multiword_expression")
     op.drop_table("clitic_priority")
 
     # Version 0.4.0 has no frames, and no place for those of particles.

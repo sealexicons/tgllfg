@@ -25,7 +25,7 @@ sources:
 <!-- markdownlint-disable MD013 -->
 | Module | Purpose |
 | --------------------------- | ------------------------------------------------------------------ |
-| `alembic/` | Schema migrations. Migration 0001 is the §6.2 baseline; 0002 adds `paradigm_cell` and `lemma.transitivity` / `lemma.affix_class`; 0004 adds `lemma_sense`; 0008 adds the fields that seeding used to drop; 0009 adds `proper_name`; 0010 adds the lookup tables and the synonyms, and keeps the order of features; 0011 fills in `lex_entry` and adds `clitic_priority`. |
+| `alembic/` | Schema migrations. Migration 0001 is the §6.2 baseline; 0002 adds `paradigm_cell` and `lemma.transitivity` / `lemma.affix_class`; 0004 adds `lemma_sense`; 0008 adds the fields that seeding used to drop; 0009 adds `proper_name`; 0010 adds the lookup tables and the synonyms, and keeps the order of features; 0011 fills in `lex_entry` and adds `clitic_priority` and `multiword_expression`. |
 | `src/tgllfg/lex/models.py` | SQLAlchemy 2.x ORM mirroring the migrations. |
 | `src/tgllfg/lex/cache.py` | Frozen-dataclass `LexCache` + `build_cache(session)`. Parser-facing, no SQLAlchemy types leak. |
 | `src/tgllfg/lex/repo.py` | `AsyncLexRepository` for ad-hoc reads. |
@@ -120,8 +120,11 @@ stored as `json`, not as `jsonb`, which reorders keys. `test_lex_adapter.py` com
 in full, and `uv run poe test-gate`, the final gate before a commit,
 always runs it.
 
-A new field on a root, name, cell, particle, pronoun or clitic priority
-(`morph/paradigms.py`), or on an argument frame (`core/common.py`), needs
+With `db`, the parser reads no YAML at all.
+
+A new field on a root, name, cell, particle, pronoun, clitic priority or
+multiword expression (`morph/paradigms.py`), or on an argument frame
+(`core/common.py`), needs
 a column (`lex/models.py` and a migration), a value in `lex/seed.py`, and
 a line in `lex/cache.py` and `lex/adapter.py`. Once an entry in the YAML uses the field, the
 comparison fails until it has them, even if the analyzer doesn't use it.
@@ -134,7 +137,7 @@ it by ID:
 | Field in the YAML | Lookup table | Referred to by |
 | --- | --- | --- |
 | `source` | `source` | `lemma_sense.source_id`, `proper_name.source_id` |
-| `loan` | `loan` | `lemma_sense.loan_id` |
+| `loan` | `loan` | `lemma_sense.loan_id`, `multiword_expression.loan_id` |
 | `subclass` | `subclass` | `lemma_sense_subclass`, one row for each item, in order |
 | `kind` of a name | `name_kind` | `proper_name.kind_id` |
 | `gender` of a name | `gender` | `proper_name.gender_id` |
@@ -181,6 +184,13 @@ clitics, the one with the lowest `priority` comes first, and one that isn't
 listed comes last. Spellings of the same word share a priority (*niya* and
 *nya*). `ordering` is only the place in the file. The loader rejects a
 clitic that is listed twice, and one with a capital.
+
+### Multiword expressions
+
+`multiword_expression` has one row for each entry in `mwe.yaml`: several
+words that the parser reads as one, such as *ice cream*. An expression can
+be listed once for each part of speech. The words in `surface` are
+separated as the tokenizer separates them, so there is an entry `eh , di`.
 
 ## Data-version compatibility
 
@@ -263,7 +273,7 @@ See the migrations in `alembic/versions/` for the canonical
 specification. Tables: `language`, `source`,
 `lemma`, `lemma_sense`, `lex_entry`, `affix`, `paradigm`, `paradigm_slot`,
 `paradigm_cell`, `sandhi_rule`, `particle`, `pronoun`, `clitic_priority`,
-`proper_name`, `example`, `voice_alias`, `lex_metadata`, and the
+`multiword_expression`, `proper_name`, `example`, `voice_alias`, `lex_metadata`, and the
 [lookup tables](#values-that-repeat). Plan §6.2 has the rationale for each;
 `docs/analysis-choices.md` records the deviations made when
 finalising the schema.

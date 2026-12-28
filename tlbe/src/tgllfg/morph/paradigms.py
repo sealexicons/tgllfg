@@ -316,14 +316,12 @@ class MWE:
     ``parang kailan lang``); its lowercase :attr:`norm` is both the merge key
     and the analyzer's index key. ``pos`` routes the synthesized
     ``MorphAnalysis`` to the matching index table (NOUN → nouns, ADV / PART →
-    particles, …). The inventory is small and static, so both lex backends
-    read it from ``data/tgl/mwe.yaml`` — MWEs are not DB-seeded.
+    particles, …).
     """
     surface: str
     pos: str
     gloss: str = ""
     feats: dict[str, object] = field(default_factory=dict)
-    pred: str = ""  # optional PRED for predicative MWEs (none in the seed yet)
     loan: str = ""  # as for ``Root``
 
     @property
@@ -369,6 +367,7 @@ class MorphData:
 
 
 __all__ = [
+    "MWE",
     "AdjectiveCell",
     "CliticPriority",
     "MorphData",

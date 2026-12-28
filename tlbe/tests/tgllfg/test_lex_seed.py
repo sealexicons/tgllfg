@@ -70,6 +70,7 @@ async def test_seed_populates_every_table(
     assert report.names > 0
     assert report.frames > 0
     assert report.clitic_priorities > 0
+    assert report.mwes > 0
     assert report.voice_aliases > 0
     assert report.metadata_keys >= 1
 
@@ -115,6 +116,7 @@ async def test_seed_is_idempotent(
     assert first.names == second.names
     assert first.frames == second.frames
     assert first.clitic_priorities == second.clitic_priorities
+    assert first.mwes == second.mwes
     assert first.voice_aliases == second.voice_aliases
     assert first.metadata_keys == second.metadata_keys
 

@@ -192,6 +192,18 @@ class CliticPriorityEntry:
 
 
 @dataclass(frozen=True)
+class MultiwordExpressionEntry:
+    id: UUID
+    language_id: UUID
+    surface: str
+    pos: str
+    features: Mapping[str, Any]
+    ordering: int
+    gloss: str | None = None
+    loan: str | None = None
+
+
+@dataclass(frozen=True)
 class VoiceAliasEntry:
     id: UUID
     language_id: UUID
@@ -218,6 +230,7 @@ class LexCache:
     particles: tuple[ParticleEntry, ...] = ()
     pronouns: tuple[PronounEntry, ...] = ()
     clitic_priorities: tuple[CliticPriorityEntry, ...] = ()
+    mwes: tuple[MultiwordExpressionEntry, ...] = ()
     voice_aliases: tuple[VoiceAliasEntry, ...] = ()
     metadata: Mapping[str, str] = field(default_factory=dict)
 
@@ -439,6 +452,19 @@ async def build_cache(session: AsyncSession) -> LexCache:
         )
         for r in (await session.scalars(select(m.CliticPriority))).all()
     ]
+    mwes = [
+        MultiwordExpressionEntry(
+            id=r.id,
+            language_id=r.language_id,
+            surface=r.surface,
+            pos=r.pos,
+            features=r.features,
+            ordering=r.ordering,
+            gloss=r.gloss,
+            loan=loans.get(r.loan_id),
+        )
+        for r in (await session.scalars(select(m.MultiwordExpression))).all()
+    ]
     voice_aliases = [
         VoiceAliasEntry(
             id=r.id,
@@ -475,6 +501,7 @@ async def build_cache(session: AsyncSession) -> LexCache:
         particles=tuple(particles),
         pronouns=tuple(pronouns),
         clitic_priorities=tuple(clitic_priorities),
+        mwes=tuple(mwes),
         voice_aliases=tuple(voice_aliases),
         metadata=metadata,
         particles_by_surface=_group(particles, "surface"),
@@ -492,6 +519,7 @@ __all__ = [
     "LemmaSenseEntry",
     "LexCache",
     "LexEntryRow",
+    "MultiwordExpressionEntry",
     "ParadigmCellEntry",
     "ParadigmEntry",
     "ParadigmSlotEntry",

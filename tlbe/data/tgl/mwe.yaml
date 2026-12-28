@@ -11,8 +11,7 @@
 #
 # Phase 14.final.post-12 introduced this file, unifying what used to be a
 # hardcoded bigram-only `_MULTIWORD_NORMS` set (text/multiword.py) plus split
-# companion NOUN entries in nouns.yaml. The inventory is small and static, so
-# both lex backends read it from disk (it is not DB-seeded).
+# companion NOUN entries in nouns.yaml.
 #
 # `loan` names the language that an expression was borrowed from, with the same
 # values as in nouns.yaml.

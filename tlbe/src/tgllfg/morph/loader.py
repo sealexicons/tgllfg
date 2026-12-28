@@ -57,6 +57,7 @@ _SUBCLASS_ALLOWED = _SUBCLASS_NAMED_ENTITY | _GENDERS
 _NAME_KINDS = frozenset({"PERSON", "SURNAME", "PLACE"})
 _NAME_FIELDS = frozenset(f.name for f in fields(ProperName))
 _SOURCE_FIELDS = frozenset(f.name for f in fields(Source))
+_MWE_FIELDS = frozenset(f.name for f in fields(MWE))
 
 # Loan-source language. Empty (default) = native Tagalog.
 _LOAN_ALLOWED = frozenset({"SPANISH", "ENGLISH", "CHINESE"})
@@ -100,16 +101,6 @@ def load_morph_data(data_dir: Path | None = None) -> MorphData:
         frames=load_frames(base / "lexicon"),
         clitic_priorities=_load_clitic_priorities(base / "clitics.yaml"),
     )
-
-
-def load_mwes(data_dir: Path | None = None) -> list[MWE]:
-    """Load the multi-word-expression inventory from ``mwe.yaml``.
-
-    Exposed separately from :func:`load_morph_data` so the DB backend (whose
-    ``MorphData`` is rebuilt from the Postgres cache, which does not seed MWEs)
-    can read the same small static file. Missing ``mwe.yaml`` yields ``[]``."""
-    base = Path(data_dir) if data_dir is not None else _DEFAULT_DATA_DIR
-    return _load_mwes(base / "mwe.yaml")
 
 
 def load_sources(data_dir: Path | None = None) -> list[Source]:
@@ -433,17 +424,21 @@ def _load_clitic_priorities(path: Path) -> list[CliticPriority]:
 
 def _load_mwes(path: Path) -> list[MWE]:
     out: list[MWE] = []
+    seen: set[tuple[str, str]] = set()
     for i, rec in enumerate(_read_yaml(path)):
         where = f"{path}[{i}]"
+        surface = _require(rec, "surface", where)
+        pos = _require(rec, "pos", where)
+        texts = {k: v for k, v in rec.items() if k != "feats"}
+        _check_text_fields(texts, _MWE_FIELDS, where)
         _check_value("loan", rec.get("loan", ""), _LOAN_ALLOWED, where)
-        out.append(MWE(
-            surface=_require(rec, "surface", where),
-            pos=_require(rec, "pos", where),
-            gloss=rec.get("gloss", ""),
-            feats=dict(rec.get("feats", {})),
-            pred=rec.get("pred", ""),
-            loan=rec.get("loan", ""),
-        ))
+        if not isinstance(rec.get("feats", {}), dict):
+            raise ValueError(f"{where}: 'feats' must be a mapping")
+        mwe = MWE(**rec)
+        if (mwe.norm, pos) in seen:
+            raise ValueError(f"{where}: {surface!r} is listed twice as {pos}")
+        seen.add((mwe.norm, pos))
+        out.append(mwe)
     return out
 
 

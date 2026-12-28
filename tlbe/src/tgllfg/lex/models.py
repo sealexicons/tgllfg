@@ -84,7 +84,7 @@ class LookupTable(Base):
 
 
 class Loan(LookupTable):
-    """A language that a word was borrowed from."""
+    """A language that a word or expression was borrowed from."""
 
     __tablename__ = "loan"
 
@@ -404,6 +404,31 @@ class CliticPriority(Base):
     ordering: Mapped[int] = mapped_column(Integer, nullable=False)
 
 
+class MultiwordExpression(Base):
+    """Several words that the parser reads as one, from ``mwe.yaml``."""
+
+    __tablename__ = "multiword_expression"
+    __table_args__ = (
+        UniqueConstraint(
+            "language_id", "surface", "pos", name="uq_multiword_expression_lang_surface_pos"
+        ),
+    )
+    id: Mapped[UUID] = mapped_column(
+        PG_UUID(as_uuid=True), primary_key=True, server_default=_UUID_PK_DEFAULT
+    )
+    language_id: Mapped[UUID] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("language.id"), nullable=False
+    )
+    surface: Mapped[str] = mapped_column(Text, nullable=False)
+    pos: Mapped[str] = mapped_column(Text, nullable=False)
+    gloss: Mapped[str | None] = mapped_column(Text)
+    features: Mapped[Any] = mapped_column(JSON, nullable=False)
+    loan_id: Mapped[UUID | None] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("loan.id")
+    )
+    ordering: Mapped[int] = mapped_column(Integer, nullable=False)
+
+
 class Example(Base):
     __tablename__ = "example"
     id: Mapped[UUID] = mapped_column(
@@ -500,6 +525,7 @@ __all__ = [
     "LexMetadata",
     "Loan",
     "LookupTable",
+    "MultiwordExpression",
     "NameKind",
     "Paradigm",
     "ParadigmCellRow",

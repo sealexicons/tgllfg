@@ -6,8 +6,8 @@
 
 The analyzer in :mod:`tgllfg.morph` consumes ``MorphData``: a flat,
 list-valued container of Roots, ProperNames, ParadigmCells, Particles, Pronouns,
-SandhiRules, Frames and CliticPriorities. This module is the bridge from the DB-backed cache
-to that shape, so the existing analyzer needs no changes when it runs
+SandhiRules, MWEs, Frames and CliticPriorities. This module is the bridge
+from the DB-backed cache to that shape, so the existing analyzer needs no changes when it runs
 off the database.
 
 Filtering by language: a single ``LexCache`` may carry rows for
@@ -28,8 +28,8 @@ from tgllfg.lex.cache import (
     ParadigmCellEntry,
 )
 from tgllfg.lex.models import ADJECTIVAL_KIND, VERBAL_KIND
-from tgllfg.morph.loader import load_mwes
 from tgllfg.morph.paradigms import (
+    MWE,
     AdjectiveCell,
     CliticPriority,
     MorphData,
@@ -237,6 +237,18 @@ def cache_to_morph_data(cache: LexCache, iso_code: str = "tgl") -> MorphData:
         if (word_id := row.lemma_sense_id or row.particle_id) in lemma_by_word
     ]
 
+    mwes = [
+        MWE(
+            surface=e.surface,
+            pos=e.pos,
+            gloss=e.gloss or "",
+            feats=dict(e.features),
+            loan=e.loan or "",
+        )
+        for e in sorted(cache.mwes, key=lambda e: e.ordering)
+        if e.language_id == lang_id
+    ]
+
     clitic_priorities = [
         CliticPriority(surface=c.surface, priority=c.priority, notes=c.notes or "")
         for c in sorted(cache.clitic_priorities, key=lambda c: c.ordering)
@@ -251,9 +263,7 @@ def cache_to_morph_data(cache: LexCache, iso_code: str = "tgl") -> MorphData:
         particles=particles,
         pronouns=pronouns,
         sandhi_rules=sandhi_rules,
-        # MWEs are a small static inventory (not DB-seeded); read them from the
-        # same data/tgl/mwe.yaml the YAML backend uses.
-        mwes=load_mwes(),
+        mwes=mwes,
         frames=frames,
         clitic_priorities=clitic_priorities,
     )

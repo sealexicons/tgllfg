@@ -141,6 +141,26 @@ async def test_both_backends_give_identical_parses(
     assert [_parses_as_text(s) for s in sentences] == from_yaml
 
 
+async def test_db_backend_reads_no_yaml(
+    postgres_container: PostgresContainer,
+    seeded_engine: AsyncEngine,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Neither to load the lexicon nor to parse (#324)."""
+
+    def no_yaml(*args: object, **kwargs: object) -> object:
+        raise AssertionError("the db backend read a YAML file")
+
+    monkeypatch.setenv(BACKEND_ENV, "db")
+    monkeypatch.setenv(DATABASE_URL_ENV, postgres_container.get_connection_url())
+    monkeypatch.setattr("tgllfg.morph.analyzer._default_analyzer", None)
+    monkeypatch.setattr("yaml.safe_load", no_yaml)
+
+    # The second one has a multiword expression and several clitics.
+    for sentence in ("Kumain ang aso ng isda.", "Kumain ba na siya ng ice cream?"):
+        assert await asyncio.to_thread(parse_text, sentence), sentence
+
+
 async def test_db_equals_yaml_after_seeding_twice(
     postgres_container: PostgresContainer, seeded_engine: AsyncEngine
 ) -> None:
