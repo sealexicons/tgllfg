@@ -230,6 +230,8 @@ YAML carries but §6.2 doesn't have a slot for:
    which are properly authored LFG predicates (Phase 4+). Putting
    transitivity and affix_class on `lemma` keeps `lex_entry`
    reserved for predicates that have actually been worked out.
+   Since migration 0012 they are on `lemma_sense`, because each entry
+   of a word has its own ([lexicon.md](lexicon.md#values-that-repeat)).
 
 2. **`paradigm_cell` table.** §6.2's `paradigm` /
    `paradigm_slot` / `affix` triple describes affix inventories

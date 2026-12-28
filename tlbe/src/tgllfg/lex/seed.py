@@ -18,10 +18,9 @@ Idempotency strategy:
 
 * ``language``, ``source`` and ``lex_metadata`` use ``ON CONFLICT DO UPDATE``
   upserts on their natural keys.
-* ``lemma`` upserts on the (``language_id``, ``citation_form``,
-  ``pos``) unique constraint; the other columns are refreshed on each
-  run so YAML edits propagate. Lemmas that left the YAML are deleted,
-  except those that ``lex import`` added.
+* ``lemma`` gains the words that are new. What the YAML says about a word
+  is in ``lemma_sense``, whose rows are replaced on each run. Lemmas that
+  left the YAML are deleted, except those that ``lex import`` added.
 * The lookup tables, such as ``loan`` and ``part_of_speech``, only gain
   values. One that the YAML no longer uses stays. ``intrinsic_profile``
   does too, and its values are refreshed.
@@ -39,7 +38,7 @@ from typing import Any
 from uuid import UUID, uuid4
 
 import yaml
-from sqlalchemy import ARRAY, ColumnElement, Uuid, any_, delete, literal, select, text, update
+from sqlalchemy import ARRAY, ColumnElement, Uuid, any_, delete, literal, select, text
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import InstrumentedAttribute
@@ -153,6 +152,35 @@ async def _lookup_ids(
     return {row.name: row.id for row in await session.scalars(select(table))}
 
 
+async def _insert_lists(
+    session: AsyncSession,
+    owner: InstrumentedAttribute[UUID],
+    item: InstrumentedAttribute[UUID],
+    lists: Iterable[tuple[UUID, Iterable[UUID]]],
+) -> None:
+    """Insert ``lists``, each with the ID of the row that has it, into the
+    table with the columns ``owner`` and ``item``."""
+    if rows := [
+        {owner.key: owner_id, "position": position, item.key: item_id}
+        for owner_id, items in lists
+        for position, item_id in enumerate(items)
+    ]:
+        # Apart from the statement, as in ``_upsert_lemmas``.
+        await session.execute(pg_insert(owner.class_.__table__), rows)
+
+
+async def _lemma_ids(
+    session: AsyncSession, language_id: UUID
+) -> dict[tuple[str, str], UUID]:
+    """The ID of each lemma, by citation and part of speech."""
+    result = await session.execute(
+        select(m.Lemma.citation_form, m.PartOfSpeech.name, m.Lemma.id)
+        .join(m.PartOfSpeech, m.PartOfSpeech.id == m.Lemma.pos_id)
+        .where(m.Lemma.language_id == language_id)
+    )
+    return {(citation, pos): id_ for citation, pos, id_ in result}
+
+
 def _is_any_of(
     column: InstrumentedAttribute[UUID], ids: list[UUID]
 ) -> ColumnElement[bool]:
@@ -167,10 +195,9 @@ async def _upsert_lemmas(
     roots: list[Root],
     source_ids: Mapping[str, UUID],
 ) -> int:
-    """Upsert one ``lemma`` row per ``(citation, pos)`` and one
-    ``lemma_sense`` row per ``Root`` — Phase 5n.C.4 Commit 9 closes
-    the long-standing kuwarto polysemy case (room vs. fraction) by
-    splitting per-sense feats into the child ``lemma_sense`` table.
+    """Add the missing ``lemma`` rows, one per ``(citation, pos)``, and
+    insert one ``lemma_sense`` row per ``Root``: *kuwarto* has two, "room"
+    and "quarter".
 
     Idempotent: re-running the seed deletes existing sense rows for
     each touched lemma and re-inserts them, so any reshuffling in
@@ -191,111 +218,96 @@ async def _upsert_lemmas(
         by_key.setdefault((r.citation, r.pos), []).append((ordering, r))
 
     pos_ids = await _lookup_ids(session, m.PartOfSpeech, (pos for _, pos in by_key))
-    lemma_rows = []
-    for (citation, pos), group in by_key.items():
-        head = group[0][1]
-        lemma_rows.append({
-            "language_id": language_id,
-            "citation_form": citation,
-            "pos_id": pos_ids[pos],
-            "gloss": head.gloss or None,
-            **{f: getattr(head, f) for f in m.LEMMA_MORPH_FIELDS},
-        })
+    lemma_rows = [
+        {"language_id": language_id, "citation_form": citation, "pos_id": pos_ids[pos]}
+        for citation, pos in by_key
+    ]
     # The rows go apart from the statement, here and for the senses, so that
     # they are sent in batches. PostgreSQL limits the values in a statement.
-    stmt = pg_insert(m.Lemma)
-    stmt = stmt.on_conflict_do_update(
-        constraint="uq_lemma_lang_form_pos",
-        set_={
-            f: getattr(stmt.excluded, f) for f in ("gloss", *m.LEMMA_MORPH_FIELDS)
-        },
-        where=m.Lemma.import_source_id.is_(None),
+    await session.execute(
+        pg_insert(m.Lemma).on_conflict_do_nothing(constraint="uq_lemma_lang_form_pos"),
+        lemma_rows,
     )
-    await session.execute(stmt, lemma_rows)
-
-    # Fetch the lemmas so we can attach sense rows.
-    result = await session.execute(
-        select(m.Lemma, m.PartOfSpeech.name)
-        .join(m.PartOfSpeech, m.PartOfSpeech.id == m.Lemma.pos_id)
-        .where(m.Lemma.language_id == language_id)
-    )
-    lemma_by_key = {(lemma.citation_form, pos): lemma for lemma, pos in result}
+    lemma_ids = await _lemma_ids(session, language_id)
 
     # Replace senses for every touched lemma. The simplest idempotent
     # strategy: delete all senses for these lemmas, then insert the
     # group ordered as Roots appeared in the YAML.
     await session.execute(
         delete(m.LemmaSense).where(
-            _is_any_of(m.LemmaSense.lemma_id, [lemma_by_key[k].id for k in by_key])
+            _is_any_of(m.LemmaSense.lemma_id, [lemma_ids[k] for k in by_key])
         )
     )
     # Only now, because those senses may refer to a removed lemma as a synonym.
     await _delete_removed_lemmas(
-        session, [lemma.id for key, lemma in lemma_by_key.items() if key not in by_key]
+        session, [id_ for key, id_ in lemma_ids.items() if key not in by_key]
     )
     loan_ids = await _lookup_ids(session, m.Loan, (r.loan for r in roots))
     subclass_ids = await _lookup_ids(
         session, m.Subclass, (s for r in roots for s in r.subclass)
     )
+    transitivity_ids = await _lookup_ids(
+        session, m.Transitivity, (r.transitivity for r in roots)
+    )
+    affix_class_ids = await _lookup_ids(
+        session, m.AffixClass, (a for r in roots for a in r.affix_class)
+    )
+    sandhi_flag_ids = await _lookup_ids(
+        session, m.SandhiFlag, (f for r in roots for f in r.sandhi_flags)
+    )
     sense_rows = []
-    subclass_rows = []
-    synonym_rows = []
+    senses: list[tuple[UUID, Root]] = []
     for key, group in by_key.items():
-        lemma = lemma_by_key[key]
         for sense_index, (ordering, r) in enumerate(group):
             sense_id = uuid4()
+            senses.append((sense_id, r))
             sense_rows.append({
                 "id": sense_id,
-                "lemma_id": lemma.id,
+                "lemma_id": lemma_ids[key],
                 "sense_index": sense_index,
                 "feats": dict(r.feats),
                 "gloss": r.gloss or None,
-                "morph_overrides": {
-                    f: getattr(r, f)
-                    for f in m.LEMMA_MORPH_FIELDS
-                    if getattr(r, f) != getattr(lemma, f)
-                },
+                "transitivity_id": transitivity_ids.get(r.transitivity),
+                "suffix_stem": r.suffix_stem,
+                "redup_syllables": r.redup_syllables,
                 "ordering": ordering,
                 "source_id": source_ids[r.source] if r.source else None,
                 "loan_id": loan_ids[r.loan] if r.loan else None,
             })
-            subclass_rows += [
-                {
-                    "lemma_sense_id": sense_id,
-                    "position": position,
-                    "subclass_id": subclass_ids[subclass],
-                }
-                for position, subclass in enumerate(r.subclass)
-            ]
-            synonym_rows += [
-                {
-                    "lemma_sense_id": sense_id,
-                    "position": position,
-                    "synonym_id": lemma_by_key[synonym, r.pos].id,
-                }
-                for position, synonym in enumerate(r.synonyms)
-            ]
     await session.execute(pg_insert(m.LemmaSense), sense_rows)
-    if subclass_rows:
-        await session.execute(pg_insert(m.LemmaSenseSubclass), subclass_rows)
-    if synonym_rows:
-        await session.execute(pg_insert(m.LemmaSenseSynonym), synonym_rows)
+    await _insert_lists(
+        session,
+        m.LemmaSenseAffixClass.lemma_sense_id,
+        m.LemmaSenseAffixClass.affix_class_id,
+        ((id_, [affix_class_ids[a] for a in r.affix_class]) for id_, r in senses),
+    )
+    await _insert_lists(
+        session,
+        m.LemmaSenseSandhiFlag.lemma_sense_id,
+        m.LemmaSenseSandhiFlag.sandhi_flag_id,
+        ((id_, [sandhi_flag_ids[f] for f in r.sandhi_flags]) for id_, r in senses),
+    )
+    await _insert_lists(
+        session,
+        m.LemmaSenseSubclass.lemma_sense_id,
+        m.LemmaSenseSubclass.subclass_id,
+        ((id_, [subclass_ids[s] for s in r.subclass]) for id_, r in senses),
+    )
+    await _insert_lists(
+        session,
+        m.LemmaSenseSynonym.lemma_sense_id,
+        m.LemmaSenseSynonym.synonym_id,
+        ((id_, [lemma_ids[s, r.pos] for s in r.synonyms]) for id_, r in senses),
+    )
     return len(lemma_rows)
 
 
 async def _delete_removed_lemmas(session: AsyncSession, lemma_ids: list[UUID]) -> None:
     """Delete what seeding once wrote for ``lemma_ids``, the lemmas that
-    aren't in the YAML. An imported lemma stays and only loses what came
-    from the YAML: its senses, and the columns that an import doesn't fill.
-    """
+    aren't in the YAML. An imported lemma stays and only loses its senses,
+    which are what came from the YAML."""
     await session.execute(
         delete(m.LemmaSense).where(_is_any_of(m.LemmaSense.lemma_id, lemma_ids))
-    )
-    await session.execute(
-        update(m.Lemma)
-        .where(_is_any_of(m.Lemma.id, lemma_ids))
-        .values(sandhi_flags=[], suffix_stem="", redup_syllables=[])
-        .execution_options(synchronize_session=False)
     )
     deleted = await session.scalars(
         delete(m.Lemma)
@@ -347,20 +359,32 @@ async def _replace_particles(
     clitic_class_ids = await _lookup_ids(
         session, m.CliticClass, (p.clitic_class for p in particles)
     )
+    affix_class_ids = await _lookup_ids(
+        session, m.AffixClass, (a for p in particles for a in p.affix_class)
+    )
     rows = [
         {
+            "id": uuid4(),
             "language_id": language_id,
             "surface": p.surface,
             "pos_id": pos_ids[p.pos],
             "features": dict(p.feats),
             "is_clitic": bool(p.is_clitic),
             "clitic_class_id": clitic_class_ids.get(p.clitic_class),
-            "affix_class": list(p.affix_class),
             "ordering": i,
         }
         for i, p in enumerate(particles)
     ]
     await session.execute(pg_insert(m.Particle).values(rows))
+    await _insert_lists(
+        session,
+        m.ParticleAffixClass.particle_id,
+        m.ParticleAffixClass.affix_class_id,
+        (
+            (row["id"], [affix_class_ids[a] for a in p.affix_class])
+            for row, p in zip(rows, particles, strict=True)
+        ),
+    )
     return len(rows)
 
 
@@ -372,18 +396,30 @@ async def _replace_pronouns(
     )
     if not pronouns:
         return 0
+    affix_class_ids = await _lookup_ids(
+        session, m.AffixClass, (a for p in pronouns for a in p.affix_class)
+    )
     rows = [
         {
+            "id": uuid4(),
             "language_id": language_id,
             "surface": p.surface,
             "features": dict(p.feats),
             "is_clitic": bool(p.is_clitic),
-            "affix_class": list(p.affix_class),
             "ordering": i,
         }
         for i, p in enumerate(pronouns)
     ]
     await session.execute(pg_insert(m.Pronoun).values(rows))
+    await _insert_lists(
+        session,
+        m.PronounAffixClass.pronoun_id,
+        m.PronounAffixClass.affix_class_id,
+        (
+            (row["id"], [affix_class_ids[a] for a in p.affix_class])
+            for row, p in zip(rows, pronouns, strict=True)
+        ),
+    )
     return len(rows)
 
 
@@ -407,6 +443,9 @@ async def _replace_paradigm_cells(
     pos_ids = await _lookup_ids(
         session, m.PartOfSpeech, (pos for c in cells for pos in (c.base_pos, c.pos))
     )
+    affix_class_ids = await _lookup_ids(
+        session, m.AffixClass, (c.affix_class for c in cells)
+    )
     # An adjective cell has none of these.
     verbal_ids = {
         field: await _lookup_ids(session, table, (getattr(c, field, "") for c in cells))
@@ -424,7 +463,7 @@ async def _replace_paradigm_cells(
                     f"{field}_id": ids.get(getattr(c, field, ""))
                     for field, ids in verbal_ids.items()
                 },
-                "affix_class": c.affix_class,
+                "affix_class_id": affix_class_ids.get(c.affix_class),
                 "feats": dict(c.feats),
                 "lemma_redup_hyphen": c.lemma_redup_hyphen,
                 "operations": [{"op": op.op, "value": op.value} for op in c.operations],

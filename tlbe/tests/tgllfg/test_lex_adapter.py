@@ -229,10 +229,38 @@ async def test_upgrading_keeps_the_values_of_every_word(
     cfg = build_alembic_config(url)
 
     await asyncio.to_thread(command.downgrade, cfg, "0011")
+    async with seeded_engine.begin() as conn:
+        # An older version keeps nothing but the columns of the word.
+        kuha = await conn.execute(
+            text("SELECT gloss, affix_class, suffix_stem FROM lemma WHERE citation_form = 'kuha'")
+        )
+        expected = next(r for r in before.roots if r.citation == "kuha")
+        assert kuha.one() == (expected.gloss, expected.affix_class, expected.suffix_stem)
+        # Seeding wrote only what differs from the word.
+        await conn.execute(
+            text(
+                "UPDATE lemma_sense SET morph_overrides = '{}' FROM lemma "
+                "WHERE lemma.id = lemma_id AND sense_index = 0 AND import_source_id IS NULL"
+            )
+        )
+        await conn.execute(
+            text("UPDATE lemma_sense SET morph_overrides = morph_overrides - 'suffix_stem' "
+                 "WHERE morph_overrides ->> 'suffix_stem' = ''")
+        )
     await asyncio.to_thread(command.upgrade, cfg, "head")
 
     async with AsyncSession(seeded_engine) as session:
         _assert_same_lexicon(cache_to_morph_data(await build_cache(session)), before)
+        # What was imported for a word that is in the YAML too.
+        imported = await session.execute(
+            text(
+                "SELECT l.gloss, t.name, a.name FROM lemma l "
+                "JOIN transitivity t ON t.id = l.transitivity_id "
+                "JOIN lemma_affix_class i ON i.lemma_id = l.id "
+                "JOIN affix_class a ON a.id = i.affix_class_id WHERE l.citation_form = 'kain'"
+            )
+        )
+        assert imported.one() == ("dine", "INTR", "ma")
     with pytest.raises(IncompatibleDataVersionError, match="older than"):
         await aload_morph_data_from_url(url)
 

@@ -26,7 +26,7 @@ sources:
 <!-- markdownlint-disable MD013 -->
 | Module | Purpose |
 | --------------------------- | ------------------------------------------------------------------ |
-| `alembic/` | Schema migrations. Migration 0001 is the §6.2 baseline; 0002 adds `paradigm_cell` and `lemma.transitivity` / `lemma.affix_class`; 0004 adds `lemma_sense`; 0008 adds the fields that seeding used to drop; 0009 adds `proper_name`; 0010 adds the lookup tables and the synonyms, and keeps the order of features; 0011 fills in `lex_entry` and adds `clitic_priority` and `multiword_expression`; 0012 adds lookup tables for the other values that repeat. |
+| `alembic/` | Schema migrations. Migration 0001 is the §6.2 baseline; 0002 adds `paradigm_cell` and `lemma.transitivity` / `lemma.affix_class`; 0004 adds `lemma_sense`; 0008 adds the fields that seeding used to drop; 0009 adds `proper_name`; 0010 adds the lookup tables and the synonyms, and keeps the order of features; 0011 fills in `lex_entry` and adds `clitic_priority` and `multiword_expression`; 0012 adds lookup tables for the other values that repeat, and moves the morphology of a root from `lemma` to `lemma_sense`. |
 | `src/tgllfg/lex/models.py` | SQLAlchemy 2.x ORM mirroring the migrations. |
 | `src/tgllfg/lex/cache.py` | Frozen-dataclass `LexCache` + `build_cache(session)`. Parser-facing, no SQLAlchemy types leak. |
 | `src/tgllfg/lex/repo.py` | `AsyncLexRepository` for ad-hoc reads. |
@@ -62,9 +62,8 @@ halimbawa,NOUN,example,,
 linis,VERB,clean,TR,mag;maka
 ```
 
-`affix_class` is a semicolon-delimited list (matches the
-`lemma.affix_class` JSONB array). `transitivity`, `gloss`, and
-`affix_class` may be empty.
+`affix_class` is a semicolon-delimited list. `transitivity`, `gloss`, and
+`affix_class` may be empty. Importing a word again replaces all three.
 
 ## Test harness
 
@@ -147,13 +146,23 @@ it by ID:
 | `voice` | `voice` | `voice_id` of `paradigm_cell`, `lex_entry` and `voice_alias` |
 | `aspect` | `aspect` | `paradigm_cell.aspect_id` |
 | `mood` | `mood` | `paradigm_cell.mood_id` |
-| `transitivity` of a cell | `transitivity` | `paradigm_cell.transitivity_id` |
+| `transitivity` | `transitivity` | `transitivity_id` of `lemma_sense`, `lemma` and `paradigm_cell` |
+| `affix_class` of a cell | `affix_class` | `paradigm_cell.affix_class_id` |
+| `affix_class` of a word | `affix_class` | `lemma_sense_affix_class`, `lemma_affix_class`, |
+| | | `particle_affix_class` and `pronoun_affix_class`, one row for each item, in order |
+| `sandhi_flags` | `sandhi_flag` | `lemma_sense_sandhi_flag`, one row for each item, in order |
 | `clitic_class` | `clitic_class` | `particle.clitic_class_id` |
 
-The `source`, `loan` and `subclass` of a root are on `lemma_sense`, not on
-`lemma`, because a word can have several entries in the YAML, each with its
-own source. `lemma.import_source_id`
-is something else: the source that `tgllfg lex import` was given.
+Everything that the YAML says about a root is on `lemma_sense`, not on
+`lemma`, because a word can have several entries, each with its own gloss,
+source and morphology. *Dilig* is one entry that is transitive and one that
+isn't.
+
+Apart from the citation form and the part of speech, `lemma` has only what
+`tgllfg lex import` was given: `gloss`, `transitivity_id`,
+`import_source_id` and the rows of `lemma_affix_class`. They are empty for a
+word that wasn't imported. The parser uses them only if the word has no
+senses.
 
 The `synonyms` of a root work in the same way, but refer to words:
 `lemma_sense_synonym` has one row for each synonym, in order, with the ID
@@ -161,7 +170,8 @@ of its `lemma`. The loader therefore rejects a synonym that isn't a root
 with the same part of speech.
 
 Seeding adds every source in `sources.yaml`, and the values that the YAML
-uses of the other fields. An import can add a part of speech.
+uses of the other fields. An import can add a part of speech, a
+transitivity and affix classes.
 
 ### Argument frames
 

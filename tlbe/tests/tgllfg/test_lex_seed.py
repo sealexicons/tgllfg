@@ -132,12 +132,12 @@ async def test_seed_is_idempotent(
 
 # *Kain* is a noun too.
 _KAIN = (
-    "citation_form = 'kain' "
-    "AND pos_id = (SELECT id FROM part_of_speech WHERE name = 'VERB')"
+    "lemma_id = (SELECT id FROM lemma WHERE citation_form = 'kain' "
+    "AND pos_id = (SELECT id FROM part_of_speech WHERE name = 'VERB'))"
 )
 
 
-async def test_seed_refreshes_lemma_gloss(
+async def test_seed_refreshes_the_gloss(
     postgres_container: PostgresContainer, empty_migrated_engine: AsyncEngine
 ) -> None:
     """A second seed must overwrite a hand-corrupted gloss."""
@@ -147,10 +147,10 @@ async def test_seed_refreshes_lemma_gloss(
     async with sessionmaker() as session:
         async with session.begin():
             await session.execute(
-                text(f"UPDATE lemma SET gloss = 'CORRUPTED' WHERE {_KAIN}")
+                text(f"UPDATE lemma_sense SET gloss = 'CORRUPTED' WHERE {_KAIN}")
             )
         result = await session.execute(
-            text(f"SELECT gloss FROM lemma WHERE {_KAIN}")
+            text(f"SELECT gloss FROM lemma_sense WHERE {_KAIN}")
         )
         assert result.scalar_one() == "CORRUPTED"
 
@@ -158,9 +158,9 @@ async def test_seed_refreshes_lemma_gloss(
 
     async with sessionmaker() as session:
         result = await session.execute(
-            text(f"SELECT gloss FROM lemma WHERE {_KAIN}")
+            text(f"SELECT gloss FROM lemma_sense WHERE {_KAIN}")
         )
-        assert result.scalar_one() != "CORRUPTED"
+        assert result.scalar_one() == "eat"
 
 
 def _yaml_with(tmp_path: Path, *verbs: str) -> Path:
@@ -577,11 +577,21 @@ async def test_repeated_values_are_in_tables_of_their_own(
             *(c.base_pos for c in cells),
             *(c.pos for c in cells),
         },
-        "transitivity": {c.transitivity for c in data.paradigm_cells},
+        "transitivity": {
+            *(c.transitivity for c in data.paradigm_cells),
+            *(r.transitivity for r in data.roots),
+        },
         "voice": {c.voice for c in data.paradigm_cells} | {f.voice for f in data.frames},
         "aspect": {c.aspect for c in data.paradigm_cells},
         "mood": {c.mood for c in data.paradigm_cells},
         "clitic_class": {p.clitic_class for p in data.particles},
+        "affix_class": {
+            *(c.affix_class for c in cells),
+            *(name for r in data.roots for name in r.affix_class),
+            *(name for p in data.particles for name in p.affix_class),
+            *(name for p in data.pronouns for name in p.affix_class),
+        },
+        "sandhi_flag": {flag for r in data.roots for flag in r.sandhi_flags},
     }
     async with empty_migrated_engine.connect() as conn:
         stored = {
@@ -592,28 +602,51 @@ async def test_repeated_values_are_in_tables_of_their_own(
             text(
                 "SELECT table_name, column_name FROM information_schema.columns "
                 "WHERE table_schema = 'public' AND column_name IN "
-                "('pos', 'base_pos', 'voice', 'aspect', 'mood', 'clitic_class')"
+                "('pos', 'base_pos', 'transitivity', 'voice', 'aspect', 'mood', "
+                "'clitic_class', 'affix_class', 'sandhi_flags', 'morph_overrides')"
             )
         )
     assert stored == {table: sorted(values - {""}) for table, values in expected.items()}
     assert columns.all() == []
 
 
-async def test_seed_populates_lemma_morph_metadata(
+async def test_each_entry_of_a_word_has_its_own_morphology(
     postgres_container: PostgresContainer, empty_migrated_engine: AsyncEngine
 ) -> None:
-    """The new lemma.transitivity and lemma.affix_class columns must
-    arrive populated for verbs that declare them in verbs.yaml."""
+    """In full, with the lists in order. The word has only what an import
+    gives, which is nothing for one that is just in the YAML."""
     await seed_database(postgres_container.get_connection_url())
 
-    sessionmaker = async_sessionmaker(empty_migrated_engine, expire_on_commit=False)
-    async with sessionmaker() as session:
-        result = await session.execute(
-            text(f"SELECT transitivity, affix_class FROM lemma WHERE {_KAIN}")
+    async with empty_migrated_engine.connect() as conn:
+        senses = await conn.execute(
+            text(
+                "SELECT t.name, s.suffix_stem, s.redup_syllables, "
+                "ARRAY(SELECT a.name FROM lemma_sense_affix_class i "
+                "JOIN affix_class a ON a.id = i.affix_class_id "
+                "WHERE i.lemma_sense_id = s.id ORDER BY i.position), "
+                "ARRAY(SELECT f.name FROM lemma_sense_sandhi_flag i "
+                "JOIN sandhi_flag f ON f.id = i.sandhi_flag_id "
+                "WHERE i.lemma_sense_id = s.id ORDER BY i.position) "
+                "FROM lemma_sense s JOIN lemma l ON l.id = s.lemma_id "
+                "JOIN part_of_speech p ON p.id = l.pos_id "
+                "LEFT JOIN transitivity t ON t.id = s.transitivity_id "
+                "WHERE l.citation_form = 'dilig' AND p.name = 'VERB' ORDER BY s.sense_index"
+            )
         )
-        row = result.one()
-        assert row[0] == "TR"
-        assert "um" in row[1]
+        rows = [tuple(row) for row in senses]
+        of_words = await conn.scalar(
+            text(
+                "SELECT (SELECT count(*) FROM lemma_affix_class) + (SELECT count(*) "
+                "FROM lemma WHERE gloss IS NOT NULL OR transitivity_id IS NOT NULL)"
+            )
+        )
+    entries = [r for r in load_morph_data().roots if (r.citation, r.pos) == ("dilig", "VERB")]
+    assert {r.transitivity for r in entries} == {"TR", "INTR"}
+    assert rows == [
+        (r.transitivity, r.suffix_stem, r.redup_syllables, r.affix_class, r.sandhi_flags)
+        for r in entries
+    ]
+    assert of_words == 0
 
 
 async def test_seed_populates_paradigm_cell_operations(
@@ -628,7 +661,8 @@ async def test_seed_populates_paradigm_cell_operations(
             text(
                 "SELECT operations FROM paradigm_cell "
                 "JOIN voice v ON v.id = voice_id JOIN aspect a ON a.id = aspect_id "
-                "WHERE v.name = 'AV' AND a.name = 'PFV' AND affix_class = 'um'"
+                "JOIN affix_class c ON c.id = affix_class_id "
+                "WHERE v.name = 'AV' AND a.name = 'PFV' AND c.name = 'um'"
             )
         )
         ops = result.scalar_one()

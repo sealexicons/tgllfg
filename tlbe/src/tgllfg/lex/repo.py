@@ -83,10 +83,7 @@ class AsyncLexRepository:
         return await c.particle_entries(self._session, surface)
 
     async def find_pronouns_by_surface(self, surface: str) -> list[c.PronounEntry]:
-        rows = (
-            await self._session.scalars(select(m.Pronoun).where(m.Pronoun.surface == surface))
-        ).all()
-        return [c.pronoun_entry(r) for r in rows]
+        return await c.pronoun_entries(self._session, surface)
 
     async def get_metadata(self, key: str) -> str | None:
         row = (

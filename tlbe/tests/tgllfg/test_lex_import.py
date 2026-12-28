@@ -165,6 +165,35 @@ async def test_import_can_bring_a_new_part_of_speech(
     assert [r.pos for r in data.roots if r.citation == "aray"] == ["INTJ"]
 
 
+async def test_importing_again_replaces_the_affix_classes(
+    postgres_container: PostgresContainer,
+    seeded_engine: AsyncEngine,
+    tmp_path: Path,
+) -> None:
+    """A word that isn't in the second file keeps its own."""
+    url = postgres_container.get_connection_url()
+
+    async def imported(*rows: str) -> dict[str, tuple[str, list[str]]]:
+        await import_lemmas_csv(
+            url, _write_csv(tmp_path, list(rows)), source_short_name="S", source_full_citation="C"
+        )
+        data = await aload_morph_data_from_url(url)
+        return {
+            r.citation: (r.transitivity, r.affix_class)
+            for r in data.roots
+            if r.citation.endswith("-salita")
+        }
+
+    assert await imported("una-salita,VERB,,TR,um;mag;in", "dalawa-salita,VERB,,TR,um") == {
+        "una-salita": ("TR", ["um", "mag", "in"]),
+        "dalawa-salita": ("TR", ["um"]),
+    }
+    assert await imported("una-salita,VERB,,,mag;um") == {
+        "una-salita": ("", ["mag", "um"]),
+        "dalawa-salita": ("TR", ["um"]),
+    }
+
+
 async def test_import_rejects_a_word_listed_twice(
     postgres_container: PostgresContainer,
     seeded_engine: AsyncEngine,

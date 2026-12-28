@@ -27,17 +27,23 @@ file is attributed to the same ``source.short_name``.
 
 import csv
 import logging
-from collections.abc import Set
 from dataclasses import dataclass
 from pathlib import Path
+from typing import NamedTuple
 from uuid import UUID
 
-from sqlalchemy import literal_column, func, select, text, update
+from sqlalchemy import delete, text
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from tgllfg.lex import models as m
-from tgllfg.lex.seed import _ensure_async_url, _is_any_of, _lookup_ids
+from tgllfg.lex.seed import (
+    _ensure_async_url,
+    _insert_lists,
+    _is_any_of,
+    _lemma_ids,
+    _lookup_ids,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -50,6 +56,14 @@ class ImportReport:
     rows_read: int
     rows_upserted: int
     source_short_name: str
+
+
+class _Imported(NamedTuple):
+    """What the file says about a word."""
+
+    gloss: str
+    transitivity: str
+    affix_class: list[str]
 
 
 def _parse_affix_class(value: str) -> list[str]:
@@ -69,7 +83,8 @@ async def import_lemmas_csv(
     The source row is upserted on ``short_name``; lemmas are upserted
     on ``(language_id, citation_form, pos)`` and have their
     ``import_source_id`` set to that row. The parser's entries for a word
-    that is also in the YAML stay the same.
+    that is also in the YAML stay the same, because they are its senses,
+    and an import only writes the lemma.
     """
     rows_read = 0
     rows_upserted = 0
@@ -86,7 +101,7 @@ async def import_lemmas_csv(
 
                 with csv_path.open(encoding="utf-8", newline="") as fh:
                     reader = csv.DictReader(fh)
-                    lemmas: dict[tuple[str, str], dict[str, object]] = {}
+                    lemmas: dict[tuple[str, str], _Imported] = {}
                     for row in reader:
                         rows_read += 1
                         citation = (row.get("citation_form") or "").strip()
@@ -100,34 +115,46 @@ async def import_lemmas_csv(
                                 f"{csv_path}:{rows_read + 1}: "
                                 f"{citation!r} ({pos}) is listed twice"
                             )
-                        lemmas[citation, pos] = {
-                            "language_id": lang_id,
-                            "citation_form": citation,
-                            "gloss": (row.get("gloss") or "").strip() or None,
-                            "transitivity": (row.get("transitivity") or "").strip(),
-                            "affix_class": _parse_affix_class(row.get("affix_class") or ""),
-                            "import_source_id": source_id,
-                        }
+                        lemmas[citation, pos] = _Imported(
+                            gloss=(row.get("gloss") or "").strip(),
+                            transitivity=(row.get("transitivity") or "").strip(),
+                            affix_class=_parse_affix_class(row.get("affix_class") or ""),
+                        )
 
                 if lemmas:
                     pos_ids = await _lookup_ids(
                         session, m.PartOfSpeech, (pos for _, pos in lemmas)
                     )
-                    for (_, pos), lemma in lemmas.items():
-                        lemma["pos_id"] = pos_ids[pos]
-                    await _keep_seeded_values(session, lang_id, lemmas.keys())
+                    transitivity_ids = await _lookup_ids(
+                        session, m.Transitivity, (w.transitivity for w in lemmas.values())
+                    )
+                    lemma_rows = [
+                        {
+                            "language_id": lang_id,
+                            "citation_form": citation,
+                            "pos_id": pos_ids[pos],
+                            "gloss": word.gloss or None,
+                            "transitivity_id": transitivity_ids.get(word.transitivity),
+                            "import_source_id": source_id,
+                        }
+                        for (citation, pos), word in lemmas.items()
+                    ]
                     # Apart from the rows, so that they are sent in batches.
                     stmt = pg_insert(m.Lemma)
                     stmt = stmt.on_conflict_do_update(
                         constraint="uq_lemma_lang_form_pos",
                         set_={
                             "gloss": stmt.excluded.gloss,
-                            "transitivity": stmt.excluded.transitivity,
-                            "affix_class": stmt.excluded.affix_class,
+                            "transitivity_id": stmt.excluded.transitivity_id,
                             "import_source_id": stmt.excluded.import_source_id,
                         },
                     )
-                    await session.execute(stmt, list(lemmas.values()))
+                    await session.execute(stmt, lemma_rows)
+                    await _replace_affix_classes(
+                        session,
+                        lang_id,
+                        {key: word.affix_class for key, word in lemmas.items()},
+                    )
                     rows_upserted = len(lemmas)
     finally:
         await engine.dispose()
@@ -146,31 +173,28 @@ async def import_lemmas_csv(
     )
 
 
-async def _keep_seeded_values(
-    session: AsyncSession, language_id: UUID, words: Set[tuple[str, str]]
+async def _replace_affix_classes(
+    session: AsyncSession, language_id: UUID, affix_classes: dict[tuple[str, str], list[str]]
 ) -> None:
-    """Copy to the senses of ``words`` what the import is about to replace
-    in their lemmas. Only seeding writes senses, so other words have none."""
-    seeded = await session.execute(
-        select(m.Lemma.id, m.Lemma.citation_form, m.PartOfSpeech.name)
-        .join(m.PartOfSpeech, m.PartOfSpeech.id == m.Lemma.pos_id)
-        .where(
-            m.Lemma.language_id == language_id, m.Lemma.id.in_(select(m.LemmaSense.lemma_id))
-        )
-    )
-    values = func.jsonb_build_object(
-        literal_column("'transitivity'"), m.Lemma.transitivity,
-        literal_column("'affix_class'"), m.Lemma.affix_class,
+    """``affix_classes`` has the list of each word in the file. The lists of
+    other words stay."""
+    lemma_ids = await _lemma_ids(session, language_id)
+    ids = await _lookup_ids(
+        session, m.AffixClass, (name for names in affix_classes.values() for name in names)
     )
     await session.execute(
-        update(m.LemmaSense)
-        .where(
-            m.LemmaSense.lemma_id == m.Lemma.id,
-            _is_any_of(m.Lemma.id, [id_ for id_, *word in seeded if tuple(word) in words]),
+        delete(m.LemmaAffixClass).where(
+            _is_any_of(m.LemmaAffixClass.lemma_id, [lemma_ids[word] for word in affix_classes])
         )
-        # What a sense already has of its own wins.
-        .values(morph_overrides=values.op("||")(m.LemmaSense.morph_overrides))
-        .execution_options(synchronize_session=False)
+    )
+    await _insert_lists(
+        session,
+        m.LemmaAffixClass.lemma_id,
+        m.LemmaAffixClass.affix_class_id,
+        (
+            (lemma_ids[word], [ids[name] for name in names])
+            for word, names in affix_classes.items()
+        ),
     )
 
 
