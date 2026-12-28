@@ -1988,6 +1988,11 @@
 - surface: kahit
   pos: PART
   feats: {COMP_TYPE: CONC, LEMMA: kahit}
+# *Gayong* "even though" criticizes what the main clause says (S&O 1972
+# §6.17; #332).
+- surface: gayong
+  pos: PART
+  feats: {COMP_TYPE: CONC, LEMMA: gayong}
 - surface: bagaman
   pos: PART
   feats: {COMP_TYPE: CONC, LEMMA: bagaman, REGISTER: FORMAL}
@@ -2003,6 +2008,14 @@
 - surface: pagkatapos
   pos: PART
   feats: {COMP_TYPE: TEMP_AFTER, LEMMA: pagkatapos}
+# *Noong* "when, back then" and *tuwing* "every time" before a clause. Before
+# a noun (``noong Lunes``) they are the TIME_FRAME entries (#332).
+- surface: noong
+  pos: PART
+  feats: {COMP_TYPE: TEMP_WHEN, LEMMA: noong, SUBORD_VARIANT: PAST}
+- surface: tuwing
+  pos: PART
+  feats: {COMP_TYPE: TEMP_EVERY, LEMMA: tuwing}
 - surface: habang
   pos: PART
   feats: {COMP_TYPE: TEMP_WHILE, LEMMA: habang}
@@ -2061,6 +2074,25 @@
 - surface: palibhasa
   pos: PART
   feats: {COMP_TYPE: REAS, LEMMA: palibhasa}
+# *Dahilan sa* means the same as *dahil sa* (S&O 1972 §6.16; #332).
+- surface: dahilan
+  pos: PART
+  feats: {COMP_TYPE: REAS, LEMMA: dahilan}
+# *Kasi* "because" joins two clauses, or opens a sentence that gives the
+# reason (Zamar 2023 §10.1). The enclitic ``Umalis kasi siya.`` is above.
+# clitics/placement.py tells them apart (#332).
+- surface: kasi
+  pos: PART
+  feats: {COMP_TYPE: REAS, LEMMA: kasi}
+- surface: kasi
+  pos: PART
+  feats: {DISCOURSE: BECAUSE, DISCOURSE_POS: SENTENCE_INITIAL, LEMMA: kasi}
+# ``Mangyari'y mahirap kumilos.`` "It's because it's hard to move." Only
+# with *ay* or a comma: elsewhere *mangyari* is the verb "happen". It has no
+# COMP_TYPE, which would make clitics/placement.py see a new clause (#332).
+- surface: mangyari
+  pos: PART
+  feats: {DISCOURSE: BECAUSE, LEMMA: mangyari}
 
 # (f) Counterfactual enclitic — ``sana``
 - surface: sana

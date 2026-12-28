@@ -53,6 +53,7 @@ after coordination and before discourse — see the plan's
 "Migration strategy" §H.
 """
 
+from ..core.feats import TIME_CLASSES
 from .grammar import Rule
 
 
@@ -252,6 +253,13 @@ def register_rules(rules: list[Rule]) -> None:
         ],
     ))
 
+    # ``Umalis siya kahit na may sakit siya.`` "even though" (#332)
+    rules.append(Rule(
+        "PART[COMP_TYPE=CONC]",
+        ["PART[LEMMA=kahit]", "PART[LINK=NA]"],
+        ["(↑) = ↓1", "(↓2 LINK) =c 'NA'"],
+    ))
+
     # --- Phase 10.J.post-8.5.5: Kahit-ADJ-comma-S concessive ----------
     #
     # ``Kahi't balubaluktot, pinipilit nilang magsalita.``
@@ -393,13 +401,45 @@ def register_rules(rules: list[Rule]) -> None:
     # rule to its matching lex variant without spurious ambiguity.
     rules.append(Rule(
         "SubordClause",
-        ["PART[COMP_TYPE=TEMP_WHEN]", "S"],
+        ["PART[COMP_TYPE=TEMP_WHEN, LEMMA=nang]", "S"],
         [
             "(↑) = ↓2",
             "(↑ SUBORD_TYPE) = 'TEMP_WHEN'",
             "(↓1 COMP_TYPE) =c 'TEMP_WHEN'",
         ],
     ))
+
+    # --- noong "when", tuwing "every time" (#332) ---------------------
+    #
+    # ``Umalis ako noong dumating siya.``
+    # ``Umiiyak ang bata tuwing umaalis ang nanay.``
+    #
+    # In ``noong umaga`` and ``tuwing gabi`` the word is a noun, and not
+    # the clause "it is morning": ``PP[TIME_FRAME]`` covers those. *Tuwing*
+    # doesn't go with a completed action (S&O 1972 §6.15), so its verb is
+    # incomplete or contemplated.
+    no_time = "(↓2 PRED) ≠ 'BE-TIME'"
+    joined = "(↓2 CONJUNCTS)"
+    clauses_after = {
+        ("TEMP_WHEN", "noong"): ([no_time], [joined]),
+        ("TEMP_EVERY", "tuwing"): (
+            ["(↓2 ASPECT) =c 'IPFV'"],
+            ["(↓2 ASPECT) =c 'CTPL'"],
+            ["¬ (↓2 ASPECT)", no_time],
+            [joined],
+        ),
+    }
+    for (kind, word), variants in clauses_after.items():
+        for restriction in variants:
+            rules.append(Rule(
+                "SubordClause",
+                [f"PART[COMP_TYPE={kind}, LEMMA={word}]", "S"],
+                [
+                    "(↑) = ↓2",
+                    f"(↑ SUBORD_TYPE) = '{kind}'",
+                    *restriction,
+                ],
+            ))
 
     # === Phase 5l Commit 8: purpose SubordClause builder ==============
     # — para / upang "in order to"
@@ -641,17 +681,114 @@ def register_rules(rules: list[Rule]) -> None:
     #
     # Reference: R&G 1981 §6.6 (compound subordinators); R&G 1981
     # PANAHON essay (sent-11).
+    for word in ("dahil", "dahilan"):
+        rules.append(Rule(
+            "SubordClause",
+            [f"PART[COMP_TYPE=REAS, LEMMA={word}]", "ADP[CASE=DAT]", "S"],
+            [
+                "(↑) = ↓3",
+                "(↑ SUBORD_TYPE) = 'REAS'",
+                "(↓1 COMP_TYPE) =c 'REAS'",
+                "(↓2 MARKER) =c 'SA'",
+            ],
+        ))
+
+    # ``Mangyari, wala na akong magawa.``
+    rules.append(Rule(
+        "S",
+        ["PART[LEMMA=mangyari]", "PUNCT[PUNCT_CLASS=COMMA]", "S"],
+        ["(↑) = ↓3", "↓1 ∈ (↑ ADJUNCT)"],
+    ))
+
+    # --- pag tinapay lang "if it's only bread" (#332) -----------------
+    #
+    # ``Pag tinapay lang, hindi ako busog.`` What it is about isn't said.
+    # *Lang* is needed, so that not every noun after *pag* is a clause.
     rules.append(Rule(
         "SubordClause",
-        ["PART[COMP_TYPE=REAS]", "ADP[CASE=DAT]", "S"],
+        ["PART[COMP_TYPE=COND]", "N", "PART[ADV=ONLY]"],
         [
-            "(↑) = ↓3",
-            "(↑ SUBORD_TYPE) = 'REAS'",
-            "(↓1 COMP_TYPE) =c 'REAS'",
-            "(↓1 LEMMA) =c 'dahil'",
-            "(↓2 MARKER) =c 'SA'",
+            "(↑ PRED) = 'BE-N <SUBJ>'",
+            "(↑ N_LEMMA) = ↓2 LEMMA",
+            "(↑ SUBJ PRED) = 'PRO'",
+            "(↑ PREDICATIVE) = true",
+            "(↑ SUBORD_TYPE) = 'COND'",
+            "↓3 ∈ (↑ ADJ)",
         ],
     ))
+
+    # --- dahil ... kaya ... (#332) ------------------------------------
+    #
+    # ``Dahil sa umulan kaya binaha ang Maynila.``
+    # ``Dahil sa lindol kaya umalis siya.``
+    #
+    # The reason comes first, and *kaya* "so" repeats that it is one.
+    for reason in ("SubordClause", "PP[PREP_TYPE=REASON]"):
+        rules.append(Rule(
+            "S",
+            [reason, "PART[COORD=SO]", "S"],
+            [
+                "(↑) = ↓3",
+                "↓1 ∈ (↑ ADJUNCT)",
+                *(
+                    ["(↓1 SUBORD_TYPE) =c 'REAS'"]
+                    if reason == "SubordClause" else []
+                ),
+            ],
+        ))
+
+    # --- nang sa gayon ay "so that" (#332) ----------------------------
+    #
+    # ``Magtiyaga tayo, nang sa gayo'y bumuti ang buhay natin.`` With *at*
+    # in front, it joins two clauses like *at nang* (cfg/coordination.py).
+    rules.append(Rule(
+        "PART[COMP_TYPE=PURP]",
+        [
+            "PART[LINK=NA, LEMMA=nang]",
+            "ADP[CASE=DAT, MARKER=SA]",
+            "PART[LEMMA=gayon]",
+            "PART[LINK=AY]",
+        ],
+        ["(↑ COMP_TYPE) = 'PURP'", "(↑ LEMMA) = 'nang_sa_gayon'"],
+    ))
+
+    # --- kapag Lunes, kung tag-init "when it is ..." (#332) ------------
+    #
+    # ``Umiiyak ang bata kapag tag-ulan.`` ``Pumapasok siya kung Lunes.``
+    # (S&O 1972 §6.9). *Kapag gabi* has the clause ``Gabi.`` "It is night."
+    for sem_class in TIME_CLASSES:
+        if sem_class != "TIME":
+            rules.append(Rule(
+                "SubordClause",
+                ["PART[COMP_TYPE=COND]", f"NOUN[SEM_CLASS={sem_class}]"],
+                [
+                    "(↑) = ↓2",
+                    "(↑ PRED) = 'BE-TIME'",
+                    "(↑ SUBORD_TYPE) = 'COND'",
+                ],
+            ))
+
+    # --- palibhasa'y, mangyari'y "because" (#332) ---------------------
+    #
+    # ``Umalis siya, palibhasa'y malaki ang galit mo.`` *Ay* belongs to the
+    # first word here (Ramos & Cena 1990, "Conjoining"). Without a main
+    # clause the two words open a sentence that gives the reason, like
+    # *kasi*: ``Mangyari'y mahirap kumilos.``
+    for word in ("palibhasa", "mangyari"):
+        rules.append(Rule(
+            "PART[COMP_TYPE=REAS]",
+            [f"PART[LEMMA={word}]", "PART[LINK=AY]"],
+            ["(↑ COMP_TYPE) = 'REAS'", f"(↑ LEMMA) = '{word}'"],
+        ))
+        rules.append(Rule(
+            "PART[DISCOURSE_POS=SENTENCE_INITIAL]",
+            [f"PART[LEMMA={word}]", "PART[LINK=AY]"],
+            [
+                "(↑ DISCOURSE) = 'BECAUSE'",
+                "(↑ DISCOURSE_POS) = 'SENTENCE_INITIAL'",
+                f"(↑ LEMMA) = '{word}'",
+            ],
+        ))
 
     # === Phase 5l Commit 13: ay-fronted SubordClause topic ============
     #

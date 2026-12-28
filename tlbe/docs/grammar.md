@@ -12,7 +12,7 @@ grouped by base non-terminal. The grammar is V-initial; see
 rationale and [`architecture.md`](architecture.md) for where
 c-structure sits in the pipeline.
 
-**1846 rules across 110 labelled non-terminals (54 base categories).** Equations use `↑` (the mother
+**1874 rules across 114 labelled non-terminals (55 base categories).** Equations use `↑` (the mother
 f-structure) and `↓i` (the *i*-th daughter, 1-based); `=c` is a
 constraining equation, `¬` negation / absence, `∈` set membership.
 A trailing `[budget=N]` is a Phase 10.I per-span CNode-emission cap.
@@ -39,12 +39,12 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `NUM` | 12 |
 | `N_LONG_LIST` | 2 |
 | `N_LONG_LIST_3PLUS` | 2 |
-| `PART` | 12 |
+| `PART` | 25 |
 | `PP` | 53 |
 | `PRON` | 14 |
 | `Q` | 2 |
 | `QualityN` | 1 |
-| `S` | 872 |
+| `S` | 874 |
 | `S_AY_COMMENT` | 2 |
 | `S_CLOCK` | 1 |
 | `S_DECL_COMP` | 1 |
@@ -75,10 +75,11 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `S_XCOMP` | 53 |
 | `S_XCOMP_BARE` | 6 |
 | `S_XCOMP_BARE_COORD` | 4 |
-| `SubordClause` | 22 |
+| `SubordClause` | 34 |
 | `TimeAdv` | 1 |
+| `V` | 1 |
 | `WeatherPred` | 2 |
-| **Total** | **1846** |
+| **Total** | **1874** |
 
 ## ADJ
 
@@ -3870,6 +3871,37 @@ PART[COORD=AND] → PART[LEMMA=at] PART[LEMMA=nang]
     (↑ RESULT) = 'YES'
     (↑ LEMMA) = 'at_nang'
 
+PART[COORD=AND] → PART[LEMMA=at] PART[LINK=NA, LEMMA=nang] ADP[CASE=DAT, MARKER=SA] PART[LEMMA=gayon] PART[LINK=AY]
+    (↑ COORD) = 'AND'
+    (↑ RESULT) = 'YES'
+    (↑ LEMMA) = 'at_nang'
+
+PART[COMP_TYPE=CONC] → PART[LEMMA=kahit] PART[LINK=NA]
+    (↑) = ↓1
+    (↓2 LINK) =c 'NA'
+
+PART[COMP_TYPE=PURP] → PART[LINK=NA, LEMMA=nang] ADP[CASE=DAT, MARKER=SA] PART[LEMMA=gayon] PART[LINK=AY]
+    (↑ COMP_TYPE) = 'PURP'
+    (↑ LEMMA) = 'nang_sa_gayon'
+
+PART[COMP_TYPE=REAS] → PART[LEMMA=palibhasa] PART[LINK=AY]
+    (↑ COMP_TYPE) = 'REAS'
+    (↑ LEMMA) = 'palibhasa'
+
+PART[DISCOURSE_POS=SENTENCE_INITIAL] → PART[LEMMA=palibhasa] PART[LINK=AY]
+    (↑ DISCOURSE) = 'BECAUSE'
+    (↑ DISCOURSE_POS) = 'SENTENCE_INITIAL'
+    (↑ LEMMA) = 'palibhasa'
+
+PART[COMP_TYPE=REAS] → PART[LEMMA=mangyari] PART[LINK=AY]
+    (↑ COMP_TYPE) = 'REAS'
+    (↑ LEMMA) = 'mangyari'
+
+PART[DISCOURSE_POS=SENTENCE_INITIAL] → PART[LEMMA=mangyari] PART[LINK=AY]
+    (↑ DISCOURSE) = 'BECAUSE'
+    (↑ DISCOURSE_POS) = 'SENTENCE_INITIAL'
+    (↑ LEMMA) = 'mangyari'
+
 PART[DISCOURSE_POS=SENTENCE_INITIAL] → PART[LEMMA=gayon] PART[LEMMA=din]
     (↑ DISCOURSE) = 'LIKEWISE'
     (↑ DISCOURSE_POS) = 'SENTENCE_INITIAL'
@@ -3895,6 +3927,24 @@ PART[COMP_TYPE=COND] → PART[LEMMA=kung] PART[LEMMA=sakali] PART[LINK=NG]
 
 PART[COMP_TYPE=COND] → PART[LEMMA=kung] PART[LEMMA=sakali] PART[LEMMA=at]
     (↑) = ↓2
+
+PART[COMP_TYPE=COND] → PART[LEMMA=kung] PART[LEMMA=sakali] PART[LEMMA=man] PART[LINK=NG]
+    (↑) = ↓2
+
+PART[COMP_TYPE=COND] → PART[LEMMA=kung] PART[LEMMA=sakali] PART[LEMMA=man] PART[LEMMA=at]
+    (↑) = ↓2
+
+PART[COMP_TYPE=COND] → PART[LEMMA=sakali] PART[LINK=NG]
+    (↑) = ↓1
+
+PART[COMP_TYPE=COND] → PART[LEMMA=sakali] PART[LEMMA=at]
+    (↑) = ↓1
+
+PART[COMP_TYPE=COND] → PART[LEMMA=sakali] PART[LEMMA=man] PART[LINK=NG]
+    (↑) = ↓1
+
+PART[COMP_TYPE=COND] → PART[LEMMA=sakali] PART[LEMMA=man] PART[LEMMA=at]
+    (↑) = ↓1
 
 PART[DISCOURSE_POS=SENTENCE_INITIAL] → PART[LEMMA=bukod] ADP[CASE=DAT, DEIXIS=PROX, DEM]
     (↑ DISCOURSE) = 'ALSO'
@@ -5094,12 +5144,6 @@ S → ADJ[PREDICATIVE] V[VOICE=AV] NP[CASE=DAT] NP[CASE=NOM]
     (↑ ADJ_LEMMA) = ↓1 LEMMA
     (↑ PREDICATIVE) = true
     (↓1 PREDICATIVE) =c true
-
-S → V[VOICE=AV] PART[LINK=AY] S
-    (↑) = ↓3
-    ↓1 ∈ (↑ ADJ)
-    (↓1 POLITE_MARKER) =c true
-    (↓1 SUBJ PRED) = 'PRO'
 
 S → ADV NP[CASE=NOM]
     (↑ PRED) = 'ADV <SUBJ>'
@@ -10468,6 +10512,19 @@ S → PART[LEMMA=kahit] ADJ[PREDICATIVE] PUNCT[PUNCT_CLASS=COMMA] S
     (↓1 COMP_TYPE) =c 'CONC'
     (↓2 PREDICATIVE) =c true
     (↓3 PUNCT_CLASS) =c 'COMMA'
+
+S → PART[LEMMA=mangyari] PUNCT[PUNCT_CLASS=COMMA] S
+    (↑) = ↓3
+    ↓1 ∈ (↑ ADJUNCT)
+
+S → SubordClause PART[COORD=SO] S
+    (↑) = ↓3
+    ↓1 ∈ (↑ ADJUNCT)
+    (↓1 SUBORD_TYPE) =c 'REAS'
+
+S → PP[PREP_TYPE=REASON] PART[COORD=SO] S
+    (↑) = ↓3
+    ↓1 ∈ (↑ ADJUNCT)
 
 S → SubordClause PART[LINK=AY] S
     (↑) = ↓3
@@ -17313,10 +17370,41 @@ SubordClause → PREP[PREP_TYPE=SOURCE] PART[COMP_TYPE=TEMP_SINCE] S
     (↓1 PREP_TYPE) =c 'SOURCE'
     (↓2 COMP_TYPE) =c 'TEMP_SINCE'
 
-SubordClause → PART[COMP_TYPE=TEMP_WHEN] S
+SubordClause → PART[COMP_TYPE=TEMP_WHEN, LEMMA=nang] S
     (↑) = ↓2
     (↑ SUBORD_TYPE) = 'TEMP_WHEN'
     (↓1 COMP_TYPE) =c 'TEMP_WHEN'
+
+SubordClause → PART[COMP_TYPE=TEMP_WHEN, LEMMA=noong] S
+    (↑) = ↓2
+    (↑ SUBORD_TYPE) = 'TEMP_WHEN'
+    (↓2 PRED) ≠ 'BE-TIME'
+
+SubordClause → PART[COMP_TYPE=TEMP_WHEN, LEMMA=noong] S
+    (↑) = ↓2
+    (↑ SUBORD_TYPE) = 'TEMP_WHEN'
+    (↓2 CONJUNCTS)
+
+SubordClause → PART[COMP_TYPE=TEMP_EVERY, LEMMA=tuwing] S
+    (↑) = ↓2
+    (↑ SUBORD_TYPE) = 'TEMP_EVERY'
+    (↓2 ASPECT) =c 'IPFV'
+
+SubordClause → PART[COMP_TYPE=TEMP_EVERY, LEMMA=tuwing] S
+    (↑) = ↓2
+    (↑ SUBORD_TYPE) = 'TEMP_EVERY'
+    (↓2 ASPECT) =c 'CTPL'
+
+SubordClause → PART[COMP_TYPE=TEMP_EVERY, LEMMA=tuwing] S
+    (↑) = ↓2
+    (↑ SUBORD_TYPE) = 'TEMP_EVERY'
+    ¬ (↓2 ASPECT)
+    (↓2 PRED) ≠ 'BE-TIME'
+
+SubordClause → PART[COMP_TYPE=TEMP_EVERY, LEMMA=tuwing] S
+    (↑) = ↓2
+    (↑ SUBORD_TYPE) = 'TEMP_EVERY'
+    (↓2 CONJUNCTS)
 
 SubordClause → PART[COMP_TYPE=PURP] S
     (↑) = ↓2
@@ -17395,12 +17483,45 @@ SubordClause → PART[LEMMA=lalo] PART[LINK=NA] PART[COORD=AND] S
     (↓3 COORD) =c 'AND'
     [budget=10]
 
-SubordClause → PART[COMP_TYPE=REAS] ADP[CASE=DAT] S
+SubordClause → PART[COMP_TYPE=REAS, LEMMA=dahil] ADP[CASE=DAT] S
     (↑) = ↓3
     (↑ SUBORD_TYPE) = 'REAS'
     (↓1 COMP_TYPE) =c 'REAS'
-    (↓1 LEMMA) =c 'dahil'
     (↓2 MARKER) =c 'SA'
+
+SubordClause → PART[COMP_TYPE=REAS, LEMMA=dahilan] ADP[CASE=DAT] S
+    (↑) = ↓3
+    (↑ SUBORD_TYPE) = 'REAS'
+    (↓1 COMP_TYPE) =c 'REAS'
+    (↓2 MARKER) =c 'SA'
+
+SubordClause → PART[COMP_TYPE=COND] N PART[ADV=ONLY]
+    (↑ PRED) = 'BE-N <SUBJ>'
+    (↑ N_LEMMA) = ↓2 LEMMA
+    (↑ SUBJ PRED) = 'PRO'
+    (↑ PREDICATIVE) = true
+    (↑ SUBORD_TYPE) = 'COND'
+    ↓3 ∈ (↑ ADJ)
+
+SubordClause → PART[COMP_TYPE=COND] NOUN[SEM_CLASS=DAY]
+    (↑) = ↓2
+    (↑ PRED) = 'BE-TIME'
+    (↑ SUBORD_TYPE) = 'COND'
+
+SubordClause → PART[COMP_TYPE=COND] NOUN[SEM_CLASS=MONTH]
+    (↑) = ↓2
+    (↑ PRED) = 'BE-TIME'
+    (↑ SUBORD_TYPE) = 'COND'
+
+SubordClause → PART[COMP_TYPE=COND] NOUN[SEM_CLASS=SEASON]
+    (↑) = ↓2
+    (↑ PRED) = 'BE-TIME'
+    (↑ SUBORD_TYPE) = 'COND'
+
+SubordClause → PART[COMP_TYPE=COND] NOUN[SEM_CLASS=PERIOD]
+    (↑) = ↓2
+    (↑ PRED) = 'BE-TIME'
+    (↑ SUBORD_TYPE) = 'COND'
 ```
 
 ## TimeAdv
@@ -17409,6 +17530,14 @@ SubordClause → PART[COMP_TYPE=REAS] ADP[CASE=DAT] S
 TimeAdv → N
     (↑) = ↓1
     (↓1 SEM_CLASS) =c 'TIME'
+```
+
+## V
+
+```text
+V[CTRL_CLASS=RAISING_BARE] → V[CTRL_CLASS=RAISING_BARE] PART[LEMMA=sakali] PART[LINK=NG]
+    (↑) = ↓1
+    (↓1 PRED) =c 'MIGHT <XCOMP> SUBJ'
 ```
 
 ## WeatherPred

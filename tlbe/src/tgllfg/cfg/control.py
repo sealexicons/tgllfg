@@ -1173,6 +1173,17 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑ SUBJ) = (↑ XCOMP SUBJ)",
         ),
     ))
+    # ``Baka sakaling umalis siya.`` "She may perhaps leave." *Sakaling*
+    # strengthens *baka* (Kaikki, *sakali*; #332).
+    rules.append(Rule(
+        "V[CTRL_CLASS=RAISING_BARE]",
+        [
+            "V[CTRL_CLASS=RAISING_BARE]",
+            "PART[LEMMA=sakali]",
+            "PART[LINK=NG]",
+        ],
+        ["(↑) = ↓1", "(↓1 PRED) =c 'MIGHT <XCOMP> SUBJ'"],
+    ))
 
     # Transitive frames per voice, two NP orderings each, with and
     # without a trailing sa-oblique (ADJUNCT). The ng-non-pivot

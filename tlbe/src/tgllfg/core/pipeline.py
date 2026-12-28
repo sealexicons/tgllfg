@@ -28,8 +28,9 @@ Phase 4 §7.9 robustness:
   over the generic synthesized fallback.
 """
 
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
+from functools import partial
 
 from ..cfg import default_grammar
 from ..clitics import reorder_clitics
@@ -154,14 +155,8 @@ def _dedup_by_fstructure(parses: list[_GluedParse]) -> list[_GluedParse]:
 
     Two callers:
 
-    * **Glue halves** (Phase 14.final.post-9) — deduping the halves a split
-      feeds into its glue loop keeps the cumulative in-place APP / set writes
-      correct: when the spurious copies collapse to one, each ``pre_fs`` is
-      glued at most once, so its set-valued feats accumulate exactly one member
-      instead of leaking every sibling glue's contribution (PANAHON sent-2's
-      APP held 4 near-duplicate coordinations, only one of which any c-node
-      projected to — hence the φ-orphaned appositive f-nodes the inspector
-      couldn't cross-highlight).
+    * **Glue halves** (:func:`_glue_all`) — equal copies of a half would
+      only fill the ``n_best`` places with the same reading.
 
     * **Final solve output** (Phase 14.final.post-12) — collapsing spurious
       *c-structure* ambiguity that neutralizes in the f-structure, e.g. a
@@ -180,6 +175,58 @@ def _dedup_by_fstructure(parses: list[_GluedParse]) -> list[_GluedParse]:
         seen.add(sig)
         out.append(parse)
     return out
+
+
+def _glue_all(
+    pre_parses: list[_GluedParse],
+    post_parses: list[_GluedParse],
+    glue: Callable[[_GluedParse, _GluedParse], _GluedParse | None],
+    n_best: int,
+) -> list[_GluedParse]:
+    """Join every reading of the first half with every reading of the
+    second, up to `n_best`.
+
+    A glue function writes into the f-structures that it gets, so each pair
+    has its own copies. Otherwise one main clause would collect all the
+    readings of the clause before it (#332).
+    """
+    glued: list[_GluedParse] = []
+    for pre in _dedup_by_fstructure(pre_parses):
+        for post in _dedup_by_fstructure(post_parses):
+            first = _copy_parse(pre, 1)
+            offset = 1 + max(f.id for f, _ in walk_fstructures(first[1]))
+            both = glue(first, _copy_parse(post, offset))
+            if both is not None:
+                glued.append(both)
+                if len(glued) >= n_best:
+                    return glued
+    return glued
+
+
+def _copy_parse(parse: _GluedParse, offset: int) -> _GluedParse:
+    """`parse` with a new f-structure whose node ids are `offset` higher, so
+    that they differ from those of the other half."""
+    ctree, f, a, diagnostics, correspondence = parse
+    copies: dict[int, FStructure] = {}
+
+    def copy(value: object) -> object:
+        if isinstance(value, FStructure):
+            if id(value) not in copies:
+                new = FStructure(id=value.id + offset)
+                copies[id(value)] = new
+                for name, inner in value.feats.items():
+                    new.feats[name] = copy(inner)  # type: ignore[assignment]
+            return copies[id(value)]
+        if isinstance(value, frozenset):
+            return frozenset(copy(member) for member in value)
+        return value
+
+    copy(f)
+    return ctree, copies[id(f)], a, diagnostics, {
+        node: id(copies[target])
+        for node, target in correspondence.items()
+        if target in copies
+    }
 
 
 def parse_text(
@@ -471,6 +518,7 @@ def parse_text_with_fragments(
     if "," in text and "fronted_pp_comma" not in splits_applied:
         split_result = _try_fronted_pp_comma_split(
             text,
+            lex_items,
             n_best=n_best,
             chart_state_cap=chart_state_cap,
             max_candidates=max_candidates,
@@ -836,14 +884,6 @@ def _try_colon_split(
     )
     if not pre_parses:
         return None
-    # Collapse spuriously-ambiguous halves before the cross-product glue
-    # (post-9): the appositive glue adds the post-half to a set on the
-    # shared pre_fs in place, so gluing one pre-half against N
-    # structurally-identical post-halves would leak all N into APP. With
-    # each half deduped to its distinct structures, every pre_fs is glued
-    # at most once per post and APP carries exactly the real appositive.
-    pre_parses = _dedup_by_fstructure(pre_parses)
-
     # Try each post-colon category in order; the first that yields a
     # parse wins. This mirrors the three chart-level colon-appositive
     # variants in cfg/discourse.py — we don't enumerate post-NP and
@@ -864,21 +904,11 @@ def _try_colon_split(
             break
     if not post_parses:
         return None
-    post_parses = _dedup_by_fstructure(post_parses)
 
     # Synthesize one glued parse per (pre × post) combination, capped
     # at ``n_best``. Both halves must keep passing well-formedness on
     # the glued f-structure or the candidate is dropped.
-    glued: list[_GluedParse] = []
-    for pre_parse in pre_parses:
-        for post_parse in post_parses:
-            glued_one = _glue_colon_appositive(pre_parse, post_parse)
-            if glued_one is not None:
-                glued.append(glued_one)
-                if len(glued) >= n_best:
-                    break
-        if len(glued) >= n_best:
-            break
+    glued = _glue_all(pre_parses, post_parses, _glue_colon_appositive, n_best)
 
     if not glued:
         return None
@@ -1060,11 +1090,6 @@ def _glue_colon_appositive(
     # Verify the glued f-structure still passes well-formedness.
     _, wf_diags = lfg_well_formed(pre_fs, matrix_ctree)
     if any(d.is_blocking() for d in wf_diags):
-        # Restore APP so subsequent glue attempts don't see our write.
-        if existing_app is None:
-            del pre_fs.feats["APP"]
-        else:
-            pre_fs.feats["APP"] = existing_app
         return None
     diagnostics = list(pre_diags) + list(post_diags) + list(wf_diags)
     # φ (14.B.7): union the halves' c→f maps; the synthetic matrix S and
@@ -1119,10 +1144,6 @@ def _try_emdash_split(
     )
     if not pre_parses:
         return None
-    # Collapse spurious duplicates before the in-place APP glue (post-9 —
-    # see _try_colon_split / _dedup_by_fstructure).
-    pre_parses = _dedup_by_fstructure(pre_parses)
-
     # Try the post half against each category in order — first match wins.
     post_parses: list[_GluedParse] = []
     for category in _POST_EMDASH_CATEGORIES:
@@ -1159,18 +1180,8 @@ def _try_emdash_split(
 
     if not post_parses:
         return None
-    post_parses = _dedup_by_fstructure(post_parses)
 
-    glued: list[_GluedParse] = []
-    for pre_parse in pre_parses:
-        for post_parse in post_parses:
-            g = _glue_emdash_appositive(pre_parse, post_parse)
-            if g is not None:
-                glued.append(g)
-                if len(glued) >= n_best:
-                    break
-        if len(glued) >= n_best:
-            break
+    glued = _glue_all(pre_parses, post_parses, _glue_emdash_appositive, n_best)
 
     if not glued:
         return None
@@ -1214,10 +1225,6 @@ def _glue_emdash_appositive(
     _lift_in_situ_q_type(pre_fs)
     _, wf_diags = lfg_well_formed(pre_fs, matrix_ctree)
     if any(d.is_blocking() for d in wf_diags):
-        if existing_app is None:
-            del pre_fs.feats["APP"]
-        else:
-            pre_fs.feats["APP"] = existing_app
         return None
     diagnostics = list(pre_diags) + list(post_diags) + list(wf_diags)
     # φ (14.B.7): the synthetic matrix S and the dash leaf both project
@@ -1310,22 +1317,11 @@ def _try_comma_at_np_split(
     )
     if not post_parses:
         return None
-    glued: list[_GluedParse] = []
-    for pre_parse in pre_parses:
-        for post_parse in post_parses:
-            g = _glue_comma_at_np(pre_parse, post_parse, case=case)
-            if g is not None:
-                glued.append(g)
-                if len(glued) >= n_best:
-                    break
-        if len(glued) >= n_best:
-            break
-    # Drop spurious duplicates from the conjuncts' cross-product (post-9):
-    # each glue builds a fresh matrix f-structure, so structurally-equal
-    # coordinations are safe to collapse here — and collapsing them keeps a
-    # one-coordination appositive from fanning out into N identical APP
-    # members when this result feeds an enclosing colon / em-dash glue.
-    return _dedup_by_fstructure(glued) or None
+    glued = _glue_all(
+        pre_parses, post_parses,
+        partial(_glue_comma_at_np, case=case), n_best,
+    )
+    return glued or None
 
 
 def _extract_case(start_symbol: str) -> str | None:
@@ -1420,6 +1416,7 @@ def _glue_comma_at_np(
 
 def _try_fronted_pp_comma_split(
     text: str,
+    lex_items: LexItems = (),
     *,
     n_best: int,
     chart_state_cap: int | None,
@@ -1473,6 +1470,9 @@ def _try_fronted_pp_comma_split(
         precheck_defining=precheck_defining,
         splits_applied=splits_applied | frozenset({"fronted_pp_comma"}),
     )
+    # ``Dahil sa umulan, ...`` is "because it rained", a clause, and not
+    # "because of what rained".
+    pre_parses = [p for p in pre_parses if not _raining_people(p[1], lex_items)]
     if not pre_parses:
         return None
     post_parses = _parse_segment_as(
@@ -1488,16 +1488,7 @@ def _try_fronted_pp_comma_split(
     if not post_parses:
         return None
 
-    glued: list[_GluedParse] = []
-    for pre_parse in pre_parses:
-        for post_parse in post_parses:
-            g = _glue_fronted_pp_comma(pre_parse, post_parse)
-            if g is not None:
-                glued.append(g)
-                if len(glued) >= n_best:
-                    break
-        if len(glued) >= n_best:
-            break
+    glued = _glue_all(pre_parses, post_parses, _glue_fronted_pp_comma, n_best)
     if not glued:
         return None
     return _glued_result(glued)
@@ -1542,16 +1533,8 @@ _FRONTED_PP_LEMMA_TYPES: dict[str, str] = {
 # ``PP[PREP_TYPE=X]``, the PP path wins (called first); the
 # SubordClause path catches non-PP variants (``dahil + S-clause``
 # without ``sa``; ``mula nang + S-clause``).
-_FRONTED_SUBORD_HEADS: frozenset[str] = frozenset({
-    "dahil",
-    "palibhasa",       # Phase 10.J.post-7.1
-    "bago", "basta", "buhat", "kapag", "habang", "noong",
-    "pagkatapos", "matapos",
-    "mula",
-    "kahit",
-    "kung",
-    "samantalang",
-})
+# The rest are the words that the lexicon gives a ``COMP_TYPE`` (#332).
+_FRONTED_SUBORD_HEADS: frozenset[str] = frozenset({"buhat", "mula"})
 
 
 def _try_fronted_subord_comma_split(
@@ -1579,7 +1562,9 @@ def _try_fronted_subord_comma_split(
     if not stripped:
         return None
     first_word = stripped.split(None, 1)[0].casefold()
-    if first_word not in _FRONTED_SUBORD_HEADS:
+    if first_word not in _FRONTED_SUBORD_HEADS and not any(
+        "COMP_TYPE" in ma.feats for ma, _ in (lex_items or [[]])[0]
+    ):
         return None
     comma_idx = text.find(",")
     if comma_idx <= 0 or comma_idx >= len(text) - 1:
@@ -1616,18 +1601,10 @@ def _try_fronted_subord_comma_split(
     if not post_parses:
         return None
 
-    glued: list[_GluedParse] = []
-    for pre_parse in pre_parses:
-        for post_parse in post_parses:
-            g = _glue_fronted_subord_comma(
-                pre_parse, post_parse, lex_items
-            )
-            if g is not None:
-                glued.append(g)
-                if len(glued) >= n_best:
-                    break
-        if len(glued) >= n_best:
-            break
+    glued = _glue_all(
+        pre_parses, post_parses,
+        partial(_glue_fronted_subord_comma, lex_items=lex_items), n_best,
+    )
     if not glued:
         return None
     return _glued_result(glued)
@@ -1647,22 +1624,18 @@ def _glue_fronted_subord_comma(
     not the ADJ set).
 
     Returns ``None`` if the assembled f-structure fails the
-    well-formedness check, or a half fails :func:`check_surroundings`:
-    only the whole sentence, ``lex_items``, shows what an adjective is
-    about. Each half is checked by itself, because the two were solved
-    separately and share node ids.
+    well-formedness check or :func:`check_surroundings`: only the whole
+    sentence, ``lex_items``, shows what an adjective is about.
     """
     pre_ctree, pre_fs, _pre_a, pre_diags, pre_corr = pre_parse
     post_ctree, post_fs, post_a, post_diags, post_corr = post_parse
-    if any(check_surroundings(half, lex_items) for half in (pre_fs, post_fs)):
-        return None
     comma_leaf = CNode(
         label="PUNCT[PUNCT_CLASS=COMMA]", children=[], equations=[],
     )
     matrix_ctree = CNode(
         label="S",
         children=[pre_ctree, comma_leaf, post_ctree],
-        equations=[],
+        equations=["(↑) = ↓3", "↓1 ∈ (↑ ADJUNCT)"],
     )
     # Matrix f-structure shares identity with the post-comma S
     # (chart rule's ``(↑) = ↓3``); add the SubordClause to ADJUNCT.
@@ -1674,14 +1647,11 @@ def _glue_fronted_subord_comma(
     else:  # pragma: no cover — ADJUNCT is set-valued
         return None
     post_fs.feats["ADJUNCT"] = new_adj
+    if check_surroundings(post_fs, lex_items):
+        return None
     _lift_in_situ_q_type(post_fs)
     _, wf_diags = lfg_well_formed(post_fs, matrix_ctree)
     if any(d.is_blocking() for d in wf_diags):
-        # Restore so subsequent candidates don't see our writes.
-        if existing_adj is None:
-            del post_fs.feats["ADJUNCT"]
-        else:
-            post_fs.feats["ADJUNCT"] = existing_adj
         return None
     diagnostics = list(pre_diags) + list(post_diags) + list(wf_diags)
     # φ (14.B.7): matrix = post-comma S (= post_fs); the synthetic matrix
@@ -1733,13 +1703,6 @@ def _glue_fronted_pp_comma(
     _lift_in_situ_q_type(post_fs)
     _, wf_diags = lfg_well_formed(post_fs, matrix_ctree)
     if any(d.is_blocking() for d in wf_diags):
-        # Restore if the glued state is rejected so subsequent
-        # candidates don't see our writes.
-        del post_fs.feats["TOPIC"]
-        if existing_adj is None:
-            del post_fs.feats["ADJ"]
-        else:
-            post_fs.feats["ADJ"] = existing_adj
         return None
     diagnostics = list(pre_diags) + list(post_diags) + list(wf_diags)
     # φ (14.B.7): matrix = post-comma S (= post_fs); the synthetic matrix
@@ -1839,16 +1802,7 @@ def _try_ay_fronting_split(
     if not post_parses:
         return None
 
-    glued: list[_GluedParse] = []
-    for pre_parse in pre_parses:
-        for post_parse in post_parses:
-            g = _glue_ay_fronted(pre_parse, post_parse)
-            if g is not None:
-                glued.append(g)
-                if len(glued) >= n_best:
-                    break
-        if len(glued) >= n_best:
-            break
+    glued = _glue_all(pre_parses, post_parses, _glue_ay_fronted, n_best)
     if not glued:
         return None
     return _glued_result(glued)
@@ -1917,22 +1871,12 @@ def _glue_ay_fronted(
     # ``TOPIC.id == SUBJ.id`` — re-point both slots to pre_fs.
     # The standalone S_GAP body's REL-PRO / SUBJ nodes were
     # empty placeholders (the gap), so no information is lost.
-    snapshot: dict[str, object] = {}
-    for slot in ("TOPIC", "REL-PRO", "SUBJ"):
-        if slot in post_fs.feats:
-            snapshot[slot] = post_fs.feats[slot]
     post_fs.feats["TOPIC"] = pre_fs
     post_fs.feats["REL-PRO"] = pre_fs
     post_fs.feats["SUBJ"] = pre_fs
     _lift_in_situ_q_type(post_fs)
     _, wf_diags = lfg_well_formed(post_fs, matrix_ctree)
     if any(d.is_blocking() for d in wf_diags):
-        # Restore so subsequent glue attempts don't see our writes.
-        for slot in ("TOPIC", "REL-PRO", "SUBJ"):
-            if slot in snapshot:
-                post_fs.feats[slot] = snapshot[slot]
-            elif slot in post_fs.feats:
-                del post_fs.feats[slot]
         return None
     diagnostics = list(pre_diags) + list(post_diags) + list(wf_diags)
     # φ (14.B.7): matrix = inner S_GAP (= post_fs); the synthetic matrix
@@ -2071,16 +2015,7 @@ def _try_lalo_nat_split(
     if not post_parses:
         return None
 
-    glued: list[_GluedParse] = []
-    for pre_parse in pre_parses:
-        for post_parse in post_parses:
-            g = _glue_lalo_nat(pre_parse, post_parse)
-            if g is not None:
-                glued.append(g)
-                if len(glued) >= n_best:
-                    break
-        if len(glued) >= n_best:
-            break
+    glued = _glue_all(pre_parses, post_parses, _glue_lalo_nat, n_best)
     if not glued:
         return None
     return _glued_result(glued)
@@ -2196,16 +2131,10 @@ def _try_subj_bare_comma_np_coord(
     if not post_parses:
         return None
 
-    glued: list[_GluedParse] = []
-    for pre_parse in pre_parses:
-        for post_parse in post_parses:
-            g = _glue_subj_bare_comma(pre_parse, post_parse, case=np_case)
-            if g is not None:
-                glued.append(g)
-                if len(glued) >= n_best:
-                    break
-        if len(glued) >= n_best:
-            break
+    glued = _glue_all(
+        pre_parses, post_parses,
+        partial(_glue_subj_bare_comma, case=np_case), n_best,
+    )
     return glued or None
 
 
@@ -2234,10 +2163,6 @@ def _glue_subj_bare_comma(
         "NUM": "PL",
         "CONJUNCTS": frozenset({pre_subj, post_fs}),
     })
-    # Replace pre_fs.SUBJ with coord_subj. (Don't restore on WF
-    # failure — the pre_parse was a candidate snapshot; the caller
-    # discards on None return.)
-    prev_subj = pre_fs.feats.get("SUBJ")
     pre_fs.feats["SUBJ"] = coord_subj
     # c-structure: replace the SUBJ NP in pre_ctree with a synthetic
     # coord-NP node. We don't bother locating the exact SUBJ position;
@@ -2260,11 +2185,6 @@ def _glue_subj_bare_comma(
     )
     _, wf_diags = lfg_well_formed(pre_fs, matrix_ctree)
     if any(d.is_blocking() for d in wf_diags):
-        # Restore SUBJ; subsequent post_parse candidates may glue.
-        if prev_subj is None:
-            del pre_fs.feats["SUBJ"]
-        else:
-            pre_fs.feats["SUBJ"] = prev_subj
         return None
     diagnostics = list(pre_diags) + list(post_diags) + list(wf_diags)
     # φ (14.B.7): matrix S → pre_fs; the synthetic coord-NP wrapper and its
@@ -2295,8 +2215,6 @@ def _glue_lalo_nat(
     # (chart rule's ``(↑) = ↓4``); add the SUBORD_TYPE + EMPHASIS
     # overlay so downstream consumers can distinguish this from a
     # bare reason clause.
-    pre_emphasis = post_fs.feats.get("EMPHASIS")
-    pre_subord_type = post_fs.feats.get("SUBORD_TYPE")
     post_fs.feats["SUBORD_TYPE"] = "REAS"
     post_fs.feats["EMPHASIS"] = "ESPECIALLY"
     # Matrix f-structure shares identity with the pre-comma S
@@ -2308,15 +2226,6 @@ def _glue_lalo_nat(
     elif isinstance(existing_adj, frozenset):
         new_adj = existing_adj | {post_fs}
     else:  # pragma: no cover — ADJUNCT is set-valued
-        # Restore overlay before returning
-        if pre_emphasis is None:
-            post_fs.feats.pop("EMPHASIS", None)
-        else:
-            post_fs.feats["EMPHASIS"] = pre_emphasis
-        if pre_subord_type is None:
-            post_fs.feats.pop("SUBORD_TYPE", None)
-        else:
-            post_fs.feats["SUBORD_TYPE"] = pre_subord_type
         return None
     pre_fs.feats["ADJUNCT"] = new_adj
     # c-structure: S → S COMMA SubordClause(lalo na 't S)
@@ -2341,19 +2250,6 @@ def _glue_lalo_nat(
     _lift_in_situ_q_type(pre_fs)
     _, wf_diags = lfg_well_formed(pre_fs, matrix_ctree)
     if any(d.is_blocking() for d in wf_diags):
-        # Restore so subsequent candidates don't see our writes.
-        if existing_adj is None:
-            del pre_fs.feats["ADJUNCT"]
-        else:
-            pre_fs.feats["ADJUNCT"] = existing_adj
-        if pre_emphasis is None:
-            post_fs.feats.pop("EMPHASIS", None)
-        else:
-            post_fs.feats["EMPHASIS"] = pre_emphasis
-        if pre_subord_type is None:
-            post_fs.feats.pop("SUBORD_TYPE", None)
-        else:
-            post_fs.feats["SUBORD_TYPE"] = pre_subord_type
         return None
     diagnostics = list(pre_diags) + list(post_diags) + list(wf_diags)
     # φ (14.B.7): matrix S and its comma → pre_fs; the synthetic
@@ -2398,6 +2294,9 @@ def _has_in_situ_wh(
             # head's binding, not a matrix wh-Q.
             if "REL-PRO" in v.feats:
                 continue
+            # *Kahit sino* and *sino man* are "anyone" (#332).
+            if "INDEF" in v.feats:
+                continue
             if v.feats.get("WH") is True:
                 return True
             if _has_in_situ_wh(v.feats.values(), visited):
@@ -2415,18 +2314,45 @@ def _parse_rank(
 ) -> tuple[int, tuple[int, int], int, int, int]:
     """Smaller is better: first what a verb of saying or perceiving is about
     (:func:`_reported_clauses`), and nouns that look like verbs
-    (:func:`_nouns_as_relatives`), and who wants what
-    (:func:`~tgllfg.lmt.wanting.unlikely_wanting`), then the tree
+    (:func:`_nouns_as_relatives`), who wants what
+    (:func:`~tgllfg.lmt.wanting.unlikely_wanting`), people who rain
+    (:func:`_raining_people`), and particles in the wrong clause
+    (:func:`_late_particles`), then the tree
     (:func:`_rank_key`), then the rest of the f-structure."""
     return (
         _nouns_as_relatives(f, lex_items)
         + unlikely_wanting(f, lex_items)
+        + _raining_people(f, lex_items)
+        + _late_particles(ctree)
         - _reported_clauses(ctree),
         _rank_key(ctree),
         -_ilan_questions(f, lex_items),
         unlikely_owners(f),
         relatives_without_object(f, lex_items),
     )
+
+
+def _late_particles(ctree: CNode) -> int:
+    """How many particles after a clause such as ``kapag tumunog na ang
+    kampana`` are read with the main clause (#332). Those of the main clause
+    come before it: see ``_adjunct_clause_start`` in clitics/placement.py.
+
+    *Nang* without a verb doesn't count: in ``Umalis na siya nang alas
+    otso.`` the particle of the main clause comes last.
+    """
+    count = sum(_late_particles(child) for child in ctree.children)
+    if len(ctree.children) == 2 and (
+        "(↑ CLITIC_CLASS) = '2P'" in ctree.children[1].equations
+    ):
+        clause = ctree.children[0]
+        while clause.children and clause.label.partition("[")[0] == "S":
+            clause = clause.children[-1]
+        if clause.label == "SubordClause" and (
+            "(↑ LEMMA) = 'nang'" not in _leaves(clause)[0].equations
+            or _has_verb(clause.children[-1])
+        ):
+            count += 1
+    return count
 
 
 def _reported_clauses(ctree: CNode) -> int:
@@ -2558,6 +2484,28 @@ def _nouns_as_relatives(f: FStructure, lex_items: LexItems) -> int:
             else _has_no_overt_agent(clause)
         )
     )
+
+
+def _raining_people(f: FStructure, lex_items: LexItems) -> int:
+    """How many weather verbs have a real subject, as in "Pedro, who rained"
+    for ``Papalabas na si Pedro nang umulan.`` or "she left and rained" for
+    ``Umalis siya at umuulan na.`` (#332). ``Humangin si Ben.`` "Ben boasted"
+    has no other reading."""
+    weather = {
+        entry.pred
+        for cands in lex_items
+        for ma, entry in cands
+        if entry is not None
+        and ma.feats.get("IMPERSONAL") is True
+        and ma.feats.get("VOICE") == "AV"
+    }
+    return sum(
+        node.feats.get("PRED") in weather
+        and node.feats.get("VOICE") == "AV"
+        and isinstance(subject := node.feats.get("SUBJ"), FStructure)
+        and "CASE" in subject.feats
+        for node, _ in walk_fstructures(f)
+    ) if weather else 0
 
 
 def _has_no_overt_agent(clause: FStructure) -> bool:

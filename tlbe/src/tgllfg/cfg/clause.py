@@ -1718,41 +1718,6 @@ def register_rules(rules: list[Rule]) -> None:
     ))
 
 
-    # --- Phase 9.X.c48: Mangyari'y impersonal-evidential -------------
-    #
-    # ``Mangyari'y mahirap talagang kumilos kapag nasa tuktok ang araw.``
-    #     "It (so) happens that it's really hard to move when the
-    #     sun is at its zenith." (PANAHON sent-18)
-    #
-    # ``mangyari`` (V[AV-CTPL-IND-INTR, POLITE_MARKER=true, LEMMA=yari])
-    # used impersonally with the bound ``'y`` (= ``ay``, LINK=AY)
-    # introduces an asserted proposition (the matrix clause). The V
-    # has the polite-marker reading from the morph analyzer's
-    # paradigm; this rule wraps it with the asserted S.
-    #
-    # LFG analysis: matrix S inherits the embedded clause's
-    # f-structure via ``(↑) = ↓3``; the modal-V joins ``(↑ ADJ)``
-    # as a parenthetical-evidential modifier. The V's own SUBJ
-    # slot is filled with PRO (impersonal). Parallel to the c41
-    # impersonal-modal SAY pattern but with ``ay`` linker instead
-    # of bound ``-ng``, and gated on POLITE_MARKER=true + LEMMA=yari
-    # to narrow to this specific evidential construction.
-    rules.append(Rule(
-        "S",
-        [
-            "V[VOICE=AV]",
-            "PART[LINK=AY]",
-            "S",
-        ],
-        [
-            "(↑) = ↓3",
-            "↓1 ∈ (↑ ADJ)",
-            "(↓1 POLITE_MARKER) =c true",
-            "(↓1 SUBJ PRED) = 'PRO'",
-        ],
-    ))
-
-
     # --- Phase 9.X.c7: predicative-ADV clause ------------------------
     #
     # ``Bigla ang pagdating ng tag-ulan.`` "The arrival of the rainy

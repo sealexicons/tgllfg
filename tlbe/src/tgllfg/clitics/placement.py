@@ -300,6 +300,17 @@ def _is_post_wh_pron_man(
     return False
 
 
+def _is_man_after_sakali(
+    analyses: list[list[MorphAnalysis]], i: int
+) -> bool:
+    """True for *man* in *sakali mang* "in case" (#332)."""
+    return (
+        i > 0
+        and any(ma.lemma == "man" for ma in analyses[i])
+        and any(ma.lemma == "sakali" for ma in analyses[i - 1])
+    )
+
+
 def _is_pa_between_wh_pron_and_man(
     analyses: list[list[MorphAnalysis]], i: int
 ) -> bool:
@@ -1283,6 +1294,135 @@ def _is_na_at_clause_boundary(
     )
 
 
+def _adjunct_clause_start(analyses: list[list[MorphAnalysis]]) -> int | None:
+    """Where the clause begins that follows the main clause, with the comma
+    if it has one: ``Kumain ka na ba | noong umalis siya?`` (#332). None if
+    another clause comes in between, or if the word opens no clause of its
+    own (:func:`_opens_adjunct_clause`)."""
+    for i in range(1, len(analyses) - 1):
+        if any("COMP_TYPE" in ma.feats for ma in analyses[i]):
+            if not _opens_adjunct_clause(analyses, i):
+                return None
+            return i - 1 if _is_comma_token(analyses[i - 1]) else i
+        if any("COORD" in ma.feats for ma in analyses[i]) or (
+            _is_punct_token(analyses[i])
+            and not any("COMP_TYPE" in ma.feats for ma in analyses[i + 1])
+        ):
+            return None
+    return None
+
+
+def _opens_adjunct_clause(
+    analyses: list[list[MorphAnalysis]], i: int
+) -> bool:
+    """False for *kung* in ``Tinanong ba niya kung umalis ka?``, which says
+    what was asked, for *dahil* in *dahil sa lindol*, and for *noong* in
+    *noong Lunes*. *Nang* can also join the two halves of *kumain nang
+    kumain*, or stand for *na* and a linker (``Magaling ka nang kumanta.``),
+    so it counts only before another verb with an *ang* phrase, or before a
+    weather verb."""
+    word, after = analyses[i], analyses[i + 1]
+    if _is_ng_linker(after):  # *bagong* "new"
+        return False
+    if any(ma.pos == "PREP" for ma in word) and any(
+        ma.pos == "ADP" for ma in after
+    ):
+        return False
+    if any("LINK" in ma.feats for ma in word):
+        verbs = {ma.lemma for ma in after if ma.pos == "VERB"}
+        has_subject = _has_nominative(analyses[i + 1:]) or any(
+            ma.feats.get("IMPERSONAL") is True for ma in after
+        )
+        return bool(verbs) and has_subject and not any(
+            ma.pos == "VERB" and ma.lemma in verbs
+            for ma in _word_before_particles(analyses, i)
+        )
+    if any(ma.feats.get("COMP_TYPE") == "INTERROG" for ma in word) and (
+        any(ma.feats.get("WH") is True for ma in after)
+        or _is_after_clause_taker(analyses, i)
+        or any(
+            ma.feats.get("ASK_CLASS") is True
+            for cands in analyses[:i] for ma in cands
+        )
+    ):
+        return False
+    if any("TIME_FRAME" in ma.feats for ma in word):
+        end = i + 1
+        while end < len(analyses) and _may_be_in_time_phrase(analyses[end]):
+            end += 1
+        # ``noong limang taon siya`` "when she was five" is a clause
+        return end == i + 1 or end < len(analyses) and (
+            _is_pron_clitic(analyses[end])
+            or _is_nominative_marker(analyses[end])
+        )
+    return True
+
+
+def _is_kahit_na(analyses: list[list[MorphAnalysis]], i: int) -> bool:
+    """True for the *na* of *kahit na* "even though" (S&O 1972 §6.17), which
+    isn't "already" (#332). *Kahit na sino* "anyone" is another matter."""
+    return (
+        any(ma.lemma == "na" for ma in analyses[i])
+        and any(ma.lemma == "kahit" for ma in analyses[i - 1])
+        and i + 1 < len(analyses)
+        and not any(ma.feats.get("WH") is True for ma in analyses[i + 1])
+    )
+
+
+def _is_joining_kasi(analyses: list[list[MorphAnalysis]], i: int) -> bool:
+    """True if ``analyses[i]`` is *kasi* "because" before a clause (#332):
+    ``Umalis siya kasi umuulan.``, and not the particle in ``Umalis kasi
+    siya.`` or ``Hindi kasi umalis si Ana.``
+
+    It opens the sentence, or follows a comma, or it has a predicate on both
+    sides. An *ang* phrase after it counts only if the first clause has one
+    already: ``Umalis siya kasi si Ana ang dumating.``
+    """
+    clause = _word_run(analyses[:i])
+    if not clause:
+        return True
+    if not any(_is_predicate(cands) for cands in clause):
+        return False
+    after = analyses[i + 1:]
+    return bool(after) and (
+        _starts_predicate(after[0])
+        or _is_nominative_marker(after[0])
+        and _has_nominative(clause)
+    )
+
+
+def _word_run(words: list[list[MorphAnalysis]]) -> list[list[MorphAnalysis]]:
+    """The words after the last punctuation mark, or word such as *kung*
+    or *at*."""
+    start = len(words)
+    while start and not any(
+        ma.pos == "PUNCT" or "COMP_TYPE" in ma.feats or "COORD" in ma.feats
+        for ma in words[start - 1]
+    ):
+        start -= 1
+    return words[start:]
+
+
+def _is_predicate(cands: list[MorphAnalysis]) -> bool:
+    """True for a word that a clause can say something with."""
+    return any(
+        ma.pos in ("ADJ", "VERB") and ma.feats.get("CTRL_CLASS") not in (
+            "RAISING", "RAISING_BARE", *_WANTING
+        )
+        or "EXISTENTIAL" in ma.feats
+        for ma in cands
+    )
+
+
+def _starts_predicate(cands: list[MorphAnalysis]) -> bool:
+    return any(
+        ma.pos in ("ADJ", "VERB")
+        or "EXISTENTIAL" in ma.feats
+        or ma.feats.get("POLARITY") == "NEG"
+        for ma in cands
+    )
+
+
 def disambiguate_homophone_clitics(
     analyses: list[list[MorphAnalysis]],
 ) -> list[list[MorphAnalysis]]:
@@ -1316,6 +1456,16 @@ def disambiguate_homophone_clitics(
     """
     out: list[list[MorphAnalysis]] = []
     for i, cands in enumerate(analyses):
+        if any(ma.lemma == "kasi" for ma in cands):
+            is_opener = _is_joining_kasi(analyses, i)
+            out.append([
+                ma for ma in cands
+                if (ma.feats.get("is_clitic") is True) != is_opener
+            ])
+            continue
+        if i and _is_kahit_na(analyses, i):
+            out.append([ma for ma in cands if "LINK" in ma.feats])
+            continue
         if _is_before_clock_time(analyses, i):
             # ``Kumain ang bata nang alas otso.``: a clock time is no kind
             # of child, so this *nang* is never the linker (#291).
@@ -2233,6 +2383,9 @@ def reorder_clitics(
     (:func:`_is_na_after_quantity`), and so does its subject
     (:func:`_quantity_of_subject`).
 
+    A clause that follows the main one, such as ``noong bata ka``, has its
+    own clitics (:func:`_adjunct_clause_start`, #332).
+
     Other tokens that are not clitics keep their relative order. The
     leading host (e.g. the negation particle ``hindi``) keeps its
     sentence-initial position. If the input has no verb token, the
@@ -2244,6 +2397,20 @@ def reorder_clitics(
 
     analyses = disambiguate_homophone_clitics(analyses)
     analyses = _read_contracted_ang(analyses)
+    start = _adjunct_clause_start(analyses)
+    if start is None:
+        return _reorder_clause(analyses, order)
+    return [
+        *_reorder_clause(analyses[:start], order),
+        *_reorder_clause(analyses[start:], order),
+    ]
+
+
+def _reorder_clause(
+    analyses: list[list[MorphAnalysis]], order: CliticOrder | None
+) -> list[list[MorphAnalysis]]:
+    """:func:`reorder_clitics` for a sentence without a later adjunct clause,
+    or for one of the two parts."""
     analyses = _place_na_after_quantity(analyses)
     analyses, after_huwag = _place_after_huwag(analyses)
 
@@ -2312,6 +2479,7 @@ def reorder_clitics(
         # wh-PRON; the companion ``pa`` skip below keeps ``pa``
         # in place too.
         and not _is_post_wh_pron_man(analyses, i)
+        and not _is_man_after_sakali(analyses, i)
         # Phase 10.J.post-12.16: ``pa`` between a wh-PRON and
         # ``man`` belongs to the ``wh + pa + man`` 3-token idiom
         # (PAMILYA/sent-2's ``ano pa man``). Without this skip,

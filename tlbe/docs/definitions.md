@@ -210,6 +210,7 @@ links back here for glosses. Type column: `Binary` (`true` / absent),
 | CARDINAL_VALUE | Numeric-string | The cardinal's numeric payload (e.g. `'2'` for `dalawa`). Lifts to matrix NP via Phase 5f cardinal-NP rule, and to the clause when a number phrase is the predicate (`Limang taon na ang bata.`, #293). With *daan*, *libo* and *milyon* it says how many of them: *dalawang daan* has `2` beside the lemma `daan`. |
 | COMP_DEGREE | Enum | `COMPARATIVE`, `SUPERLATIVE`, `EQUATIVE`, `INTENSIVE`, `INTENSIFIER`, `CONTRASTIVE`. Phase 5h comparison morphology. |
 | COMP_TYPE | Enum | `INTERROG`, `YES_NO_INTERROG`, `DECL`. Phase 5i / 5n.B sentential-complement type. |
+| SUBORD_TYPE | Enum | How a clause in ADJUNCT is related to the main one: `COND` (*kung*, *kapag*, *sakaling*), `CONC` (*kahit*, *gayong*), `REAS` (*dahil*, *kasi*, *palibhasa'y*), `CAUSE` (*sapagkat*), `PURP` (*para*, *nang sa gayon ay*), `TEMP_WHEN` (*nang*, *noong*), `TEMP_EVERY` (*tuwing*, #332), `TEMP_BEFORE`, `TEMP_AFTER`, `TEMP_WHILE`, `TEMP_UNTIL`, `TEMP_SINCE`. The opening word has the same value as COMP_TYPE. |
 | COUNTERFACTUAL | Binary | Phase 5l `sana` counterfactual lift. |
 | DEPICTIVE | Binary | Phase 5n.A depictive-secondary-predicate marker. |
 | DISTRIB | Binary | Distributive marker (e.g. `tig-isa` "one each"); lifts via Phase 5n.C.3 / Phase 6.G. |

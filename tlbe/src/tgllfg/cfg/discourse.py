@@ -716,12 +716,17 @@ def register_rules(rules: list[Rule]) -> None:
                 f"(↑ LEMMA) = 'kung_{so}'",
             ],
         ))
-    # Kung sakaling, kung sakali't → "in case" (#318): one subordinator.
-    for link in ("PART[LINK=NG]", "PART[LEMMA=at]"):
+    # Sakaling, sakali't, sakali mang → "in case": one subordinator, also
+    # with *kung* in front (#318, #332; S&O 1972 §6.15, Zamar 2023 §12.2.2).
+    for kung, man, link in product(
+        (["PART[LEMMA=kung]"], []),
+        ([], ["PART[LEMMA=man]"]),
+        ("PART[LINK=NG]", "PART[LEMMA=at]"),
+    ):
         rules.append(Rule(
             "PART[COMP_TYPE=COND]",
-            ["PART[LEMMA=kung]", "PART[LEMMA=sakali]", link],
-            ["(↑) = ↓2"],
+            [*kung, "PART[LEMMA=sakali]", *man, link],
+            [f"(↑) = ↓{len(kung) + 1}"],
         ))
     # bukod dito → DISCOURSE=ALSO (mixed PART + ADP daughters).
     # The dito daughter is identified by its unique DAT/DEM/PROX

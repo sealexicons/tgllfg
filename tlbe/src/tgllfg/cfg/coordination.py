@@ -1726,6 +1726,22 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑ LEMMA) = 'at_nang'",
         ],
     ))
+    # ``at nang sa gayon ay`` — the same, "so that" (#332)
+    rules.append(Rule(
+        "PART[COORD=AND]",
+        [
+            "PART[LEMMA=at]",
+            "PART[LINK=NA, LEMMA=nang]",
+            "ADP[CASE=DAT, MARKER=SA]",
+            "PART[LEMMA=gayon]",
+            "PART[LINK=AY]",
+        ],
+        [
+            "(↑ COORD) = 'AND'",
+            "(↑ RESULT) = 'YES'",
+            "(↑ LEMMA) = 'at_nang'",
+        ],
+    ))
 
     # === Phase 5n.A Commit 17: coordinated cardinals (§18 L79) ================
     #
