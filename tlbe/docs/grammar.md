@@ -12,7 +12,7 @@ grouped by base non-terminal. The grammar is V-initial; see
 rationale and [`architecture.md`](architecture.md) for where
 c-structure sits in the pipeline.
 
-**1874 rules across 114 labelled non-terminals (55 base categories).** Equations use `↑` (the mother
+**1965 rules across 122 labelled non-terminals (59 base categories).** Equations use `↑` (the mother
 f-structure) and `↓i` (the *i*-th daughter, 1-based); `=c` is a
 constraining equation, `¬` negation / absence, `∈` set membership.
 A trailing `[budget=N]` is a Phase 10.I per-span CNode-emission cap.
@@ -31,6 +31,7 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `ClockMinutes` | 73 |
 | `ClockTime` | 21 |
 | `DayP` | 7 |
+| `GERUND` | 4 |
 | `N` | 87 |
 | `NP` | 218 |
 | `NP_LONG_LIST_DAT` | 2 |
@@ -39,12 +40,12 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `NUM` | 12 |
 | `N_LONG_LIST` | 2 |
 | `N_LONG_LIST_3PLUS` | 2 |
-| `PART` | 25 |
-| `PP` | 53 |
+| `PART` | 26 |
+| `PP` | 61 |
 | `PRON` | 14 |
 | `Q` | 2 |
 | `QualityN` | 1 |
-| `S` | 874 |
+| `S` | 881 |
 | `S_AY_COMMENT` | 2 |
 | `S_CLOCK` | 1 |
 | `S_DECL_COMP` | 1 |
@@ -66,7 +67,10 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `S_GAP_PREDADJ` | 7 |
 | `S_GAP_WANTED` | 50 |
 | `S_GAP_WANTER` | 17 |
+| `S_GERUND` | 14 |
 | `S_INTERROG_COMP` | 3 |
+| `S_NG_ACTOR` | 34 |
+| `S_THEN` | 3 |
 | `S_TIMED` | 8 |
 | `S_WANTED_BY_AGENT` | 26 |
 | `S_WANTED_BY_CAUSER` | 28 |
@@ -75,11 +79,11 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `S_XCOMP` | 53 |
 | `S_XCOMP_BARE` | 6 |
 | `S_XCOMP_BARE_COORD` | 4 |
-| `SubordClause` | 34 |
+| `SubordClause` | 54 |
 | `TimeAdv` | 1 |
 | `V` | 1 |
 | `WeatherPred` | 2 |
-| **Total** | **1874** |
+| **Total** | **1965** |
 
 ## ADJ
 
@@ -1045,6 +1049,34 @@ DayP → ADV[ADV_TYPE=TIME] PART[LINK=NG] N
     (↑ TIME_N) = ↓3
     (↓1 DEIXIS_TIME)
     (↓3 SEM_CLASS) =c 'PERIOD'
+```
+
+## GERUND
+
+```text
+GERUND[VOICE=AV, TR=TR, SUBORD_VARIANT=IMMEDIATE] → GERUND[VOICE=AV, TR=TR] PART[LINK=NA] GERUND[VOICE=AV, TR=TR]
+    (↑) = ↓1
+    (↑ SUBORD_VARIANT) = 'IMMEDIATE'
+    (↓1 LEMMA) = (↓3 LEMMA)
+    (↓1 SUBORD_TYPE) = (↓3 SUBORD_TYPE)
+
+GERUND[VOICE=AV, TR=INTR, SUBORD_VARIANT=IMMEDIATE] → GERUND[VOICE=AV, TR=INTR] PART[LINK=NA] GERUND[VOICE=AV, TR=INTR]
+    (↑) = ↓1
+    (↑ SUBORD_VARIANT) = 'IMMEDIATE'
+    (↓1 LEMMA) = (↓3 LEMMA)
+    (↓1 SUBORD_TYPE) = (↓3 SUBORD_TYPE)
+
+GERUND[VOICE=AV, TR=TR, SUBORD_VARIANT=IMMEDIATE] → GERUND[VOICE=AV, TR=TR] PART[LINK=NG] GERUND[VOICE=AV, TR=TR]
+    (↑) = ↓1
+    (↑ SUBORD_VARIANT) = 'IMMEDIATE'
+    (↓1 LEMMA) = (↓3 LEMMA)
+    (↓1 SUBORD_TYPE) = (↓3 SUBORD_TYPE)
+
+GERUND[VOICE=AV, TR=INTR, SUBORD_VARIANT=IMMEDIATE] → GERUND[VOICE=AV, TR=INTR] PART[LINK=NG] GERUND[VOICE=AV, TR=INTR]
+    (↑) = ↓1
+    (↑ SUBORD_VARIANT) = 'IMMEDIATE'
+    (↓1 LEMMA) = (↓3 LEMMA)
+    (↓1 SUBORD_TYPE) = (↓3 SUBORD_TYPE)
 ```
 
 ## N
@@ -3902,6 +3934,10 @@ PART[DISCOURSE_POS=SENTENCE_INITIAL] → PART[LEMMA=mangyari] PART[LINK=AY]
     (↑ DISCOURSE_POS) = 'SENTENCE_INITIAL'
     (↑ LEMMA) = 'mangyari'
 
+PART[DISCOURSE_POS=SENTENCE_INITIAL] → PART[LEMMA=malamang] PART[LINK=NA]
+    (↑) = ↓1
+    (↑ DISCOURSE_POS) = 'SENTENCE_INITIAL'
+
 PART[DISCOURSE_POS=SENTENCE_INITIAL] → PART[LEMMA=gayon] PART[LEMMA=din]
     (↑ DISCOURSE) = 'LIKEWISE'
     (↑ DISCOURSE_POS) = 'SENTENCE_INITIAL'
@@ -4324,6 +4360,50 @@ PP[TIME_FRAME=PAST] → PART[TIME_FRAME=PAST] NUM[CARDINAL]
     (↑) = ↓1
     (↑ YEAR) = ↓2 CARDINAL_VALUE
     (↓2 DIGIT_FORM) =c true
+
+PP[PREP_TYPE=AFTER] → PREP[PREP_TYPE=AFTER, LEMMA=pagkatapos] NP[CASE=GEN]
+    (↑) = ↓1
+    (↑ OBJ) = ↓2
+    (↓2 PRED)
+
+PP[PREP_TYPE=AFTER] → PREP[PREP_TYPE=AFTER, LEMMA=pagkatapos] NP[CASE=GEN]
+    (↑) = ↓1
+    (↑ OBJ) = ↓2
+    ¬ (↓2 PRED)
+    ¬ (↓2 ADJ)
+
+PP[PREP_TYPE=AFTER] → PREP[PREP_TYPE=AFTER, LEMMA=matapos] NP[CASE=NOM]
+    (↑) = ↓1
+    (↑ OBJ) = ↓2
+    (↓2 PRED)
+
+PP[PREP_TYPE=AFTER] → PREP[PREP_TYPE=AFTER, LEMMA=matapos] NP[CASE=NOM]
+    (↑) = ↓1
+    (↑ OBJ) = ↓2
+    ¬ (↓2 PRED)
+    ¬ (↓2 ADJ)
+
+PP[PREP_TYPE=BEFORE] → PREP[PREP_TYPE=BEFORE, LEMMA=bago] NP[CASE=NOM]
+    (↑) = ↓1
+    (↑ OBJ) = ↓2
+    (↓2 PRED)
+
+PP[PREP_TYPE=BEFORE] → PREP[PREP_TYPE=BEFORE, LEMMA=bago] NP[CASE=NOM]
+    (↑) = ↓1
+    (↑ OBJ) = ↓2
+    ¬ (↓2 PRED)
+    ¬ (↓2 ADJ)
+
+PP[PREP_TYPE=AFTER] → PREP[PREP_TYPE=AFTER, LEMMA=pagkatapos] PART[LINK=NA] PREP[PREP_TYPE=AFTER, LEMMA=pagkatapos] NP[CASE=GEN]
+    (↑) = ↓1
+    (↑ OBJ) = ↓4
+    (↑ SUBORD_VARIANT) = 'IMMEDIATE'
+
+PP[PREP_TYPE=AFTER] → PREP[PREP_TYPE=AFTER, LEMMA=pagkatapos] ADV[LEMMA=noon]
+    (↑) = ↓1
+    (↑ OBJ PRED) = 'PRO'
+    (↑ OBJ CASE) = 'GEN'
+    (↑ OBJ DEIXIS) = 'DIST'
 ```
 
 ## PRON
@@ -10615,6 +10695,16 @@ S → PP[PREP_TYPE=ACCORDING] PUNCT[PUNCT_CLASS=COMMA] S
     (↑ TOPIC) = ↓1
     ↓1 ∈ (↑ ADJ)
 
+S → PP[PREP_TYPE=AFTER] PUNCT[PUNCT_CLASS=COMMA] S
+    (↑) = ↓3
+    (↑ TOPIC) = ↓1
+    ↓1 ∈ (↑ ADJ)
+
+S → PP[PREP_TYPE=BEFORE] PUNCT[PUNCT_CLASS=COMMA] S
+    (↑) = ↓3
+    (↑ TOPIC) = ↓1
+    ↓1 ∈ (↑ ADJ)
+
 S → S PP[PREP_TYPE=BENEFICIARY]
     (↑) = ↓1
     ↓2 ∈ (↑ ADJUNCT)
@@ -10651,6 +10741,16 @@ S → S PP[PREP_TYPE=NEAR]
     [budget=200]
 
 S → S PP[PREP_TYPE=ACCORDING]
+    (↑) = ↓1
+    ↓2 ∈ (↑ ADJUNCT)
+    [budget=200]
+
+S → S PP[PREP_TYPE=AFTER]
+    (↑) = ↓1
+    ↓2 ∈ (↑ ADJUNCT)
+    [budget=200]
+
+S → S PP[PREP_TYPE=BEFORE]
     (↑) = ↓1
     ↓2 ∈ (↑ ADJUNCT)
     [budget=200]
@@ -13403,6 +13503,20 @@ S → V[CTRL_CLASS=PSYCH, LEMMA=ayaw] PART[LINK=NG] S
     (↓3 VOICE) =c 'AV'
     (↓3 SUBJ CASE)
     ¬ (↓3 SUBJ MARKER)
+
+S → S PUNCT[PUNCT_CLASS=COMMA] S_THEN
+    ↓1 ∈ (↑ CONJUNCTS)
+    ↓3 ∈ (↑ CONJUNCTS)
+    (↑ COORD) = 'AND'
+
+S → S S_THEN[PUNCT_CLASS=COMMA]
+    ↓1 ∈ (↑ CONJUNCTS)
+    ↓2 ∈ (↑ CONJUNCTS)
+    (↑ COORD) = 'AND'
+
+S → S PART[DISCOURSE=THEN, LEMMA=pagkatapos]
+    (↑) = ↓1
+    ↓2 ∈ (↑ ADJUNCT)
 ```
 
 ## S_AY_COMMENT
@@ -15980,6 +16094,176 @@ S_GAP_WANTER → PART[POLARITY=NEG] S_GAP_WANTER
     (↑ POLARITY) = 'NEG'
 ```
 
+## S_GERUND
+
+```text
+S_GERUND → GERUND[VOICE=AV, TR=INTR] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ SUBORD_TYPE) = ↓1 SUBORD_TYPE
+    (↑ SUBORD_VARIANT) = ↓1 SUBORD_VARIANT
+
+S_GERUND → GERUND[VOICE=AV, TR=TR] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    ¬ (↓2 PRED)
+    ¬ (↓2 COORD)
+    ¬ (↓2 HUMAN)
+    ¬ (↓2 DEIXIS)
+    ¬ (↓2 TIME_VALUE)
+    ¬ (↓2 CARDINAL_VALUE)
+    (↑ SUBORD_TYPE) = ↓1 SUBORD_TYPE
+    (↑ SUBORD_VARIANT) = ↓1 SUBORD_VARIANT
+
+S_GERUND → GERUND[VOICE=AV, TR=TR] NP[CASE=GEN] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ OBJ) = ↓3
+    ¬ (↓2 PRED)
+    ¬ (↓2 COORD)
+    ¬ (↓2 HUMAN)
+    ¬ (↓2 DEIXIS)
+    ¬ (↓2 TIME_VALUE)
+    ¬ (↓2 CARDINAL_VALUE)
+    (↓3 PRED)
+    ¬ (↓3 SEM_CLASS)
+    ¬ (↓3 HUMAN)
+    (↑ SUBORD_TYPE) = ↓1 SUBORD_TYPE
+    (↑ SUBORD_VARIANT) = ↓1 SUBORD_VARIANT
+
+S_GERUND → GERUND[VOICE=AV, TR=TR] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↓2 HUMAN) =c true
+    (↑ SUBORD_TYPE) = ↓1 SUBORD_TYPE
+    (↑ SUBORD_VARIANT) = ↓1 SUBORD_VARIANT
+
+S_GERUND → GERUND[VOICE=AV, TR=TR] NP[CASE=GEN] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ OBJ) = ↓3
+    (↓2 HUMAN) =c true
+    (↓3 PRED)
+    ¬ (↓3 SEM_CLASS)
+    ¬ (↓3 HUMAN)
+    (↑ SUBORD_TYPE) = ↓1 SUBORD_TYPE
+    (↑ SUBORD_VARIANT) = ↓1 SUBORD_VARIANT
+
+S_GERUND → GERUND[VOICE=AV, TR=TR] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↓2 SEM_CLASS) =c 'PERSON'
+    (↑ SUBORD_TYPE) = ↓1 SUBORD_TYPE
+    (↑ SUBORD_VARIANT) = ↓1 SUBORD_VARIANT
+
+S_GERUND → GERUND[VOICE=AV, TR=TR] NP[CASE=GEN] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ OBJ) = ↓3
+    (↓2 SEM_CLASS) =c 'PERSON'
+    (↓3 PRED)
+    ¬ (↓3 SEM_CLASS)
+    ¬ (↓3 HUMAN)
+    (↑ SUBORD_TYPE) = ↓1 SUBORD_TYPE
+    (↑ SUBORD_VARIANT) = ↓1 SUBORD_VARIANT
+
+S_GERUND → GERUND[VOICE=AV, TR=TR] NP[CASE=GEN] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓3
+    (↑ OBJ) = ↓2
+    ¬ (↓3 PRED)
+    ¬ (↓3 COORD)
+    ¬ (↓3 HUMAN)
+    ¬ (↓3 DEIXIS)
+    ¬ (↓3 TIME_VALUE)
+    ¬ (↓3 CARDINAL_VALUE)
+    (↓2 PRED)
+    ¬ (↓2 SEM_CLASS)
+    ¬ (↓2 HUMAN)
+    (↑ SUBORD_TYPE) = ↓1 SUBORD_TYPE
+    (↑ SUBORD_VARIANT) = ↓1 SUBORD_VARIANT
+
+S_GERUND → GERUND[VOICE=AV, TR=TR] NP[CASE=GEN] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓3
+    (↑ OBJ) = ↓2
+    (↓3 HUMAN) =c true
+    (↓2 PRED)
+    ¬ (↓2 SEM_CLASS)
+    ¬ (↓2 HUMAN)
+    (↑ SUBORD_TYPE) = ↓1 SUBORD_TYPE
+    (↑ SUBORD_VARIANT) = ↓1 SUBORD_VARIANT
+
+S_GERUND → GERUND[VOICE=AV, TR=TR] NP[CASE=GEN] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓3
+    (↑ OBJ) = ↓2
+    (↓3 SEM_CLASS) =c 'PERSON'
+    (↓2 PRED)
+    ¬ (↓2 SEM_CLASS)
+    ¬ (↓2 HUMAN)
+    (↑ SUBORD_TYPE) = ↓1 SUBORD_TYPE
+    (↑ SUBORD_VARIANT) = ↓1 SUBORD_VARIANT
+
+S_GERUND → S_GERUND NP[CASE=DAT]
+    (↑) = ↓1
+    ↓2 ∈ (↑ ADJUNCT)
+
+S_GERUND → S_GERUND AdvP
+    (↑) = ↓1
+    ↓2 ∈ (↑ ADJUNCT)
+    (↓2 ADV_TYPE) =c 'TIME'
+
+S_GERUND → S_GERUND PP
+    (↑) = ↓1
+    ↓2 ∈ (↑ ADJUNCT)
+
+S_GERUND → S_GERUND PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓3 PREDICATIVE) =c true
+```
+
 ## S_INTERROG_COMP
 
 ```text
@@ -16000,6 +16284,428 @@ S_INTERROG_COMP → PART[COMP_TYPE=INTERROG] S
     (↑ COMP_QTYPE) = 'YES_NO'
     (↓1 COMP_TYPE) =c 'INTERROG'
     ¬ (↓2 Q_TYPE)
+```
+
+## S_NG_ACTOR
+
+```text
+S_NG_ACTOR → V[VOICE=AV, ASPECT=PFV, TR=INTR] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+
+S_NG_ACTOR → V[VOICE=AV, ASPECT=PFV, TR=TR] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    ¬ (↓2 PRED)
+    ¬ (↓2 COORD)
+    ¬ (↓2 HUMAN)
+    ¬ (↓2 DEIXIS)
+    ¬ (↓2 TIME_VALUE)
+    ¬ (↓2 CARDINAL_VALUE)
+
+S_NG_ACTOR → V[VOICE=AV, ASPECT=PFV, TR=TR] NP[CASE=GEN] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ OBJ) = ↓3
+    ¬ (↓2 PRED)
+    ¬ (↓2 COORD)
+    ¬ (↓2 HUMAN)
+    ¬ (↓2 DEIXIS)
+    ¬ (↓2 TIME_VALUE)
+    ¬ (↓2 CARDINAL_VALUE)
+    (↓3 PRED)
+    ¬ (↓3 SEM_CLASS)
+    ¬ (↓3 HUMAN)
+
+S_NG_ACTOR → V[VOICE=AV, ASPECT=PFV, TR=TR] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↓2 HUMAN) =c true
+
+S_NG_ACTOR → V[VOICE=AV, ASPECT=PFV, TR=TR] NP[CASE=GEN] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ OBJ) = ↓3
+    (↓2 HUMAN) =c true
+    (↓3 PRED)
+    ¬ (↓3 SEM_CLASS)
+    ¬ (↓3 HUMAN)
+
+S_NG_ACTOR → V[VOICE=AV, ASPECT=PFV, TR=TR] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↓2 SEM_CLASS) =c 'PERSON'
+
+S_NG_ACTOR → V[VOICE=AV, ASPECT=PFV, TR=TR] NP[CASE=GEN] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ OBJ) = ↓3
+    (↓2 SEM_CLASS) =c 'PERSON'
+    (↓3 PRED)
+    ¬ (↓3 SEM_CLASS)
+    ¬ (↓3 HUMAN)
+
+S_NG_ACTOR → V[VOICE=AV, ASPECT=PFV, TR=TR] NP[CASE=GEN] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓3
+    (↑ OBJ) = ↓2
+    ¬ (↓3 PRED)
+    ¬ (↓3 COORD)
+    ¬ (↓3 HUMAN)
+    ¬ (↓3 DEIXIS)
+    ¬ (↓3 TIME_VALUE)
+    ¬ (↓3 CARDINAL_VALUE)
+    (↓2 PRED)
+    ¬ (↓2 SEM_CLASS)
+    ¬ (↓2 HUMAN)
+
+S_NG_ACTOR → V[VOICE=AV, ASPECT=PFV, TR=TR] NP[CASE=GEN] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓3
+    (↑ OBJ) = ↓2
+    (↓3 HUMAN) =c true
+    (↓2 PRED)
+    ¬ (↓2 SEM_CLASS)
+    ¬ (↓2 HUMAN)
+
+S_NG_ACTOR → V[VOICE=AV, ASPECT=PFV, TR=TR] NP[CASE=GEN] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓3
+    (↑ OBJ) = ↓2
+    (↓3 SEM_CLASS) =c 'PERSON'
+    (↓2 PRED)
+    ¬ (↓2 SEM_CLASS)
+    ¬ (↓2 HUMAN)
+
+S_NG_ACTOR → V[VOICE=AV, ASPECT=CTPL, MOOD=SOC, TR=INTR] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+
+S_NG_ACTOR → V[VOICE=AV, ASPECT=CTPL, MOOD=SOC, TR=TR] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    ¬ (↓2 PRED)
+    ¬ (↓2 COORD)
+    ¬ (↓2 HUMAN)
+    ¬ (↓2 DEIXIS)
+    ¬ (↓2 TIME_VALUE)
+    ¬ (↓2 CARDINAL_VALUE)
+
+S_NG_ACTOR → V[VOICE=AV, ASPECT=CTPL, MOOD=SOC, TR=TR] NP[CASE=GEN] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ OBJ) = ↓3
+    ¬ (↓2 PRED)
+    ¬ (↓2 COORD)
+    ¬ (↓2 HUMAN)
+    ¬ (↓2 DEIXIS)
+    ¬ (↓2 TIME_VALUE)
+    ¬ (↓2 CARDINAL_VALUE)
+    (↓3 PRED)
+    ¬ (↓3 SEM_CLASS)
+    ¬ (↓3 HUMAN)
+
+S_NG_ACTOR → V[VOICE=AV, ASPECT=CTPL, MOOD=SOC, TR=TR] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↓2 HUMAN) =c true
+
+S_NG_ACTOR → V[VOICE=AV, ASPECT=CTPL, MOOD=SOC, TR=TR] NP[CASE=GEN] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ OBJ) = ↓3
+    (↓2 HUMAN) =c true
+    (↓3 PRED)
+    ¬ (↓3 SEM_CLASS)
+    ¬ (↓3 HUMAN)
+
+S_NG_ACTOR → V[VOICE=AV, ASPECT=CTPL, MOOD=SOC, TR=TR] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↓2 SEM_CLASS) =c 'PERSON'
+
+S_NG_ACTOR → V[VOICE=AV, ASPECT=CTPL, MOOD=SOC, TR=TR] NP[CASE=GEN] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ OBJ) = ↓3
+    (↓2 SEM_CLASS) =c 'PERSON'
+    (↓3 PRED)
+    ¬ (↓3 SEM_CLASS)
+    ¬ (↓3 HUMAN)
+
+S_NG_ACTOR → V[VOICE=AV, ASPECT=CTPL, MOOD=SOC, TR=TR] NP[CASE=GEN] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓3
+    (↑ OBJ) = ↓2
+    ¬ (↓3 PRED)
+    ¬ (↓3 COORD)
+    ¬ (↓3 HUMAN)
+    ¬ (↓3 DEIXIS)
+    ¬ (↓3 TIME_VALUE)
+    ¬ (↓3 CARDINAL_VALUE)
+    (↓2 PRED)
+    ¬ (↓2 SEM_CLASS)
+    ¬ (↓2 HUMAN)
+
+S_NG_ACTOR → V[VOICE=AV, ASPECT=CTPL, MOOD=SOC, TR=TR] NP[CASE=GEN] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓3
+    (↑ OBJ) = ↓2
+    (↓3 HUMAN) =c true
+    (↓2 PRED)
+    ¬ (↓2 SEM_CLASS)
+    ¬ (↓2 HUMAN)
+
+S_NG_ACTOR → V[VOICE=AV, ASPECT=CTPL, MOOD=SOC, TR=TR] NP[CASE=GEN] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓3
+    (↑ OBJ) = ↓2
+    (↓3 SEM_CLASS) =c 'PERSON'
+    (↓2 PRED)
+    ¬ (↓2 SEM_CLASS)
+    ¬ (↓2 HUMAN)
+
+S_NG_ACTOR → V[VOICE=AV, ASPECT=CTPL, MOOD=ABIL, TR=INTR] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+
+S_NG_ACTOR → V[VOICE=AV, ASPECT=CTPL, MOOD=ABIL, TR=TR] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    ¬ (↓2 PRED)
+    ¬ (↓2 COORD)
+    ¬ (↓2 HUMAN)
+    ¬ (↓2 DEIXIS)
+    ¬ (↓2 TIME_VALUE)
+    ¬ (↓2 CARDINAL_VALUE)
+
+S_NG_ACTOR → V[VOICE=AV, ASPECT=CTPL, MOOD=ABIL, TR=TR] NP[CASE=GEN] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ OBJ) = ↓3
+    ¬ (↓2 PRED)
+    ¬ (↓2 COORD)
+    ¬ (↓2 HUMAN)
+    ¬ (↓2 DEIXIS)
+    ¬ (↓2 TIME_VALUE)
+    ¬ (↓2 CARDINAL_VALUE)
+    (↓3 PRED)
+    ¬ (↓3 SEM_CLASS)
+    ¬ (↓3 HUMAN)
+
+S_NG_ACTOR → V[VOICE=AV, ASPECT=CTPL, MOOD=ABIL, TR=TR] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↓2 HUMAN) =c true
+
+S_NG_ACTOR → V[VOICE=AV, ASPECT=CTPL, MOOD=ABIL, TR=TR] NP[CASE=GEN] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ OBJ) = ↓3
+    (↓2 HUMAN) =c true
+    (↓3 PRED)
+    ¬ (↓3 SEM_CLASS)
+    ¬ (↓3 HUMAN)
+
+S_NG_ACTOR → V[VOICE=AV, ASPECT=CTPL, MOOD=ABIL, TR=TR] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↓2 SEM_CLASS) =c 'PERSON'
+
+S_NG_ACTOR → V[VOICE=AV, ASPECT=CTPL, MOOD=ABIL, TR=TR] NP[CASE=GEN] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ OBJ) = ↓3
+    (↓2 SEM_CLASS) =c 'PERSON'
+    (↓3 PRED)
+    ¬ (↓3 SEM_CLASS)
+    ¬ (↓3 HUMAN)
+
+S_NG_ACTOR → V[VOICE=AV, ASPECT=CTPL, MOOD=ABIL, TR=TR] NP[CASE=GEN] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓3
+    (↑ OBJ) = ↓2
+    ¬ (↓3 PRED)
+    ¬ (↓3 COORD)
+    ¬ (↓3 HUMAN)
+    ¬ (↓3 DEIXIS)
+    ¬ (↓3 TIME_VALUE)
+    ¬ (↓3 CARDINAL_VALUE)
+    (↓2 PRED)
+    ¬ (↓2 SEM_CLASS)
+    ¬ (↓2 HUMAN)
+
+S_NG_ACTOR → V[VOICE=AV, ASPECT=CTPL, MOOD=ABIL, TR=TR] NP[CASE=GEN] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓3
+    (↑ OBJ) = ↓2
+    (↓3 HUMAN) =c true
+    (↓2 PRED)
+    ¬ (↓2 SEM_CLASS)
+    ¬ (↓2 HUMAN)
+
+S_NG_ACTOR → V[VOICE=AV, ASPECT=CTPL, MOOD=ABIL, TR=TR] NP[CASE=GEN] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓3
+    (↑ OBJ) = ↓2
+    (↓3 SEM_CLASS) =c 'PERSON'
+    (↓2 PRED)
+    ¬ (↓2 SEM_CLASS)
+    ¬ (↓2 HUMAN)
+
+S_NG_ACTOR → S_NG_ACTOR NP[CASE=DAT]
+    (↑) = ↓1
+    ↓2 ∈ (↑ ADJUNCT)
+
+S_NG_ACTOR → S_NG_ACTOR AdvP
+    (↑) = ↓1
+    ↓2 ∈ (↑ ADJUNCT)
+    (↓2 ADV_TYPE) =c 'TIME'
+
+S_NG_ACTOR → S_NG_ACTOR PP
+    (↑) = ↓1
+    ↓2 ∈ (↑ ADJUNCT)
+
+S_NG_ACTOR → S_NG_ACTOR PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↓3 PREDICATIVE) =c true
+```
+
+## S_THEN
+
+```text
+S_THEN → PART[DISCOURSE=THEN] S
+    (↑) = ↓2
+    ↓1 ∈ (↑ ADJUNCT)
+
+S_THEN → PART[DISCOURSE=THEN] PART[LINK=AY] S
+    (↑) = ↓3
+    ↓1 ∈ (↑ ADJUNCT)
+
+S_THEN[PUNCT_CLASS=COMMA] → PART[DISCOURSE=THEN] PUNCT[PUNCT_CLASS=COMMA] S
+    (↑) = ↓3
+    ↓1 ∈ (↑ ADJUNCT)
 ```
 
 ## S_TIMED
@@ -17349,11 +18055,6 @@ SubordClause → PART[COMP_TYPE=TEMP_BEFORE] S
     (↑ SUBORD_TYPE) = 'TEMP_BEFORE'
     (↓1 COMP_TYPE) =c 'TEMP_BEFORE'
 
-SubordClause → PART[COMP_TYPE=TEMP_AFTER] S
-    (↑) = ↓2
-    (↑ SUBORD_TYPE) = 'TEMP_AFTER'
-    (↓1 COMP_TYPE) =c 'TEMP_AFTER'
-
 SubordClause → PART[COMP_TYPE=TEMP_WHILE] S
     (↑) = ↓2
     (↑ SUBORD_TYPE) = 'TEMP_WHILE'
@@ -17522,6 +18223,131 @@ SubordClause → PART[COMP_TYPE=COND] NOUN[SEM_CLASS=PERIOD]
     (↑) = ↓2
     (↑ PRED) = 'BE-TIME'
     (↑ SUBORD_TYPE) = 'COND'
+
+SubordClause → S_GERUND
+    (↑) = ↓1
+
+SubordClause → PART[COMP_TYPE=TEMP_AFTER] S
+    (↑) = ↓2
+    (↑ SUBORD_TYPE) = 'TEMP_AFTER'
+    (↓2 ASPECT) =c 'PFV'
+
+SubordClause → PART[COMP_TYPE=TEMP_AFTER] S
+    (↑) = ↓2
+    (↑ SUBORD_TYPE) = 'TEMP_AFTER'
+    (↓2 ASPECT) =c 'CTPL'
+    (↓2 MOOD) ≠ 'IND'
+
+SubordClause → PART[COMP_TYPE=TEMP_AFTER] S
+    (↑) = ↓2
+    (↑ SUBORD_TYPE) = 'TEMP_AFTER'
+    ¬ (↓2 ASPECT)
+
+SubordClause → PART[COMP_TYPE=TEMP_AFTER, LEMMA=pagkatapos] S_NG_ACTOR
+    (↑) = ↓2
+    (↑ SUBORD_TYPE) = 'TEMP_AFTER'
+
+SubordClause → PART[COMP_TYPE=TEMP_AFTER] PART[LINK=NA] S
+    (↑) = ↓3
+    (↑ SUBORD_TYPE) = 'TEMP_AFTER'
+    (↓3 ASPECT) =c 'PFV'
+
+SubordClause → PART[COMP_TYPE=TEMP_AFTER] PART[LINK=NA] S
+    (↑) = ↓3
+    (↑ SUBORD_TYPE) = 'TEMP_AFTER'
+    (↓3 ASPECT) =c 'CTPL'
+    (↓3 MOOD) ≠ 'IND'
+
+SubordClause → PART[COMP_TYPE=TEMP_AFTER] PART[LINK=NA] S
+    (↑) = ↓3
+    (↑ SUBORD_TYPE) = 'TEMP_AFTER'
+    ¬ (↓3 ASPECT)
+
+SubordClause → PART[COMP_TYPE=TEMP_AFTER, LEMMA=pagkatapos] PART[LINK=NA] S_NG_ACTOR
+    (↑) = ↓3
+    (↑ SUBORD_TYPE) = 'TEMP_AFTER'
+
+SubordClause → PART[COMP_TYPE=TEMP_AFTER, LEMMA=pagkatapos] PRON[CASE=GEN] PART[LINK=NG] S_XCOMP
+    (↑) = ↓4
+    (↑ REL-PRO) = ↓2
+    (↑ SUBORD_TYPE) = 'TEMP_AFTER'
+    (↓4 ASPECT) =c 'PFV'
+
+SubordClause → PART[COMP_TYPE=TEMP_AFTER, LEMMA=pagkatapos] PRON[CASE=GEN] PART[LINK=NG] S_XCOMP
+    (↑) = ↓4
+    (↑ REL-PRO) = ↓2
+    (↑ SUBORD_TYPE) = 'TEMP_AFTER'
+    (↓4 ASPECT) =c 'CTPL'
+    (↓4 MOOD) ≠ 'IND'
+
+SubordClause → PART[COMP_TYPE=TEMP_AFTER, LEMMA=pagkatapos] PRON[CASE=GEN] PART[LINK=NG] S_XCOMP
+    (↑) = ↓4
+    (↑ REL-PRO) = ↓2
+    (↑ SUBORD_TYPE) = 'TEMP_AFTER'
+    ¬ (↓4 ASPECT)
+
+SubordClause → PART[COMP_TYPE=TEMP_AFTER, LEMMA=matapos] PRON[CASE=GEN] PART[LINK=NG] S_XCOMP
+    (↑) = ↓4
+    (↑ REL-PRO) = ↓2
+    (↑ SUBORD_TYPE) = 'TEMP_AFTER'
+    (↓4 ASPECT) =c 'PFV'
+    (↓4 VOICE) ≠ 'AV'
+
+SubordClause → PART[COMP_TYPE=TEMP_AFTER, LEMMA=matapos] PRON[CASE=GEN] PART[LINK=NG] S_XCOMP
+    (↑) = ↓4
+    (↑ REL-PRO) = ↓2
+    (↑ SUBORD_TYPE) = 'TEMP_AFTER'
+    (↓4 ASPECT) =c 'CTPL'
+    (↓4 MOOD) ≠ 'IND'
+    (↓4 VOICE) ≠ 'AV'
+
+SubordClause → PART[COMP_TYPE=TEMP_AFTER, LEMMA=matapos] PRON[CASE=GEN] PART[LINK=NG] S_XCOMP
+    (↑) = ↓4
+    (↑ REL-PRO) = ↓2
+    (↑ SUBORD_TYPE) = 'TEMP_AFTER'
+    ¬ (↓4 ASPECT)
+    (↓4 VOICE) ≠ 'AV'
+
+SubordClause → PART[COMP_TYPE=TEMP_AFTER, LEMMA=pagkatapos] PRON[CASE=NOM] PART[LINK=NG] S_GAP
+    (↑) = ↓4
+    (↑ REL-PRO) = ↓2
+    (↑ SUBORD_TYPE) = 'TEMP_AFTER'
+    (↓4 ASPECT) =c 'PFV'
+    (↓4 VOICE) ≠ 'AV'
+
+SubordClause → PART[COMP_TYPE=TEMP_AFTER, LEMMA=pagkatapos] PRON[CASE=NOM] PART[LINK=NG] S_GAP
+    (↑) = ↓4
+    (↑ REL-PRO) = ↓2
+    (↑ SUBORD_TYPE) = 'TEMP_AFTER'
+    (↓4 ASPECT) =c 'CTPL'
+    (↓4 MOOD) ≠ 'IND'
+    (↓4 VOICE) ≠ 'AV'
+
+SubordClause → PART[COMP_TYPE=TEMP_AFTER, LEMMA=pagkatapos] PRON[CASE=NOM] PART[LINK=NG] S_GAP
+    (↑) = ↓4
+    (↑ REL-PRO) = ↓2
+    (↑ SUBORD_TYPE) = 'TEMP_AFTER'
+    ¬ (↓4 ASPECT)
+    (↓4 VOICE) ≠ 'AV'
+
+SubordClause → PART[COMP_TYPE=TEMP_AFTER, LEMMA=matapos] PRON[CASE=NOM] PART[LINK=NG] S_GAP
+    (↑) = ↓4
+    (↑ REL-PRO) = ↓2
+    (↑ SUBORD_TYPE) = 'TEMP_AFTER'
+    (↓4 ASPECT) =c 'PFV'
+
+SubordClause → PART[COMP_TYPE=TEMP_AFTER, LEMMA=matapos] PRON[CASE=NOM] PART[LINK=NG] S_GAP
+    (↑) = ↓4
+    (↑ REL-PRO) = ↓2
+    (↑ SUBORD_TYPE) = 'TEMP_AFTER'
+    (↓4 ASPECT) =c 'CTPL'
+    (↓4 MOOD) ≠ 'IND'
+
+SubordClause → PART[COMP_TYPE=TEMP_AFTER, LEMMA=matapos] PRON[CASE=NOM] PART[LINK=NG] S_GAP
+    (↑) = ↓4
+    (↑ REL-PRO) = ↓2
+    (↑ SUBORD_TYPE) = 'TEMP_AFTER'
+    ¬ (↓4 ASPECT)
 ```
 
 ## TimeAdv

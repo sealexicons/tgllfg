@@ -385,6 +385,43 @@ def _add_analysis(
         found.append(analysis)
 
 
+# What a gerund says about the time, by its prefix (S&O 1972 §6.8). *Pagkaka-*
+# isn't used that way.
+_TIME_GERUNDS = {"pag": "TEMP_WHEN", "pagka": "TEMP_AFTER"}
+
+
+def _gerund(
+    root: Root, cell: ParadigmCell, lemma: str
+) -> MorphAnalysis | None:
+    """The reading of *pagdating* as a verb: ``Umalis siya pagdating ni Ana.``
+    "He left when Ana arrived" (#332). None if the cell makes another word.
+
+    It has the features of the root's actor-voice verbs, but no aspect
+    (S&O 1972 §3.26). See :mod:`tgllfg.cfg.time_clauses`.
+    """
+    if cell.base_pos != "VERB" or cell.feats.get("NOMINALIZED") is not True:
+        return None
+    last = cell.operations[-1] if cell.operations else None
+    if last is None or last.op != "prefix" or last.value not in _TIME_GERUNDS:
+        return None
+    return MorphAnalysis(
+        lemma=lemma,
+        pos="GERUND",
+        feats={
+            "CTRL_CLASS": "NONE",
+            **root.feats,
+            "LEMMA": lemma,
+            "VOICE": "AV",
+            "TR": root.transitivity,
+            "APPL": "NONE",
+            "CAUS": "NONE",
+            "SUBORD_TYPE": _TIME_GERUNDS[last.value],
+        },
+        gloss=root.gloss,
+        affix_class=cell.affix_class,
+    )
+
+
 def _dual_index_surface(
     index: dict[str, list[MorphAnalysis]],
     surface: str,
@@ -980,9 +1017,12 @@ class Analyzer:
                 feats=feats,
                 gloss=root.gloss,
             )
+            gerund = _gerund(root, cell, canonical_lemma)
             for surface in map(str.lower, _generate_form_variants(root, cell)):
                 if out_pos == "NOUN":
                     _dual_index_surface(self._index.nouns, surface, analysis)
+                    if gerund is not None:
+                        _dual_index_surface(self._index.nouns, surface, gerund)
                 elif out_pos == "ADJ":
                     _dual_index_surface(self._index.adjectives, surface, analysis)
                 elif out_pos == "VERB":

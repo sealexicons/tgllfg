@@ -368,7 +368,7 @@
 {"source": "rg-intermediate", "locator": "page-117/prose/sent-799", "was": "Gaano ba ang kaiZangan How much do you need?", "raw": "Gaano ba ang kailangan mo?"}
 {"source": "rg-intermediate", "locator": "page-117/prose/sent-800", "was": "IZan ang kaiZangan mo?", "raw": "Ilan ang kailangan mo?"}
 {"source": "rg-intermediate", "locator": "page-118/prose/sent-810", "was": "Fag may kaiZangan siya, tinatawagan niya ako.", "raw": "Pag may kailangan siya, tinatawagan niya ako."}
-{"source": "rg-intermediate", "locator": "page-118/prose/sent-811", "was": "Fag dating niya, aalis ako.", "raw": "Pag dating niya, aalis ako."}
+{"source": "rg-intermediate", "locator": "page-118/prose/sent-811", "was": "Fag dating niya, aalis ako.", "raw": "Pag dating niya, aalis ako.", "normalized": "Pagdating niya, aalis ako."}
 {"source": "rg-intermediate", "locator": "page-118/prose/sent-812", "was": "Fag dumating siya, aalis ako.", "raw": "Pag dumating siya, aalis ako."}
 {"source": "rg-intermediate", "locator": "page-119/prose/sent-814", "was": "Pag dumarating siya, umaaZia ako.", "raw": "Pag dumarating siya, umaalis ako."}
 {"source": "rg-intermediate", "locator": "page-119/prose/sent-815", "was": "Ang Zamig ng tubig.", "raw": "Ang lamig ng tubig."}

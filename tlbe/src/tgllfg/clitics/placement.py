@@ -1300,6 +1300,8 @@ def _adjunct_clause_start(analyses: list[list[MorphAnalysis]]) -> int | None:
     another clause comes in between, or if the word opens no clause of its
     own (:func:`_opens_adjunct_clause`)."""
     for i in range(1, len(analyses) - 1):
+        if _opens_next_clause(analyses, i):
+            return i
         if any("COMP_TYPE" in ma.feats for ma in analyses[i]):
             if not _opens_adjunct_clause(analyses, i):
                 return None
@@ -1310,6 +1312,15 @@ def _adjunct_clause_start(analyses: list[list[MorphAnalysis]]) -> int | None:
         ):
             return None
     return None
+
+
+def _opens_next_clause(analyses: list[list[MorphAnalysis]], i: int) -> bool:
+    """True for the comma or *at* before "then": ``Kumain na ako, | tapos
+    umalis siya.``, ``Kumain na ako | at pagkatapos, umalis siya.``"""
+    return (
+        _is_comma_token(analyses[i])
+        or any(ma.feats.get("COORD") == "AND" for ma in analyses[i])
+    ) and any(ma.feats.get("DISCOURSE") == "THEN" for ma in analyses[i + 1])
 
 
 def _opens_adjunct_clause(
@@ -1358,12 +1369,16 @@ def _opens_adjunct_clause(
     return True
 
 
-def _is_kahit_na(analyses: list[list[MorphAnalysis]], i: int) -> bool:
-    """True for the *na* of *kahit na* "even though" (S&O 1972 §6.17), which
-    isn't "already" (#332). *Kahit na sino* "anyone" is another matter."""
+def _is_na_after_opener(analyses: list[list[MorphAnalysis]], i: int) -> bool:
+    """True for the *na* of *kahit na* "even though" (S&O 1972 §6.17),
+    *malamang na* "probably" and *pagkatapos na pagkatapos* "right after",
+    which isn't "already" (#332). *Kahit na sino* "anyone" is another matter."""
     return (
         any(ma.lemma == "na" for ma in analyses[i])
-        and any(ma.lemma == "kahit" for ma in analyses[i - 1])
+        and any(
+            ma.lemma in ("kahit", "malamang", "pagkatapos")
+            for ma in analyses[i - 1]
+        )
         and i + 1 < len(analyses)
         and not any(ma.feats.get("WH") is True for ma in analyses[i + 1])
     )
@@ -1463,7 +1478,7 @@ def disambiguate_homophone_clitics(
                 if (ma.feats.get("is_clitic") is True) != is_opener
             ])
             continue
-        if i and _is_kahit_na(analyses, i):
+        if i and _is_na_after_opener(analyses, i):
             out.append([ma for ma in cands if "LINK" in ma.feats])
             continue
         if _is_before_clock_time(analyses, i):

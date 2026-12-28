@@ -43,6 +43,9 @@ group.
 | S_CLOCK | Clause that is a clock time | Non-terminal for "it is eight", made from `ClockTime`. Only two of them can be joined: `nang alas otso o alas nuwebe` (#291). |
 | S_GAP_WANTED | Clause about what is wanted | Non-terminal for *gusto mong kainin*, where the gap is what is eaten: `Ano ang gusto mong kainin?` `S_GAP_WANTER` (*gustong kumain*, *pumayag na umalis*) has the person as the gap. Both can stand where `S_GAP` can. See `cfg/wanting.py`, which has more of them for *may gusto* (#330). |
 | S_WANTED_BY_* | Action with the one who wants it | Non-terminals for *kumain ni Maria* in `Gustong kumain ni Maria.`, by the function of that person: `SUBJ`, `AGENT` or `CAUSER` (#330). |
+| S_GERUND | Clause whose verb is a gerund | Non-terminal for *pagdating ni Ana* "when Ana arrives" and *pagkagising ko* "after I wake up". The subject is a *ng* phrase. The word has a `GERUND` reading from the analyzer, beside the noun in *ang pagdating ni Ana*. See `cfg/time_clauses.py` (#332). |
+| S_NG_ACTOR | Actor-voice clause with a *ng* subject | Non-terminal for *kumain ni Ana* after *pagkatapos*: `Umalis siya pagkatapos kumain ni Ana.` (#332). |
+| S_THEN | Clause that starts with "then" | Non-terminal for *pagkatapos, aalis kami* and *tapos aalis kami* after another clause. The two are joined with `COORD=AND` (#332). |
 | NP_LONG_LIST_NOM | Left-recursive coord NP | Non-terminal for Phase 5n.A 4+-conjunct flat NOM coordination. Combined with the 4+-wrap rule produces flat `CONJUNCTS` sets of arbitrary arity; Phase 6.C strict matcher unblocks 5+-conjunct; Phase 6.H stress-tests through 10 conjuncts. |
 | AVM | Attribute-Value Matrix | The shape of an f-structure. |
 | a-structure | Argument structure | The thematic-role list a verb projects (e.g. `[AGENT, PATIENT]`). |
@@ -210,7 +213,8 @@ links back here for glosses. Type column: `Binary` (`true` / absent),
 | CARDINAL_VALUE | Numeric-string | The cardinal's numeric payload (e.g. `'2'` for `dalawa`). Lifts to matrix NP via Phase 5f cardinal-NP rule, and to the clause when a number phrase is the predicate (`Limang taon na ang bata.`, #293). With *daan*, *libo* and *milyon* it says how many of them: *dalawang daan* has `2` beside the lemma `daan`. |
 | COMP_DEGREE | Enum | `COMPARATIVE`, `SUPERLATIVE`, `EQUATIVE`, `INTENSIVE`, `INTENSIFIER`, `CONTRASTIVE`. Phase 5h comparison morphology. |
 | COMP_TYPE | Enum | `INTERROG`, `YES_NO_INTERROG`, `DECL`. Phase 5i / 5n.B sentential-complement type. |
-| SUBORD_TYPE | Enum | How a clause in ADJUNCT is related to the main one: `COND` (*kung*, *kapag*, *sakaling*), `CONC` (*kahit*, *gayong*), `REAS` (*dahil*, *kasi*, *palibhasa'y*), `CAUSE` (*sapagkat*), `PURP` (*para*, *nang sa gayon ay*), `TEMP_WHEN` (*nang*, *noong*), `TEMP_EVERY` (*tuwing*, #332), `TEMP_BEFORE`, `TEMP_AFTER`, `TEMP_WHILE`, `TEMP_UNTIL`, `TEMP_SINCE`. The opening word has the same value as COMP_TYPE. |
+| SUBORD_TYPE | Enum | How a clause in ADJUNCT is related to the main one: `COND` (*kung*, *kapag*, *sakaling*), `CONC` (*kahit*, *gayong*), `REAS` (*dahil*, *kasi*, *palibhasa'y*), `CAUSE` (*sapagkat*), `PURP` (*para*, *nang sa gayon ay*), `TEMP_WHEN` (*nang*, *noong*, *pagdating niya*), `TEMP_EVERY` (*tuwing*, #332), `TEMP_BEFORE`, `TEMP_AFTER` (*pagkatapos*, *matapos*, *pagkagising ko*), `TEMP_WHILE`, `TEMP_UNTIL`, `TEMP_SINCE`. The opening word has the same value as COMP_TYPE. A gerund has it itself. |
+| SUBORD_VARIANT | Enum | A shade of SUBORD_TYPE: `PAST` for *noong*, `IMMEDIATE` for *pagdating na pagdating* "as soon as" (#332). |
 | COUNTERFACTUAL | Binary | Phase 5l `sana` counterfactual lift. |
 | DEPICTIVE | Binary | Phase 5n.A depictive-secondary-predicate marker. |
 | DISTRIB | Binary | Distributive marker (e.g. `tig-isa` "one each"); lifts via Phase 5n.C.3 / Phase 6.G. |
@@ -393,7 +397,7 @@ extends the same machinery to PART (via `Particle.affix_class`).
 | v_infl_redup | VERB | #318 — doubled inflected forms, in the object voice too (*tatayu-tayo*, *amuy-amuyin*, *pinagdugtung-dugtong*). Such a root doesn't have the bare doubled adjective of `v_casual_redup` and `v_iter_redup`. No `REDUP_SEM`: the meaning depends on the root. |
 | v_pa_redup | VERB→ADJ | #319 — `pa-` and the doubled root, for what is done off and on (*palakad-lakad* "pacing around", *paupo-upo*). |
 | ma_soc | VERB | Phase 9.X.pre-4 — `ma-` + SOC (`mauna`). Per-root opt-in; clean alternative to global `ma_adj` cross-POS ambiguity. |
-| pag_gerund | VERB→NOUN | Phase 9.X.pre-4 — `pag-` gerund nominalization with VERB→NOUN POS-flip routing (`pagdating` / `pag-aaral` / `pagtulong`). Per-root opt-in on 10 audit-attested verbs. |
+| pag_gerund | VERB→NOUN | Phase 9.X.pre-4 — `pag-` gerund nominalization with VERB→NOUN POS-flip routing (`pagdating` / `pag-aaral` / `pagtulong`). Per-root opt-in. Its words, and those of `pagka_gerund` with *pagka-*, are also verbs in time clauses (#332). |
 | pa_direct | ADJ→ADV | Phase 9.X.post-1 — `pa-`-prefixed directional ADV from a directional ADJ root (`pa + baba` → `pababa` "downward"). Per-root opt-in (`baba`, `taas`). |
 | i_loc | ADJ→NOUN | Phase 9.X.post-1 — `i-`-prefixed locative-N from a directional ADJ root (`i + baba` → `ibaba` "below/bottom"). Per-root opt-in (`baba`, `taas`). |
 

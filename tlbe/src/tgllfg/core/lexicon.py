@@ -525,7 +525,7 @@ def lookup_lexicon(
     for cand_list in mlist:
         pairs: list[tuple[MorphAnalysis, LexicalEntry | None]] = []
         for ma in cand_list:
-            if ma.pos == "VERB":
+            if ma.pos in ("VERB", "GERUND"):
                 entries = [
                     le for le in base.get(ma.lemma, ())
                     if all(

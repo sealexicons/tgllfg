@@ -303,10 +303,11 @@ def register_rules(rules: list[Rule]) -> None:
         ))
 
     # === Phase 5l Commit 6: temporal SubordClause builders =============
-    # — bago "before" / pagkatapos "after"
+    # — bago "before"
     #
     # ``SubordClause → PART[COMP_TYPE=TEMP_BEFORE] S``  for ``bago``
-    # ``SubordClause → PART[COMP_TYPE=TEMP_AFTER] S``   for ``pagkatapos``
+    #
+    # *Pagkatapos* and *matapos* are in :mod:`tgllfg.cfg.time_clauses` (#332).
     #
     # Each TEMP_<X> SUBORD_TYPE marks the temporal relation between
     # the matrix and the embedded clause. The matrix attachment rules
@@ -323,15 +324,6 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑) = ↓2",
             "(↑ SUBORD_TYPE) = 'TEMP_BEFORE'",
             "(↓1 COMP_TYPE) =c 'TEMP_BEFORE'",
-        ],
-    ))
-    rules.append(Rule(
-        "SubordClause",
-        ["PART[COMP_TYPE=TEMP_AFTER]", "S"],
-        [
-            "(↑) = ↓2",
-            "(↑ SUBORD_TYPE) = 'TEMP_AFTER'",
-            "(↓1 COMP_TYPE) =c 'TEMP_AFTER'",
         ],
     ))
 

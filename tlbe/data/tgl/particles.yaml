@@ -796,6 +796,17 @@
 - surface: dahilan
   pos: PREP
   feats: {PREP_TYPE: REASON, LEMMA: dahilan}
+# *Pagkatapos ng klase* "after class", *matapos ang klase*, *bago ang klase*
+# "before class" (#332). Not with *sa*, but with *ng* or *ang*.
+- surface: pagkatapos
+  pos: PREP
+  feats: {PREP_TYPE: AFTER, LEMMA: pagkatapos}
+- surface: matapos
+  pos: PREP
+  feats: {PREP_TYPE: AFTER, LEMMA: matapos}
+- surface: bago
+  pos: PREP
+  feats: {PREP_TYPE: BEFORE, LEMMA: bago}
 # *Alang-alang sa inyo* "for your sake" (#318).
 - surface: alang-alang
   pos: PREP
@@ -2008,6 +2019,9 @@
 - surface: pagkatapos
   pos: PART
   feats: {COMP_TYPE: TEMP_AFTER, LEMMA: pagkatapos}
+- surface: matapos
+  pos: PART
+  feats: {COMP_TYPE: TEMP_AFTER, LEMMA: matapos}
 # *Noong* "when, back then" and *tuwing* "every time" before a clause. Before
 # a noun (``noong Lunes``) they are the TIME_FRAME entries (#332).
 - surface: noong
@@ -2157,6 +2171,10 @@
 - surface: marahil
   pos: PART
   feats: {EPISTEMIC: PROBABLY, DISCOURSE_POS: SENTENCE_INITIAL, REGISTER: FORMAL, LEMMA: marahil}
+# Mostly with *na* (#332): ``Malamang na umalis siya.`` See cfg/discourse.py.
+- surface: malamang
+  pos: PART
+  feats: {EPISTEMIC: PROBABLY, DISCOURSE_POS: SENTENCE_INITIAL, LEMMA: malamang}
 - surface: marahil
   pos: PART
   feats: {EPISTEMIC: PROBABLY, is_clitic: true, CLITIC_CLASS: 2P, LEMMA: marahil}
@@ -2685,6 +2703,10 @@
   feats: {LEMMA: kamo}
   is_clitic: true
   clitic_class: 2P
+# *Pagkatapos* "then" (#332): ``Kakain kami, pagkatapos, aalis kami.``
+- surface: pagkatapos
+  pos: PART
+  feats: {DISCOURSE: THEN, DISCOURSE_POS: SENTENCE_INITIAL, LEMMA: pagkatapos}
 # *Tapos* "then", short for *pagkatapos*. "Finished" is an adjective.
 - surface: tapos
   pos: PART

@@ -1519,6 +1519,9 @@ _FRONTED_PP_LEMMA_TYPES: dict[str, str] = {
     "papunta": "GOAL",
     "patungo": "GOAL",
     "tungkol": "TOPIC",
+    "pagkatapos": "AFTER",
+    "matapos": "AFTER",
+    "bago": "BEFORE",
 }
 
 
@@ -1533,7 +1536,8 @@ _FRONTED_PP_LEMMA_TYPES: dict[str, str] = {
 # ``PP[PREP_TYPE=X]``, the PP path wins (called first); the
 # SubordClause path catches non-PP variants (``dahil + S-clause``
 # without ``sa``; ``mula nang + S-clause``).
-# The rest are the words that the lexicon gives a ``COMP_TYPE`` (#332).
+# The rest are gerunds, and the words that the lexicon gives a ``COMP_TYPE``
+# (#332).
 _FRONTED_SUBORD_HEADS: frozenset[str] = frozenset({"buhat", "mula"})
 
 
@@ -1563,7 +1567,8 @@ def _try_fronted_subord_comma_split(
         return None
     first_word = stripped.split(None, 1)[0].casefold()
     if first_word not in _FRONTED_SUBORD_HEADS and not any(
-        "COMP_TYPE" in ma.feats for ma, _ in (lex_items or [[]])[0]
+        "COMP_TYPE" in ma.feats or ma.pos == "GERUND"
+        for ma, _ in (lex_items or [[]])[0]
     ):
         return None
     comma_idx = text.find(",")
@@ -2317,13 +2322,16 @@ def _parse_rank(
     (:func:`_nouns_as_relatives`), who wants what
     (:func:`~tgllfg.lmt.wanting.unlikely_wanting`), people who rain
     (:func:`_raining_people`), and particles in the wrong clause
-    (:func:`_late_particles`), then the tree
+    (:func:`_late_particles`). Worse than such a particle, and counted twice,
+    are "and other food" as a clause (:func:`_others_as_clauses`) and "then"
+    read as something else (:func:`_misread_then`). Then comes the tree
     (:func:`_rank_key`), then the rest of the f-structure."""
     return (
         _nouns_as_relatives(f, lex_items)
         + unlikely_wanting(f, lex_items)
         + _raining_people(f, lex_items)
         + _late_particles(ctree)
+        + 2 * (_others_as_clauses(f) + _misread_then(ctree))
         - _reported_clauses(ctree),
         _rank_key(ctree),
         -_ilan_questions(f, lex_items),
@@ -2347,11 +2355,35 @@ def _late_particles(ctree: CNode) -> int:
         clause = ctree.children[0]
         while clause.children and clause.label.partition("[")[0] == "S":
             clause = clause.children[-1]
-        if clause.label == "SubordClause" and (
+        if clause.label.partition("[")[0] == "S_THEN":
+            # ``Kumain ako, tapos umalis na siya.``
+            count += 1
+        elif clause.label == "SubordClause" and (
             "(↑ LEMMA) = 'nang'" not in _leaves(clause)[0].equations
             or _has_verb(clause.children[-1])
         ):
             count += 1
+    return count
+
+
+def _misread_then(ctree: CNode) -> int:
+    """How often "then" is read as something else after a comma (#332).
+
+    In ``Hugasan mo ito, pagkatapos iprito mo.`` it isn't "after you fry it".
+    ``Umalis siya, pagkatapos niyang kumain.`` has no whole clause after
+    *pagkatapos*, and doesn't count. In ``Igisa mo ang bawang at sibuyas,
+    tapos ihalo mo ang karne.`` the second clause isn't about onions.
+    """
+    count = sum(_misread_then(child) for child in ctree.children)
+    if len(ctree.children) == 3 and ctree.children[1].label.startswith("PUNCT"):
+        before, _, clause = ctree.children
+        opener = _leaves(clause)[0].equations
+        if clause.label == "SubordClause":
+            count += "(↑ LEMMA) = 'pagkatapos'" in opener and [
+                c.label.partition("[")[0] for c in clause.children
+            ] == ["PART", "S"]
+        elif before.label.partition("[")[0] == "N":
+            count += "(↑ DISCOURSE) = 'THEN'" in opener
     return count
 
 
@@ -2506,6 +2538,18 @@ def _raining_people(f: FStructure, lex_items: LexItems) -> int:
         and "CASE" in subject.feats
         for node, _ in walk_fstructures(f)
     ) if weather else 0
+
+
+def _others_as_clauses(f: FStructure) -> int:
+    """How many joined clauses say only that there are others or a few, as in
+    "they eat duck eggs, and there is other food" for ``Kumakain sila ng balut
+    at iba pang kakanin.`` (#332)."""
+    return sum(
+        member.feats.get("CLAUSE_TYPE") == "EXISTENTIAL"
+        and member.feats.get("QUANT") in ("OTHER", "FEW")
+        for node, _ in walk_fstructures(f)
+        for member in members(node, "CONJUNCTS")
+    )
 
 
 def _has_no_overt_agent(clause: FStructure) -> bool:

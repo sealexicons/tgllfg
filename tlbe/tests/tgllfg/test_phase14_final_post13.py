@@ -35,7 +35,8 @@ _VERBAL_FEATS = {"PRED", "VOICE", "ASPECT", "MOOD", "LEX-ASTRUCT"}
 # The signature equation of cfg/_helpers.py's _VERB_PERCOLATION block.
 _PERCOLATION_SIG = "(↑ PRED) = ↓1 PRED"
 # Categories whose ↓1 legitimately carries the five verb features.
-_VERB_CATEGORIES = {"V", "VP", "AUX", "VBar"}
+# A gerund has the verb's PRED and VOICE (#332).
+_VERB_CATEGORIES = {"V", "VP", "AUX", "VBar", "GERUND"}
 
 
 def _empty_verbal_nodes(fs: FStructure) -> list[str]:
