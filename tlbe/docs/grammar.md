@@ -12,7 +12,7 @@ grouped by base non-terminal. The grammar is V-initial; see
 rationale and [`architecture.md`](architecture.md) for where
 c-structure sits in the pipeline.
 
-**1572 rules across 104 labelled non-terminals (48 base categories).** Equations use `↑` (the mother
+**1697 rules across 107 labelled non-terminals (51 base categories).** Equations use `↑` (the mother
 f-structure) and `↓i` (the *i*-th daughter, 1-based); `=c` is a
 constraining equation, `¬` negation / absence, `∈` set membership.
 A trailing `[budget=N]` is a Phase 10.I per-span CNode-emission cap.
@@ -44,7 +44,7 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `PRON` | 14 |
 | `Q` | 2 |
 | `QualityN` | 1 |
-| `S` | 727 |
+| `S` | 842 |
 | `S_AY_COMMENT` | 2 |
 | `S_CLOCK` | 1 |
 | `S_DECL_COMP` | 1 |
@@ -53,13 +53,16 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `S_GAP_MAY_LIKED` | 1 |
 | `S_GAP_MAY_WANTED` | 12 |
 | `S_GAP_NA` | 8 |
+| `S_GAP_NA_LIKED` | 1 |
+| `S_GAP_NA_MODAL` | 3 |
+| `S_GAP_NA_WANTED` | 5 |
 | `S_GAP_OBJ` | 3 |
 | `S_GAP_OBJ_AGENT` | 9 |
 | `S_GAP_OBJ_CAUSER` | 9 |
 | `S_GAP_OBJ_PATIENT` | 7 |
 | `S_GAP_OBL` | 10 |
 | `S_GAP_PREDADJ` | 7 |
-| `S_GAP_WANTED` | 25 |
+| `S_GAP_WANTED` | 26 |
 | `S_GAP_WANTER` | 11 |
 | `S_INTERROG_COMP` | 3 |
 | `S_TIMED` | 8 |
@@ -72,7 +75,7 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `SubordClause` | 22 |
 | `TimeAdv` | 1 |
 | `WeatherPred` | 2 |
-| **Total** | **1572** |
+| **Total** | **1697** |
 
 ## ADJ
 
@@ -10852,6 +10855,1174 @@ S → PART[EXISTENTIAL, POLARITY=POS] S_GAP_MAY_LIKED PART[LINK=NG] N
     (↑ SUBJ) = ↓4
     (↓2 REL-PRO PRED) = (↓4 PRED)
 
+S → PART[EXISTENTIAL, POLARITY=POS] PART[LINK=NA] S_GAP_WANTER
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓3 REL-PRO PRED) = 'PRO'
+
+S → PART[EXISTENTIAL, POLARITY=POS] PART[LINK=NA] S_GAP_MAY_WANTED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓3 REL-PRO PRED) = 'PRO'
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=POS] PART[LINK=NA] S_GAP_MAY_WANTED PART[LINK=NA] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓5
+    (↓3 REL-PRO PRED) = (↓5 PRED)
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=POS] PART[LINK=NA] S_GAP_MAY_WANTED PART[LINK=NG] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓5
+    (↓3 REL-PRO PRED) = (↓5 PRED)
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=POS] PART[LINK=NA] S_GAP_MAY_LIKED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓3 REL-PRO PRED) = 'PRO'
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 OBJ-AGENT)
+
+S → PART[EXISTENTIAL, POLARITY=POS] PART[LINK=NA] S_GAP_MAY_LIKED PART[LINK=NA] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓5
+    (↓3 REL-PRO PRED) = (↓5 PRED)
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 OBJ-AGENT)
+
+S → PART[EXISTENTIAL, POLARITY=POS] PART[LINK=NA] S_GAP_MAY_LIKED PART[LINK=NG] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓5
+    (↓3 REL-PRO PRED) = (↓5 PRED)
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 OBJ-AGENT)
+
+S → PART[EXISTENTIAL, POLARITY=POS] PRON[CASE=NOM] PART[LINK=NA] S_GAP_NA_WANTED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓4 REL-PRO PRED) = 'PRO'
+    (↓4 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=POS] PRON[CASE=NOM] PART[LINK=NA] S_GAP_NA_WANTED PART[LINK=NA] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓6
+    (↓4 REL-PRO PRED) = (↓6 PRED)
+    (↓4 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=POS] PRON[CASE=NOM] PART[LINK=NA] N PART[LINK=NA] S_GAP_NA_WANTED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓6 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓4
+    (↓6 REL-PRO PRED) = (↓4 PRED)
+    (↓6 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓6 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=POS] PRON[CASE=NOM] PART[LINK=NA] S_GAP_NA_WANTED PART[LINK=NG] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓6
+    (↓4 REL-PRO PRED) = (↓6 PRED)
+    (↓4 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=POS] PRON[CASE=NOM] PART[LINK=NA] N PART[LINK=NG] S_GAP_NA_WANTED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓6 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓4
+    (↓6 REL-PRO PRED) = (↓4 PRED)
+    (↓6 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓6 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=POS] PRON[CASE=NOM] PART[LINK=NA] S_GAP_NA_MODAL
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓4 REL-PRO PRED) = 'PRO'
+    (↓4 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 SUBJ)
+    (↓4 PRED) ≠ 'DAPAT <SUBJ, XCOMP>'
+
+S → PART[EXISTENTIAL, POLARITY=POS] PRON[CASE=NOM] PART[LINK=NA] S_GAP_NA_LIKED PART[LINK=NA] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓6
+    (↓4 REL-PRO PRED) = (↓6 PRED)
+    (↓4 OBJ-AGENT) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 OBJ-AGENT)
+
+S → PART[EXISTENTIAL, POLARITY=POS] PRON[CASE=NOM] PART[LINK=NA] N PART[LINK=NA] S_GAP_NA_LIKED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓6 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓4
+    (↓6 REL-PRO PRED) = (↓4 PRED)
+    (↓6 OBJ-AGENT) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓6 OBJ-AGENT)
+
+S → PART[EXISTENTIAL, POLARITY=POS] PRON[CASE=NOM] PART[LINK=NA] S_GAP_NA_LIKED PART[LINK=NG] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓6
+    (↓4 REL-PRO PRED) = (↓6 PRED)
+    (↓4 OBJ-AGENT) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 OBJ-AGENT)
+
+S → PART[EXISTENTIAL, POLARITY=POS] PRON[CASE=NOM] PART[LINK=NA] N PART[LINK=NG] S_GAP_NA_LIKED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓6 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓4
+    (↓6 REL-PRO PRED) = (↓4 PRED)
+    (↓6 OBJ-AGENT) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓6 OBJ-AGENT)
+
+S → PART[EXISTENTIAL, POLARITY=POS] N PRON[CASE=NOM] PART[LINK=NA] S_GAP_NA_WANTED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓5 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓2
+    (↓5 REL-PRO PRED) = (↓2 PRED)
+    (↓5 SUBJ) = ↓3
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓5 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=POS] PART[LINK=NG] S_GAP_WANTER
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓3 REL-PRO PRED) = 'PRO'
+
+S → PART[EXISTENTIAL, POLARITY=POS] PART[LINK=NG] S_GAP_MAY_WANTED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓3 REL-PRO PRED) = 'PRO'
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=POS] PART[LINK=NG] S_GAP_MAY_WANTED PART[LINK=NA] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓5
+    (↓3 REL-PRO PRED) = (↓5 PRED)
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=POS] PART[LINK=NG] S_GAP_MAY_WANTED PART[LINK=NG] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓5
+    (↓3 REL-PRO PRED) = (↓5 PRED)
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=POS] PART[LINK=NG] S_GAP_MAY_LIKED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓3 REL-PRO PRED) = 'PRO'
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 OBJ-AGENT)
+
+S → PART[EXISTENTIAL, POLARITY=POS] PART[LINK=NG] S_GAP_MAY_LIKED PART[LINK=NA] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓5
+    (↓3 REL-PRO PRED) = (↓5 PRED)
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 OBJ-AGENT)
+
+S → PART[EXISTENTIAL, POLARITY=POS] PART[LINK=NG] S_GAP_MAY_LIKED PART[LINK=NG] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓5
+    (↓3 REL-PRO PRED) = (↓5 PRED)
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 OBJ-AGENT)
+
+S → PART[EXISTENTIAL, POLARITY=POS] PRON[CASE=NOM] PART[LINK=NG] S_GAP_NA_WANTED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓4 REL-PRO PRED) = 'PRO'
+    (↓4 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=POS] PRON[CASE=NOM] PART[LINK=NG] S_GAP_NA_WANTED PART[LINK=NA] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓6
+    (↓4 REL-PRO PRED) = (↓6 PRED)
+    (↓4 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=POS] PRON[CASE=NOM] PART[LINK=NG] N PART[LINK=NA] S_GAP_NA_WANTED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓6 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓4
+    (↓6 REL-PRO PRED) = (↓4 PRED)
+    (↓6 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓6 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=POS] PRON[CASE=NOM] PART[LINK=NG] S_GAP_NA_WANTED PART[LINK=NG] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓6
+    (↓4 REL-PRO PRED) = (↓6 PRED)
+    (↓4 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=POS] PRON[CASE=NOM] PART[LINK=NG] N PART[LINK=NG] S_GAP_NA_WANTED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓6 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓4
+    (↓6 REL-PRO PRED) = (↓4 PRED)
+    (↓6 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓6 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=POS] PRON[CASE=NOM] PART[LINK=NG] S_GAP_NA_MODAL
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓4 REL-PRO PRED) = 'PRO'
+    (↓4 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 SUBJ)
+    (↓4 PRED) ≠ 'DAPAT <SUBJ, XCOMP>'
+
+S → PART[EXISTENTIAL, POLARITY=POS] PRON[CASE=NOM] PART[LINK=NG] S_GAP_NA_LIKED PART[LINK=NA] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓6
+    (↓4 REL-PRO PRED) = (↓6 PRED)
+    (↓4 OBJ-AGENT) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 OBJ-AGENT)
+
+S → PART[EXISTENTIAL, POLARITY=POS] PRON[CASE=NOM] PART[LINK=NG] N PART[LINK=NA] S_GAP_NA_LIKED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓6 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓4
+    (↓6 REL-PRO PRED) = (↓4 PRED)
+    (↓6 OBJ-AGENT) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓6 OBJ-AGENT)
+
+S → PART[EXISTENTIAL, POLARITY=POS] PRON[CASE=NOM] PART[LINK=NG] S_GAP_NA_LIKED PART[LINK=NG] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓6
+    (↓4 REL-PRO PRED) = (↓6 PRED)
+    (↓4 OBJ-AGENT) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 OBJ-AGENT)
+
+S → PART[EXISTENTIAL, POLARITY=POS] PRON[CASE=NOM] PART[LINK=NG] N PART[LINK=NG] S_GAP_NA_LIKED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓6 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓4
+    (↓6 REL-PRO PRED) = (↓4 PRED)
+    (↓6 OBJ-AGENT) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓6 OBJ-AGENT)
+
+S → PART[EXISTENTIAL, POLARITY=POS] N PRON[CASE=NOM] PART[LINK=NG] S_GAP_NA_WANTED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'POS'
+    ↓5 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓2
+    (↓5 REL-PRO PRED) = (↓2 PRED)
+    (↓5 SUBJ) = ↓3
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓5 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PART[LINK=NA] S_GAP_WANTER
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓3 REL-PRO PRED) = 'PRO'
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PART[LINK=NA] S_GAP_NA_MODAL
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓3 REL-PRO PRED) = 'PRO'
+    (↓3 SUBJ PRED) = 'PRO'
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PART[LINK=NA] S_GAP_MAY_WANTED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓3 REL-PRO PRED) = 'PRO'
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PART[LINK=NA] S_GAP_MAY_WANTED PART[LINK=NA] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓5
+    (↓3 REL-PRO PRED) = (↓5 PRED)
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PART[LINK=NA] S_GAP_MAY_WANTED PART[LINK=NG] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓5
+    (↓3 REL-PRO PRED) = (↓5 PRED)
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PART[LINK=NA] S_GAP_MAY_LIKED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓3 REL-PRO PRED) = 'PRO'
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 OBJ-AGENT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PART[LINK=NA] S_GAP_MAY_LIKED PART[LINK=NA] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓5
+    (↓3 REL-PRO PRED) = (↓5 PRED)
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 OBJ-AGENT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PART[LINK=NA] S_GAP_MAY_LIKED PART[LINK=NG] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓5
+    (↓3 REL-PRO PRED) = (↓5 PRED)
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 OBJ-AGENT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PRON[CASE=NOM] PART[LINK=NA] S_GAP_NA_WANTED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓4 REL-PRO PRED) = 'PRO'
+    (↓4 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PRON[CASE=NOM] PART[LINK=NA] S_GAP_NA_WANTED PART[LINK=NA] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓6
+    (↓4 REL-PRO PRED) = (↓6 PRED)
+    (↓4 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PRON[CASE=NOM] PART[LINK=NA] N PART[LINK=NA] S_GAP_NA_WANTED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓6 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓4
+    (↓6 REL-PRO PRED) = (↓4 PRED)
+    (↓6 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓6 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PRON[CASE=NOM] PART[LINK=NA] S_GAP_NA_WANTED PART[LINK=NG] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓6
+    (↓4 REL-PRO PRED) = (↓6 PRED)
+    (↓4 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PRON[CASE=NOM] PART[LINK=NA] N PART[LINK=NG] S_GAP_NA_WANTED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓6 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓4
+    (↓6 REL-PRO PRED) = (↓4 PRED)
+    (↓6 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓6 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PRON[CASE=NOM] PART[LINK=NA] S_GAP_NA_MODAL
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓4 REL-PRO PRED) = 'PRO'
+    (↓4 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PRON[CASE=NOM] PART[LINK=NA] S_GAP_NA_LIKED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓4 REL-PRO PRED) = 'PRO'
+    (↓4 OBJ-AGENT) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 OBJ-AGENT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PRON[CASE=NOM] PART[LINK=NA] S_GAP_NA_LIKED PART[LINK=NA] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓6
+    (↓4 REL-PRO PRED) = (↓6 PRED)
+    (↓4 OBJ-AGENT) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 OBJ-AGENT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PRON[CASE=NOM] PART[LINK=NA] N PART[LINK=NA] S_GAP_NA_LIKED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓6 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓4
+    (↓6 REL-PRO PRED) = (↓4 PRED)
+    (↓6 OBJ-AGENT) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓6 OBJ-AGENT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PRON[CASE=NOM] PART[LINK=NA] S_GAP_NA_LIKED PART[LINK=NG] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓6
+    (↓4 REL-PRO PRED) = (↓6 PRED)
+    (↓4 OBJ-AGENT) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 OBJ-AGENT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PRON[CASE=NOM] PART[LINK=NA] N PART[LINK=NG] S_GAP_NA_LIKED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓6 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓4
+    (↓6 REL-PRO PRED) = (↓4 PRED)
+    (↓6 OBJ-AGENT) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓6 OBJ-AGENT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PART[LINK=NG] S_GAP_WANTER
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓3 REL-PRO PRED) = 'PRO'
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PART[LINK=NG] S_GAP_NA_MODAL
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓3 REL-PRO PRED) = 'PRO'
+    (↓3 SUBJ PRED) = 'PRO'
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PART[LINK=NG] S_GAP_MAY_WANTED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓3 REL-PRO PRED) = 'PRO'
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PART[LINK=NG] S_GAP_MAY_WANTED PART[LINK=NA] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓5
+    (↓3 REL-PRO PRED) = (↓5 PRED)
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PART[LINK=NG] S_GAP_MAY_WANTED PART[LINK=NG] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓5
+    (↓3 REL-PRO PRED) = (↓5 PRED)
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PART[LINK=NG] S_GAP_MAY_LIKED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓3 REL-PRO PRED) = 'PRO'
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 OBJ-AGENT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PART[LINK=NG] S_GAP_MAY_LIKED PART[LINK=NA] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓5
+    (↓3 REL-PRO PRED) = (↓5 PRED)
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 OBJ-AGENT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PART[LINK=NG] S_GAP_MAY_LIKED PART[LINK=NG] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓5
+    (↓3 REL-PRO PRED) = (↓5 PRED)
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 OBJ-AGENT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PRON[CASE=NOM] PART[LINK=NG] S_GAP_NA_WANTED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓4 REL-PRO PRED) = 'PRO'
+    (↓4 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PRON[CASE=NOM] PART[LINK=NG] S_GAP_NA_WANTED PART[LINK=NA] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓6
+    (↓4 REL-PRO PRED) = (↓6 PRED)
+    (↓4 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PRON[CASE=NOM] PART[LINK=NG] N PART[LINK=NA] S_GAP_NA_WANTED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓6 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓4
+    (↓6 REL-PRO PRED) = (↓4 PRED)
+    (↓6 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓6 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PRON[CASE=NOM] PART[LINK=NG] S_GAP_NA_WANTED PART[LINK=NG] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓6
+    (↓4 REL-PRO PRED) = (↓6 PRED)
+    (↓4 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PRON[CASE=NOM] PART[LINK=NG] N PART[LINK=NG] S_GAP_NA_WANTED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓6 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓4
+    (↓6 REL-PRO PRED) = (↓4 PRED)
+    (↓6 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓6 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PRON[CASE=NOM] PART[LINK=NG] S_GAP_NA_MODAL
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓4 REL-PRO PRED) = 'PRO'
+    (↓4 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 SUBJ)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PRON[CASE=NOM] PART[LINK=NG] S_GAP_NA_LIKED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓4 REL-PRO PRED) = 'PRO'
+    (↓4 OBJ-AGENT) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 OBJ-AGENT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PRON[CASE=NOM] PART[LINK=NG] S_GAP_NA_LIKED PART[LINK=NA] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓6
+    (↓4 REL-PRO PRED) = (↓6 PRED)
+    (↓4 OBJ-AGENT) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 OBJ-AGENT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PRON[CASE=NOM] PART[LINK=NG] N PART[LINK=NA] S_GAP_NA_LIKED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓6 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓4
+    (↓6 REL-PRO PRED) = (↓4 PRED)
+    (↓6 OBJ-AGENT) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓6 OBJ-AGENT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PRON[CASE=NOM] PART[LINK=NG] S_GAP_NA_LIKED PART[LINK=NG] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓6
+    (↓4 REL-PRO PRED) = (↓6 PRED)
+    (↓4 OBJ-AGENT) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 OBJ-AGENT)
+
+S → PART[EXISTENTIAL, POLARITY=NEG] PRON[CASE=NOM] PART[LINK=NG] N PART[LINK=NG] S_GAP_NA_LIKED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ POLARITY) = 'NEG'
+    ↓6 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓4
+    (↓6 REL-PRO PRED) = (↓4 PRED)
+    (↓6 OBJ-AGENT) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓6 OBJ-AGENT)
+
+S → Q PART[LINK=NA] S_GAP_WANTER
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓3 REL-PRO PRED) = 'PRO'
+
+S → Q PART[LINK=NA] S_GAP_MAY_WANTED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓3 REL-PRO PRED) = 'PRO'
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 SUBJ)
+
+S → Q PART[LINK=NA] S_GAP_MAY_WANTED PART[LINK=NA] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓5
+    (↓3 REL-PRO PRED) = (↓5 PRED)
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 SUBJ)
+
+S → Q PART[LINK=NA] S_GAP_MAY_WANTED PART[LINK=NG] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓5
+    (↓3 REL-PRO PRED) = (↓5 PRED)
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 SUBJ)
+
+S → Q PART[LINK=NA] S_GAP_MAY_LIKED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓3 REL-PRO PRED) = 'PRO'
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 OBJ-AGENT)
+
+S → Q PART[LINK=NA] S_GAP_MAY_LIKED PART[LINK=NA] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓5
+    (↓3 REL-PRO PRED) = (↓5 PRED)
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 OBJ-AGENT)
+
+S → Q PART[LINK=NA] S_GAP_MAY_LIKED PART[LINK=NG] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓5
+    (↓3 REL-PRO PRED) = (↓5 PRED)
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 OBJ-AGENT)
+
+S → Q PRON[CASE=NOM] PART[LINK=NA] S_GAP_NA_WANTED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓4 REL-PRO PRED) = 'PRO'
+    (↓4 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 SUBJ)
+
+S → Q PRON[CASE=NOM] PART[LINK=NA] S_GAP_NA_WANTED PART[LINK=NA] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓6
+    (↓4 REL-PRO PRED) = (↓6 PRED)
+    (↓4 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 SUBJ)
+
+S → Q PRON[CASE=NOM] PART[LINK=NA] N PART[LINK=NA] S_GAP_NA_WANTED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓6 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓4
+    (↓6 REL-PRO PRED) = (↓4 PRED)
+    (↓6 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓6 SUBJ)
+
+S → Q PRON[CASE=NOM] PART[LINK=NA] S_GAP_NA_WANTED PART[LINK=NG] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓6
+    (↓4 REL-PRO PRED) = (↓6 PRED)
+    (↓4 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 SUBJ)
+
+S → Q PRON[CASE=NOM] PART[LINK=NA] N PART[LINK=NG] S_GAP_NA_WANTED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓6 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓4
+    (↓6 REL-PRO PRED) = (↓4 PRED)
+    (↓6 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓6 SUBJ)
+
+S → Q PRON[CASE=NOM] PART[LINK=NA] S_GAP_NA_MODAL
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓4 REL-PRO PRED) = 'PRO'
+    (↓4 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 SUBJ)
+    (↓4 PRED) ≠ 'DAPAT <SUBJ, XCOMP>'
+
+S → Q PRON[CASE=NOM] PART[LINK=NA] S_GAP_NA_LIKED PART[LINK=NA] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓6
+    (↓4 REL-PRO PRED) = (↓6 PRED)
+    (↓4 OBJ-AGENT) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 OBJ-AGENT)
+
+S → Q PRON[CASE=NOM] PART[LINK=NA] N PART[LINK=NA] S_GAP_NA_LIKED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓6 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓4
+    (↓6 REL-PRO PRED) = (↓4 PRED)
+    (↓6 OBJ-AGENT) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓6 OBJ-AGENT)
+
+S → Q PRON[CASE=NOM] PART[LINK=NA] S_GAP_NA_LIKED PART[LINK=NG] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓6
+    (↓4 REL-PRO PRED) = (↓6 PRED)
+    (↓4 OBJ-AGENT) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 OBJ-AGENT)
+
+S → Q PRON[CASE=NOM] PART[LINK=NA] N PART[LINK=NG] S_GAP_NA_LIKED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓6 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓4
+    (↓6 REL-PRO PRED) = (↓4 PRED)
+    (↓6 OBJ-AGENT) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓6 OBJ-AGENT)
+
+S → Q PART[LINK=NG] S_GAP_WANTER
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓3 REL-PRO PRED) = 'PRO'
+
+S → Q PART[LINK=NG] S_GAP_MAY_WANTED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓3 REL-PRO PRED) = 'PRO'
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 SUBJ)
+
+S → Q PART[LINK=NG] S_GAP_MAY_WANTED PART[LINK=NA] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓5
+    (↓3 REL-PRO PRED) = (↓5 PRED)
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 SUBJ)
+
+S → Q PART[LINK=NG] S_GAP_MAY_WANTED PART[LINK=NG] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓5
+    (↓3 REL-PRO PRED) = (↓5 PRED)
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 SUBJ)
+
+S → Q PART[LINK=NG] S_GAP_MAY_LIKED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓3 REL-PRO PRED) = 'PRO'
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 OBJ-AGENT)
+
+S → Q PART[LINK=NG] S_GAP_MAY_LIKED PART[LINK=NA] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓5
+    (↓3 REL-PRO PRED) = (↓5 PRED)
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 OBJ-AGENT)
+
+S → Q PART[LINK=NG] S_GAP_MAY_LIKED PART[LINK=NG] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓3 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓5
+    (↓3 REL-PRO PRED) = (↓5 PRED)
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓3 OBJ-AGENT)
+
+S → Q PRON[CASE=NOM] PART[LINK=NG] S_GAP_NA_WANTED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓4 REL-PRO PRED) = 'PRO'
+    (↓4 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 SUBJ)
+
+S → Q PRON[CASE=NOM] PART[LINK=NG] S_GAP_NA_WANTED PART[LINK=NA] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓6
+    (↓4 REL-PRO PRED) = (↓6 PRED)
+    (↓4 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 SUBJ)
+
+S → Q PRON[CASE=NOM] PART[LINK=NG] N PART[LINK=NA] S_GAP_NA_WANTED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓6 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓4
+    (↓6 REL-PRO PRED) = (↓4 PRED)
+    (↓6 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓6 SUBJ)
+
+S → Q PRON[CASE=NOM] PART[LINK=NG] S_GAP_NA_WANTED PART[LINK=NG] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓6
+    (↓4 REL-PRO PRED) = (↓6 PRED)
+    (↓4 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 SUBJ)
+
+S → Q PRON[CASE=NOM] PART[LINK=NG] N PART[LINK=NG] S_GAP_NA_WANTED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓6 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓4
+    (↓6 REL-PRO PRED) = (↓4 PRED)
+    (↓6 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓6 SUBJ)
+
+S → Q PRON[CASE=NOM] PART[LINK=NG] S_GAP_NA_MODAL
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ PRED) = 'PRO'
+    (↓4 REL-PRO PRED) = 'PRO'
+    (↓4 SUBJ) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 SUBJ)
+    (↓4 PRED) ≠ 'DAPAT <SUBJ, XCOMP>'
+
+S → Q PRON[CASE=NOM] PART[LINK=NG] S_GAP_NA_LIKED PART[LINK=NA] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓6
+    (↓4 REL-PRO PRED) = (↓6 PRED)
+    (↓4 OBJ-AGENT) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 OBJ-AGENT)
+
+S → Q PRON[CASE=NOM] PART[LINK=NG] N PART[LINK=NA] S_GAP_NA_LIKED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓6 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓4
+    (↓6 REL-PRO PRED) = (↓4 PRED)
+    (↓6 OBJ-AGENT) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓6 OBJ-AGENT)
+
+S → Q PRON[CASE=NOM] PART[LINK=NG] S_GAP_NA_LIKED PART[LINK=NG] N
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓4 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓6
+    (↓4 REL-PRO PRED) = (↓6 PRED)
+    (↓4 OBJ-AGENT) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓4 OBJ-AGENT)
+
+S → Q PRON[CASE=NOM] PART[LINK=NG] N PART[LINK=NG] S_GAP_NA_LIKED
+    (↑ PRED) = 'EXIST <SUBJ>'
+    (↑ CLAUSE_TYPE) = 'EXISTENTIAL'
+    (↑ QUANT) = ↓1 QUANT
+    ¬ (↓1 DUAL)
+    ↓6 ∈ (↑ SUBJ ADJ)
+    (↑ SUBJ) = ↓4
+    (↓6 REL-PRO PRED) = (↓4 PRED)
+    (↓6 OBJ-AGENT) = ↓2
+    (↑ HAVE) = true
+    (↑ SUBJ POSSESSOR) = (↓6 OBJ-AGENT)
+
 S → V[CTRL_CLASS=PSYCH] PART[LINK=NA] S_WANTED_BY_SUBJ
     (↑ PRED) = ↓1 PRED
     (↑ VOICE) = ↓1 VOICE
@@ -10963,7 +12134,6 @@ S → V[CTRL_CLASS=PSYCH] PART[LINK=NA] S
     (↓3 VOICE) =c 'AV'
     (↓3 MOOD) ≠ 'NVOL'
     (↓3 SUBJ MARKER)
-    (↑ PRED) ≠ 'ABLE <SUBJ, XCOMP>'
 
 S → V[CTRL_CLASS=PSYCH] PART[LINK=NG] S
     (↑ PRED) = ↓1 PRED
@@ -10976,7 +12146,69 @@ S → V[CTRL_CLASS=PSYCH] PART[LINK=NG] S
     (↓3 VOICE) =c 'AV'
     (↓3 MOOD) ≠ 'NVOL'
     (↓3 SUBJ MARKER)
-    (↑ PRED) ≠ 'ABLE <SUBJ, XCOMP>'
+
+S → NOUN[CTRL_CLASS=HABIT] PART[LINK=NA] S_WANTED_BY_SUBJ
+    (↑ PRED) = 'BE-N <SUBJ, XCOMP>'
+    (↑ N_LEMMA) = ↓1 LEMMA
+    (↑ PREDICATIVE) = true
+    (↑ XCOMP) = ↓3
+    (↑ SUBJ) = (↑ XCOMP SUBJ)
+    (↓3 SUBJ MARKER)
+
+S → NOUN[CTRL_CLASS=HABIT] PART[LINK=NA] S_WANTED_BY_AGENT
+    (↑ PRED) = 'BE-N <SUBJ, XCOMP>'
+    (↑ N_LEMMA) = ↓1 LEMMA
+    (↑ PREDICATIVE) = true
+    (↑ XCOMP) = ↓3
+    (↑ SUBJ) = (↑ XCOMP OBJ-AGENT)
+    (↓3 OBJ-AGENT MARKER)
+
+S → NOUN[CTRL_CLASS=HABIT] PART[LINK=NA] S
+    (↑ PRED) = 'BE-N <SUBJ, XCOMP>'
+    (↑ N_LEMMA) = ↓1 LEMMA
+    (↑ PREDICATIVE) = true
+    (↑ XCOMP) = ↓3
+    (↑ SUBJ) = (↑ XCOMP SUBJ)
+    (↓3 SUBJ MARKER)
+    (↓3 VOICE) =c 'AV'
+    (↓3 MOOD) ≠ 'NVOL'
+
+S → NOUN[CTRL_CLASS=HABIT] PART[LINK=NG] S_WANTED_BY_SUBJ
+    (↑ PRED) = 'BE-N <SUBJ, XCOMP>'
+    (↑ N_LEMMA) = ↓1 LEMMA
+    (↑ PREDICATIVE) = true
+    (↑ XCOMP) = ↓3
+    (↑ SUBJ) = (↑ XCOMP SUBJ)
+    (↓3 SUBJ MARKER)
+
+S → NOUN[CTRL_CLASS=HABIT] PART[LINK=NG] S_WANTED_BY_AGENT
+    (↑ PRED) = 'BE-N <SUBJ, XCOMP>'
+    (↑ N_LEMMA) = ↓1 LEMMA
+    (↑ PREDICATIVE) = true
+    (↑ XCOMP) = ↓3
+    (↑ SUBJ) = (↑ XCOMP OBJ-AGENT)
+    (↓3 OBJ-AGENT MARKER)
+
+S → NOUN[CTRL_CLASS=HABIT] PART[LINK=NG] S
+    (↑ PRED) = 'BE-N <SUBJ, XCOMP>'
+    (↑ N_LEMMA) = ↓1 LEMMA
+    (↑ PREDICATIVE) = true
+    (↑ XCOMP) = ↓3
+    (↑ SUBJ) = (↑ XCOMP SUBJ)
+    (↓3 SUBJ MARKER)
+    (↓3 VOICE) =c 'AV'
+    (↓3 MOOD) ≠ 'NVOL'
+
+S → V[CTRL_CLASS=PSYCH] NP[CASE=GEN] S_XCOMP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ XCOMP) = ↓3
+    (↑ SUBJ) = (↑ XCOMP REL-PRO)
+    (↓2 MARKER)
 
 S → V[CTRL_CLASS=PSYCH] NP[CASE=GEN] PART[LINK=NA] S_DECL_COMP
     (↑ PRED) = ↓1 PRED
@@ -12408,60 +13640,16 @@ S_GAP_EXIST_NEG → PART[EXISTENTIAL, POLARITY=NEG] PART[LINK=NG] N
 S_GAP_MAY_LIKED → ADJ[STATIVE_PRED] NP[CASE=NOM]
     (↑ PRED) = 'ADJ <SUBJ, OBJ-AGENT>'
     (↑ SUBJ) = (↑ REL-PRO)
-    (↑ OBJ-AGENT) = ↓2
     (↑ ADJ_LEMMA) = ↓1 LEMMA
     (↑ PREDICATIVE) = true
     (↑ STATIVE_PRED) = true
     (↓1 LEMMA) ≠ 'kailangan'
+    (↑ OBJ-AGENT) = ↓2
 ```
 
 ## S_GAP_MAY_WANTED
 
 ```text
-S_GAP_MAY_WANTED → V[CTRL_CLASS=PSYCH] NP[CASE=NOM] PART[LINK=NA] S_GAP_NA
-    (↑ PRED) = ↓1 PRED
-    (↑ VOICE) = ↓1 VOICE
-    (↑ ASPECT) = ↓1 ASPECT
-    (↑ MOOD) = ↓1 MOOD
-    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
-    (↑ SUBJ) = ↓2
-    (↑ XCOMP) = ↓4
-    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
-    (↑ REL-PRO) = (↑ XCOMP SUBJ)
-
-S_GAP_MAY_WANTED → V[CTRL_CLASS=MODAL] NP[CASE=NOM] PART[LINK=NA] S_GAP_NA
-    (↑ PRED) = ↓1 PRED
-    (↑ VOICE) = ↓1 VOICE
-    (↑ ASPECT) = ↓1 ASPECT
-    (↑ MOOD) = ↓1 MOOD
-    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
-    (↑ SUBJ) = ↓2
-    (↑ XCOMP) = ↓4
-    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
-    (↑ REL-PRO) = (↑ XCOMP SUBJ)
-
-S_GAP_MAY_WANTED → V[CTRL_CLASS=PSYCH] NP[CASE=NOM] PART[LINK=NG] S_GAP_NA
-    (↑ PRED) = ↓1 PRED
-    (↑ VOICE) = ↓1 VOICE
-    (↑ ASPECT) = ↓1 ASPECT
-    (↑ MOOD) = ↓1 MOOD
-    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
-    (↑ SUBJ) = ↓2
-    (↑ XCOMP) = ↓4
-    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
-    (↑ REL-PRO) = (↑ XCOMP SUBJ)
-
-S_GAP_MAY_WANTED → V[CTRL_CLASS=MODAL] NP[CASE=NOM] PART[LINK=NG] S_GAP_NA
-    (↑ PRED) = ↓1 PRED
-    (↑ VOICE) = ↓1 VOICE
-    (↑ ASPECT) = ↓1 ASPECT
-    (↑ MOOD) = ↓1 MOOD
-    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
-    (↑ SUBJ) = ↓2
-    (↑ XCOMP) = ↓4
-    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
-    (↑ REL-PRO) = (↑ XCOMP SUBJ)
-
 S_GAP_MAY_WANTED → V[CTRL_CLASS=PSYCH] PART[LINK=NA] S_GAP_NA NP[CASE=NOM]
     (↑ PRED) = ↓1 PRED
     (↑ VOICE) = ↓1 VOICE
@@ -12549,6 +13737,50 @@ S_GAP_MAY_WANTED → V[CTRL_CLASS=MODAL, LEMMA=dapat] S_GAP_NA NP[CASE=NOM]
     (↑ XCOMP) = ↓2
     (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
     (↑ REL-PRO) = (↑ XCOMP SUBJ)
+
+S_GAP_MAY_WANTED → V[CTRL_CLASS=PSYCH] NP[CASE=NOM] PART[LINK=NA] S_GAP_NA
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ XCOMP) = ↓4
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+
+S_GAP_MAY_WANTED → V[CTRL_CLASS=MODAL] NP[CASE=NOM] PART[LINK=NA] S_GAP_NA
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ XCOMP) = ↓4
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+
+S_GAP_MAY_WANTED → V[CTRL_CLASS=PSYCH] NP[CASE=NOM] PART[LINK=NG] S_GAP_NA
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ XCOMP) = ↓4
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+
+S_GAP_MAY_WANTED → V[CTRL_CLASS=MODAL] NP[CASE=NOM] PART[LINK=NG] S_GAP_NA
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ XCOMP) = ↓4
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
 ```
 
 ## S_GAP_NA
@@ -12618,6 +13850,106 @@ S_GAP_NA → V[VOICE=DV, CAUS=NONE] NP[CASE=GEN]
 S_GAP_NA → PART[POLARITY=NEG] S_GAP_NA
     (↑) = ↓2
     (↑ POLARITY) = 'NEG'
+```
+
+## S_GAP_NA_LIKED
+
+```text
+S_GAP_NA_LIKED → ADJ[STATIVE_PRED]
+    (↑ PRED) = 'ADJ <SUBJ, OBJ-AGENT>'
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↑ ADJ_LEMMA) = ↓1 LEMMA
+    (↑ PREDICATIVE) = true
+    (↑ STATIVE_PRED) = true
+    (↓1 LEMMA) ≠ 'kailangan'
+```
+
+## S_GAP_NA_MODAL
+
+```text
+S_GAP_NA_MODAL → V[CTRL_CLASS=MODAL] PART[LINK=NA] S_GAP_NA
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓3
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+
+S_GAP_NA_MODAL → V[CTRL_CLASS=MODAL] PART[LINK=NG] S_GAP_NA
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓3
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+
+S_GAP_NA_MODAL → V[CTRL_CLASS=MODAL, LEMMA=dapat] S_GAP_NA
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓2
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+```
+
+## S_GAP_NA_WANTED
+
+```text
+S_GAP_NA_WANTED → V[CTRL_CLASS=PSYCH] PART[LINK=NA] S_GAP_NA
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓3
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+
+S_GAP_NA_WANTED → V[CTRL_CLASS=PSYCH] PART[LINK=NG] S_GAP_NA
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓3
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+
+S_GAP_NA_WANTED → V[CTRL_CLASS=PSYCH, LEMMA=ayaw] S_GAP_NA
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓2
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+
+S_GAP_NA_WANTED → V[CTRL_CLASS=PSYCH, LEMMA=ibig] S_GAP_NA
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓2
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+
+S_GAP_NA_WANTED → V[CTRL_CLASS=PSYCH, LEMMA=nais] S_GAP_NA
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ XCOMP) = ↓2
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
 ```
 
 ## S_GAP_OBJ
@@ -13329,6 +14661,18 @@ S_GAP_WANTED → V[CTRL_CLASS=PSYCH] NP[CASE=GEN] PART[LINK=NG] S_GAP
 S_GAP_WANTED → PART[POLARITY=NEG] S_GAP_WANTED
     (↑) = ↓2
     (↑ POLARITY) = 'NEG'
+
+S_GAP_WANTED → V[CTRL_CLASS=PSYCH] NP[CASE=GEN] S_GAP_NA
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ XCOMP) = ↓3
+    (↑ XCOMP OBJ-AGENT) = (↑ SUBJ)
+    (↑ REL-PRO) = (↑ XCOMP SUBJ)
+    (↓2 MARKER)
 ```
 
 ## S_GAP_WANTER

@@ -45,6 +45,7 @@ _WANT = "V[CTRL_CLASS=PSYCH]"
 _MODAL = "V[CTRL_CLASS=MODAL]"  # dapat, puwede, maaari, kailangan
 _LINKERS = ("PART[LINK=NA]", "PART[LINK=NG]")
 _MAY = "PART[EXISTENTIAL, POLARITY=POS]"
+_WALA = "PART[EXISTENTIAL, POLARITY=NEG]"
 
 # What comes before the action if the person doesn't: the word and its
 # linker. After these words, which end in a consonant, *na* can be left out:
@@ -234,6 +235,48 @@ def _noun_and_wanted_rules() -> list[Rule]:
     return rules
 
 
+def _wanted_or_liked_rules() -> list[Rule]:
+    """The clauses that :func:`_may_rules` and :func:`_have_rules` use, where
+    the one who wants or likes is an *ang* phrase.
+
+    ``S_GAP_MAY_WANTED`` (``gustong bilhin si Maria``) and ``S_GAP_MAY_LIKED``
+    (``gusto si Maria``) have the person. ``S_GAP_NA_WANTED`` (``gustong
+    bilhin``), ``S_GAP_NA_MODAL`` (``dapat gawin``) and ``S_GAP_NA_LIKED``
+    (``gusto``) don't. A clause with the person isn't built from one without,
+    because the ranker prefers smaller trees.
+    """
+    ang = "NP[CASE=NOM]"
+    rules = []
+    for without, heads in (
+        ("S_GAP_NA_WANTED", _WANT_ACTION), ("S_GAP_NA_MODAL", _MODAL_ACTION)
+    ):
+        for head in heads:
+            action = len(head) + 1
+            equations = [f"(↑ XCOMP) = ↓{action}", *_ACTS_ON_GAP]
+            rules += [
+                Rule(without, [*head, "S_GAP_NA"], _eqs(*equations)),
+                Rule("S_GAP_MAY_WANTED", [*head, "S_GAP_NA", ang], _eqs(
+                    f"(↑ SUBJ) = ↓{action + 1}", *equations,
+                )),
+            ]
+    equations = [
+        "(↑ PRED) = 'ADJ <SUBJ, OBJ-AGENT>'",
+        "(↑ SUBJ) = (↑ REL-PRO)",
+        "(↑ ADJ_LEMMA) = ↓1 LEMMA",
+        "(↑ PREDICATIVE) = true",
+        "(↑ STATIVE_PRED) = true",
+        # Here *kailangan* is the noun "need"
+        "(↓1 LEMMA) ≠ 'kailangan'",
+    ]
+    return [
+        *rules,
+        Rule("S_GAP_NA_LIKED", ["ADJ[STATIVE_PRED]"], equations),
+        Rule("S_GAP_MAY_LIKED", ["ADJ[STATIVE_PRED]", ang], [
+            *equations, "(↑ OBJ-AGENT) = ↓2",
+        ]),
+    ]
+
+
 def _may_rules() -> list[Rule]:
     """*May* "there is" before *gusto* (S&O p. 279).
 
@@ -288,23 +331,108 @@ def _may_rules() -> list[Rule]:
                 "(↑ SUBJ) = ↓4",
                 "(↓2 REL-PRO PRED) = (↓4 PRED)",
             ]))
-    # ``May gusto ako.`` *Kailangan* here is the noun "need".
-    rules.append(Rule(liked, ["ADJ[STATIVE_PRED]", "NP[CASE=NOM]"], [
-        "(↑ PRED) = 'ADJ <SUBJ, OBJ-AGENT>'",
-        "(↑ SUBJ) = (↑ REL-PRO)",
-        "(↑ OBJ-AGENT) = ↓2",
-        "(↑ ADJ_LEMMA) = ↓1 LEMMA",
-        "(↑ PREDICATIVE) = true",
-        "(↑ STATIVE_PRED) = true",
-        "(↓1 LEMMA) ≠ 'kailangan'",
-    ]))
-    for head in (*_WANT_ACTION, *_MODAL_ACTION):
-        action = len(head) + 1
-        rules.append(Rule(gap, [*head, "S_GAP_NA", "NP[CASE=NOM]"], _eqs(
-            f"(↑ SUBJ) = ↓{action + 1}",
-            f"(↑ XCOMP) = ↓{action}",
-            *_ACTS_ON_GAP,
-        )))
+    return rules
+
+
+def _have_rules() -> list[Rule]:
+    """*Mayroon* "there is", *wala* "there isn't" and *marami* "many" before
+    *gusto*, with a linker.
+
+    * ``Mayroon akong gustong bilhin.`` "There's something I want to buy."
+    * ``Wala akong gustong bilhing libro.``, ``Wala akong librong gustong
+      bilhin.`` "There's no book I want to buy."
+    * ``Walang gustong bilhin si Maria.``
+    * ``Walang gustong kumain.`` "Nobody wants to eat."
+
+    *Mayroon akong dapat gawin* and *Marami akong dapat gawin* have rules in
+    :mod:`tgllfg.cfg.clause`, so *dapat* is only here after *wala*.
+    """
+    me = "PRON[CASE=NOM]"
+    something = "(↑ SUBJ PRED) = 'PRO'"
+    rules = []
+    for (word, facts), link in product((
+        (_MAY, ["(↑ POLARITY) = 'POS'"]),
+        (_WALA, ["(↑ POLARITY) = 'NEG'"]),
+        ("Q", ["(↑ QUANT) = ↓1 QUANT", "¬ (↓1 DUAL)"]),
+    ), _LINKERS):
+        exists = [
+            "(↑ PRED) = 'EXIST <SUBJ>'",
+            "(↑ CLAUSE_TYPE) = 'EXISTENTIAL'",
+            *facts,
+        ]
+
+        def described(clause: int, noun: int | None = None) -> list[str]:
+            """The clause describes the noun, or something."""
+            return [
+                f"↓{clause} ∈ (↑ SUBJ ADJ)",
+                *((something, f"(↓{clause} REL-PRO PRED) = 'PRO'")
+                  if noun is None else
+                  (f"(↑ SUBJ) = ↓{noun}",
+                   f"(↓{clause} REL-PRO PRED) = (↓{noun} PRED)")),
+            ]
+
+        def has(clause: int, person: str) -> list[str]:
+            return [
+                "(↑ HAVE) = true",
+                f"(↑ SUBJ POSSESSOR) = (↓{clause} {person})",
+            ]
+
+        # ``Walang gustong kumain.``
+        rules.append(Rule("S", [word, link, "S_GAP_WANTER"], [
+            *exists, *described(3),
+        ]))
+        if word == _WALA:
+            # ``Walang dapat gawin.`` "There's nothing that should be done."
+            rules.append(Rule("S", [word, link, "S_GAP_NA_MODAL"], [
+                *exists, *described(3), "(↓3 SUBJ PRED) = 'PRO'",
+            ]))
+        for clause, person in (
+            ("S_GAP_MAY_WANTED", "SUBJ"), ("S_GAP_MAY_LIKED", "OBJ-AGENT"),
+        ):
+            # ``Walang gustong bilhin si Maria.``, ``Wala ka bang gusto?``
+            rules.append(Rule("S", [word, link, clause], [
+                *exists, *described(3), *has(3, person),
+            ]))
+            # ``Wala ka bang gustong kaining isda?``
+            rules += [
+                Rule("S", [word, link, clause, noun_link, "N"], [
+                    *exists, *described(3, 5), *has(3, person),
+                ])
+                for noun_link in _LINKERS
+            ]
+        for clause, person in (
+            ("S_GAP_NA_WANTED", "SUBJ"),
+            ("S_GAP_NA_MODAL", "SUBJ"),
+            ("S_GAP_NA_LIKED", "OBJ-AGENT"),
+        ):
+            mine = [f"(↓4 {person}) = ↓2", *has(4, person)]
+            if clause == "S_GAP_NA_MODAL" and word != _WALA:
+                mine.append("(↓4 PRED) ≠ 'DAPAT <SUBJ, XCOMP>'")
+            # ``Mayroon akong gustong bilhin.`` The rule for *Mayroon akong
+            # gusto* is in clause.py.
+            if clause != "S_GAP_NA_LIKED" or word == _WALA:
+                rules.append(Rule("S", [word, me, link, clause], [
+                    *exists, *described(4), *mine,
+                ]))
+            if clause == "S_GAP_NA_MODAL":
+                continue
+            for noun_link in _LINKERS:
+                # ``Mayroon akong gustong bilhing libro.``
+                rules.append(Rule("S", [word, me, link, clause, noun_link, "N"], [
+                    *exists, *described(4, 6), *mine,
+                ]))
+                # ``Mayroon akong librong gustong bilhin.``
+                rules.append(Rule("S", [word, me, link, "N", noun_link, clause], [
+                    *exists,
+                    *described(6, 4),
+                    f"(↓6 {person}) = ↓2",
+                    *has(6, person),
+                ]))
+        if word == _MAY:
+            # ``May libro akong gustong bilhin.``
+            rules.append(Rule("S", [word, "N", me, link, "S_GAP_NA_WANTED"], [
+                *exists, *described(5, 2), "(↓5 SUBJ) = ↓3", *has(5, "SUBJ"),
+            ]))
     return rules
 
 
@@ -356,16 +484,69 @@ def _person_after_action_rules() -> list[Rule]:
         # ``Gustong pumunta sa tindahan ang nanay.`` The person can be the
         # *ang* phrase too (type 7), but only with a verb in actor voice.
         # *Makita* counts as one in the lexicon, though the *ang* phrase
-        # after it is who is seen. *Kaya* isn't one of these words.
+        # after it is who is seen. *Kaya* does this too: ``Kayang bumili si
+        # Manuel ng bagong kotse.`` (Kroeger 6:29b)
         rules.append(Rule("S", [_WANT, link, "S"], _eqs(
             "(↑ XCOMP) = ↓3",
             "(↑ SUBJ) = (↑ XCOMP SUBJ)",
             "(↓3 VOICE) =c 'AV'",
             "(↓3 MOOD) ≠ 'NVOL'",
             "(↓3 SUBJ MARKER)",
-            "(↑ PRED) ≠ 'ABLE <SUBJ, XCOMP>'",
         )))
     return rules
+
+
+def _habit_rules() -> list[Rule]:
+    """``Ugaling tumakbo si Linda sa umaga.`` "Linda usually runs in the
+    morning." (Kroeger 6:30b)
+
+    Before an action, the nouns *ugali* "habit" and *hilig* "liking" work like
+    *kaya* and *gusto* (Kroeger 1991 §6.2.1), which Schachter & Otanes don't
+    say. ``Ugali ni Linda na tumakbo`` has a rule in :mod:`tgllfg.cfg.clause`;
+    here the person follows the action, as in
+    :func:`_person_after_action_rules`.
+    """
+    habit = "NOUN[CTRL_CLASS=HABIT]"
+    rules = []
+    for link in _LINKERS:
+        for action, person, conditions in (
+            ("S_WANTED_BY_SUBJ", "SUBJ", ()),
+            ("S_WANTED_BY_AGENT", "OBJ-AGENT", ()),
+            ("S", "SUBJ", ("(↓3 VOICE) =c 'AV'", "(↓3 MOOD) ≠ 'NVOL'")),
+        ):
+            rules.append(Rule("S", [habit, link, action], [
+                "(↑ PRED) = 'BE-N <SUBJ, XCOMP>'",
+                "(↑ N_LEMMA) = ↓1 LEMMA",
+                "(↑ PREDICATIVE) = true",
+                "(↑ XCOMP) = ↓3",
+                f"(↑ SUBJ) = (↑ XCOMP {person})",
+                f"(↓3 {person} MARKER)",
+                *conditions,
+            ]))
+    return rules
+
+
+def _no_linker_rules() -> list[Rule]:
+    """``Gusto ni Bob mangisda.``, ``Ano ang gusto ni Feng gawin?``
+
+    *Na* can be left out between the person and the action, unless the person
+    is a pronoun (S&O p. 268). It is left out after a consonant (Zamar 2023),
+    but nothing here checks that.
+    """
+    return [
+        Rule("S", [_WANT, "NP[CASE=GEN]", "S_XCOMP"], _eqs(
+            "(↑ SUBJ) = ↓2",
+            "(↑ XCOMP) = ↓3",
+            "(↑ SUBJ) = (↑ XCOMP REL-PRO)",
+            "(↓2 MARKER)",
+        )),
+        Rule("S_GAP_WANTED", [_WANT, "NP[CASE=GEN]", "S_GAP_NA"], _eqs(
+            "(↑ SUBJ) = ↓2",
+            "(↑ XCOMP) = ↓3",
+            *_ACTS_ON_GAP,
+            "(↓2 MARKER)",
+        )),
+    ]
 
 
 def _someone_else_acts_rules() -> list[Rule]:
@@ -604,8 +785,12 @@ def register_rules(rules: list[Rule]) -> None:
     for gap in ("S_GAP_WANTED", "S_GAP_WANTER"):
         rules += _phrases_with(gap)
     rules += _noun_and_wanted_rules()
+    rules += _wanted_or_liked_rules()
     rules += _may_rules()
+    rules += _have_rules()
     rules += _person_after_action_rules()
+    rules += _habit_rules()
+    rules += _no_linker_rules()
     rules += _someone_else_acts_rules()
     rules += _before_linker_rules()
     rules += _kita_rules()

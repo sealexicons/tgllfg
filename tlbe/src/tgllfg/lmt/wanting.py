@@ -18,7 +18,8 @@ rules alone would allow readings that :func:`check_wanting` rejects:
   "the possibility that ate" (#330);
 * an object after the action as the one who wants: *Ayaw kumain ng isda*
   is not about a fish that doesn't want to eat, and *Ayaw kumain ni Juan*
-  is not about eating Juan (#330);
+  is not about eating Juan. The same goes for *Ugaling kumain ng isda*
+  (#330);
 * the person who is liked as a place: *May gusto si Juan kay Maria*
   (#330);
 * the *ang* phrase as the one who doesn't want: *Ayaw ng bata ang isda* is
@@ -111,6 +112,16 @@ def _wanting_words(lex_items: LexItems) -> set[str]:
         for candidates in lex_items
         for ma, _ in candidates
         if ma.feats.get("CTRL_CLASS") == "PSYCH"
+    }
+
+
+def _habit_nouns(lex_items: LexItems) -> set[str]:
+    """Those of *ugali* and *hilig* that the sentence has."""
+    return {
+        ma.lemma
+        for candidates in lex_items
+        for ma, _ in candidates
+        if ma.feats.get("CTRL_CLASS") == "HABIT"
     }
 
 
@@ -297,6 +308,7 @@ def check_wanting(f: FStructure, lex_items: LexItems) -> list[Diagnostic]:
     basic = _pfv_basic_forms(lex_items)
     not_actor = _maka_verbs_about_ang(lex_items)
     described = _described(f)
+    habits = _habit_nouns(lex_items)
     for node, path in walk_fstructures(f):
         if node.feats.get("LEMMA") in modals:
             # ang kailangang gawin, ang kailangan mong gawin
@@ -324,7 +336,11 @@ def check_wanting(f: FStructure, lex_items: LexItems) -> list[Diagnostic]:
                    (*path, "ADJ"))
         action = node.feats.get("XCOMP")
         if (
-            node.feats.get("PRED") in wants_action
+            (
+                node.feats.get("PRED") in wants_action
+                # Ugaling kumain ng isda
+                or node.feats.get("N_LEMMA") in habits
+            )
             and isinstance(action, FStructure)
             # Gusto ng aso na kumain has a REL-PRO
             and "REL-PRO" not in action.feats

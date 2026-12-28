@@ -72,6 +72,7 @@ def split_enclitics(tokens: list[Token]) -> list[Token]:
 
 
 _VOWELS = "aeiouAEIOU"
+_PERSONAL_MARKERS = frozenset({"si", "ni", "kay", "sina", "nina", "kina"})
 
 # Apostrophe glyphs the bound-clitic splitters accept in the ``[X, ', C]``
 # slot. The OCR'd reference corpora render the ``'y`` / ``'t`` enclitic
@@ -398,6 +399,31 @@ def _is_adjective_and_linker(tokens: list[Token], i: int) -> bool:
     )
 
 
+def _is_name_and_linker(tokens: list[Token], i: int) -> bool:
+    """Whether an unknown word is a name with a linker: ``Gusto ni Lindang
+    matulog.`` "Linda wants to sleep." (#330).
+
+    Only between *ni* or its kind and a verb, and only if the name still has
+    two syllables without *-ng*. In ``Gusto ni Feng na matulog`` and ``Kumain
+    si Lumbang kahapon`` the name itself ends in *ng*.
+    """
+    from ..morph.analyzer import _get_default
+
+    name = tokens[i].surface
+    stem = name.removesuffix("ng")
+    if (
+        i == 0
+        or i + 1 == len(tokens)
+        or not name[0].isupper()
+        or tokens[i - 1].norm not in _PERSONAL_MARKERS
+        or sum(c in _VOWELS for c in stem) < 2
+    ):
+        return False
+    return any(
+        a.pos == "VERB" for a in _get_default().analyze_one(tokens[i + 1])
+    )
+
+
 def split_linker_ng(tokens: list[Token]) -> list[Token]:
     """Split the bound linker ``-ng`` from vowel-final hosts.
 
@@ -417,6 +443,8 @@ def split_linker_ng(tokens: list[Token]) -> list[Token]:
       n-deletion sandhi before the bound ``-ng`` linker — Phase 5f
       closing deferral on the generic preposed-possessor
       construction).
+    * Else, if it is a name before a verb (*ni Lindang matulog*), split it
+      (:func:`_is_name_and_linker`).
     * Else, leave intact (will fall through to ``_UNK``).
 
     The synthetic linker token uses surface ``-ng`` so its morph
@@ -493,7 +521,7 @@ def split_linker_ng(tokens: list[Token]) -> list[Token]:
             ))
             out.append(Token(surface="-ng", norm="-ng", start=stem_end, end=t.end))
             continue
-        if stem_known:
+        if stem_known or _is_name_and_linker(tokens, i):
             stem_end = t.start + len(stem)
             out.append(Token(
                 surface=stem, norm=stem.lower(),

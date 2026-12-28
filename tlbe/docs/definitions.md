@@ -183,7 +183,7 @@ group.
 | APPL | Applicative | `INSTR`, `BEN`, `REASON`, `CONVEY`, `∅` | Subset of voice that an applicative selects. |
 | ASK_CLASS | Verbal-ask class | `true`, `∅` | Verbs that take a question as a clause (`tanong`): *Itinanong niya kung sino ang umalis*. |
 | CAUS | Causative | `DIRECT`, `INDIRECT`, `∅` | `pa-` direct vs biclausal indirect. |
-| CTRL_CLASS | Control class | `PSYCH`, `INTRANS`, `TRANS`, `NONE`, `MODAL`, `KNOW` | Phase 4 §7.6 — discriminates control-verb subtypes for the SUBJ-binding equation. Phase 5i adds `KNOW` for indirect-Q embedders. |
+| CTRL_CLASS | Control class | `PSYCH`, `INTRANS`, `TRANS`, `NONE`, `MODAL`, `KNOW`, `HABIT` | Phase 4 §7.6 — discriminates control-verb subtypes for the SUBJ-binding equation. Phase 5i adds `KNOW` for indirect-Q embedders. `HABIT` is on the nouns *ugali* and *hilig*, which can come before a verb like *gusto*: `Ugaling tumakbo si Linda.` (#330). |
 | SAY_CLASS | Verbal-say class | `true`, `∅` | Verbs of saying, thinking and perceiving (`sabi`, `alam`, `kita`): take a clause with a linker, *Nakita ko na umalis siya*, or a question like an `ASK_CLASS` verb. |
 
 ### f-structure feats (Phase 5–11) — source of truth

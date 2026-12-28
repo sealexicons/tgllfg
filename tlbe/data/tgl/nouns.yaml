@@ -2809,6 +2809,7 @@
 - citation: hilig
   pos: NOUN
   gloss: inclination, liking
+  feats: {CTRL_CLASS: HABIT}
   source: audit-corpus
 
 - citation: hiling
@@ -8938,6 +8939,7 @@
 - citation: ugali
   pos: NOUN
   gloss: habit, custom, behavior
+  feats: {CTRL_CLASS: HABIT}
   source: audit-corpus
 
 - citation: uhaw
