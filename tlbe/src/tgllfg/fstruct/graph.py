@@ -161,6 +161,8 @@ DiagKind = Literal[
     "wrong-shared-subject",
     "not-side-by-side",
     "not-what-it-is-about",
+    # #332: a command read as a noun, "you are a purchase". Blocking.
+    "person-as-action",
     # Informational only — do not block a parse from being returned.
     "deferred",
     "unsupported",

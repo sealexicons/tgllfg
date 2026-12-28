@@ -53,6 +53,7 @@ group.
 | SaidClause | What is said, thought or asked | Non-terminal for a linker and `S_DECL_COMP`, or `S_INTERROG_COMP`, after a verb of saying, a quotation tag or a noun: `Sinabi niya na umalis si Ana.` See `cfg/reported_speech.py` (#332). |
 | SpeechTag, AngTag | Quotation tag | Non-terminals for *sabi ni Nanay* and *ang sabi niya*, *ang sinabi ni Ben* (`SaidGap` is what follows *ang* here) and *ang totoo*. With a clause they make a sentence whose `PRED` is `BE-CLAUSE <SUBJ, COMP>`: the tag is the `SUBJ`, and the clause the `COMP` (Schachter & Otanes 1972 §3.28; #332). |
 | AboutClause | Noun and the clause that spells it out | Non-terminal for *balita na umalis si Juan*, and for *magandang balita ni Ana na …* through `ContentN`. The clause is the noun's `COMP` (Ramos & Cena 1990 pp. 165-166; #332). |
+| Almost | *Muntik* and its particles | Non-terminal for *muntik na* and *muntik na po* before a linker and a clause. The clause is the `XCOMP`, since it didn't happen, and shares its `SUBJ`: `ALMOST <XCOMP> SUBJ` in `Muntik na akong malunod.` "I almost drowned." See `cfg/set_words.py` (#332). |
 | Judgement | What a *kung* clause would be | Non-terminal for *mabuti*, *mahirap na* and *hindi kayabangan* before `S_COND_COMP`, the *kung* clause that is its `SUBJ`: `Mabuti kung aalis kayo.` (Zamar 2023 p. 167; #332). |
 | NP_LONG_LIST_NOM | Left-recursive coord NP | Non-terminal for Phase 5n.A 4+-conjunct flat NOM coordination. Combined with the 4+-wrap rule produces flat `CONJUNCTS` sets of arbitrary arity; Phase 6.C strict matcher unblocks 5+-conjunct; Phase 6.H stress-tests through 10 conjuncts. |
 | AVM | Attribute-Value Matrix | The shape of an f-structure. |
@@ -229,6 +230,8 @@ links back here for glosses. Type column: `Binary` (`true` / absent),
 | COUNTERFACTUAL | Binary | Phase 5l `sana` counterfactual lift. |
 | DEPICTIVE | Binary | Phase 5n.A depictive-secondary-predicate marker. |
 | DISTRIB | Binary | Distributive marker (e.g. `tig-isa` "one each"); lifts via Phase 5n.C.3 / Phase 6.G. |
+| DISCOURSE | Enum | What a word before a clause says about it, such as `THEN` (*tapos*) or `IN_FACT` (*katunayan*). Since #332 also `HOPE` (*manawari*, *nawa*), and for the words with *ka-* and a doubled root `HEAR` (*kadinig-dinig ko*), `SEE`, `HEAR_NEWS`, `SUDDENLY` (*kamukat-mukat ko*), `RESULT` (*kalabas-labas nito*), `SAY` (*kasabi-sabi ba naman*) and `ASK` (Ramos & Cena 1990 p. 143). |
+| DISCOURSE_POS | Enum | Where that word stands: `SENTENCE_INITIAL`, or `BEFORE_GEN` if it needs a *ng* phrase or pronoun first, its `POSS`: `Kadinig-dinig ko, umalis na siya.` (#332). |
 | DISCOURSE_EMPH | Binary | Phase 5m discourse emphasis (e.g. `nga`). |
 | DUAL | Binary | Dual-Q marker on `pareho` / `kapwa`; gates Phase 6.H L33 number agreement. |
 | EQUATIVE | Binary | Phase 5h equative-identity ADJ marker (`pareho` ADJ polysemy partner to Q[DUAL]). |

@@ -12,7 +12,7 @@ grouped by base non-terminal. The grammar is V-initial; see
 rationale and [`architecture.md`](architecture.md) for where
 c-structure sits in the pipeline.
 
-**2267 rules across 142 labelled non-terminals (75 base categories).** Equations use `↑` (the mother
+**2287 rules across 145 labelled non-terminals (76 base categories).** Equations use `↑` (the mother
 f-structure) and `↓i` (the *i*-th daughter, 1-based); `=c` is a
 constraining equation, `¬` negation / absence, `∈` set membership.
 A trailing `[budget=N]` is a Phase 10.I per-span CNode-emission cap.
@@ -28,6 +28,7 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `ADV` | 2 |
 | `AboutClause` | 2 |
 | `AdvP` | 7 |
+| `Almost` | 2 |
 | `AmbientAdj` | 9 |
 | `AngTag` | 3 |
 | `ClockMinutes` | 73 |
@@ -38,14 +39,14 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `GERUND` | 4 |
 | `Judgement` | 4 |
 | `N` | 93 |
-| `NP` | 221 |
+| `NP` | 224 |
 | `NP_LONG_LIST_DAT` | 2 |
 | `NP_LONG_LIST_GEN` | 2 |
 | `NP_LONG_LIST_NOM` | 2 |
 | `NUM` | 12 |
 | `N_LONG_LIST` | 2 |
 | `N_LONG_LIST_3PLUS` | 2 |
-| `PART` | 28 |
+| `PART` | 33 |
 | `PP` | 63 |
 | `PRED_GAP` | 2 |
 | `PRON` | 14 |
@@ -53,12 +54,12 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `QualityN` | 1 |
 | `RaisedPred` | 4 |
 | `Remark` | 4 |
-| `S` | 1060 |
+| `S` | 1068 |
 | `S_AY_COMMENT` | 2 |
 | `S_CLOCK` | 1 |
 | `S_COND_COMP` | 1 |
 | `S_DECL_COMP` | 1 |
-| `S_GAP` | 80 |
+| `S_GAP` | 82 |
 | `S_GAP_CAUSER` | 9 |
 | `S_GAP_EXIST_NEG` | 1 |
 | `S_GAP_LIST` | 2 |
@@ -99,7 +100,7 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `TimeAdv` | 1 |
 | `V` | 1 |
 | `WeatherPred` | 2 |
-| **Total** | **2267** |
+| **Total** | **2287** |
 
 ## ADJ
 
@@ -332,6 +333,17 @@ AdvP → ADV[ADV_TYPE=TIME] PART[LINK=NG] N
     (↑ TIME_N) = ↓3
     (↓1 DEIXIS_TIME)
     (↓3 SEM_CLASS) =c 'PERIOD'
+```
+
+## Almost
+
+```text
+Almost → PART[LEMMA=muntik]
+    (↑) = ↓1
+
+Almost → Almost PART[CLITIC_CLASS=2P]
+    (↑) = ↓1
+    ↓2 ∈ (↑ ADJ)
 ```
 
 ## AmbientAdj
@@ -3883,6 +3895,31 @@ NP[CASE=GEN] → ADP[CASE=GEN, DEM=false] AboutClause
 NP[CASE=DAT] → ADP[CASE=DAT, DEM=false] AboutClause
     (↑) = ↓1
     (↑) = ↓2
+
+NP[CASE=NOM, COORD=OR] → NP[CASE=NOM] PUNCT[PUNCT_CLASS=COMMA] PART[COORD=OR] NP[CASE=NOM]
+    ↓1 ∈ (↑ CONJUNCTS)
+    ↓4 ∈ (↑ CONJUNCTS)
+    (↑ COORD) = 'OR'
+    (↑ CASE) = 'NOM'
+    (↑ NUM) = ↓1 NUM
+    (↓3 LEMMA) =c 'o_kaya'
+    (↓1 MARKER) =c ↓4 MARKER
+
+NP[CASE=GEN, COORD=OR] → NP[CASE=GEN] PUNCT[PUNCT_CLASS=COMMA] PART[COORD=OR] NP[CASE=GEN]
+    ↓1 ∈ (↑ CONJUNCTS)
+    ↓4 ∈ (↑ CONJUNCTS)
+    (↑ COORD) = 'OR'
+    (↑ CASE) = 'GEN'
+    (↑ NUM) = ↓1 NUM
+    (↓3 LEMMA) =c 'o_kaya'
+
+NP[CASE=DAT, COORD=OR] → NP[CASE=DAT] PUNCT[PUNCT_CLASS=COMMA] PART[COORD=OR] NP[CASE=DAT]
+    ↓1 ∈ (↑ CONJUNCTS)
+    ↓4 ∈ (↑ CONJUNCTS)
+    (↑ COORD) = 'OR'
+    (↑ CASE) = 'DAT'
+    (↑ NUM) = ↓1 NUM
+    (↓3 LEMMA) =c 'o_kaya'
 ```
 
 ## NP_LONG_LIST_DAT
@@ -4162,6 +4199,28 @@ PART[INTERJ] → PART[INTERJ] PART[CLITIC_CLASS=2P]
     ↓2 ∈ (↑ ADJ)
 
 PART[DISCOURSE_POS=SENTENCE_INITIAL, DISCOURSE=GO_AHEAD] → PART[DISCOURSE_POS=SENTENCE_INITIAL, DISCOURSE=GO_AHEAD] PART[CLITIC_CLASS=2P]
+    (↑) = ↓1
+    ↓2 ∈ (↑ ADJ)
+
+PART[DISCOURSE_POS=SENTENCE_INITIAL] → PART[LEMMA=kahit] PART[LEMMA=manawari]
+    (↑) = ↓2
+
+PART[COORD=OR] → PART[LEMMA=o] PART[LEMMA=dili] PART[LEMMA=kaya]
+    (↑ COORD) = 'OR'
+    (↑ UNCERTAIN) = true
+    (↑ LEMMA) = 'o_kaya'
+
+PART[DISCOURSE_POS=SENTENCE_INITIAL] → PART[DISCOURSE_POS=BEFORE_GEN] NP[CASE=GEN]
+    (↑ DISCOURSE) = ↓1 DISCOURSE
+    (↑ LEMMA) = ↓1 LEMMA
+    (↑ DISCOURSE_POS) = 'SENTENCE_INITIAL'
+    (↑ POSS) = ↓2
+
+PART[DISCOURSE_POS=SENTENCE_INITIAL, DISCOURSE=SAY] → PART[DISCOURSE_POS=SENTENCE_INITIAL, DISCOURSE=SAY] PART[CLITIC_CLASS=2P]
+    (↑) = ↓1
+    ↓2 ∈ (↑ ADJ)
+
+PART[DISCOURSE_POS=SENTENCE_INITIAL, DISCOURSE=ASK] → PART[DISCOURSE_POS=SENTENCE_INITIAL, DISCOURSE=ASK] PART[CLITIC_CLASS=2P]
     (↑) = ↓1
     ↓2 ∈ (↑ ADJ)
 ```
@@ -15863,6 +15922,52 @@ S → V[VOICE=DV, RAISES] NP[CASE=NOM] PART[LINK=NG] RaisedPred
     ¬ (↓3 LEMMA)
     (↑ XCOMP) = ↓4
     (↑ SUBJ) = (↑ XCOMP REL-PRO)
+
+S → Almost PART[LINK=NA] S
+    (↑) = ↓1
+    (↑ PRED) = 'ALMOST <XCOMP> SUBJ'
+    (↑ XCOMP) = ↓3
+    (↑ SUBJ) = (↑ XCOMP SUBJ)
+    (↓3 ASPECT)
+
+S → Almost PART[LINK=NG] S
+    (↑) = ↓1
+    (↑ PRED) = 'ALMOST <XCOMP> SUBJ'
+    (↑ XCOMP) = ↓3
+    (↑ SUBJ) = (↑ XCOMP SUBJ)
+    (↓3 ASPECT)
+
+S → PART[LEMMA=sana] PART[LINK=AY] S
+    (↑) = ↓3
+    ↓1 ∈ (↑ ADJ)
+    (↑ COUNTERFACTUAL) = true
+
+S[Q_TYPE=TAG] → PART[LEMMA=dili] PART[QUESTION, CLITIC_CLASS=2P] PART[COORD=AND, LEMMA=at] S
+    (↑) = ↓4
+    ↓2 ∈ (↑ ADJ)
+    (↑ Q_TYPE) = 'TAG'
+
+S[Q_TYPE=TAG] → PART[LEMMA=dili] PART[EMPHATIC] PART[QUESTION, CLITIC_CLASS=2P] PART[COORD=AND, LEMMA=at] S
+    (↑) = ↓5
+    ↓2 ∈ (↑ ADJ)
+    ↓3 ∈ (↑ ADJ)
+    (↑ Q_TYPE) = 'TAG'
+
+S[Q_TYPE=TAG] → PART[LEMMA=diyata] PUNCT[PUNCT_CLASS=COMMA] S
+    (↑) = ↓3
+    ↓1 ∈ (↑ ADJ)
+    (↑ Q_TYPE) = 'TAG'
+
+S[Q_TYPE=TAG] → PART[LEMMA=diyata] PART[COORD=AND, LEMMA=at] S
+    (↑) = ↓3
+    ↓1 ∈ (↑ ADJ)
+    (↑ Q_TYPE) = 'TAG'
+
+S → PART[LEMMA=dili] PUNCT[PUNCT_CLASS=HYPHEN] S
+    (↑) = ↓3
+    ↓1 ∈ (↑ ADJUNCT)
+    (↓1 ADV_TYPE) = 'FREQUENCY'
+    (↓3 VOICE) =c 'AV'
 ```
 
 ## S_AY_COMMENT
@@ -16636,6 +16741,22 @@ S_GAP → V[VOICE=AV, TR=INTR, CAUS=NONE, ASK_CLASS] NP[CASE=DAT] S_INTERROG_COM
     (↑ SUBJ) = (↑ REL-PRO)
     (↑ COMP) = ↓3
     ↓2 ∈ (↑ ADJUNCT)
+
+S_GAP → Almost PART[LINK=NA] S_GAP
+    (↑) = ↓1
+    (↑ PRED) = 'ALMOST <XCOMP> SUBJ'
+    (↑ XCOMP) = ↓3
+    (↑ SUBJ) = (↑ XCOMP SUBJ)
+    (↓3 ASPECT)
+    (↑ REL-PRO) = (↓3 REL-PRO)
+
+S_GAP → Almost PART[LINK=NG] S_GAP
+    (↑) = ↓1
+    (↑ PRED) = 'ALMOST <XCOMP> SUBJ'
+    (↑ XCOMP) = ↓3
+    (↑ SUBJ) = (↑ XCOMP SUBJ)
+    (↓3 ASPECT)
+    (↑ REL-PRO) = (↓3 REL-PRO)
 ```
 
 ## S_GAP_CAUSER

@@ -1512,6 +1512,89 @@ def _is_na_after_opener(analyses: list[list[MorphAnalysis]], i: int) -> bool:
     )
 
 
+def _is_almost(cands: list[MorphAnalysis]) -> bool:
+    return any(ma.lemma == "muntik" for ma in cands)
+
+
+def _is_link(cands: list[MorphAnalysis]) -> bool:
+    return any(ma.feats.get("LINK") in ("NA", "NG") for ma in cands)
+
+
+def _link_after_almost(
+    analyses: list[list[MorphAnalysis]], i: int
+) -> int | None:
+    """Where the linker is that belongs to *muntik* at `i`, behind its
+    pronouns and particles: ``Muntik ko na siyang makalimutan.`` (#332)"""
+    end = i + 1
+    while end < len(analyses) and (
+        _is_clitic_token(analyses[end])
+        or _is_nominative_dem(analyses[end])
+        or _is_link(analyses[end])
+    ):
+        end += 1
+    return end - 1 if end > i + 1 and _is_link(analyses[end - 1]) else None
+
+
+def _set_word_clitics(
+    analyses: list[list[MorphAnalysis]],
+) -> tuple[list[list[MorphAnalysis]], list[list[MorphAnalysis]]]:
+    """Place what goes with the words of :mod:`tgllfg.cfg.set_words` (#332),
+    and return the clitics that must then stay where they are as well::
+
+        muntik ko na siya -ng makalimutan    muntik na -ng makalimutan ko siya
+        kumain - dili ka                     dili - kumain ka
+
+    The particles of *kasabi-sabi ba naman* and *dili nga ba't*, the pronoun
+    of *kadinig-dinig ko* and *sana* of *sana'y* are in place already.
+    """
+    result: list[list[MorphAnalysis]] = []
+    kept: list[list[MorphAnalysis]] = []
+    i = 0
+    while i < len(analyses):
+        cands = analyses[i]
+        result.append(cands)
+        i += 1
+        if _is_almost(cands):
+            link = _link_after_almost(analyses, i - 1)
+            if link is None:
+                continue
+            start = link + 1
+            if start < len(analyses) and any(
+                ma.feats.get("POLARITY") == "NEG" for ma in analyses[start]
+            ):
+                start += 1
+            end = _predicate_end(analyses, start)
+            if end is None:
+                continue
+            cluster = analyses[i:link]
+            particles = [c for c in cluster if _is_adv_clitic(c)]
+            pronouns = [c for c in cluster if not _is_adv_clitic(c)]
+            result += [*particles, *analyses[link:end], *pronouns]
+            kept += [*particles, *pronouns]
+            i = end
+        elif any(ma.lemma == "dili" for ma in cands) and (
+            len(result) > 2 and _is_verb_token(result[-3])
+            and any(
+                ma.feats.get("PUNCT_CLASS") == "HYPHEN" for ma in result[-2]
+            )
+        ):
+            result[-3:] = [result[-1], result[-2], result[-3]]
+        elif any(
+            ma.lemma in ("dili", "kasabi-sabi", "katanong-tanong")
+            or ma.feats.get("DISCOURSE_POS") == "BEFORE_GEN"
+            for ma in cands
+        ):
+            while i < len(analyses) and _is_clitic_token(analyses[i]):
+                result.append(analyses[i])
+                kept.append(analyses[i])
+                i += 1
+        elif any(ma.lemma == "sana" for ma in cands) and i < len(
+            analyses
+        ) and any(ma.feats.get("LINK") == "AY" for ma in analyses[i]):
+            kept.append(cands)
+    return result, kept
+
+
 def _is_moment_that(analyses: list[list[MorphAnalysis]], i: int) -> bool:
     """True for *oras* in ``Aalis ako oras na makita ko siya.`` and *sandali*
     in *sa sandaling makita ko siya* (#332), but not in *anim na oras*."""
@@ -1619,7 +1702,13 @@ def disambiguate_homophone_clitics(
                 if (ma.feats.get("is_clitic") is True) != is_opener
             ])
             continue
-        if i and _is_na_after_opener(analyses, i):
+        if i and (
+            _is_na_after_opener(analyses, i)
+            or any(
+                _is_almost(before) and _link_after_almost(analyses, j) == i
+                for j, before in enumerate(analyses[:i])
+            )
+        ):
             out.append([ma for ma in cands if "LINK" in ma.feats])
             continue
         if any(ma.lemma == "halip" for ma in cands):
@@ -1706,10 +1795,11 @@ def disambiguate_homophone_clitics(
                 i == 1
                 or _is_comma_token(analyses[i - 2])
                 or _is_existential_head(analyses[i - 2])
-            ) and (
-                _is_nominative_marker(after) or _is_pron_clitic(after)
+                or _is_nasa(analyses[i - 2])
+            ) and _is_subject_after_particles(
+                analyses, i + 1
             ):  # *Titser na si Maria* "Maria is a teacher now", *May sakit na
-                # siya* "he is ill already" (#332)
+                # siya* "he is ill already", *Nasa bahay na pala siya* (#332)
                 out.append([ma for ma in cands if ma.feats.get("is_clitic") is True])
             else:
                 out.append([ma for ma in cands if ma.feats.get("is_clitic") is not True])
@@ -2107,7 +2197,16 @@ def _is_na_of_reported_clause(
         or _starts_with_time(analyses, i)
         or _starts_with_subject(analyses, i)
         # ``Isinulat niya nang maganda ang aklat.``
-        or not is_nang and _starts_with_verbless_predicate(analyses, i)
+        or not is_nang and (
+            _starts_with_verbless_predicate(analyses, i)
+            # ``Sinabi niya na muntik na siyang malunod.``, ``na mukhang
+            # masaya siya`` (#332)
+            or any(
+                ma.lemma == "muntik"
+                or ma.feats.get("CTRL_CLASS") in ("RAISING", "RAISING_BARE")
+                for cands in analyses[i + 1:i + 2] for ma in cands
+            )
+        )
     )
 
 
@@ -2129,6 +2228,22 @@ def _is_na_before_opener(analyses: list[list[MorphAnalysis]], i: int) -> bool:
         any("COMP_TYPE" in ma.feats for cs in analyses[i + 1:i + 2] for ma in cs)
         and any(_is_comma_token(cands) for cands in analyses[i + 2:])
         and _is_after_clause_taker(analyses, i)
+    )
+
+
+def _is_nasa(cands: list[MorphAnalysis]) -> bool:
+    return any(ma.lemma == "nasa" for ma in cands)
+
+
+def _is_subject_after_particles(
+    analyses: list[list[MorphAnalysis]], i: int
+) -> bool:
+    """True if an *ang* phrase or pronoun starts at `i`, or behind the
+    particles there."""
+    while i < len(analyses) and _is_adv_clitic(analyses[i]):
+        i += 1
+    return i < len(analyses) and (
+        _is_nominative_marker(analyses[i]) or _is_pron_clitic(analyses[i])
     )
 
 
@@ -2624,6 +2739,9 @@ def reorder_clitics(
     (:func:`_is_na_after_quantity`), and so does its subject
     (:func:`_quantity_of_subject`).
 
+    *Muntik na*, *kadinig-dinig ko* and the like come first
+    (:func:`_set_word_clitics`, #332).
+
     A clause that follows the main one, such as ``noong bata ka``, has its
     own clitics (:func:`_adjunct_clause_start`, #332). So does one after a
     comma or *pero* (:func:`_joined_clause_start`).
@@ -2662,6 +2780,8 @@ def _reorder_clause(
     """:func:`reorder_clitics` for a sentence without a later adjunct clause,
     or for one of the two parts."""
     analyses = _place_na_after_quantity(analyses)
+    analyses, with_set_word = _set_word_clitics(analyses)
+    in_place = {id(cands) for cands in with_set_word}
     analyses, after_huwag = _place_after_huwag(analyses)
 
     # Phase 5e Commit 22: anchor selection. The first VERB takes
@@ -2693,6 +2813,7 @@ def _reorder_clause(
         i for i, cands in enumerate(analyses)
         if i != anchor_idx
         and i not in after_huwag
+        and id(cands) not in in_place
         and _is_pron_clitic(cands)
         and (
             not _is_post_noun_pron(analyses, i)
@@ -2716,6 +2837,7 @@ def _reorder_clause(
     adv_indices = [
         i for i, cands in enumerate(analyses)
         if i != anchor_idx and _is_adv_clitic(cands)
+        and id(cands) not in in_place
         # Phase 5n.B Commit 18: ``siguro`` / ``marahil`` have a
         # polysemous CLITIC_CLASS=2P entry plus the original
         # DISCOURSE_POS=SENTENCE_INITIAL entry. Skip reordering when

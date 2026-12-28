@@ -2724,17 +2724,64 @@
 - surface: halip
   pos: PART
   feats: {COMP_TYPE: INSTEAD, LEMMA: halip}
-# *Muntik na* "almost", *manawari* "may it be that" and the literary negative
-# *dili* have no rules yet.
+# Words with rules in cfg/set_words.py (#332). *Muntik na* "almost":
 - surface: muntik
   pos: PART
   feats: {LEMMA: muntik}
+- surface: muntikan
+  pos: PART
+  feats: {LEMMA: muntik}
+- surface: kamuntik
+  pos: PART
+  feats: {LEMMA: muntik}
+- surface: kamuntikan
+  pos: PART
+  feats: {LEMMA: muntik}
+# "May it be that", also *kahit manawari*
 - surface: manawari
   pos: PART
-  feats: {LEMMA: manawari}
+  feats: {DISCOURSE: HOPE, DISCOURSE_POS: SENTENCE_INITIAL, LEMMA: manawari}
+- surface: nawa
+  pos: PART
+  feats: {DISCOURSE: HOPE, DISCOURSE_POS: SENTENCE_INITIAL, LEMMA: nawa}
+- surface: kahimanawari  # S&O 1972, p. 555
+  pos: PART
+  feats: {DISCOURSE: HOPE, DISCOURSE_POS: SENTENCE_INITIAL, LEMMA: manawari}
+# The literary negative, in *dili nga ba't*, *o dili kaya* and *kumain-dili*
+# (S&O 1972 §7.16), and *diyata't* "so ...?" (§7.6)
 - surface: dili
   pos: PART
   feats: {LEMMA: dili}
+- surface: diyata
+  pos: PART
+  feats: {LEMMA: diyata}
+# *Kadinig-dinig ko, ...* "I just happened to hear" (R&C 1990, p. 143). The
+# hyphen is dropped here, as in *manakanaka*. BEFORE_GEN: a *ng* phrase or
+# pronoun has to follow.
+- surface: kadinigdinig
+  pos: PART
+  feats: {DISCOURSE: HEAR, DISCOURSE_POS: BEFORE_GEN, LEMMA: kadinig-dinig}
+- surface: kamukatmukat
+  pos: PART
+  feats: {DISCOURSE: SUDDENLY, DISCOURSE_POS: BEFORE_GEN, LEMMA: kamukat-mukat}
+- surface: kakitakita
+  pos: PART
+  feats: {DISCOURSE: SEE, DISCOURSE_POS: BEFORE_GEN, LEMMA: kakita-kita}
+- surface: kabalibalita
+  pos: PART
+  feats: {DISCOURSE: HEAR_NEWS, DISCOURSE_POS: BEFORE_GEN, LEMMA: kabali-balita}
+- surface: kalabaslabas
+  pos: PART
+  feats: {DISCOURSE: RESULT, DISCOURSE_POS: BEFORE_GEN, LEMMA: kalabas-labas}
+- surface: kasabisabi
+  pos: PART
+  feats: {DISCOURSE: SAY, DISCOURSE_POS: SENTENCE_INITIAL, LEMMA: kasabi-sabi}
+- surface: katanongtanong
+  pos: PART
+  feats: {DISCOURSE: ASK, DISCOURSE_POS: SENTENCE_INITIAL, LEMMA: katanong-tanong}
+- surface: katanungtanong
+  pos: PART
+  feats: {DISCOURSE: ASK, DISCOURSE_POS: SENTENCE_INITIAL, LEMMA: katanong-tanong}
 # *Ewan ko* "I don't know", the opposite of *alam ko*.
 - surface: ewan
   pos: VERB

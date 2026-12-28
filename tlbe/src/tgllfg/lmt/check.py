@@ -303,7 +303,8 @@ def apply_lmt_with_check(
     hides a verb's object as the owner of a pronoun or a person,
     :func:`check_unclaimed_place` does the same for a place that is
     left, :func:`check_wanting` rejects one that confuses who wants
-    what, :func:`check_commands` one that joins unlike commands,
+    what, :func:`check_commands` one that joins unlike commands or takes
+    one for a noun,
     :func:`check_surroundings` one that wrongly reads an adjective as
     "it is ...", :func:`check_shared_subjects` one in which the wrong
     person acts in a clause that doesn't say who does,

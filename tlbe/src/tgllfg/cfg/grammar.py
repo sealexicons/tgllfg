@@ -84,6 +84,7 @@ class Grammar:
             negation,
             nominal,
             other_actor,
+            set_words,
             reported_speech,
             same_actor,
             shared_subjects,
@@ -112,5 +113,6 @@ class Grammar:
         reported_speech.register_rules(rules)
         same_actor.register_rules(rules)
         other_actor.register_rules(rules)
+        set_words.register_rules(rules)
 
         return Grammar(rules)
