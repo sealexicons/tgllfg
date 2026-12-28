@@ -554,25 +554,17 @@
   feats: {CTRL_CLASS: KNOW}
 
 # Phase 5n.B Commit 12 (§18 L55): additional KNOW-class predicates.
-# All four pattern syntactically like ``alam`` — uninflected
+# Both pattern syntactically like ``alam`` — uninflected
 # pseudo-verbs taking a GEN-NP experiencer (matrix SUBJ) and a
 # CLOSED COMP (typically an indirect-Q ``kung``-clause). PRED
 # templates differ per predicate so downstream consumers can
-# distinguish: BELIEVE (akala — connotes mistaken belief), THINK
-# (isip), HEAR (naririnig — surface-form-as-lemma since the
-# involuntary-IPFV ma-prefix paradigm of ``dinig`` isn't yet wired
-# into the morphology engine), REMEMBER (naaalala — same
-# treatment for the involuntary-IPFV form of ``alala``).
+# distinguish: BELIEVE (akala — connotes mistaken belief) and THINK
+# (isip). *Naririnig* and *naaalala* are forms of the verbs *dinig* and
+# *alaala* (#332).
 - surface: akala
   pos: VERB
   feats: {CTRL_CLASS: KNOW}
 - surface: isip
-  pos: VERB
-  feats: {CTRL_CLASS: KNOW}
-- surface: naririnig
-  pos: VERB
-  feats: {CTRL_CLASS: KNOW}
-- surface: naaalala
   pos: VERB
   feats: {CTRL_CLASS: KNOW}
 
@@ -796,6 +788,17 @@
 - surface: dahilan
   pos: PREP
   feats: {PREP_TYPE: REASON, LEMMA: dahilan}
+# *Pagkatapos ng klase* "after class", *matapos ang klase*, *bago ang klase*
+# "before class" (#332). Not with *sa*, but with *ng* or *ang*.
+- surface: pagkatapos
+  pos: PREP
+  feats: {PREP_TYPE: AFTER, LEMMA: pagkatapos}
+- surface: matapos
+  pos: PREP
+  feats: {PREP_TYPE: AFTER, LEMMA: matapos}
+- surface: bago
+  pos: PREP
+  feats: {PREP_TYPE: BEFORE, LEMMA: bago}
 # *Alang-alang sa inyo* "for your sake" (#318).
 - surface: alang-alang
   pos: PREP
@@ -1988,6 +1991,11 @@
 - surface: kahit
   pos: PART
   feats: {COMP_TYPE: CONC, LEMMA: kahit}
+# *Gayong* "even though" criticizes what the main clause says (S&O 1972
+# §6.17; #332).
+- surface: gayong
+  pos: PART
+  feats: {COMP_TYPE: CONC, LEMMA: gayong}
 - surface: bagaman
   pos: PART
   feats: {COMP_TYPE: CONC, LEMMA: bagaman, REGISTER: FORMAL}
@@ -2003,6 +2011,17 @@
 - surface: pagkatapos
   pos: PART
   feats: {COMP_TYPE: TEMP_AFTER, LEMMA: pagkatapos}
+- surface: matapos
+  pos: PART
+  feats: {COMP_TYPE: TEMP_AFTER, LEMMA: matapos}
+# *Noong* "when, back then" and *tuwing* "every time" before a clause. Before
+# a noun (``noong Lunes``) they are the TIME_FRAME entries (#332).
+- surface: noong
+  pos: PART
+  feats: {COMP_TYPE: TEMP_WHEN, LEMMA: noong}
+- surface: tuwing
+  pos: PART
+  feats: {COMP_TYPE: TEMP_EVERY, LEMMA: tuwing}
 - surface: habang
   pos: PART
   feats: {COMP_TYPE: TEMP_WHILE, LEMMA: habang}
@@ -2061,6 +2080,25 @@
 - surface: palibhasa
   pos: PART
   feats: {COMP_TYPE: REAS, LEMMA: palibhasa}
+# *Dahilan sa* means the same as *dahil sa* (S&O 1972 §6.16; #332).
+- surface: dahilan
+  pos: PART
+  feats: {COMP_TYPE: REAS, LEMMA: dahilan}
+# *Kasi* "because" joins two clauses, or opens a sentence that gives the
+# reason (Zamar 2023 §10.1). The enclitic ``Umalis kasi siya.`` is above.
+# clitics/placement.py tells them apart (#332).
+- surface: kasi
+  pos: PART
+  feats: {COMP_TYPE: REAS, LEMMA: kasi}
+- surface: kasi
+  pos: PART
+  feats: {DISCOURSE: BECAUSE, DISCOURSE_POS: SENTENCE_INITIAL, LEMMA: kasi}
+# ``Mangyari'y mahirap kumilos.`` "It's because it's hard to move." Only
+# with *ay* or a comma: elsewhere *mangyari* is the verb "happen". It has no
+# COMP_TYPE, which would make clitics/placement.py see a new clause (#332).
+- surface: mangyari
+  pos: PART
+  feats: {DISCOURSE: BECAUSE, LEMMA: mangyari}
 
 # (f) Counterfactual enclitic — ``sana``
 - surface: sana
@@ -2125,6 +2163,10 @@
 - surface: marahil
   pos: PART
   feats: {EPISTEMIC: PROBABLY, DISCOURSE_POS: SENTENCE_INITIAL, REGISTER: FORMAL, LEMMA: marahil}
+# Mostly with *na* (#332): ``Malamang na umalis siya.`` See cfg/discourse.py.
+- surface: malamang
+  pos: PART
+  feats: {EPISTEMIC: PROBABLY, DISCOURSE_POS: SENTENCE_INITIAL, LEMMA: malamang}
 - surface: marahil
   pos: PART
   feats: {EPISTEMIC: PROBABLY, is_clitic: true, CLITIC_CLASS: 2P, LEMMA: marahil}
@@ -2653,6 +2695,10 @@
   feats: {LEMMA: kamo}
   is_clitic: true
   clitic_class: 2P
+# *Pagkatapos* "then" (#332): ``Kakain kami, pagkatapos, aalis kami.``
+- surface: pagkatapos
+  pos: PART
+  feats: {DISCOURSE: THEN, DISCOURSE_POS: SENTENCE_INITIAL, LEMMA: pagkatapos}
 # *Tapos* "then", short for *pagkatapos*. "Finished" is an adjective.
 - surface: tapos
   pos: PART
@@ -2662,23 +2708,80 @@
 - surface: basta
   pos: PART
   feats: {COMP_TYPE: COND, LEMMA: basta}
+- surface: bastat  # Zamar 2023, p. 142
+  pos: PART
+  feats: {COMP_TYPE: COND, LEMMA: basta}
 - surface: basta
   pos: PART
   feats: {DISCOURSE: JUST, DISCOURSE_POS: SENTENCE_INITIAL, LEMMA: basta}
-# *Imbis na* "instead of", *muntik na* "almost", *manawari* "may it be
-# that" and the literary negative *dili* have no rules yet.
+# *Imbes na*, *sa halip na* "instead of" (#332)
+- surface: imbes
+  pos: PART
+  feats: {COMP_TYPE: INSTEAD, LEMMA: imbes}
 - surface: imbis
   pos: PART
-  feats: {LEMMA: imbis}
+  feats: {COMP_TYPE: INSTEAD, LEMMA: imbes}
+- surface: halip
+  pos: PART
+  feats: {COMP_TYPE: INSTEAD, LEMMA: halip}
+# Words with rules in cfg/set_words.py (#332). *Muntik na* "almost":
 - surface: muntik
   pos: PART
   feats: {LEMMA: muntik}
+- surface: muntikan
+  pos: PART
+  feats: {LEMMA: muntik}
+- surface: kamuntik
+  pos: PART
+  feats: {LEMMA: muntik}
+- surface: kamuntikan
+  pos: PART
+  feats: {LEMMA: muntik}
+# "May it be that", also *kahit manawari*
 - surface: manawari
   pos: PART
-  feats: {LEMMA: manawari}
+  feats: {DISCOURSE: HOPE, DISCOURSE_POS: SENTENCE_INITIAL, LEMMA: manawari}
+- surface: nawa
+  pos: PART
+  feats: {DISCOURSE: HOPE, DISCOURSE_POS: SENTENCE_INITIAL, LEMMA: nawa}
+- surface: kahimanawari  # S&O 1972, p. 555
+  pos: PART
+  feats: {DISCOURSE: HOPE, DISCOURSE_POS: SENTENCE_INITIAL, LEMMA: manawari}
+# The literary negative, in *dili nga ba't*, *o dili kaya* and *kumain-dili*
+# (S&O 1972 §7.16), and *diyata't* "so ...?" (§7.6)
 - surface: dili
   pos: PART
   feats: {LEMMA: dili}
+- surface: diyata
+  pos: PART
+  feats: {LEMMA: diyata}
+# *Kadinig-dinig ko, ...* "I just happened to hear" (R&C 1990, p. 143). The
+# hyphen is dropped here, as in *manakanaka*. BEFORE_GEN: a *ng* phrase or
+# pronoun has to follow.
+- surface: kadinigdinig
+  pos: PART
+  feats: {DISCOURSE: HEAR, DISCOURSE_POS: BEFORE_GEN, LEMMA: kadinig-dinig}
+- surface: kamukatmukat
+  pos: PART
+  feats: {DISCOURSE: SUDDENLY, DISCOURSE_POS: BEFORE_GEN, LEMMA: kamukat-mukat}
+- surface: kakitakita
+  pos: PART
+  feats: {DISCOURSE: SEE, DISCOURSE_POS: BEFORE_GEN, LEMMA: kakita-kita}
+- surface: kabalibalita
+  pos: PART
+  feats: {DISCOURSE: HEAR_NEWS, DISCOURSE_POS: BEFORE_GEN, LEMMA: kabali-balita}
+- surface: kalabaslabas
+  pos: PART
+  feats: {DISCOURSE: RESULT, DISCOURSE_POS: BEFORE_GEN, LEMMA: kalabas-labas}
+- surface: kasabisabi
+  pos: PART
+  feats: {DISCOURSE: SAY, DISCOURSE_POS: SENTENCE_INITIAL, LEMMA: kasabi-sabi}
+- surface: katanongtanong
+  pos: PART
+  feats: {DISCOURSE: ASK, DISCOURSE_POS: SENTENCE_INITIAL, LEMMA: katanong-tanong}
+- surface: katanungtanong
+  pos: PART
+  feats: {DISCOURSE: ASK, DISCOURSE_POS: SENTENCE_INITIAL, LEMMA: katanong-tanong}
 # *Ewan ko* "I don't know", the opposite of *alam ko*.
 - surface: ewan
   pos: VERB
@@ -2764,6 +2867,11 @@
 - surface: tulad
   pos: PREP
   feats: {PREP_TYPE: SIMILATIVE, LEMMA: tulad}
+# "Together with", also a noun: *Umalis ako kasama si Ana*, *kasama ng
+# kaibigan ko* (Zamar 2023, p. 30; #332).
+- surface: kasama
+  pos: PREP
+  feats: {PREP_TYPE: COMPANION, LEMMA: kasama}
 
 - surface: muli
   pos: ADV
@@ -2813,10 +2921,10 @@
 
 - surface: makita
   pos: VERB
-  feats: {VOICE: OV, MOOD: ABIL, ASPECT: CTPL, LEMMA: kita}
+  feats: {VOICE: OV, MOOD: ABIL, ASPECT: CTPL, TR: TR, APPL: NONE, CAUS: NONE, CTRL_CLASS: NONE, LEMMA: kita}
 - surface: nabanggit
   pos: VERB
-  feats: {VOICE: OV, ASPECT: PFV, LEMMA: banggit}
+  feats: {VOICE: OV, MOOD: NVOL, ASPECT: PFV, TR: TR, APPL: NONE, CAUS: NONE, CTRL_CLASS: NONE, LEMMA: banggit}
 
 # === Phase 9.X.post-3: ANG MANOK wave-1 closures ==========================
 #

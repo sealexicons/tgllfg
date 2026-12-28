@@ -6,12 +6,15 @@
 """Subordination rules: subordinate-clause embeddings.
 
 After the post-Phase-5f grammar split (see
-``docs/refactor-grammar-package.md``) this module owns every rule
-that participates in subordination — conditional (kung / kapag /
-pag / sakali), concessive (kahit / bagaman), temporal
-(bago / pagkatapos / habang / hanggang / ``mula nang``), purpose
-(para / upang), reason (dahil), and the matrix-attachment rules
-that lift a SubordClause onto a matrix S as an ADJUNCT member.
+``docs/refactor-grammar-package.md``) this module owns the rules
+for subordinate clauses that say everything themselves — conditional
+(kung / kapag / pag / sakali), concessive (kahit / bagaman), temporal
+(bago / habang / hanggang / ``mula nang``), purpose (para / upang),
+reason (dahil), and the matrix-attachment rules that lift a
+SubordClause onto a matrix S as an ADJUNCT member. Since #332,
+:mod:`tgllfg.cfg.time_clauses` has *pagkatapos*, *matapos* and the
+*pag-* words, and :mod:`tgllfg.cfg.shared_subjects` the clauses that
+share a phrase with the main one.
 
 Phase 5l Commit 2 lands the foundation:
 
@@ -53,6 +56,8 @@ after coordination and before discourse — see the plan's
 "Migration strategy" §H.
 """
 
+from ..core.feats import TIME_CLASSES
+from ._helpers import _COMMA
 from .grammar import Rule
 
 
@@ -252,53 +257,37 @@ def register_rules(rules: list[Rule]) -> None:
         ],
     ))
 
-    # --- Phase 10.J.post-8.5.5: Kahit-ADJ-comma-S concessive ----------
+    # ``Umalis siya kahit na may sakit siya.`` "even though" (#332)
+    rules.append(Rule(
+        "PART[COMP_TYPE=CONC]",
+        ["PART[LEMMA=kahit]", "PART[LINK=NA]"],
+        ["(↑) = ↓1", "(↓2 LINK) =c 'NA'"],
+    ))
+
+    # ``Kahi't balubaluktot, pinipilit nilang magsalita.`` "Even crookedly,
+    # they force themselves to speak." (R&G 1981, PAG-AARAL sent-8)
     #
-    # ``Kahi't balubaluktot, pinipilit nilang magsalita.``
-    #     "Even crookedly, they force themselves to speak."
-    #     (R&G 1981 PAG-AARAL/sent-8)
-    # ``Kahit malaki, kumain siya.``
-    #     "Even though big, he ate."
-    #
-    # The existing SubordClause builder `PART[CONC] S` requires a
-    # FULL inner S with overt SUBJ — `Kahit malaki ka, kumain ka.`
-    # parses. The PRO-pivot variant `Kahit ADJ, S` (where the ADJ
-    # subject is discourse-recoverable from the matrix clause) is a
-    # productive concessive idiom. This rule admits it directly:
-    # bare predicative ADJ inside the concessive clause + comma +
-    # matrix S.
-    #
-    # Matrix inherits f-structure from the main clause (`(↑) = ↓4`);
-    # the ADJ joins the matrix ADJUNCT set (semantically concessive
-    # — "even-X-ly"). PART[LEMMA=kahit] gates this to the specific
-    # particle (bagaman / bagamat are too formal for the comma-bare
-    # variant; they take full inner S).
-    #
-    # Closes PAG-AARAL/sent-8 (paired with the PRO-NOM-pivot
-    # TRANS-control rule in control.py).
-    for link_part_lemma in ("kahit",):
-        rules.append(Rule(
-            "S",
-            [
-                f"PART[LEMMA={link_part_lemma}]",
-                "ADJ[PREDICATIVE]",
-                "PUNCT[PUNCT_CLASS=COMMA]",
-                "S",
-            ],
-            [
-                "(↑) = ↓4",
-                "↓2 ∈ (↑ ADJUNCT)",
-                "(↓1 COMP_TYPE) =c 'CONC'",
-                "(↓2 PREDICATIVE) =c true",
-                "(↓3 PUNCT_CLASS) =c 'COMMA'",
-            ],
-        ))
+    # What the adjective is about isn't said. In ``Kahit pagod, nagluto si
+    # Ana.`` it is Ana: :mod:`tgllfg.cfg.shared_subjects` has the rules for
+    # that, and the ranker puts this one after them (#332).
+    rules.append(Rule(
+        "S",
+        ["PART[LEMMA=kahit]", "ADJ[PREDICATIVE]", _COMMA, "S"],
+        [
+            "(↑) = ↓4",
+            "↓2 ∈ (↑ ADJUNCT)",
+            "(↓2 SUBORD_TYPE) = 'CONC'",
+            "(↓1 COMP_TYPE) =c 'CONC'",
+            "(↓2 PREDICATIVE) =c true",
+        ],
+    ))
 
     # === Phase 5l Commit 6: temporal SubordClause builders =============
-    # — bago "before" / pagkatapos "after"
+    # — bago "before"
     #
     # ``SubordClause → PART[COMP_TYPE=TEMP_BEFORE] S``  for ``bago``
-    # ``SubordClause → PART[COMP_TYPE=TEMP_AFTER] S``   for ``pagkatapos``
+    #
+    # *Pagkatapos* and *matapos* are in :mod:`tgllfg.cfg.time_clauses` (#332).
     #
     # Each TEMP_<X> SUBORD_TYPE marks the temporal relation between
     # the matrix and the embedded clause. The matrix attachment rules
@@ -315,15 +304,6 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑) = ↓2",
             "(↑ SUBORD_TYPE) = 'TEMP_BEFORE'",
             "(↓1 COMP_TYPE) =c 'TEMP_BEFORE'",
-        ],
-    ))
-    rules.append(Rule(
-        "SubordClause",
-        ["PART[COMP_TYPE=TEMP_AFTER]", "S"],
-        [
-            "(↑) = ↓2",
-            "(↑ SUBORD_TYPE) = 'TEMP_AFTER'",
-            "(↓1 COMP_TYPE) =c 'TEMP_AFTER'",
         ],
     ))
 
@@ -393,13 +373,45 @@ def register_rules(rules: list[Rule]) -> None:
     # rule to its matching lex variant without spurious ambiguity.
     rules.append(Rule(
         "SubordClause",
-        ["PART[COMP_TYPE=TEMP_WHEN]", "S"],
+        ["PART[COMP_TYPE=TEMP_WHEN, LEMMA=nang]", "S"],
         [
             "(↑) = ↓2",
             "(↑ SUBORD_TYPE) = 'TEMP_WHEN'",
             "(↓1 COMP_TYPE) =c 'TEMP_WHEN'",
         ],
     ))
+
+    # --- noong "when", tuwing "every time" (#332) ---------------------
+    #
+    # ``Umalis ako noong dumating siya.``
+    # ``Umiiyak ang bata tuwing umaalis ang nanay.``
+    #
+    # In ``noong umaga`` and ``tuwing gabi`` the word is a noun, and not
+    # the clause "it is morning": ``PP[TIME_FRAME]`` covers those. *Tuwing*
+    # doesn't go with a completed action (S&O 1972 §6.15), so its verb is
+    # incomplete or contemplated.
+    no_time = "(↓2 PRED) ≠ 'BE-TIME'"
+    joined = "(↓2 CONJUNCTS)"
+    clauses_after = {
+        ("TEMP_WHEN", "noong"): ([no_time], [joined]),
+        ("TEMP_EVERY", "tuwing"): (
+            ["(↓2 ASPECT) =c 'IPFV'"],
+            ["(↓2 ASPECT) =c 'CTPL'"],
+            ["¬ (↓2 ASPECT)", no_time],
+            [joined],
+        ),
+    }
+    for (kind, word), variants in clauses_after.items():
+        for restriction in variants:
+            rules.append(Rule(
+                "SubordClause",
+                [f"PART[COMP_TYPE={kind}, LEMMA={word}]", "S"],
+                [
+                    "(↑) = ↓2",
+                    f"(↑ SUBORD_TYPE) = '{kind}'",
+                    *restriction,
+                ],
+            ))
 
     # === Phase 5l Commit 8: purpose SubordClause builder ==============
     # — para / upang "in order to"
@@ -425,94 +437,7 @@ def register_rules(rules: list[Rule]) -> None:
         ],
     ))
 
-    # === Phase 9.X.c50: bare-V purposive (control SUBJ) ================
-    #
-    # ``Kumain ako para makatapos.``   "I ate so I could finish."
-    # ``Kumain ako para makatapos ng trabaho.``
-    #     "I ate so I could finish (some) work."
-    # ``Para makatapos ng trabaho, kumain ako.``  (fronted)
-    # ``Karaniwan nang gumigising nang maagang-maaga ang mga
-    #   Pilipino para makatapos ng trabaho ...``  (PANAHON sent-16)
-    #
-    # The purposive ``para`` / ``upang`` PART takes a bare V[VOICE=AV,
-    # MOOD=NVOL] body without an overt NP-SUBJ — the SUBJ is
-    # controlled by the matrix SUBJ (functional-control reading).
-    # Three variants:
-    #
-    #   (a) ``para + V[NVOL]``           — INTR or no overt OBJ
-    #   (b) ``para + V[NVOL] + GEN-NP``  — V-TR with overt OBJ
-    #   (c) ``para + V[NVOL] + DAT-NP``  — V with sa-PP adjunct
-    #
-    # LFG analysis: the SubordClause f-structure has the bare V's
-    # PRED; the SUBJ slot is bound by inside-out designator to the
-    # matrix SUBJ (functional control).
-    #
-    # Phase 11.B.3 c2: replaced the prior ``(↑ SUBJ PRED) = 'PRO'``
-    # placeholder with ``(↑ SUBJ) = ((ADJUNCT ↑) SUBJ)`` — the
-    # SubordClause becomes a member of the matrix's ADJUNCT set
-    # (subordination.py:169 ``S → S SubordClause`` and siblings),
-    # so ``parents_via(ADJUNCT, ↑)`` resolves to the matrix S and
-    # ``.SUBJ`` resolves to the matrix SUBJ. Uses set-valued
-    # ``parents_via`` from Phase 11.B.4.eng (PR #207). Deferred
-    # 10.M re-pass handles the matrix-not-yet-attached case at
-    # SubordClause build time.
-    #
-    # Variant (b) binds the GEN-NP to the V's OBJ via ``(↓2 OBJ) =
-    # ↓3`` (same pattern as the Phase 4 V-TR-OBJ rules); variant (c)
-    # rides the DAT-NP into V's ADJUNCT.
-    #
-    # The variant (a-TR) preserves ``(↑ OBJ PRED) = 'PRO'`` (Class-1
-    # impersonal — the absorbed patient has no structural binder).
-    # See ``docs/fu-extension-audit.md`` Appendix C for the full
-    # 46-instance PRO classification.
-    #
-    # Reference: Schachter & Otanes 1972 §6.6 (purposive ``para`` /
-    # ``upang`` with control reading); R&G 1981 PANAHON sent-16;
-    # Dalrymple 2001 §11 (functional control via inside-out).
-    for mood in ("SOC", "NVOL"):
-        rules.append(Rule(
-            "SubordClause",
-            ["PART[COMP_TYPE=PURP]", f"V[VOICE=AV, MOOD={mood}, TR=INTR]"],
-            [
-                "(↑) = ↓2",
-                "(↑ SUBJ) = ((ADJUNCT ↑) SUBJ)",
-                "(↑ SUBORD_TYPE) = 'PURP'",
-                "(↓1 COMP_TYPE) =c 'PURP'",
-            ],
-        ))
-        rules.append(Rule(
-            "SubordClause",
-            ["PART[COMP_TYPE=PURP]", f"V[VOICE=AV, MOOD={mood}, TR=TR]"],
-            [
-                "(↑) = ↓2",
-                "(↑ SUBJ) = ((ADJUNCT ↑) SUBJ)",
-                "(↑ OBJ PRED) = 'PRO'",
-                "(↑ SUBORD_TYPE) = 'PURP'",
-                "(↓1 COMP_TYPE) =c 'PURP'",
-            ],
-        ))
-        rules.append(Rule(
-            "SubordClause",
-            ["PART[COMP_TYPE=PURP]", f"V[VOICE=AV, MOOD={mood}]", "NP[CASE=GEN]"],
-            [
-                "(↑) = ↓2",
-                "(↑ SUBJ) = ((ADJUNCT ↑) SUBJ)",
-                "(↑ OBJ) = ↓3",
-                "(↑ SUBORD_TYPE) = 'PURP'",
-                "(↓1 COMP_TYPE) =c 'PURP'",
-            ],
-        ))
-        rules.append(Rule(
-            "SubordClause",
-            ["PART[COMP_TYPE=PURP]", f"V[VOICE=AV, MOOD={mood}]", "NP[CASE=DAT]"],
-            [
-                "(↑) = ↓2",
-                "(↑ SUBJ) = ((ADJUNCT ↑) SUBJ)",
-                "↓3 ∈ (↑ ADJUNCT)",
-                "(↑ SUBORD_TYPE) = 'PURP'",
-                "(↓1 COMP_TYPE) =c 'PURP'",
-            ],
-        ))
+    # *Para kumain* "in order to eat" is in :mod:`tgllfg.cfg.shared_subjects`.
 
     # === Phase 5l Commit 9: reason SubordClause builder ================
     # — dahil "because"
@@ -641,17 +566,114 @@ def register_rules(rules: list[Rule]) -> None:
     #
     # Reference: R&G 1981 §6.6 (compound subordinators); R&G 1981
     # PANAHON essay (sent-11).
+    for word in ("dahil", "dahilan"):
+        rules.append(Rule(
+            "SubordClause",
+            [f"PART[COMP_TYPE=REAS, LEMMA={word}]", "ADP[CASE=DAT]", "S"],
+            [
+                "(↑) = ↓3",
+                "(↑ SUBORD_TYPE) = 'REAS'",
+                "(↓1 COMP_TYPE) =c 'REAS'",
+                "(↓2 MARKER) =c 'SA'",
+            ],
+        ))
+
+    # ``Mangyari, wala na akong magawa.``
+    rules.append(Rule(
+        "S",
+        ["PART[LEMMA=mangyari]", "PUNCT[PUNCT_CLASS=COMMA]", "S"],
+        ["(↑) = ↓3", "↓1 ∈ (↑ ADJUNCT)"],
+    ))
+
+    # --- pag tinapay lang "if it's only bread" (#332) -----------------
+    #
+    # ``Pag tinapay lang, hindi ako busog.`` What it is about isn't said.
+    # *Lang* is needed, so that not every noun after *pag* is a clause.
     rules.append(Rule(
         "SubordClause",
-        ["PART[COMP_TYPE=REAS]", "ADP[CASE=DAT]", "S"],
+        ["PART[COMP_TYPE=COND]", "N", "PART[ADV=ONLY]"],
         [
-            "(↑) = ↓3",
-            "(↑ SUBORD_TYPE) = 'REAS'",
-            "(↓1 COMP_TYPE) =c 'REAS'",
-            "(↓1 LEMMA) =c 'dahil'",
-            "(↓2 MARKER) =c 'SA'",
+            "(↑ PRED) = 'BE-N <SUBJ>'",
+            "(↑ N_LEMMA) = ↓2 LEMMA",
+            "(↑ SUBJ PRED) = 'PRO'",
+            "(↑ PREDICATIVE) = true",
+            "(↑ SUBORD_TYPE) = 'COND'",
+            "↓3 ∈ (↑ ADJ)",
         ],
     ))
+
+    # --- dahil ... kaya ... (#332) ------------------------------------
+    #
+    # ``Dahil sa umulan kaya binaha ang Maynila.``
+    # ``Dahil sa lindol kaya umalis siya.``
+    #
+    # The reason comes first, and *kaya* "so" repeats that it is one.
+    for reason in ("SubordClause", "PP[PREP_TYPE=REASON]"):
+        rules.append(Rule(
+            "S",
+            [reason, "PART[COORD=SO]", "S"],
+            [
+                "(↑) = ↓3",
+                "↓1 ∈ (↑ ADJUNCT)",
+                *(
+                    ["(↓1 SUBORD_TYPE) =c 'REAS'"]
+                    if reason == "SubordClause" else []
+                ),
+            ],
+        ))
+
+    # --- nang sa gayon ay "so that" (#332) ----------------------------
+    #
+    # ``Magtiyaga tayo, nang sa gayo'y bumuti ang buhay natin.`` With *at*
+    # in front, it joins two clauses like *at nang* (cfg/coordination.py).
+    rules.append(Rule(
+        "PART[COMP_TYPE=PURP]",
+        [
+            "PART[LINK=NA, LEMMA=nang]",
+            "ADP[CASE=DAT, MARKER=SA]",
+            "PART[LEMMA=gayon]",
+            "PART[LINK=AY]",
+        ],
+        ["(↑ COMP_TYPE) = 'PURP'", "(↑ LEMMA) = 'nang_sa_gayon'"],
+    ))
+
+    # --- kapag Lunes, kung tag-init "when it is ..." (#332) ------------
+    #
+    # ``Umiiyak ang bata kapag tag-ulan.`` ``Pumapasok siya kung Lunes.``
+    # (S&O 1972 §6.9). *Kapag gabi* has the clause ``Gabi.`` "It is night."
+    for sem_class in TIME_CLASSES:
+        if sem_class != "TIME":
+            rules.append(Rule(
+                "SubordClause",
+                ["PART[COMP_TYPE=COND]", f"NOUN[SEM_CLASS={sem_class}]"],
+                [
+                    "(↑) = ↓2",
+                    "(↑ PRED) = 'BE-TIME'",
+                    "(↑ SUBORD_TYPE) = 'COND'",
+                ],
+            ))
+
+    # --- palibhasa'y, mangyari'y "because" (#332) ---------------------
+    #
+    # ``Umalis siya, palibhasa'y malaki ang galit mo.`` *Ay* belongs to the
+    # first word here (Ramos & Cena 1990, "Conjoining"). Without a main
+    # clause the two words open a sentence that gives the reason, like
+    # *kasi*: ``Mangyari'y mahirap kumilos.``
+    for word in ("palibhasa", "mangyari"):
+        rules.append(Rule(
+            "PART[COMP_TYPE=REAS]",
+            [f"PART[LEMMA={word}]", "PART[LINK=AY]"],
+            ["(↑ COMP_TYPE) = 'REAS'", f"(↑ LEMMA) = '{word}'"],
+        ))
+        rules.append(Rule(
+            "PART[DISCOURSE_POS=SENTENCE_INITIAL]",
+            [f"PART[LEMMA={word}]", "PART[LINK=AY]"],
+            [
+                "(↑ DISCOURSE) = 'BECAUSE'",
+                "(↑ DISCOURSE_POS) = 'SENTENCE_INITIAL'",
+                f"(↑ LEMMA) = '{word}'",
+            ],
+        ))
 
     # === Phase 5l Commit 13: ay-fronted SubordClause topic ============
     #

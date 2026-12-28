@@ -420,6 +420,7 @@
 - citation: alis
   pos: NOUN
   gloss: departure
+  feats: {CMD_ROOT: true}
   source: audit-corpus
 
 # Phase 10.E.6 noun → affective redup
@@ -724,11 +725,13 @@
 - citation: awit
   pos: NOUN
   gloss: song
+  feats: {CMD_ROOT: true}
   source: audit-corpus
 
 - citation: baba
   pos: NOUN
   gloss: lower part, below
+  feats: {CMD_ROOT: true}
   source: audit-corpus
 
 - citation: babae
@@ -759,6 +762,7 @@
 - citation: bagay
   pos: NOUN
   gloss: thing, object; matter
+  feats: {CONTENT: true}
   source: audit-corpus
 
 - citation: bagoong
@@ -854,6 +858,7 @@
 - citation: balak
   pos: NOUN
   gloss: plan, intention
+  feats: {CTRL_CLASS: HABIT}
   source: audit-corpus
 
 - citation: balat
@@ -867,6 +872,7 @@
 - citation: balita
   pos: NOUN
   gloss: news
+  feats: {CONTENT: true}
   source: audit-corpus
 
 - citation: balkonahe
@@ -1113,6 +1119,7 @@
 - citation: bayad
   pos: NOUN
   gloss: payment
+  feats: {CMD_ROOT: true}
   source: audit-corpus
 
 - citation: bayan
@@ -1251,6 +1258,7 @@
 - citation: bili
   pos: NOUN
   gloss: purchase; price paid
+  feats: {CMD_ROOT: true}
   source: audit-corpus
 
 - citation: bilin
@@ -1324,6 +1332,7 @@
 - citation: bintang
   pos: NOUN
   gloss: accusation, suspicion
+  feats: {CONTENT: true}
   source: audit-corpus
 
 - citation: binti
@@ -1576,6 +1585,12 @@
   source: audit-corpus
   loan: SPANISH
 
+- citation: bulungan
+  pos: NOUN
+  gloss: whispering, rumor
+  feats: {CONTENT: true}
+  source: R&C-1990
+
 - citation: bumbero
   pos: NOUN
   gloss: firefighter
@@ -1638,7 +1653,7 @@
 - citation: buti
   pos: NOUN
   gloss: goodness
-  feats: {SEM_CLASS: QUALITY}
+  feats: {REMARK: true, SEM_CLASS: QUALITY}
   source: audit-corpus
 
 - citation: butil
@@ -1758,6 +1773,12 @@
 - citation: dagat
   pos: NOUN
   gloss: sea
+
+- citation: dahilan
+  pos: NOUN
+  gloss: reason, cause
+  feats: {CONTENT: true}
+  source: Ramos-1971
 
 - citation: dahon
   pos: NOUN
@@ -2839,6 +2860,7 @@
 - citation: himala
   pos: NOUN
   gloss: miracle
+  feats: {REMARK: true}
   source: audit-corpus
 
 - citation: hinanakit
@@ -3285,6 +3307,7 @@
 - citation: kain
   pos: NOUN
   gloss: eating, way of eating
+  feats: {CMD_ROOT: true}
   source: audit-corpus
 
 - citation: kainan
@@ -3576,6 +3599,7 @@
 - citation: kanta
   pos: NOUN
   gloss: song
+  feats: {CMD_ROOT: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -3916,6 +3940,7 @@
 - citation: katotohanan
   pos: NOUN
   gloss: truth, reality
+  feats: {CONTENT: true}
   source: audit-corpus
 
 - citation: katulong
@@ -4335,6 +4360,7 @@
 - citation: kuwento
   pos: NOUN
   gloss: story, tale
+  feats: {CMD_ROOT: true, CONTENT: true}
   source: audit-corpus
 
 - citation: kuwintas
@@ -4418,6 +4444,7 @@
 - citation: labas
   pos: NOUN
   gloss: outside
+  feats: {CMD_ROOT: true}
 
 - citation: labi
   pos: NOUN
@@ -4452,6 +4479,7 @@
 - citation: lakad
   pos: NOUN
   gloss: walk, errand
+  feats: {CMD_ROOT: true}
   source: audit-corpus
 
 - citation: lakaran
@@ -4604,6 +4632,7 @@
 - citation: laro
   pos: NOUN
   gloss: game, play
+  feats: {CMD_ROOT: true}
   source: audit-corpus
 
 - citation: laruan
@@ -4771,16 +4800,19 @@
 - citation: linis
   pos: NOUN
   gloss: cleanliness
+  feats: {CMD_ROOT: true}
   source: audit-corpus
 
 - citation: lipad
   pos: NOUN
   gloss: flight
+  feats: {CMD_ROOT: true}
   source: audit-corpus
 
 - citation: lipat
   pos: NOUN
   gloss: move, transfer
+  feats: {CMD_ROOT: true}
   source: audit-corpus
 
 - citation: lipstick
@@ -4916,6 +4948,7 @@
 - citation: luto
   pos: NOUN
   gloss: cooked food, dish; cooking, cuisine
+  feats: {CMD_ROOT: true}
   source: audit-corpus
 
 - citation: luwalhati
@@ -5105,6 +5138,7 @@
 - citation: malas
   pos: NOUN
   gloss: bad luck, misfortune
+  feats: {REMARK: true}
   source: audit-corpus
 
 - citation: maleta
@@ -5411,6 +5445,7 @@
 - citation: milagro
   pos: NOUN
   gloss: miracle
+  feats: {REMARK: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -5579,6 +5614,7 @@
 - citation: mungkahi
   pos: NOUN
   gloss: suggestion
+  feats: {CONTENT: true}
   source: audit-corpus
 
 # Phase 10.final.pre-1: curse-root mura — NOUN sense "profanity,
@@ -5828,6 +5864,7 @@
 - citation: paalala
   pos: NOUN
   gloss: reminder
+  feats: {CONTENT: true}
   source: audit-corpus
 
 - citation: paanyaya
@@ -5881,6 +5918,7 @@
 - citation: pag-asa
   pos: NOUN
   gloss: hope
+  feats: {CONTENT: true}
   source: audit-corpus
 
 - citation: pag-ibig
@@ -5951,11 +5989,6 @@
   gloss: container; placing site; receptacle
   source: audit-corpus
 
-- citation: paglipas
-  pos: NOUN
-  gloss: passing, lapse (of time)
-  source: audit-corpus
-
 - citation: pagmamadali
   pos: NOUN
   gloss: haste, rush
@@ -6012,6 +6045,7 @@
 - citation: pahinga
   pos: NOUN
   gloss: rest, break
+  feats: {CMD_ROOT: true}
   source: audit-corpus
 
 - citation: painting
@@ -6100,6 +6134,7 @@
 - citation: palagay
   pos: NOUN
   gloss: opinion, view
+  feats: {CONTENT: true}
   source: audit-corpus
 
 - citation: palaka
@@ -6159,6 +6194,7 @@
 - citation: paliwanag
   pos: NOUN
   gloss: explanation
+  feats: {CONTENT: true}
   source: audit-corpus
 
 - citation: pamagat
@@ -6333,6 +6369,7 @@
 - citation: pangako
   pos: NOUN
   gloss: promise
+  feats: {CONTENT: true}
   source: audit-corpus
 
 - citation: pangalan
@@ -6618,6 +6655,7 @@
 - citation: pasok
   pos: NOUN
   gloss: work or school hours; entry
+  feats: {CMD_ROOT: true}
   source: audit-corpus
 
 - citation: passport
@@ -6626,9 +6664,16 @@
   source: audit-corpus
   loan: ENGLISH
 
+- citation: pasya
+  pos: NOUN
+  gloss: decision
+  feats: {CONTENT: true}
+  source: S&O-1972
+
 - citation: pasyal
   pos: NOUN
   gloss: stroll, outing
+  feats: {CMD_ROOT: true}
   source: audit-corpus
 
 - citation: pasyente
@@ -6939,6 +6984,7 @@
 - citation: plano
   pos: NOUN
   gloss: plan
+  feats: {CTRL_CLASS: HABIT}
   source: audit-corpus
   loan: SPANISH
 
@@ -7093,6 +7139,7 @@
 - citation: problema
   pos: NOUN
   gloss: problem
+  feats: {CONTENT: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -7426,7 +7473,14 @@
 - citation: sabi
   pos: NOUN
   gloss: saying, statement (parallel NOUN sense; sabi VERB "say" in verbs.yaml)
+  feats: {CONTENT: true}
   source: audit-corpus
+
+- citation: sabi-sabi
+  pos: NOUN
+  gloss: rumor, hearsay
+  feats: {CONTENT: true}
+  source: R&C-1990
 
 - citation: sabon
   pos: NOUN
@@ -7461,6 +7515,7 @@
 - citation: sagot
   pos: NOUN
   gloss: answer, reply
+  feats: {CMD_ROOT: true, CONTENT: true}
   source: audit-corpus
 
 - citation: sagutan
@@ -7514,7 +7569,7 @@
 - citation: salamat
   pos: NOUN
   gloss: thanks, gratitude
-  feats: {FRAGMENT_HOST: true}
+  feats: {REMARK: true, FRAGMENT_HOST: true}
 
 - citation: salamin
   pos: NOUN
@@ -7697,6 +7752,7 @@
 - citation: sayaw
   pos: NOUN
   gloss: dance
+  feats: {CMD_ROOT: true}
   source: audit-corpus
 
 - citation: sayawan
@@ -7719,6 +7775,7 @@
 - citation: sekreto
   pos: NOUN
   gloss: secret
+  feats: {CONTENT: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -7791,6 +7848,7 @@
 - citation: sigaw
   pos: NOUN
   gloss: a shout, scream, yell
+  feats: {CMD_ROOT: true, CONTENT: true}
 
 - citation: sikmura
   pos: NOUN
@@ -7845,10 +7903,17 @@
 - citation: simula
   pos: NOUN
   gloss: beginning, start
+  feats: {CMD_ROOT: true}
 
 - citation: sinangag
   pos: NOUN
   gloss: fried rice (Philippine)
+
+- citation: sindikato
+  pos: NOUN
+  gloss: crime syndicate
+  source: ref-grammar
+  loan: SPANISH
 
 - citation: sine
   pos: NOUN
@@ -8076,7 +8141,14 @@
 - citation: sulat
   pos: NOUN
   gloss: letter
+  feats: {CMD_ROOT: true}
   source: audit-corpus
+
+- citation: suliranin
+  pos: NOUN
+  gloss: problem
+  feats: {CONTENT: true}
+  source: S&O-1972
 
 - citation: sulok
   pos: NOUN
@@ -8167,6 +8239,7 @@
 - citation: suwerte
   pos: NOUN
   gloss: luck, fortune
+  feats: {REMARK: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -8309,6 +8382,7 @@
 - citation: takbo
   pos: NOUN
   gloss: run; running speed
+  feats: {CMD_ROOT: true}
   source: audit-corpus
 
 - citation: takdang-aralin
@@ -8346,6 +8420,7 @@
 - citation: talon
   pos: NOUN
   gloss: waterfall
+  feats: {CMD_ROOT: true}
   source: audit-corpus
 
 - citation: talong
@@ -8427,6 +8502,7 @@
 - citation: tanong
   pos: NOUN
   gloss: question
+  feats: {CMD_ROOT: true, CONTENT: true}
   source: audit-corpus
 
 - citation: tao
@@ -8481,11 +8557,13 @@
 - citation: tawa
   pos: NOUN
   gloss: laugh, laughter
+  feats: {CMD_ROOT: true}
   source: audit-corpus
 
 - citation: tawag
   pos: NOUN
   gloss: call, name (what something is called)
+  feats: {CMD_ROOT: true}
   source: audit-corpus
 
 - citation: taxi
@@ -8629,6 +8707,7 @@
 - citation: tingin
   pos: NOUN
   gloss: look, gaze
+  feats: {CMD_ROOT: true}
   source: audit-corpus
 
 - citation: tinik
@@ -8718,6 +8797,7 @@
 - citation: trabaho
   pos: NOUN
   gloss: work, job
+  feats: {CMD_ROOT: true}
 
 - citation: trak
   pos: NOUN
@@ -8837,6 +8917,7 @@
   # sina Marina at Ester dahil sa tsismis.`` "Marina and Ester
   # quarreled because of gossip". Originally Sp. ``chismes``.
   gloss: gossip, rumor
+  feats: {CONTENT: true}
   loan: SPANISH
 
 - citation: tsit
@@ -8904,6 +8985,7 @@
 - citation: tulong
   pos: NOUN
   gloss: help
+  feats: {CMD_ROOT: true}
   source: audit-corpus
 
 - citation: tulugan
@@ -9080,6 +9162,7 @@
 - citation: usap
   pos: NOUN
   gloss: conversation, talk
+  feats: {CMD_ROOT: true}
   source: audit-corpus
 
 - citation: usapan
@@ -9101,6 +9184,12 @@
   gloss: debt, loan owed
   source: audit-corpus
 
+- citation: utos
+  pos: NOUN
+  gloss: order, command
+  feats: {CONTENT: true}
+  source: S&O-1972
+
 - citation: uwak
   pos: NOUN
   gloss: crow
@@ -9109,6 +9198,7 @@
 - citation: uwi
   pos: NOUN
   gloss: return home
+  feats: {CMD_ROOT: true}
   source: audit-corpus
 
 - citation: wakas
@@ -9137,6 +9227,7 @@
 - citation: wika
   pos: NOUN
   gloss: language
+  feats: {CONTENT: true}
 
 - citation: x-ray
   pos: NOUN

@@ -695,6 +695,28 @@ clause doesn't describe the person if it could be what the person should
 do, so ``Pumayag si Mariang kumain`` still has one reading
 (``lmt/wanting.py``).
 
+### Clauses inside clauses, and side by side (#332)
+
+<!-- markdownlint-disable MD013 -->
+| Sentence | Analysis |
+| --- | --- |
+| *Sinubukan niyang umalis.* | ``SUBOK <SUBJ, OBJ-AGENT>``. The clause is what is tried, so it is SUBJ (ADR-0032). In actor voice it is XCOMP: *Nagbalak siyang umalis.* |
+| *Inutusan ko siyang umalis.* | ``ORDER <SUBJ, OBJ-AGENT, XCOMP>``. The one who is told is SUBJ, and shares the XCOMP's SUBJ. |
+| *Inasahan ko siyang umalis.* | ``ASA <OBJ-AGENT, XCOMP> SUBJ``. SUBJ is outside the brackets: it is an argument of *umalis* only (raising; Kroeger 1991 §2.4). |
+| *Muntik na siyang umalis.* | ``ALMOST <XCOMP> SUBJ``. What almost happened didn't, so it isn't the main clause. |
+| *Sabi niya, umalis si Ana.* | ``BE-CLAUSE <SUBJ, COMP>``: "his saying is: Ana left". *Sabi* is a noun, and *ang sabi niya* works the same way. |
+| *ang balita na umalis si Ana* | COMP of the noun, and not in its ADJ, which holds what describes it. |
+| *Mabuti kung umalis si Ana.* | The *kung* clause is SUBJ, with ``COMP_TYPE=COND``. |
+| *Kumain ako, wala siya.* | CONJUNCTS with ``COORD=JUXT``: nothing says how the two are related. |
+| *Umalis siya para bumili ng isda.* | The clause is in ADJUNCT, with its own SUBJ, which is the f-structure of *siya*. |
+<!-- markdownlint-enable MD013 -->
+
+A subordinate or joined clause that lacks a phrase gets it from the
+other clause as the same f-structure, with REL-PRO to mark it. If the sentence
+doesn't settle who or what is meant, there is no parse, or the actor
+is left as ``PRO``: a wrong parse is worse than none
+(``lmt/shared_subjects.py``).
+
 ### Psych predicates take GEN-marked SUBJ
 
 ``gusto``-class predicates take a GEN-marked experiencer that
@@ -11033,7 +11055,7 @@ the seed lex.
 
 Added ``is_clitic: true`` to the full NOM-PRON inventory
 (``ako``, ``tayo``, ``kami``, ``kayo``, ``siya``, ``sila``).
-Added a ``_is_pre_ay_pron`` exception to clitic placement so the
+Added a ``_is_topic_pron`` exception to clitic placement so the
 ay-inversion path doesn't pull these into the post-``hindi``
 position. Generalised ``_find_verbless_anchor`` in
 ``clitics/placement.py`` to skip ALL PART tokens (not just
@@ -11137,7 +11159,7 @@ the closure.
 Three new multi-word coord combiner rules in
 ``cfg/coordination.py``: ``o kaya`` (COORD=OR + UNCERTAIN=YES),
 ``at saka`` (COORD=AND + SEQUENCE=YES), ``at nang``
-(COORD=AND + RESULT=YES). Each composes via a multi-word
+(COORD=AND). Each composes via a multi-word
 lexicalized rule that consumes the two-PART sequence
 structurally.
 
@@ -15654,7 +15676,7 @@ predicative-N rule):
   wh-PRON cleft as the canonical wh path.
 
 One new placement-side companion in `clitics/placement.py`:
-`_is_pre_ang_pred_pron` — sibling of `_is_pre_ay_pron`.
+`_is_pre_ang_pred_pron` — sibling of `_is_topic_pron`.
 Suppresses Wackernagel hoisting when a NOM PRON-clitic is
 immediately followed by a NOM determiner (`ang` / `si`),
 preserving sentence-initial position so the new PRON-pivot

@@ -9,7 +9,7 @@ A capital marks a name unless something else explains it: the word is
 the first of a sentence, or the whole text is in capitals. A second
 capital right after the first word has no such explanation, so
 ``Anna-Liza`` and ``Mary Jane`` are names even at the start of a
-sentence.
+sentence. So is an unknown word before a colon: ``Sheila: Umalis siya.``
 
 A name is a run of parts:
 
@@ -257,7 +257,11 @@ def find_names(
             i += 1
             continue
         parts, end = _read_name(tokens, analyses, i, starts_sentence)
-        if _is_name(parts, starts_sentence):
+        # ``Sheila: Umalis siya.``
+        is_speaker = _is_unknown(analyses[i]) and (
+            end < len(tokens) and tokens[end].surface == ":"
+        )
+        if _is_name(parts, starts_sentence and not is_speaker):
             names.append((i, end))
         elif not parts:
             end = _hyphenated_end(tokens, i)

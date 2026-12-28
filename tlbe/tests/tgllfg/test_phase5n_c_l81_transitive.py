@@ -7,7 +7,8 @@ Closes the L81 transitive deferral surfaced in user review of
 Commit 7 (anti-deferral discipline per ``tgllfg-phase-5n-c.md``
 §8). Adds three parallel rules to the Commit 7 intransitive rule,
 mirroring the Phase 4 §7.1 canonical AV clause shapes
-(``cfg/clause.py:48-58``):
+(``cfg/clause.py:48-58``). They are now one rule in
+``cfg/side_by_side.py`` (#332):
 
 - intransitive + DAT ADJUNCT
 - transitive (GEN OBJ)
@@ -158,26 +159,21 @@ class TestQNumTopicWithTransitive:
         assert obj.feats.get("LEMMA") == obj_lemma
 
 
-# === Anti-overgeneration: same UNIV gating across variants ============
+# === Other topics ====================================================
 
 
-class TestNonUniversalTopicStillRejected:
-    """The new transitive rules retain the
-    ``(↓1 UNIV) =c 'YES'`` gating — non-universal topics
-    (proper names, plain ang-NPs) do not fire any of the
-    transitive variants either."""
+class TestNonUniversalTopic:
+    """The *ang* phrase may come before the comma without *bawat* too
+    (#332), but then there is no DISTRIB."""
 
     @pytest.mark.parametrize("sentence", [
-        "Si Maria, kumain ng kanin.",       # transitive, non-UNIV
-        "Si Maria, tumakbo sa parke.",      # intrans+DAT, non-UNIV
-        "Ang bata, kumain ng kanin.",       # transitive, non-UNIV
+        "Si Maria, kumain ng kanin.",
+        "Si Maria, tumakbo sa parke.",
+        "Ang bata, kumain ng kanin.",
     ])
-    def test_non_universal_zero_parse(self, sentence: str) -> None:
-        parses = parse_text(sentence)
-        assert len(parses) == 0, (
-            f"non-UNIV topic must not parse via L81 transitive "
-            f"rules: {sentence!r}"
-        )
+    def test_no_distrib(self, sentence: str) -> None:
+        [parse] = parse_text(sentence)
+        assert "DISTRIB" not in parse[1].feats
 
 
 # === Top-1 uniqueness ================================================

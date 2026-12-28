@@ -17,7 +17,7 @@ Commit 2 lifts ``is_clitic: true`` onto the full NOM-PRON inventory
 per Kroeger 1993 ch. 5 / S&O 1972 §3.2 (all six are 2P clitics in
 canonical surface position).  To preserve the pre-fix ay-fronting
 behaviour (``Ako ay kumain`` etc.), a placement-pass exception
-``_is_pre_ay_pron`` suppresses the 2P move when the PRON is
+``_is_topic_pron`` suppresses the 2P move when the PRON is
 immediately followed by ``PART[LINK=AY]`` — the topic stays
 sentence-initial so the Phase 4 §7.4 ay-fronting grammar's
 ``[NP, ay, S]`` shape continues to fire.
@@ -82,7 +82,7 @@ AY_FRONTING_VERBS = ["kumain", "pumunta", "tumakbo"]
 @pytest.mark.parametrize("pron", NOM_PRONS + ["ikaw"])
 @pytest.mark.parametrize("verb", AY_FRONTING_VERBS)
 def test_ay_fronting_with_pron_topic(pron: str, verb: str) -> None:
-    """The placement-pass _is_pre_ay_pron exception must keep
+    """The placement-pass _is_topic_pron exception must keep
     ay-fronted PRON topics in sentence-initial position so the Phase
     4 §7.4 ay-fronting rule fires. ``ikaw`` (full 2sg) was already
     non-clitic and works without the exception; the other six are

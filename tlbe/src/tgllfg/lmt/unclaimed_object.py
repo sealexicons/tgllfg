@@ -41,7 +41,7 @@ two conditions together, and a verb's transitivity isn't in the
 f-structure.
 """
 
-from collections.abc import Iterator, Sequence
+from collections.abc import Callable, Iterator, Sequence
 
 from ..core.common import FStructure, LexicalEntry, MorphAnalysis
 from ..core.feats import NOT_A_PLACE
@@ -83,6 +83,44 @@ def _without_object(f: FStructure, lex_items: LexItems) -> Iterator[FStructure]:
             node.feats.get("PRED") in preds and node.feats.get("VOICE") == "AV"
         ):
             yield node
+
+
+def preds_where(
+    lex_items: LexItems, test: Callable[[MorphAnalysis, LexicalEntry], bool]
+) -> set[str]:
+    """The PREDs of the words in a sentence for which `test` holds."""
+    return {
+        entry.pred
+        for candidates in lex_items
+        for ma, entry in candidates
+        if entry is not None and test(ma, entry)
+    }
+
+
+def lemmas_where(
+    lex_items: LexItems, test: Callable[[MorphAnalysis], bool]
+) -> set[str]:
+    """The lemmas of the words in a sentence for which `test` holds."""
+    return {
+        ma.lemma for candidates in lex_items for ma, _ in candidates if test(ma)
+    }
+
+
+def basic_preds(lex_items: LexItems) -> set[str]:
+    """The PREDs of verbs like *kumain*, whose completed form is a basic form
+    too: what somebody should do."""
+    return preds_where(lex_items, lambda ma, _: (
+        ma.affix_class == "um" and ma.feats.get("ASPECT") == "PFV"
+    ))
+
+
+def is_inflected(clause: FStructure, basic: set[str]) -> bool:
+    """Whether the verb of `clause` has begun or is going on, and so isn't in
+    the basic form. `basic` are the PREDs that look the same."""
+    aspect = clause.feats.get("ASPECT")
+    return aspect == "IPFV" or (
+        aspect == "PFV" and clause.feats.get("PRED") not in basic
+    )
 
 
 def members(f: FStructure, feat: str) -> list[FStructure]:
@@ -218,10 +256,14 @@ def relatives_without_object(f: FStructure, lex_items: LexItems) -> int:
 __all__ = [
     "PERSON_MARKERS",
     "LexItems",
+    "basic_preds",
     "can_own",
     "check_unclaimed_object",
     "check_unclaimed_place",
-    "unlikely_owners",
+    "is_inflected",
+    "lemmas_where",
     "members",
+    "preds_where",
     "relatives_without_object",
+    "unlikely_owners",
 ]

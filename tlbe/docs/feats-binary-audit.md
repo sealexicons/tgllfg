@@ -43,7 +43,8 @@ Subsequent phases extended the inventory: 9.O.3 (+1), 9.O.4 (+1),
 9.X.post-2 (+1), 10.E.1 (+1), 10.G (+1), 10.J.post-8.5.2 (+1),
 10.J.post-8.5.5 (+1), 10.J.post-12.2 (+2), 10.K.2 (+1),
 10.J.post-12.6 (+2), 11.B.1 (+1), #283 (+1), #284 (+1), #288
-(+1), #318 (+1), #319 (+1) → 80 total. Each extension is documented inline below.
+(+1), #318 (+1), #319 (+1), #332 (+9)
+→ 89 total. Each extension is documented inline below.
 
 Every entry below is migrated from string-sentinel `YES`/`NO` to
 Python `True`/`False`. Grammar rule patterns use the `[X]` shorthand
@@ -58,6 +59,7 @@ negative.
 
 | feat | role |
 | --- | --- |
+| `ACTOR_GAP` | category-level marker: variant of `S_XCOMP` whose gap is the actor of a verb with another *ang* phrase (#332) |
 | `APPROX` | NP is an approximator (e.g., `mga`) |
 | `ASK_CLASS` | verb is in the "ask"-class for indirect Q complementizer |
 | `AV_ABSOL` | root allows object voice with an unsaid argument, or a *ng* actor alone (ADR-0030) |
@@ -125,8 +127,16 @@ negative.
 | `PREDICATIVE` | ADJ is in predicative position |
 | `QUESTION` | particle is a question marker (`ba`) |
 | `QUOTED` | element surfaces inside balanced quote brackets (single or double, ASCII or curly) — orthographic; pairs with `MENTION` for semantic mention-vs-use (Phase 10.J.post-12.6) |
+| `RAISES` | verb of expecting or saying something of somebody, the *ang* phrase of its clause (*Inasahan ko siyang umalis*) (#332) |
 | `RECP` | verb is true reciprocal `mag-...-an` voice ("do X to each other"; *distinct* from `INTERACTION` `makipag-` "engage in / interact with") |
+| `REMARK` | word comments on the fact after *at* (*mabuti at umalis siya*) (#332) |
+| `CONTENT` | noun that a clause can spell out (*ang balita na umalis siya*) (#332) |
 | `RESULTATIVE` | ADJ is resultative |
+| `OTHER_ACTOR` | someone else can act in the clause after this verb (*Pumayag siyang umalis si Juan*) (#332) |
+| `CMD_ROOT` | noun whose root is also a command by itself (*uwi*, *bili*) (#332) |
+| `FEELING` | adjective for what only a person or an animal feels (*gutom*, *pagod*), or verb of feeling (*matakot*) (#332) |
+| `PERSON_OBJ` | verb for what is done to people (*hulihin*, *tawagin*) (#332) |
+| `THING_OBJ` | verb for what isn't done to people (*kumain*, *magluto*) (#332) |
 | `SAY_CLASS` | verb of saying, thinking or perceiving: takes a clause |
 | `SEQUENCE` | clause is in a temporal sequence |
 | `SPANISH` | NUM is a Spanish number (`singko`), which can be minutes (#319) |

@@ -32,7 +32,7 @@
   # (``Ako ay kumain`` ay-fronting; cleft ``Ako ang kumain``) are
   # preserved by a placement-pass exception that suppresses the
   # 2P move when the PRON is immediately followed by ``ay`` (see
-  # ``src/tgllfg/clitics/placement.py:_is_pre_ay_pron``).
+  # ``src/tgllfg/clitics/placement.py:_is_topic_pron``).
   is_clitic: true
 - surface: ko
   feats: {PERS: 1, NUM: SG, CASE: GEN}

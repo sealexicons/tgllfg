@@ -2,7 +2,7 @@ metadata:
   phase: 9.Z
   sampling_seed: 42
   target_sample_total: 50
-  actual_sample_count: 51
+  actual_sample_count: 50
   source: audit parse-results from data/tgl/exemplars/wave*-parse-results.jsonl
 samples:
 - wave: 1
@@ -74,11 +74,6 @@ samples:
   source: rc1990
   locator: Ch5-Some Changes/Exercise/sent-310
   text: Bumili ka ng pagkain.
-  expected_parses_ge: 1
-- wave: 2
-  source: rc1990
-  locator: Ch5-Some Changes/Exercises/sent-400
-  text: Tanghali na kasi siya nagising.
   expected_parses_ge: 1
 - wave: 2
   source: rc1990

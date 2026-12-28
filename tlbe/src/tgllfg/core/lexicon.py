@@ -244,6 +244,12 @@ _RAISING: dict[str, tuple[bool | None, bool | None]] = {
     "COMPLEMENT": (None, None),
 }
 
+# The same with somebody who expects or says it: *Inasahan ko siyang umalis*
+_AGENT_RAISING: dict[str, tuple[bool | None, bool | None]] = {
+    "AGENT": (True, True),
+    "COMPLEMENT": (None, None),
+}
+
 # Phase 5 §8: motion-verb profile with sa-marked locative argument.
 # ACTOR is the AV pivot; LOCATION is OBL-θ via the [+r, -o]
 # truth-table cell. The post-solve oblique classifier rewrites
@@ -333,6 +339,73 @@ def _synthesize_causative_entries(ma: MorphAnalysis) -> list[LexicalEntry]:
     return entries
 
 
+def _synthesize_clause_entries(ma: MorphAnalysis) -> list[LexicalEntry]:
+    """Entries for a clause that isn't the verb's object, in actor voice.
+
+    * *Nagbalak akong umalis* (``CTRL_CLASS=INTRANS``): the subject also acts
+      in the clause, the ``XCOMP`` (#332).
+    * *Naniwala siya na umalis si Ana* (``SAY_CLASS`` without an object, #318)
+      and *Natutuwa akong umalis si Ana* (``OTHER_ACTOR``): someone else acts,
+      and the clause is the ``COMP``.
+    """
+    if ma.feats.get("VOICE") != "AV":
+        return []
+    functions = []
+    if ma.feats.get("CTRL_CLASS") == "INTRANS":
+        functions.append("XCOMP")
+    if ma.feats.get("OTHER_ACTOR") is True or (
+        ma.feats.get("SAY_CLASS") is True and ma.feats.get("TR") != "TR"
+    ):
+        functions.append("COMP")
+    return [
+        LexicalEntry(
+            lemma=ma.lemma,
+            pred=f"{ma.lemma.upper()} <SUBJ, {function}>",
+            a_structure=["AGENT", "COMPLEMENT"],
+            morph_constraints={},
+            gf_defaults={"AGENT": "SUBJ", "COMPLEMENT": function},
+            intrinsic_classification=_INTRANS_CONTROL,
+        )
+        for function in functions
+    ]
+
+
+def _synthesize_other_actor_entries(ma: MorphAnalysis) -> list[LexicalEntry]:
+    """Entries for a clause in which somebody else acts, outside the actor
+    voice (#332).
+
+    * *Hinayaan ko siyang umalis* (``CTRL_CLASS=TRANS``): the *ang* phrase is
+      who is let or told, and acts in the clause, the ``XCOMP``.
+    * *Inasahan ko siyang umalis* (``RAISES``): the *ang* phrase belongs only
+      to the clause, so it is outside the brackets, as after *mukha*.
+    """
+    if ma.feats.get("VOICE") not in ("OV", "DV"):
+        return []
+    entries = []
+    if ma.feats.get("CTRL_CLASS") == "TRANS":
+        entries.append(LexicalEntry(
+            lemma=ma.lemma,
+            pred=f"{ma.lemma.upper()} <SUBJ, OBJ-AGENT, XCOMP>",
+            a_structure=["AGENT", "RECIPIENT", "COMPLEMENT"],
+            morph_constraints={},
+            gf_defaults={
+                "RECIPIENT": "SUBJ", "AGENT": "OBJ-AGENT",
+                "COMPLEMENT": "XCOMP",
+            },
+            intrinsic_classification=_DV_TRANS_CONTROL,
+        ))
+    if ma.feats.get("RAISES") is True and ma.feats["VOICE"] == "DV":
+        entries.append(LexicalEntry(
+            lemma=ma.lemma,
+            pred=f"{ma.lemma.upper()} <OBJ-AGENT, XCOMP> SUBJ",
+            a_structure=["AGENT", "COMPLEMENT"],
+            morph_constraints={},
+            gf_defaults={"AGENT": "OBJ-AGENT", "COMPLEMENT": "XCOMP"},
+            intrinsic_classification=_AGENT_RAISING,
+        ))
+    return entries
+
+
 def _synthesize_verb_entries(ma: MorphAnalysis) -> list[LexicalEntry]:
     """Phase 4 fallback for verbs not in BASE. Synthesizes a
     voice-aware ``LexicalEntry`` (or list thereof) from the morph
@@ -341,9 +414,11 @@ def _synthesize_verb_entries(ma: MorphAnalysis) -> list[LexicalEntry]:
 
     The synthesized PRED is the lemma in upper case, after ``CAUSE-``
     in a causative; argument structure follows the verb's transitivity
-    (TR → 2-arg, INTR → 1-arg) and voice. An INTR verb that takes a
-    clause (``SAY_CLASS``) also gets ``<SUBJ, COMP>`` in actor voice. Per-voice GF defaults match ``lmt.apply_lmt``
-    so a-structure mapping is consistent with hand-authored entries.
+    (TR → 2-arg, INTR → 1-arg) and voice. Verbs that take a clause get
+    more entries (:func:`_synthesize_clause_entries` and
+    :func:`_synthesize_other_actor_entries`). Per-voice GF
+    defaults match ``lmt.apply_lmt`` so a-structure mapping is consistent
+    with hand-authored entries.
 
     Phase 5 §8: every synthesized entry also carries an
     ``intrinsic_classification`` matching its voice profile so the
@@ -371,25 +446,14 @@ def _synthesize_verb_entries(ma: MorphAnalysis) -> list[LexicalEntry]:
         return _synthesize_causative_entries(ma)
 
     if not is_tr:
-        entries = [LexicalEntry(
+        return [LexicalEntry(
             lemma=ma.lemma,
             pred=f"{pred_name} <SUBJ>",
             a_structure=["ACTOR"],
             morph_constraints={},
             gf_defaults={"ACTOR": "SUBJ"},
             intrinsic_classification=_AV_INTR_ACTOR,
-        )]
-        if ma.feats.get("SAY_CLASS") and voice == "AV":
-            # ``Naniwala siya na umalis si Ana.`` (#318)
-            entries.append(LexicalEntry(
-                lemma=ma.lemma,
-                pred=f"{pred_name} <SUBJ, COMP>",
-                a_structure=["AGENT", "COMPLEMENT"],
-                morph_constraints={},
-                gf_defaults={"AGENT": "SUBJ", "COMPLEMENT": "COMP"},
-                intrinsic_classification=_INTRANS_CONTROL,
-            ))
-        return entries
+        ), *_synthesize_clause_entries(ma)]
 
     # AV keeps bare OBJ; non-AV uses typed OBJ-AGENT per the
     # Phase 5b OBJ-θ-in-grammar alignment.
@@ -409,8 +473,36 @@ def _synthesize_verb_entries(ma: MorphAnalysis) -> list[LexicalEntry]:
             gf_defaults={"ACTOR": "SUBJ"},
             intrinsic_classification=_AV_INTR_ACTOR,
         )
-        return [tr_entry, intr_entry]
+        return [tr_entry, intr_entry, *_synthesize_clause_entries(ma)]
     pred_non_av = f"{pred_name} <SUBJ, OBJ-AGENT>"
+    # Who is told or asked: ``Sinabihan ko si Pedro na umalis si Ana.``,
+    # ``Tinanong si Ben kung umalis si Ana.`` (#332)
+    told = [LexicalEntry(
+        lemma=ma.lemma, pred=f"{pred_name} <SUBJ, OBJ-AGENT, COMP>",
+        a_structure=["AGENT", "RECIPIENT", "COMPLEMENT"],
+        morph_constraints={},
+        gf_defaults={
+            "RECIPIENT": "SUBJ", "AGENT": "OBJ-AGENT", "COMPLEMENT": "COMP",
+        },
+        intrinsic_classification=_DV_TRANS_CONTROL,
+    )] if ma.feats.get("MOOD") != "NVOL" and (
+        voice == "DV" and ma.feats.get("SAY_CLASS") is True
+        or voice in ("OV", "DV") and ma.feats.get("ASK_CLASS") is True
+    ) else []
+    told += _synthesize_other_actor_entries(ma)
+    if voice == "DV" and ma.feats.get("GIVE_CLASS") is True:
+        # What is taught or asked for: ``Tuturuan mo ako ng Tagalog.``
+        told.append(LexicalEntry(
+            lemma=ma.lemma,
+            pred=f"{pred_name} <SUBJ, OBJ-AGENT, OBJ-PATIENT>",
+            a_structure=["AGENT", "PATIENT", "RECIPIENT"],
+            morph_constraints={},
+            gf_defaults={
+                "RECIPIENT": "SUBJ", "AGENT": "OBJ-AGENT",
+                "PATIENT": "OBJ-PATIENT",
+            },
+            intrinsic_classification=_DV_TR_AGENT_PATIENT_RECIPIENT_THREE_ARG,
+        ))
     if voice == "DV":
         dv_tr_entry = LexicalEntry(
             lemma=ma.lemma, pred=pred_non_av,
@@ -437,8 +529,8 @@ def _synthesize_verb_entries(ma: MorphAnalysis) -> list[LexicalEntry]:
                 gf_defaults={"AGENT": "SUBJ"},
                 intrinsic_classification=_AV_INTR_ACTOR,
             )
-            return [dv_tr_entry, dv_intr_entry]
-        return [dv_tr_entry]
+            return [dv_tr_entry, dv_intr_entry, *told]
+        return [dv_tr_entry, *told]
     if voice == "IV":
         return [LexicalEntry(
             lemma=ma.lemma, pred=pred_non_av,
@@ -472,8 +564,8 @@ def _synthesize_verb_entries(ma: MorphAnalysis) -> list[LexicalEntry]:
             gf_defaults={"PATIENT": "SUBJ"},
             intrinsic_classification=_OV_INTR_PATIENT,
         )
-        return [ov_tr_entry, ov_intr_entry]
-    return [ov_tr_entry]
+        return [ov_tr_entry, ov_intr_entry, *told]
+    return [ov_tr_entry, *told]
 
 
 def _synthesize_verb_entry(ma: MorphAnalysis) -> LexicalEntry:
@@ -525,7 +617,7 @@ def lookup_lexicon(
     for cand_list in mlist:
         pairs: list[tuple[MorphAnalysis, LexicalEntry | None]] = []
         for ma in cand_list:
-            if ma.pos == "VERB":
+            if ma.pos in ("VERB", "GERUND"):
                 entries = [
                     le for le in base.get(ma.lemma, ())
                     if all(

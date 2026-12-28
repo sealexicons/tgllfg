@@ -22,7 +22,8 @@ restriction in c-structure.
 - The restriction covers relative clauses only. *Ay*-fronting has its own gap categories
   for objects and obliques.
 - [ADR-0031](0031-gap-in-a-wanted-clause.md) makes one exception, for the clause after
-  *gusto* and its kind.
+  *gusto* and its kind, and [ADR-0032](0032-tried-clause-is-the-subject.md) another, for
+  the clause after *subukan* and its kind.
 
 Details: [analysis-choices.md](../../tlbe/docs/analysis-choices.md), "Phase 6.D";
 [fu-extension-audit.md](../../tlbe/docs/fu-extension-audit.md).

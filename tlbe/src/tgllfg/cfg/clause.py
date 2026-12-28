@@ -246,7 +246,7 @@ def register_rules(rules: list[Rule]) -> None:
     #     (↑) = ↓1                       matrix f-structure shared
     #                                    with first V (head)
     #     (↓2 LEMMA) =c 'nang'           gate the middle particle
-    #     (↓3 LEMMA) = (↓1 LEMMA)        lemma-match
+    #     (↓3 PRED) = (↓1 PRED)          the same verb
     #     (↓3 ASPECT) = (↓1 ASPECT)      aspect-match
     #     (↑ SUBJ) = ↓4                  SUBJ binds to the NOM-NP
     #     (↑ INTENSIFIER) = true         intensifier marker on matrix
@@ -266,7 +266,8 @@ def register_rules(rules: list[Rule]) -> None:
         _eqs(
             "(↑) = ↓1",
             "(↓2 LEMMA) =c 'nang'",
-            "(↓3 LEMMA) = (↓1 LEMMA)",
+            # Not ``Kumain nang umiyak ang bata.`` (#332)
+            "(↓3 PRED) = (↓1 PRED)",
             "(↓3 ASPECT) = (↓1 ASPECT)",
             "(↑ SUBJ) = ↓4",
             "(↑ INTENSIFIER) = true",
@@ -292,7 +293,7 @@ def register_rules(rules: list[Rule]) -> None:
         _eqs(
             "(↑) = ↓1",
             "(↓3 LEMMA) =c 'nang'",
-            "(↓4 LEMMA) = (↓1 LEMMA)",
+            "(↓4 PRED) = (↓1 PRED)",
             "(↓4 ASPECT) = (↓1 ASPECT)",
             "(↑ SUBJ) = ↓2",
             "(↑ OBJ) = ↓5",
@@ -1118,7 +1119,7 @@ def register_rules(rules: list[Rule]) -> None:
     # expects OBJ — so LMT coherence-fails on the XCOMP / OBJ
     # mismatch. This rule consumes the reported clause as a bare
     # S (not S_XCOMP) and binds it to OBJ directly, like the rules
-    # for plain verbs in ``cfg/control.py`` (``_clause_taking_rules``),
+    # for plain verbs in ``cfg/reported_speech.py`` (``_verb_rules``),
     # with a CAUS=INDIRECT gate to keep it narrowly applied to the
     # SAY-class indirect-causative subset.
     rules.append(Rule(
@@ -1155,8 +1156,8 @@ def register_rules(rules: list[Rule]) -> None:
     # template ``SABI <SUBJ, OBJ>`` from morph synth); the embedded
     # clause binds to OBJ; SUBJ is filled with a generic / impersonal
     # PRO placeholder (an open f-node with PRED bound to a sentinel).
-    # The rules with an overt SUBJ (``_clause_taking_rules`` in
-    # ``cfg/control.py``) can't fire here because there's no NOM-NP
+    # The rules with an overt SUBJ (``_verb_rules`` in
+    # ``cfg/reported_speech.py``) can't fire here because there's no NOM-NP
     # to bind it. This rule fills the SUBJ by PRO instead.
     #
     # Gating:
@@ -1718,41 +1719,6 @@ def register_rules(rules: list[Rule]) -> None:
     ))
 
 
-    # --- Phase 9.X.c48: Mangyari'y impersonal-evidential -------------
-    #
-    # ``Mangyari'y mahirap talagang kumilos kapag nasa tuktok ang araw.``
-    #     "It (so) happens that it's really hard to move when the
-    #     sun is at its zenith." (PANAHON sent-18)
-    #
-    # ``mangyari`` (V[AV-CTPL-IND-INTR, POLITE_MARKER=true, LEMMA=yari])
-    # used impersonally with the bound ``'y`` (= ``ay``, LINK=AY)
-    # introduces an asserted proposition (the matrix clause). The V
-    # has the polite-marker reading from the morph analyzer's
-    # paradigm; this rule wraps it with the asserted S.
-    #
-    # LFG analysis: matrix S inherits the embedded clause's
-    # f-structure via ``(↑) = ↓3``; the modal-V joins ``(↑ ADJ)``
-    # as a parenthetical-evidential modifier. The V's own SUBJ
-    # slot is filled with PRO (impersonal). Parallel to the c41
-    # impersonal-modal SAY pattern but with ``ay`` linker instead
-    # of bound ``-ng``, and gated on POLITE_MARKER=true + LEMMA=yari
-    # to narrow to this specific evidential construction.
-    rules.append(Rule(
-        "S",
-        [
-            "V[VOICE=AV]",
-            "PART[LINK=AY]",
-            "S",
-        ],
-        [
-            "(↑) = ↓3",
-            "↓1 ∈ (↑ ADJ)",
-            "(↓1 POLITE_MARKER) =c true",
-            "(↓1 SUBJ PRED) = 'PRO'",
-        ],
-    ))
-
-
     # --- Phase 9.X.c7: predicative-ADV clause ------------------------
     #
     # ``Bigla ang pagdating ng tag-ulan.`` "The arrival of the rainy
@@ -2079,6 +2045,8 @@ def register_rules(rules: list[Rule]) -> None:
             *_number_of("↓1"),
             "(↑ PREDICATIVE) = true",
             "¬ (↓1 WH)",
+            # ``Balak ni Ana na umalis si Ben.`` isn't "Ben is a plan" (#332)
+            "¬ (↓1 XCOMP)",
         ],
     )))
 
@@ -5605,12 +5573,11 @@ def register_rules(rules: list[Rule]) -> None:
     # between ``wala`` and a headless-RC body. The tokenizer's bound-
     # ``-ng`` splitter does NOT fire on ``nang`` because ``nang`` is
     # already a recognized standalone PART surface (Phase 9.X.c45
-    # manner-linker reading at particles.yaml:1803, plus the
-    # subordinator entries above it). Splitting context-sensitively
-    # (only after wala / may / etc.) was rejected as too invasive;
-    # this rule instead consumes ``nang`` directly via its existing
-    # PART entry, with the ASPECT_PART=ALREADY semantics lifted to
-    # the matrix.
+    # manner-linker reading, plus the subordinator entries). Before a
+    # noun (``Wala nang tubig sa pitsel.``) :func:`split_linker_ng`
+    # does split it (#332). Before a verb this rule consumes ``nang``
+    # directly via its existing PART entry, with the
+    # ASPECT_PART=ALREADY semantics lifted to the matrix.
     #
     # F-structure shape:
     #
@@ -5993,221 +5960,6 @@ def register_rules(rules: list[Rule]) -> None:
             "(↓1 COORD) =c 'BUT_NOT'",
         ],
     ))
-
-    # === Phase 5n.C Commit 7 (§18 L81): distributive-Q topic ============
-    #
-    # ``Bawat bata, kumain.`` "Each child ate" — a fronted
-    # universal-Q-NP topic, separated by a comma from an AV-
-    # intransitive verb, producing a distributive-scope reading.
-    # The matrix S carries ``DISTRIB=YES`` to mark the distributive
-    # operator scope; the topic-NP becomes the matrix ``SUBJ``
-    # (filling the AV verb's required argument).
-    #
-    # Daughter shape:
-    #
-    #   NP[CASE=NOM] PART[PUNCT_CLASS=COMMA] V[VOICE=AV]
-    #     ↓1 = topic-NP (must be UNIV-marked, see (↓1 UNIV) =c)
-    #     ↓2 = comma
-    #     ↓3 = AV-intransitive verb (head; verb percolation from ↓3)
-    #
-    # Verb percolation is from ↓3 (the V is in third position; the
-    # canonical ``_VERB_PERCOLATION`` helper from ``_helpers.py``
-    # assumes ↓1 so equations are written explicitly here, mirroring
-    # the Phase 5n.C Commit 2 L78 wide-scope hindi rule's pattern).
-    #
-    # ``(↓1 UNIV) =c true`` constraining equation gates the topic
-    # to universal-Q-headed NPs (``bawat`` / ``kada`` per Phase 5f
-    # Commit 20 lex; the universal-Q + bare-N rule in
-    # ``cfg/nominal.py:696`` sets ``(↑ UNIV) = true`` on the
-    # composed NP). Bare proper-name topics
-    # (``Si Maria, kumain.``) lack UNIV and don't match. Non-
-    # universal Qs (``lahat`` / ``iba`` / vague) also lack UNIV
-    # and don't match. ``(↓2 PUNCT_CLASS) =c 'COMMA'`` is belt-
-    # and-braces — the daughter pattern already restricts to
-    # COMMA, but the constraining equation guards against any
-    # future shape regression.
-    #
-    # Analysis chosen: each-distributive operator (rejected:
-    # distributive coord-elaboration). The Q-NP raises to a
-    # distributive operator scope position; the matrix is marked
-    # with ``DISTRIB=YES`` for downstream consumers / Phase 6+
-    # Glue work to interpret. Cited basis: S&O 1972 §10
-    # (quantifier scope); R&B 1986 ch.16 (universal
-    # quantification); Bresnan 2001 §6 + Dalrymple 2001 §6 on
-    # LFG scope-feat marking.
-    #
-    # ``(↑ DISTRIB) = true`` re-uses the established matrix-scope
-    # marker convention from Phase 5f Commit 19 predicative
-    # distributive-cardinal rule (``cfg/clause.py:188`` —
-    # ``Tigisang aklat sila.``); same feat name, same value, same
-    # purpose: "this clause has a distributive reading." A
-    # downstream consumer that filters on DISTRIB=YES picks up
-    # both the cardinal-distributive and Q-distributive paths
-    # uniformly.
-    #
-    # Scope: AV-intransitive only for this commit. Transitive
-    # variants (``Bawat bata, kumain ng kanin.``) would need
-    # parallel rules with V + GEN-NP / V + DAT-NP frames; defer
-    # to a follow-on if corpus pressure surfaces. ``Bawat isa,
-    # kumain.`` (Q + NUM) is also out of scope — Phase 5f Commit
-    # 20 deferred Q + NUM composition (``bawat isa`` 0-parses as
-    # an NP today), so the daughter pattern can't match.
-    #
-    # Disambiguation:
-    #
-    # * From the Phase 4 §7.4 ay-fronting rule: ay-fronted
-    #   ``Bawat bata ay kumain.`` parses today and does NOT
-    #   carry DISTRIB=YES — ay-fronting is general topicalization
-    #   without the distributive-scope reading. The new comma+S
-    #   rule is a distinct path that specifically marks the
-    #   distributive scope.
-    # * From the Phase 5n.C Commit 5 L83 fragment-NP-coord rule:
-    #   structurally distinct (L83 has 1 daughter, this rule has
-    #   3); the comma in L83 is *inside* the coord-NP daughter
-    #   while the comma here is a *top-level* daughter. No
-    #   structural overlap.
-    #
-    # Reference: Schachter & Otanes 1972 §10 (quantifier scope);
-    # Ramos & Bautista 1986 ch.16 (universal quantification);
-    # Phase 5f Commit 19 distributive-cardinal precedent
-    # (``cfg/clause.py:188`` — ``DISTRIB=YES`` matrix marker);
-    # Phase 5f Commit 20 universal-Q + bare-N rule
-    # (``cfg/nominal.py:696`` — sole producer of NP[UNIV]);
-    # ``docs/analysis-choices.md`` "Phase 5n.C Commit 6" design
-    # appendix.
-    rules.append(Rule(
-        "S",
-        [
-            "NP[CASE=NOM]",
-            "PUNCT[PUNCT_CLASS=COMMA]",
-            "V[VOICE=AV]",
-        ],
-        [
-            "(↑ PRED) = ↓3 PRED",
-            "(↑ VOICE) = ↓3 VOICE",
-            "(↑ ASPECT) = ↓3 ASPECT",
-            "(↑ MOOD) = ↓3 MOOD",
-            "(↑ LEX-ASTRUCT) = ↓3 LEX-ASTRUCT",
-            "(↑ DISTRIB) = true",
-            "(↑ SUBJ) = ↓1",
-            "(↓1 UNIV) =c true",
-            "(↓2 PUNCT_CLASS) =c 'COMMA'",
-        ],
-    ))
-
-
-    # === Phase 5n.C Commit 7.6 (§18 L81): transitive variants ===========
-    #
-    # Closes the L81 transitive deferral surfaced in user review of
-    # Commit 7 (anti-deferral discipline per
-    # ``tgllfg-phase-5n-c.md`` §8). Adds three parallel rules to the
-    # Commit 7 intransitive rule above, mirroring the Phase 4 §7.1
-    # canonical AV clause shapes (``cfg/clause.py:48-58``):
-    #
-    #   intransitive + DAT ADJUNCT:
-    #     NP[CASE=NOM] PUNCT[COMMA] V[VOICE=AV] NP[CASE=DAT]
-    #
-    #   transitive (GEN OBJ):
-    #     NP[CASE=NOM] PUNCT[COMMA] V[VOICE=AV] NP[CASE=GEN]
-    #
-    #   transitive + DAT ADJUNCT:
-    #     NP[CASE=NOM] PUNCT[COMMA] V[VOICE=AV] NP[CASE=GEN]
-    #     NP[CASE=DAT]
-    #
-    # Surfaces (sample):
-    #
-    #   Bawat bata, tumakbo sa parke.       (intrans + DAT)
-    #   Bawat bata, kumain ng kanin.        (transitive)
-    #   Bawat isa, bumili ng aklat.         (Q + NUM via Commit 7.5)
-    #   Bawat bata, kumain ng kanin sa kusina. (trans + DAT)
-    #
-    # All variants share the same matrix-equation pattern as the
-    # Commit 7 intransitive rule: verb percolation from ↓3,
-    # ``(↑ DISTRIB) = true``, ``(↑ SUBJ) = ↓1``, ``(↓1 UNIV) =c
-    # 'YES'``. The transitive variants add ``(↑ OBJ) = ↓4`` for
-    # GEN-OBJ; the DAT-ADJUNCT variants add ``↓N ∈ (↑ ADJUNCT)`` for
-    # the trailing DAT-NP. Same anti-overgeneration constraint
-    # (``(↓1 UNIV) =c true``) — only universal-Q-headed topics
-    # admit, preserving the bare-proper-name rejection from Commit 7.
-    #
-    # Ditransitive (3-arg DAT) variants and 2-DAT-ADJUNCT shapes
-    # mirroring ``cfg/clause.py:578-606`` are deferred — corpus
-    # pressure has not surfaced ditransitive distributive-Q topics.
-    # If they appear, the same parameterised pattern extends
-    # mechanically (add ``NP[CASE=DAT]`` daughters and corresponding
-    # ADJUNCT membership equations).
-
-    # Intransitive + DAT ADJUNCT.
-    rules.append(Rule(
-        "S",
-        [
-            "NP[CASE=NOM]",
-            "PUNCT[PUNCT_CLASS=COMMA]",
-            "V[VOICE=AV]",
-            "NP[CASE=DAT]",
-        ],
-        [
-            "(↑ PRED) = ↓3 PRED",
-            "(↑ VOICE) = ↓3 VOICE",
-            "(↑ ASPECT) = ↓3 ASPECT",
-            "(↑ MOOD) = ↓3 MOOD",
-            "(↑ LEX-ASTRUCT) = ↓3 LEX-ASTRUCT",
-            "(↑ DISTRIB) = true",
-            "(↑ SUBJ) = ↓1",
-            "↓4 ∈ (↑ ADJUNCT)",
-            "(↓1 UNIV) =c true",
-            "(↓2 PUNCT_CLASS) =c 'COMMA'",
-        ],
-    ))
-
-    # Transitive (GEN OBJ).
-    rules.append(Rule(
-        "S",
-        [
-            "NP[CASE=NOM]",
-            "PUNCT[PUNCT_CLASS=COMMA]",
-            "V[VOICE=AV]",
-            "NP[CASE=GEN]",
-        ],
-        [
-            "(↑ PRED) = ↓3 PRED",
-            "(↑ VOICE) = ↓3 VOICE",
-            "(↑ ASPECT) = ↓3 ASPECT",
-            "(↑ MOOD) = ↓3 MOOD",
-            "(↑ LEX-ASTRUCT) = ↓3 LEX-ASTRUCT",
-            "(↑ DISTRIB) = true",
-            "(↑ SUBJ) = ↓1",
-            "(↑ OBJ) = ↓4",
-            "(↓1 UNIV) =c true",
-            "(↓2 PUNCT_CLASS) =c 'COMMA'",
-        ],
-    ))
-
-    # Transitive + DAT ADJUNCT.
-    rules.append(Rule(
-        "S",
-        [
-            "NP[CASE=NOM]",
-            "PUNCT[PUNCT_CLASS=COMMA]",
-            "V[VOICE=AV]",
-            "NP[CASE=GEN]",
-            "NP[CASE=DAT]",
-        ],
-        [
-            "(↑ PRED) = ↓3 PRED",
-            "(↑ VOICE) = ↓3 VOICE",
-            "(↑ ASPECT) = ↓3 ASPECT",
-            "(↑ MOOD) = ↓3 MOOD",
-            "(↑ LEX-ASTRUCT) = ↓3 LEX-ASTRUCT",
-            "(↑ DISTRIB) = true",
-            "(↑ SUBJ) = ↓1",
-            "(↑ OBJ) = ↓4",
-            "↓5 ∈ (↑ ADJUNCT)",
-            "(↓1 UNIV) =c true",
-            "(↓2 PUNCT_CLASS) =c 'COMMA'",
-        ],
-    ))
-
 
     # === Phase 8.D: comma-fronted topic NP =============================
     #

@@ -394,7 +394,8 @@ def register_rules(rules: list[Rule]) -> None:
     # ``... tungkol sa oras.`` which was the original c12-TOPIC
     # closure target).
     # *Ayon sa balita, …* "according to the news" (#318) has the same shape.
-    for prep_type in ("REASON", "SOURCE", "GOAL", "TOPIC", "ACCORDING"):
+    for prep_type in ("REASON", "SOURCE", "GOAL", "TOPIC", "ACCORDING",
+                      "AFTER", "BEFORE"):
         rules.append(Rule(
             "S",
             [f"PP[PREP_TYPE={prep_type}]", "PUNCT[PUNCT_CLASS=COMMA]", "S"],
@@ -482,7 +483,8 @@ def register_rules(rules: list[Rule]) -> None:
     # and zamar2023 page-184/sent-3's ``... trabaho bilang katulong, ...``
     # (the latter via the existing fronted-comma-Kahit-S structure).
     for prep_type in ("BENEFICIARY", "TOPIC", "GOAL", "REASON", "SOURCE",
-                       "ROLE", "NEAR", "ACCORDING"):
+                       "ROLE", "NEAR", "ACCORDING", "AFTER", "BEFORE",
+                       "COMPANION"):
         rules.append(Rule(
             "S",
             ["S", f"PP[PREP_TYPE={prep_type}]"],
@@ -639,6 +641,13 @@ def register_rules(rules: list[Rule]) -> None:
     ))
 
 
+    # ``Malamang na umalis siya.`` "He probably left." (#332)
+    rules.append(Rule(
+        "PART[DISCOURSE_POS=SENTENCE_INITIAL]",
+        ["PART[LEMMA=malamang]", "PART[LINK=NA]"],
+        ["(↑) = ↓1", "(↑ DISCOURSE_POS) = 'SENTENCE_INITIAL'"],
+    ))
+
     # --- Phase 5m Commit 11: multi-word discourse connectives ------
     #
     # ``Gayon din kumain ang bata.``  "Likewise, the child ate."
@@ -716,12 +725,17 @@ def register_rules(rules: list[Rule]) -> None:
                 f"(↑ LEMMA) = 'kung_{so}'",
             ],
         ))
-    # Kung sakaling, kung sakali't → "in case" (#318): one subordinator.
-    for link in ("PART[LINK=NG]", "PART[LEMMA=at]"):
+    # Sakaling, sakali't, sakali mang → "in case": one subordinator, also
+    # with *kung* in front (#318, #332; S&O 1972 §6.15, Zamar 2023 §12.2.2).
+    for kung, man, link in product(
+        (["PART[LEMMA=kung]"], []),
+        ([], ["PART[LEMMA=man]"]),
+        ("PART[LINK=NG]", "PART[LEMMA=at]"),
+    ):
         rules.append(Rule(
             "PART[COMP_TYPE=COND]",
-            ["PART[LEMMA=kung]", "PART[LEMMA=sakali]", link],
-            ["(↑) = ↓2"],
+            [*kung, "PART[LEMMA=sakali]", *man, link],
+            [f"(↑) = ↓{len(kung) + 1}"],
         ))
     # bukod dito → DISCOURSE=ALSO (mixed PART + ADP daughters).
     # The dito daughter is identified by its unique DAT/DEM/PROX

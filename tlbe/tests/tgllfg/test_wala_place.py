@@ -133,7 +133,7 @@ class TestUnderstoodPlace:
     def test_not_the_subject_of_the_main_clause(self) -> None:
         """*Ka* belongs to *wala*: not "you aren't complete"."""
         for f in _all("Hindi kumpleto kung wala ka."):
-            assert "SUBJ" not in f.feats
+            _assert_understood_place(_sub(f, "SUBJ"))
 
 
 class TestTimeIsNotThePlace:
@@ -209,9 +209,11 @@ class TestWrongReadings:
         "Dumating si Juan, wala si Maria.",
     ])
     def test_wala_does_not_contrast_two_subjects(self, text: str) -> None:
-        """Not "I, not he, ate", which is *Kumain ako, hindi siya*."""
+        """Not "I, not he, ate", which is *Kumain ako, hindi siya*. These are
+        two clauses (#332)."""
         for f in _all(text):
-            assert "COORD" not in _sub(f, "SUBJ").feats
+            assert f.feats["COORD"] == "JUXT"
+            assert "SUBJ" not in f.feats
 
     def test_hindi_still_contrasts_two_subjects(self) -> None:
         f = _first("Kumain si Juan, hindi si Maria.")

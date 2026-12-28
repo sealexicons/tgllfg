@@ -33,6 +33,8 @@ These tests cover:
   rule.
 """
 
+import pytest
+
 from tgllfg.clitics.placement import disambiguate_homophone_clitics
 from tgllfg.core.common import FStructure, MorphAnalysis
 from tgllfg.core.pipeline import parse_text
@@ -114,6 +116,16 @@ class TestThreeDeep:
         inner = f.feats["XCOMP"].feats["XCOMP"]  # type: ignore[union-attr]
         assert isinstance(inner, FStructure)
         assert isinstance(inner.feats.get("OBJ"), FStructure)
+
+    @pytest.mark.parametrize("text", [
+        "Gusto kong pumayag na pakakainin ang bata ng kanin.",
+        "Gusto kong pumayag na ipaggagawa ang silya ng nanay.",
+    ])
+    def test_ng_phrase_does_not_agree(self, text: str) -> None:
+        """I agree, and not the rice (#332)."""
+        f, _ = _first(text)
+        ids = _xcomp_chain_ids(f)
+        assert ids[0] == ids[1]
 
     def test_psych_intrans_ov_innermost_routes_obj_agent(self) -> None:
         # ``Gusto kong pumayag na kakainin ang isda`` — innermost

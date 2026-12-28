@@ -36,6 +36,8 @@ in [definitions.md](../../tlbe/docs/definitions.md).
   object
 - [ADR-0031](0031-gap-in-a-wanted-clause.md): The gap can be the subject of a wanted
   clause
+- [ADR-0032](0032-tried-clause-is-the-subject.md): What is tried or feared is the subject
+  of the verb
 
 ## Engine
 

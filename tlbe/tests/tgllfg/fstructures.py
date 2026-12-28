@@ -63,6 +63,34 @@ def only(f: FStructure, name: str) -> FStructure:
     return member
 
 
+def subordinate_clauses(f: FStructure) -> list[FStructure]:
+    members = f.feats.get("ADJUNCT", frozenset())
+    assert isinstance(members, frozenset)
+    return [
+        m for m in members
+        if isinstance(m, FStructure) and "SUBORD_TYPE" in m.feats
+    ]
+
+
+def subordinate_clause(f: FStructure) -> FStructure:
+    """The one subordinate clause of `f`."""
+    [clause] = subordinate_clauses(f)
+    return clause
+
+
+def joined_clauses(f: FStructure) -> dict[str, FStructure]:
+    """The clauses that `f` joins, by their verb, adjective or noun."""
+    members = f.feats["CONJUNCTS"]
+    assert isinstance(members, frozenset)
+    return {
+        str(
+            m.feats.get("ADJ_LEMMA") or m.feats.get("N_LEMMA")
+            or m.feats["PRED"]
+        ).split()[0]: m
+        for m in members if isinstance(m, FStructure)
+    }
+
+
 def word_at(f: FStructure, *path: str) -> str:
     """The lemma of a noun or name, or the case of a pronoun. "PRO" is somebody
     who isn't mentioned."""

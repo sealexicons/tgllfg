@@ -942,19 +942,20 @@ def test_generation_produces_expected_surface(
     """The reverse direction: generate from (root, cell) and confirm
     we land on the same surface."""
     data = load_morph_data()
-    root_obj = next((r for r in data.roots if r.citation == root), None)
-    assert root_obj is not None, f"root {root!r} not in seed lexicon"
+    # *Sabihin* and *sabihan* are two entries
+    roots = [r for r in data.roots if r.citation == root]
+    assert roots, f"root {root!r} not in seed lexicon"
     candidates = [
-        c for c in data.paradigm_cells
+        (r, c) for r in roots for c in data.paradigm_cells
         if c.voice == voice and c.aspect == aspect
-        and (not c.transitivity or c.transitivity == root_obj.transitivity)
-        and (not c.affix_class or c.affix_class in root_obj.affix_class)
+        and (not c.transitivity or c.transitivity == r.transitivity)
+        and (not c.affix_class or c.affix_class in r.affix_class)
     ]
     assert candidates, (
         f"no paradigm cell for ({root!r}, {voice}, {aspect}) given "
-        f"affix_class={root_obj.affix_class}"
+        f"affix_class={[r.affix_class for r in roots]}"
     )
-    surfaces = {generate_form(root_obj, c) for c in candidates}
+    surfaces = {generate_form(r, c) for r, c in candidates}
     assert surface in surfaces, (
         f"expected {surface!r} for ({root!r}, {voice}, {aspect}); "
         f"engine generated {sorted(surfaces)}"

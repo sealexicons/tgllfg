@@ -9,13 +9,13 @@ binary clausal / NP coord rules:
 
     ``o kaya``  → COORD=OR  + UNCERTAIN=YES  ("or maybe / or perhaps")
     ``at saka`` → COORD=AND + SEQUENCE=YES   ("and also / and then")
-    ``at nang`` → COORD=AND + RESULT=YES     ("and so / and so that")
+    ``at nang`` → COORD=AND                  ("and so / and so that")
 
 Same combining mechanic as Phase 5m Commit 11 (``gayon din`` /
 ``ganon din`` / ``bukod dito`` discourse connectives). The virtual
 PART carries the basic COORD value (OR / AND) so the existing
 binary coord rules fire unchanged; the secondary discriminator
-(UNCERTAIN / SEQUENCE / RESULT) rides for downstream consumers
+(UNCERTAIN / SEQUENCE) rides for downstream consumers
 without affecting structural composition.
 
 Lex (Phase 5k Commit 1 + Commit 16): ``o`` / ``at`` exist as
@@ -74,7 +74,7 @@ class TestNpCoordMultiWord:
 
 class TestDiscriminatorFlags:
     """The matrix carries the basic COORD value plus the multi-word
-    discriminator (UNCERTAIN / SEQUENCE / RESULT)."""
+    discriminator (UNCERTAIN / SEQUENCE), if there is one."""
 
     def test_o_kaya_carries_uncertain(self) -> None:
         parses = parse_text("Kumain si Maria o kaya tumakbo si Juan.")
@@ -88,7 +88,7 @@ class TestDiscriminatorFlags:
         _ct, fs, _astr, _diags = parses[0]
         assert fs.feats.get("COORD") == "AND"
 
-    def test_at_nang_carries_result(self) -> None:
+    def test_at_nang_is_and(self) -> None:
         parses = parse_text("Kumain si Maria at nang tumakbo si Juan.")
         assert len(parses) >= 1
         _ct, fs, _astr, _diags = parses[0]

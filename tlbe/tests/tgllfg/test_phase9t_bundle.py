@@ -47,6 +47,8 @@ pseudo-cleft pin + many headless-RC parses).
 
 import pytest
 
+from .fstructures import best, only
+
 
 # =============================================================
 # 9.T.1 — Wala-interjection
@@ -199,14 +201,14 @@ class TestNangNotVDupRegressions:
     or shadowing)."""
 
     @pytest.mark.parametrize("sentence", [
-        # TEMP_WHEN — V[PFV] + nang + V[PFV] (different lemmas — V-DUP gate
-        # rejects same-lemma; this is the alternative reading)
-        "Tumawa nang umalis si Juan.",
+        # TEMP_WHEN — V[PFV] + nang + V[PFV]. Without *siya*, this only had
+        # a parse as "Juan laughed and laughed", which lost *umalis* (#332).
+        "Tumawa siya nang umalis si Juan.",
     ])
     def test_nang_temporal_retained(self, sentence: str) -> None:
-        from tgllfg.core.pipeline import parse_text
-        parses = parse_text(sentence, n_best=3)
-        assert len(parses) >= 1, f"nang-TEMP regression: {sentence!r}"
+        f = best(sentence)
+        assert "INTENSIFIER" not in f.feats
+        assert only(f, "ADJUNCT").feats["SUBORD_TYPE"] == "TEMP_WHEN"
 
 
 class TestBaselineRegressions:

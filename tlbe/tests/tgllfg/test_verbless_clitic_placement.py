@@ -144,17 +144,14 @@ class TestVerblessAnchorSelection:
         out = _pipeline("Dito ka.")
         assert out == ["dito", "ka", "."]
 
-    def test_noun_with_post_noun_na_is_linker(self) -> None:
-        # ``Bata na ka.`` — the §7.5 disambiguator (Phase 5e
-        # Commit 16) treats post-NOUN ``na`` as the linker, not
-        # the adv enclitic. So ``na`` stays in place; only ``ka``
-        # is a clitic. The cluster slot for ``ka`` is right after
-        # the NOUN anchor — but that's the post-NOUN exception
-        # case, so ``ka`` would normally stay there too. The
-        # reorder pulls ``ka`` into the cluster post-anchor (which
-        # IS the same position) and leaves ``na`` in place.
-        out = _pipeline("Bata na ka.")
-        assert out == ["bata", "ka", "na", "."]
+    def test_na_between_noun_and_subject_is_already(self) -> None:
+        # ``Titser na si Maria.`` "Maria is a teacher now": after the first
+        # noun and before the *ang* phrase, *na* can't be the linker (#332).
+        assert _pipeline("Bata na ka.") == ["bata", "ka", ".", "na"]
+        assert _pipeline("Titser na si Maria.")[-1] == "na"
+
+    def test_na_between_two_nouns_is_linker(self) -> None:
+        assert _pipeline("Anak na babae si Ana.")[1] == "na"
 
 
 # === Existing exceptions still work =======================================

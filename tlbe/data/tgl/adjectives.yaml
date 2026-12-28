@@ -112,6 +112,7 @@
   pos: ADJ
   gloss: wavy, rough (of the sea)
   affix_class: [ma_adj]
+  feats: {SEM_CLASS: AMBIENT}
   source: audit-corpus
 
 - citation: anghang
@@ -331,7 +332,7 @@
   pos: ADJ
   gloss: impressed
   affix_class: []
-  feats: {SEM_CLASS: STATE}
+  feats: {FEELING: true, SEM_CLASS: STATE}
   source: audit-corpus
 
 - citation: bilis
@@ -391,7 +392,7 @@
   pos: ADJ
   gloss: full, having eaten enough
   affix_class: []
-  feats: {SEM_CLASS: STATE}
+  feats: {FEELING: true, SEM_CLASS: STATE}
 
 # Kroeger 1991 writes *mabute*.
 - citation: bute
@@ -405,6 +406,7 @@
   pos: ADJ
   gloss: goodness, virtue (also NOUN-sense; the ADJ reading underlies the equative `magkakasingbuti` "equally good in grade")
   affix_class: [ma_adj, adj_redup]
+  feats: {REMARK: true}
 
 - citation: dahandahan
   pos: ADJ
@@ -545,12 +547,14 @@
   pos: ADJ
   gloss: skilled, good at; excellent
   affix_class: [ma_adj]
+  feats: {REMARK: true}
   source: audit-corpus
 
 - citation: galit
   pos: ADJ
   gloss: angry
   affix_class: [ma_adj]
+  feats: {FEELING: true}
 
 - citation: ganda
   pos: ADJ
@@ -579,8 +583,9 @@
 
 - citation: ginaw
   pos: ADJ
-  gloss: cold (feeling cold)
+  gloss: cold (of the weather)
   affix_class: [ma_adj, adj_redup]
+  feats: {SEM_CLASS: AMBIENT}
 
 - citation: gising
   pos: ADJ
@@ -604,12 +609,13 @@
   pos: ADJ
   gloss: surprised, startled
   affix_class: [ma_adj]
+  feats: {FEELING: true}
 
 - citation: gulat
   pos: ADJ
   gloss: taken by surprise, amazed
   affix_class: []
-  feats: {SEM_CLASS: STATE}
+  feats: {FEELING: true, SEM_CLASS: STATE}
   source: audit-corpus
 
 # Phase 9.O.3 follow-on: see ``ayaw`` block (above) for design.
@@ -640,6 +646,7 @@
   pos: ADJ
   gloss: hungry
   affix_class: [ma_adj]
+  feats: {FEELING: true}
 
 # The usual word for the state is the bare one: ``Gutom na ako.``
 # Without this entry it would only be the noun "hunger" (#292).
@@ -647,7 +654,7 @@
   pos: ADJ
   gloss: hungry, in need of food
   affix_class: []
-  feats: {SEM_CLASS: STATE}
+  feats: {FEELING: true, SEM_CLASS: STATE}
 
 - citation: guwapo
   pos: ADJ
@@ -740,6 +747,7 @@
   # ``-h-``-glued ``*mahiyahin``. PAG-AARAL/sent-3 closure target.
   affix_class: [ma_adj, ma_X_in]
   sandhi_flags: [no_h_epenthesis]
+  feats: {FEELING: true}
 
 - citation: hubad
   pos: ADJ
@@ -809,6 +817,7 @@
   pos: ADJ
   gloss: nice, good
   affix_class: [ma_adj]
+  feats: {REMARK: true}
   source: audit-corpus
 
 - citation: ingat
@@ -1178,7 +1187,7 @@
   pos: ADJ
   gloss: drunk
   affix_class: []
-  feats: {SEM_CLASS: STATE}
+  feats: {FEELING: true, SEM_CLASS: STATE}
   source: audit-corpus
 
 - citation: lawak
@@ -1568,6 +1577,7 @@
   pos: ADJ
   gloss: tired
   affix_class: []
+  feats: {FEELING: true}
 
 - citation: paismid
   pos: ADJ
@@ -2020,7 +2030,7 @@
   pos: ADJ
   gloss: short of sleep
   affix_class: []
-  feats: {SEM_CLASS: STATE}
+  feats: {FEELING: true, SEM_CLASS: STATE}
   source: audit-corpus
 
 - citation: ramdam
@@ -2169,7 +2179,7 @@
   pos: ADJ
   gloss: fed up, tired (of)
   affix_class: []
-  feats: {SEM_CLASS: STATE}
+  feats: {FEELING: true, SEM_CLASS: STATE}
   source: audit-corpus
 
 - citation: saya
@@ -2359,6 +2369,7 @@
   pos: ADJ
   gloss: afraid, scared
   affix_class: []
+  feats: {FEELING: true}
 
 - citation: talas
   pos: ADJ
@@ -2711,7 +2722,7 @@
   pos: ADJ
   gloss: thirsty
   affix_class: []
-  feats: {SEM_CLASS: STATE}
+  feats: {FEELING: true, SEM_CLASS: STATE}
 
 - citation: upo
   pos: ADJ

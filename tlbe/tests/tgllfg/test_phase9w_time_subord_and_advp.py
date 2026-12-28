@@ -155,7 +155,7 @@ class TestPhase9wAh4SayawCognateObj:
 
 
 class TestPhase9wAh5PreAyPronPastClitics:
-    """``_is_pre_ay_pron`` now looks past intervening 2P clitic-
+    """``_is_topic_pron`` now looks past intervening 2P clitic-
     PARTs so the topic-PRON stays in ay-fronting position even when
     a Wackernagel-eligible adverbial clitic intervenes."""
 

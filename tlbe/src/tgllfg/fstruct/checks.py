@@ -239,6 +239,10 @@ def _check_coherence(
             continue
         if not is_governable_gf(feat):
             continue
+        if feat == "COMP" and "CONTENT" in f.feats:
+            continue  # *ang balita na umalis si Ana* (#332)
+        if feat == "XCOMP" and f.feats.get("CTRL_CLASS") == "HABIT":
+            continue  # *ang balak kong umalis* (#332)
         if feat not in args:
             out.append(Diagnostic(
                 kind="coherence-failed",

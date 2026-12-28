@@ -293,11 +293,14 @@ class TestPersonAfterTheAction:
         assert sub(f, "XCOMP").feats["PRED"] == does
         assert sub(f, "XCOMP", "SUBJ") is sub(f, "SUBJ")
 
-    @pytest.mark.parametrize("text", [
-        "Gustong makita ni Juan si Maria.", "Gustong pumunta siya.",
-    ])
-    def test_not_the_one_seen_or_a_pronoun(self, text: str) -> None:
-        assert readings(text) == []
+    def test_not_a_pronoun(self) -> None:
+        assert readings("Gustong pumunta siya.") == []
+
+    def test_the_one_who_sees(self) -> None:
+        [f] = readings("Gustong makita ni Juan si Maria.")
+        assert word_at(f, "SUBJ") == "juan"
+        assert sub(f, "XCOMP", "OBJ-AGENT") is sub(f, "SUBJ")
+        assert word_at(f, "XCOMP", "SUBJ") == "maria"
 
     def test_an_unknown_eater(self) -> None:
         """Nothing says that a dog can want something, so it is not guessed."""

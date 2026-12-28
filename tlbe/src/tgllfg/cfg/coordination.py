@@ -307,8 +307,6 @@ def register_rules(rules: list[Rule]) -> None:
     # binding propagates through coord to each conjunct — every V in
     # the coord shares its actor-gap with the matrix SUBJ.
     #
-    # 3-conjunct Oxford (``V1, V2, at V3``) deferred — no audit-corpus
-    # attestation. The non-Oxford form is what PAMILYA/sent-8 uses.
     for coord in ("AND", "OR"):
         # Binary S_XCOMP coord
         rules.append(Rule(
@@ -346,6 +344,24 @@ def register_rules(rules: list[Rule]) -> None:
                 "(↑ REL-PRO) = ↓1 REL-PRO",
                 "(↑ REL-PRO) = ↓3 REL-PRO",
                 "(↑ REL-PRO) = ↓5 REL-PRO",
+            ],
+        ))
+        # The same with a second comma (#332): ``Gusto kong matulog, kumain,
+        # at uminom.``
+        rules.append(Rule(
+            "S_XCOMP",
+            [
+                "S_XCOMP",
+                "PUNCT[PUNCT_CLASS=COMMA]",
+                "S_XCOMP",
+                "PUNCT[PUNCT_CLASS=COMMA]",
+                f"PART[COORD={coord}]",
+                "S_XCOMP",
+            ],
+            [
+                *(f"↓{i} ∈ (↑ CONJUNCTS)" for i in (1, 3, 6)),
+                f"(↑ COORD) = '{coord}'",
+                *(f"(↑ REL-PRO) = ↓{i} REL-PRO" for i in (1, 3, 6)),
             ],
         ))
 
@@ -545,7 +561,7 @@ def register_rules(rules: list[Rule]) -> None:
     # shared NOM-pivot — every chained ``↓N SUBJ`` slot then
     # unifies with this pivot.
     rules.append(Rule(
-        "S_XCOMP",
+        "S_XCOMP[ACTOR_GAP=true]",
         ["S_XCOMP_BARE_COORD", "NP[CASE=NOM]"],
         [
             "(↑) = ↓1",
@@ -841,6 +857,8 @@ def register_rules(rules: list[Rule]) -> None:
         if coord == "OR":
             no_comma_eqs.append("(↑ Q_TYPE) = 'ALTERNATIVE'")
             comma_eqs.append("(↑ Q_TYPE) = 'ALTERNATIVE'")
+        # ``A at B at C`` is A and "B at C" (#332)
+        flat = ["¬ (↓1 COORD)"] if coord in ("AND", "OR") else []
         # No-comma form (3 daughters). A bare clock time joins only
         # another one (``S_CLOCK``), here and with a comma: in ``Pumapasok
         # ako nang alas otso at umuuwi ako nang alas singko.``, *nang*
@@ -852,7 +870,7 @@ def register_rules(rules: list[Rule]) -> None:
                 f"PART[COORD={coord}]",
                 "S",
             ],
-            [*no_comma_eqs, "¬ (↓1 TIME_VALUE)", "¬ (↓3 TIME_VALUE)"],
+            [*no_comma_eqs, "¬ (↓1 TIME_VALUE)", "¬ (↓3 TIME_VALUE)", *flat],
         ))
         rules.append(Rule(
             "S",
@@ -868,7 +886,7 @@ def register_rules(rules: list[Rule]) -> None:
                 f"PART[COORD={coord}]",
                 "S",
             ],
-            [*comma_eqs, "¬ (↓1 TIME_VALUE)", "¬ (↓4 TIME_VALUE)"],
+            [*comma_eqs, "¬ (↓1 TIME_VALUE)", "¬ (↓4 TIME_VALUE)", *flat],
         ))
 
     # --- Phase 5k Commit 7: `kaya naman` two-word consequence ---
@@ -1662,14 +1680,14 @@ def register_rules(rules: list[Rule]) -> None:
     #
     #   ``o kaya``  → COORD=OR  + UNCERTAIN=YES  ("or maybe / or perhaps")
     #   ``at saka`` → COORD=AND + SEQUENCE=YES   ("and also / and then")
-    #   ``at nang`` → COORD=AND + RESULT=YES     ("and so / and so that")
+    #   ``at nang`` → COORD=AND                  ("and so / and so that")
     #
     # Same combining mechanic as Phase 5m Commit 11 (``gayon din`` /
     # ``ganon din`` / ``bukod dito`` discourse connectives). The
     # virtual PART carries the basic COORD value (OR / AND) so the
     # existing ``S → S PART[COORD=Y] S`` and ``NP → NP PART[COORD=Y] NP``
     # rules fire unchanged; the secondary discriminator
-    # (UNCERTAIN / SEQUENCE / RESULT) rides for downstream consumers
+    # (UNCERTAIN / SEQUENCE) rides for downstream consumers
     # without affecting structural composition.
     #
     # Lex (Phase 5k Commit 1 + Phase 5n.A Commit 16): ``o`` / ``at``
@@ -1722,7 +1740,21 @@ def register_rules(rules: list[Rule]) -> None:
         ["PART[LEMMA=at]", "PART[LEMMA=nang]"],
         [
             "(↑ COORD) = 'AND'",
-            "(↑ RESULT) = 'YES'",
+            "(↑ LEMMA) = 'at_nang'",
+        ],
+    ))
+    # ``at nang sa gayon ay`` — the same, "so that" (#332)
+    rules.append(Rule(
+        "PART[COORD=AND]",
+        [
+            "PART[LEMMA=at]",
+            "PART[LINK=NA, LEMMA=nang]",
+            "ADP[CASE=DAT, MARKER=SA]",
+            "PART[LEMMA=gayon]",
+            "PART[LINK=AY]",
+        ],
+        [
+            "(↑ COORD) = 'AND'",
             "(↑ LEMMA) = 'at_nang'",
         ],
     ))
@@ -1968,89 +2000,7 @@ def register_rules(rules: list[Rule]) -> None:
     ))
 
 
-    # === Phase 9.X.c47: AV V-coord with right-conjunct SUBJ sharing =====
-    #
-    # ``Naglalabasan ang mga bata at naglalaro sa kalye.``
-    #     "The children come out and play in the street."
-    # ``Naglalabasan ang mga bata at naglalaro sa tubig na umaapaw
-    #     sa kalye.`` (PANAHON sent-25 main clause)
-    # ``Kumain at uminom ang lalaki.`` -- SUBJ-final variant (out of
-    #     scope here; this rule fires only with SUBJ between V1 and
-    #     ``at``).
-    #
-    # Right-conjunct subject sharing: ``V1 SUBJ at V2 ...`` where V2
-    # shares its SUBJ with V1 (the SUBJ is overtly expressed only
-    # once, between V1 and the coordinator). LFG convention: both
-    # V1 and V2 are conjuncts of a single matrix S with shared SUBJ
-    # f-structure.
-    #
-    # Three rule variants for V2's argument structure (AV INTR
-    # only, no overt OBJ — sufficient for sent-25 closure;
-    # other voices and OBJ variants deferred):
-    #
-    #   1. ``V1 NP[NOM] PART[COORD=AND] V2`` (bare V2)
-    #   2. ``V1 NP[NOM] PART[COORD=AND] V2 NP[CASE=DAT]`` (V2 with
-    #      sa-PP adjunct; closes PANAHON sent-25)
-    #   3. ``V1 NP[NOM] PART[COORD=AND] V2 NP[CASE=GEN]`` (V2 with
-    #      GEN-OBJ)
-    #
-    # Both Vs go into CONJUNCTS; matrix SUBJ is shared between V1
-    # and V2 via direct binding. AND-coord only (the SO/BUT/OR
-    # variants would need separate analysis).
-    for v2_extras_label, v2_extras_daughters, v2_extras_eqs in [
-        ("bare", [], []),
-        ("with sa-PP", ["NP[CASE=DAT]"], ["↓5 ∈ (↓4 ADJUNCT)"]),
-        ("with GEN", ["NP[CASE=GEN]"], ["(↓4 OBJ) = ↓5"]),
-    ]:
-        rules.append(Rule(
-            "S",
-            [
-                "V[VOICE=AV]",
-                "NP[CASE=NOM]",
-                "PART[COORD=AND]",
-                "V[VOICE=AV]",
-            ] + v2_extras_daughters,
-            [
-                "(↑ SUBJ) = ↓2",
-                "(↓1 SUBJ) = ↓2",
-                "(↓4 SUBJ) = ↓2",
-                "↓1 ∈ (↑ CONJUNCTS)",
-                "↓4 ∈ (↑ CONJUNCTS)",
-                "(↑ COORD) = 'AND'",
-                "(↓3 COORD) =c 'AND'",
-            ] + v2_extras_eqs,
-        ))
-
-    # The same with an object after the shared subject (#283):
-    # ``Kumain siya ng isda at uminom ng tubig.``
-    for v2_daughters, v2_eqs in (
-        ([], []),
-        (["NP[CASE=DAT]"], ["↓6 ∈ (↓5 ADJUNCT)"]),
-        (["NP[CASE=GEN]"], ["(↓5 OBJ) = ↓6"]),
-    ):
-        rules.append(Rule(
-            "S",
-            [
-                "V[VOICE=AV]",
-                "NP[CASE=NOM]",
-                "NP[CASE=GEN]",
-                "PART[COORD=AND]",
-                "V[VOICE=AV]",
-                *v2_daughters,
-            ],
-            [
-                "(↑ SUBJ) = ↓2",
-                "(↓1 SUBJ) = ↓2",
-                "(↓1 OBJ) = ↓3",
-                "(↓5 SUBJ) = ↓2",
-                "↓1 ∈ (↑ CONJUNCTS)",
-                "↓5 ∈ (↑ CONJUNCTS)",
-                "(↑ COORD) = 'AND'",
-                "(↓4 COORD) =c 'AND'",
-                *v2_eqs,
-            ],
-        ))
-
+    # ``Kumain ang bata at uminom.`` is in :mod:`tgllfg.cfg.joined_verbs`.
 
     # --- Phase 10.J.post-1: binary NP coord with leading comma ---
     #

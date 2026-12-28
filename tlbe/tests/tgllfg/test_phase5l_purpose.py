@@ -259,15 +259,12 @@ class TestPurposivePROBinding:
 
     def test_purp_V_TR_no_overt_obj(self) -> None:
         # Variant (b): PART + V[TR]; matrix SUBJ is PRON `ako`.
-        # OBJ stays PRED='PRO' (Class-1 absorbed patient).
+        # What is cooked isn't said, as in ``Gusto kong magluto.`` (#332).
         fs, purp = self._purp("Kumain ako para magluto.")
         matrix_subj = fs.feats.get("SUBJ")
         purp_subj = purp.feats.get("SUBJ")
         assert id(matrix_subj) == id(purp_subj)
-        # OBJ slot intentionally still PRO (no overt object).
-        purp_obj = purp.feats.get("OBJ")
-        assert purp_obj is not None
-        assert purp_obj.feats.get("PRED") == "PRO"
+        assert "OBJ" not in purp.feats
 
     def test_purp_V_TR_with_gen_obj(self) -> None:
         # Variant (c): PART + V + GEN-NP; matrix SUBJ is PRON `ako`.

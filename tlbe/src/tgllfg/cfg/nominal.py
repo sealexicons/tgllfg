@@ -1504,6 +1504,9 @@ def register_rules(rules: list[Rule]) -> None:
     # ``PART[LINK=N{A,G}]`` patterns in the grammar are the RC
     # wraps in ``cfg/extraction.py`` (3rd daughter = S_GAP or
     # S_XCOMP, not NP), so the category structure is disjoint.
+    #
+    # A *ng* pronoun has no PRED, and isn't named: in ``ang kuya niyang
+    # si Raffy`` it is the brother who is Raffy (#332).
     for case in ("NOM", "GEN", "DAT"):
         for link in ("NA", "NG"):
             rules.append(Rule(
@@ -1513,6 +1516,7 @@ def register_rules(rules: list[Rule]) -> None:
                     "(↑) = ↓1",
                     "↓3 ∈ (↑ APP)",
                     "(↓3 MARKER) =c 'SI'",
+                    *(["(↓1 PRED)"] if case == "GEN" else []),
                 ],
             ))
 

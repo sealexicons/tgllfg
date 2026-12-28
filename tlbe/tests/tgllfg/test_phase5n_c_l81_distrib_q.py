@@ -4,7 +4,8 @@
 """Phase 5n.C Commit 7 — L81 distributive-Q topic.
 
 Closes the syntactic side of §18 L81 (distributive coord readings).
-The new rule in ``cfg/clause.py`` admits ``Bawat bata, kumain.``
+The rule, now in ``cfg/side_by_side.py`` (#332), admits
+``Bawat bata, kumain.``
 "Each child ate" — a fronted universal-Q-NP topic separated by a
 comma from an AV-intransitive verb — producing a parse with
 ``DISTRIB=YES`` on the matrix S to mark the distributive operator
@@ -12,12 +13,11 @@ scope. The topic-NP becomes the matrix ``SUBJ`` (filling the AV
 verb's required argument).
 
 The rule's daughter pattern is
-``NP[CASE=NOM] PUNCT[PUNCT_CLASS=COMMA] V[VOICE=AV]`` with the
-constraining equation ``(↓1 UNIV) =c 'YES'`` gating the topic to
+``NP[CASE=NOM] PUNCT[PUNCT_CLASS=COMMA] S_GAP`` with the
+constraining equation ``(↓1 UNIV) =c true`` gating the topic to
 universal-Q-headed NPs (``bawat`` / ``kada`` per Phase 5f Commit
-20). Bare proper-name topics (``Si Maria, kumain.``) and non-
-universal-Q topics (``Ang aklat, kumain.``) lack ``UNIV`` and
-do not match.
+20). Other topics (``Si Maria, kumain.``) have a rule without
+``DISTRIB``.
 
 Quantifier-scope semantics (the Glue derivation interpreting the
 operator as universally distributive) stays Phase 6+ work
@@ -68,23 +68,18 @@ class TestDistributiveScopeMarker:
 # === Non-universal topics rejected ====================================
 
 
-class TestNonUniversalTopicRejected:
-    """The L81 rule's ``(↓1 UNIV) =c 'YES'`` constraining equation
-    rejects topics whose NP head is not universal-marked. Bare proper
-    names, plain NOM-NPs (``ang aklat``), and other non-Q-headed NPs
-    do not produce a parse via the L81 rule."""
+class TestNonUniversalTopic:
+    """Without *bawat* or *kada* the *ang* phrase may come before the comma
+    too (#332), but the clause isn't about each of several people."""
 
     @pytest.mark.parametrize("sentence", [
         "Si Maria, kumain.",
         "Si Pedro, tumakbo.",
-        "Ang aklat, kumain.",
         "Ang bata, kumain.",
     ])
-    def test_non_universal_topic_zero_parse(self, sentence: str) -> None:
-        parses = parse_text(sentence)
-        assert len(parses) == 0, (
-            f"non-UNIV topic must not parse via L81 rule: {sentence!r}"
-        )
+    def test_no_distrib(self, sentence: str) -> None:
+        [parse] = parse_text(sentence)
+        assert "DISTRIB" not in parse[1].feats
 
 
 # === Comma is structurally required ==================================

@@ -25,79 +25,15 @@ raising analysis. After the post-Phase-5f grammar split (see
   morph analysis.
 * Clauses with their own subject: after *alam* and its kind
   (``CTRL_CLASS=KNOW``), and after inflected verbs of saying,
-  thinking, perceiving and asking (:func:`_clause_taking_rules`).
+  thinking, perceiving and asking (:mod:`tgllfg.cfg.reported_speech`).
 
 The composer in :mod:`tgllfg.cfg.grammar` calls this registrar
 sixth, after np / clause / clitic / negation / extraction, and
 before discourse — see the plan's "Migration strategy" §H.
 """
 
-from itertools import product
-
 from ._helpers import _eqs, _object_after_dat
 from .grammar import Rule
-
-
-def _clause_taking_rules() -> list[Rule]:
-    """Verbs of saying, thinking and perceiving with a clause (#318; R&C 1990
-    p. 159), and verbs of asking with a question::
-
-        Nalasahan ni Marcial na maasim ang sinigang.
-        Sinabi sa akin ni Mario na umalis si Ana.
-        Nagtanong siya kung sino ang umalis.
-
-    The clause has the function of the thing said or perceived. That is the
-    subject outside the actor voice (*Nalasahan ko ang sinigang.*) and the
-    object in it. A verb that never has an object takes the clause as its
-    COMP: *Naniwala siya na umalis si Ana.*
-
-    ``SAY_CLASS`` marks the verbs that take a clause with a linker or a
-    question with *kung*, and ``ASK_CLASS`` those that take only a question.
-    """
-    # The verb, its actor's case and function, and the clause's function
-    frames = [
-        *(
-            (f"VOICE={voice}, CAUS=NONE", "GEN", "OBJ-AGENT", "SUBJ")
-            for voice in ("OV", "DV", "IV")
-        ),
-        # *nakita*, *narinig*, *napansin*: the lexicon calls these actor
-        # voice, though the thing perceived is the subject
-        ("VOICE=AV, MOOD=NVOL, TR=TR, CAUS=NONE", "GEN", "OBJ", "SUBJ"),
-        ("VOICE=AV, TR=TR, CAUS=NONE", "NOM", "SUBJ", "OBJ"),
-        ("VOICE=AV, TR=INTR, CAUS=NONE", "NOM", "SUBJ", "COMP"),
-    ]
-    clauses = [
-        ("SAY_CLASS", ["PART[LINK=NA]", "S_DECL_COMP"]),
-        ("SAY_CLASS", ["PART[LINK=NG]", "S_DECL_COMP"]),
-        ("SAY_CLASS", ["S_INTERROG_COMP"]),
-        ("ASK_CLASS", ["S_INTERROG_COMP"]),
-    ]
-    rules = []
-    for (verb, case, actor_gf, clause_gf), (verb_class, clause) in product(
-        frames, clauses
-    ):
-        actor = f"NP[CASE={case}]"
-        for people in (
-            [actor],
-            [actor, "NP[CASE=DAT]"],
-            ["NP[CASE=DAT]", actor],
-        ):
-            rhs = [f"V[{verb}, {verb_class}]", *people, *clause]
-            told = [
-                f"↓{i} ∈ (↑ ADJUNCT)"
-                for i, category in enumerate(rhs, 1)
-                if category == "NP[CASE=DAT]"
-            ]
-            # *nang* has a LEMMA, *na* and *-ng* don't: ``Isinulat niya nang
-            # maganda ang aklat.`` has no clause
-            linker = [f"¬ (↓{len(rhs) - 1} LEMMA)"] if len(clause) == 2 else []
-            rules.append(Rule("S", rhs, _eqs(
-                f"(↑ {actor_gf}) = ↓{rhs.index(actor) + 1}",
-                f"(↑ {clause_gf}) = ↓{len(rhs)}",
-                *told,
-                *linker,
-            )))
-    return rules
 
 
 def register_rules(rules: list[Rule]) -> None:
@@ -180,6 +116,10 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑ SUBJ) = (↑ REL-PRO)",
         ),
     ))
+    # The rules in which the gap is the actor of a verb with another *ang*
+    # phrase have ACTOR_GAP on the left. Clauses of time and purpose need only
+    # those from here (#332, :mod:`tgllfg.cfg.shared_subjects`).
+    #
     # Phase 5c §7.6 follow-on: non-AV embedded clauses, where
     # REL-PRO routes to ``OBJ-AGENT`` (the actor's typed GF in
     # OV / DV / IV). The patient / recipient / theme NOM-pivot
@@ -191,7 +131,7 @@ def register_rules(rules: list[Rule]) -> None:
     # REASON (ika-) — fires; the actor is OBJ-AGENT in all
     # variants.
     rules.append(Rule(
-        "S_XCOMP",
+        "S_XCOMP[ACTOR_GAP=true]",
         ["V[VOICE=OV, CAUS=NONE]", "NP[CASE=NOM]"],
         _eqs(
             "(↑ SUBJ) = ↓2",
@@ -199,7 +139,7 @@ def register_rules(rules: list[Rule]) -> None:
         ),
     ))
     rules.append(Rule(
-        "S_XCOMP",
+        "S_XCOMP[ACTOR_GAP=true]",
         ["V[VOICE=DV]", "NP[CASE=NOM]"],
         _eqs(
             "(↑ SUBJ) = ↓2",
@@ -207,7 +147,7 @@ def register_rules(rules: list[Rule]) -> None:
         ),
     ))
     rules.append(Rule(
-        "S_XCOMP",
+        "S_XCOMP[ACTOR_GAP=true]",
         ["V[VOICE=IV]", "NP[CASE=NOM]"],
         _eqs(
             "(↑ SUBJ) = ↓2",
@@ -221,7 +161,7 @@ def register_rules(rules: list[Rule]) -> None:
         "V[VOICE=OV, CAUS=NONE]", "V[VOICE=DV, CAUS=NONE]", "V[VOICE=IV]"
     ):
         rules.append(Rule(
-            "S_XCOMP",
+            "S_XCOMP[ACTOR_GAP=true]",
             [verb, "NP[CASE=DAT]", "NP[CASE=NOM]"],
             _eqs(
                 "(↑ SUBJ) = ↓3",
@@ -234,7 +174,7 @@ def register_rules(rules: list[Rule]) -> None:
         (["NP[CASE=GEN]", "NP[CASE=NOM]"], 3, 2),
     ):
         rules.append(Rule(
-            "S_XCOMP",
+            "S_XCOMP[ACTOR_GAP=true]",
             ["V[VOICE=DV, CAUS=NONE]", *order],
             _eqs(
                 f"(↑ SUBJ) = ↓{person}",
@@ -254,7 +194,7 @@ def register_rules(rules: list[Rule]) -> None:
     # the existing top-level multi-GEN rules at
     # ``v_iv = "V[VOICE=IV]"`` (no APPL filter) already do.
     rules.append(Rule(
-        "S_XCOMP",
+        "S_XCOMP[ACTOR_GAP=true]",
         ["V[VOICE=IV]", "NP[CASE=NOM]", "NP[CASE=GEN]"],
         _eqs(
             "(↑ SUBJ) = ↓2",
@@ -263,11 +203,24 @@ def register_rules(rules: list[Rule]) -> None:
         ),
     ))
     rules.append(Rule(
-        "S_XCOMP",
+        "S_XCOMP[ACTOR_GAP=true]",
         ["V[VOICE=IV]", "NP[CASE=GEN]", "NP[CASE=NOM]"],
         _eqs(
             "(↑ SUBJ) = ↓3",
             "(↑ OBJ-PATIENT) = ↓2",
+            "(↑ OBJ-AGENT) = (↑ REL-PRO)",
+        ),
+    ))
+    # With a *sa* phrase too: ``Nag-atubili siyang ipagpagawa kay Rosa ng damit
+    # ang bata.`` (S&O 1972 p. 392; #332)
+    rules.append(Rule(
+        "S_XCOMP[ACTOR_GAP=true]",
+        ["V[VOICE=IV]", "NP[CASE=DAT]", "NP[CASE=GEN]", "NP[CASE=NOM]"],
+        _eqs(
+            "(↑ SUBJ) = ↓4",
+            "↓2 ∈ (↑ ADJUNCT)",
+            "(↑ OBJ-PATIENT) = ↓3",
+            "(↓3 MARKER) =c 'NG'",
             "(↑ OBJ-AGENT) = (↑ REL-PRO)",
         ),
     ))
@@ -284,7 +237,7 @@ def register_rules(rules: list[Rule]) -> None:
     # absent on the surface (lex entry's a-structure permits
     # this).
     rules.append(Rule(
-        "S_XCOMP",
+        "S_XCOMP[ACTOR_GAP=true]",
         ["V[VOICE=OV, CAUS=DIRECT]", "NP[CASE=NOM]"],
         _eqs(
             "(↑ SUBJ) = ↓2",
@@ -294,7 +247,7 @@ def register_rules(rules: list[Rule]) -> None:
     # Three-argument pa-OV (causee + patient + gap-causer);
     # NP-order is free post-V so both orders.
     rules.append(Rule(
-        "S_XCOMP",
+        "S_XCOMP[ACTOR_GAP=true]",
         [
             "V[VOICE=OV, CAUS=DIRECT]",
             "NP[CASE=NOM]",
@@ -307,7 +260,7 @@ def register_rules(rules: list[Rule]) -> None:
         ),
     ))
     rules.append(Rule(
-        "S_XCOMP",
+        "S_XCOMP[ACTOR_GAP=true]",
         [
             "V[VOICE=OV, CAUS=DIRECT]",
             "NP[CASE=GEN]",
@@ -324,7 +277,7 @@ def register_rules(rules: list[Rule]) -> None:
     # location (ang nanay = "to mom"), causer is gap. The
     # patient is absent from the embedded clause's surface.
     rules.append(Rule(
-        "S_XCOMP",
+        "S_XCOMP[ACTOR_GAP=true]",
         ["V[VOICE=DV, CAUS=DIRECT]", "NP[CASE=NOM]"],
         _eqs(
             "(↑ SUBJ) = ↓2",
@@ -336,7 +289,7 @@ def register_rules(rules: list[Rule]) -> None:
     # with the pa-DV pivot (LOCATION) at NOM and an overt
     # OBJ-PATIENT GEN-NP retained. Both NP orders.
     rules.append(Rule(
-        "S_XCOMP",
+        "S_XCOMP[ACTOR_GAP=true]",
         [
             "V[VOICE=DV, CAUS=DIRECT]",
             "NP[CASE=NOM]",
@@ -349,7 +302,7 @@ def register_rules(rules: list[Rule]) -> None:
         ),
     ))
     rules.append(Rule(
-        "S_XCOMP",
+        "S_XCOMP[ACTOR_GAP=true]",
         [
             "V[VOICE=DV, CAUS=DIRECT]",
             "NP[CASE=GEN]",
@@ -974,8 +927,6 @@ def register_rules(rules: list[Rule]) -> None:
             ),
         ))
 
-    rules.extend(_clause_taking_rules())
-
     # **Intransitive control** (payag): NOM-marked agent is
     # matrix SUBJ; AV verb. PRED ``AGREE <SUBJ, XCOMP>``.
     for link in ("NA", "NG"):
@@ -995,12 +946,13 @@ def register_rules(rules: list[Rule]) -> None:
         ))
 
         # *Iniwasan kong tumingin kay Lorna* (Kroeger 1991 ch. 2,
-        # example 35c; #330). In DV the clause is the subject, as what
-        # is avoided, and the GEN agent does what it says.
+        # example 35c; #330), *Binalak kong umalis* (#332). Outside
+        # the actor voice the clause is the subject, as what is
+        # avoided, and the GEN agent does what it says.
         rules.append(Rule(
             "S",
             [
-                "V[CTRL_CLASS=INTRANS, VOICE=DV]",
+                "V[CTRL_CLASS=INTRANS]",
                 "NP[CASE=GEN]",
                 f"PART[LINK={link}]",
                 "S_XCOMP",
@@ -1009,13 +961,14 @@ def register_rules(rules: list[Rule]) -> None:
                 "(↑ OBJ-AGENT) = ↓2",
                 "(↑ SUBJ) = ↓4",
                 "(↑ OBJ-AGENT) = (↑ SUBJ REL-PRO)",
+                "(↓1 VOICE) ≠ 'AV'",
             ),
         ))
         # The same after another such word: *Dapat kong iwasang kumain*
         rules.append(Rule(
-            "S_XCOMP",
+            "S_XCOMP[ACTOR_GAP=true]",
             [
-                "V[CTRL_CLASS=INTRANS, VOICE=DV]",
+                "V[CTRL_CLASS=INTRANS]",
                 f"PART[LINK={link}]",
                 "S_XCOMP",
             ],
@@ -1023,10 +976,12 @@ def register_rules(rules: list[Rule]) -> None:
                 "(↑ OBJ-AGENT) = (↑ REL-PRO)",
                 "(↑ SUBJ) = ↓3",
                 "(↑ OBJ-AGENT) = (↑ SUBJ REL-PRO)",
+                "(↓1 VOICE) ≠ 'AV'",
             ),
         ))
 
-    # **Transitive control** (pilit OV, utos DV): NOM-marked
+    # **Transitive control** (pilit OV, utos DV, haya DV and others;
+    # the person after both verbs is in cfg/other_actor.py): NOM-marked
     # pivot is matrix SUBJ (forcee / orderee); GEN-marked agent
     # is matrix OBJ-AGENT (typed under the Phase 5b
     # OBJ-θ-in-grammar alignment). The pivot controls XCOMP.
@@ -1172,6 +1127,17 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑ XCOMP) = ↓2",
             "(↑ SUBJ) = (↑ XCOMP SUBJ)",
         ),
+    ))
+    # ``Baka sakaling umalis siya.`` "She may perhaps leave." *Sakaling*
+    # strengthens *baka* (Kaikki, *sakali*; #332).
+    rules.append(Rule(
+        "V[CTRL_CLASS=RAISING_BARE]",
+        [
+            "V[CTRL_CLASS=RAISING_BARE]",
+            "PART[LEMMA=sakali]",
+            "PART[LINK=NG]",
+        ],
+        ["(↑) = ↓1", "(↓1 PRED) =c 'MIGHT <XCOMP> SUBJ'"],
     ))
 
     # Transitive frames per voice, two NP orderings each, with and

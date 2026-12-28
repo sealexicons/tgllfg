@@ -9,8 +9,8 @@
 #                All but kaya also take a ng object (#287), a sa
 #                phrase, and a clause with its own subject as COMP
 #                (#330).
-#   * KNOW     — alam / akala / isip / naririnig / naaalala.
-#                COMP complement (vs XCOMP); same SUBJ binding.
+#   * KNOW     — alam / akala / isip. COMP complement (vs
+#                XCOMP); same SUBJ binding.
 #   * MODAL    — dapat / puwede / maaari / kailangan. AGENT-pivot
 #                modal pseudo-verbs. kailangan also takes a ng
 #                object (#287), and a clause with its own subject
@@ -24,6 +24,10 @@
 #   * RAISING  — mukha / baka / parang / tila. Bare COMPLEMENT
 #                (no thematic role) with structure-sharing onto
 #                XCOMP.SUBJ via the grammar's raising binding.
+#
+# Other verbs of INTRANS, such as *subok*, *balak* and *takot*, and of TRANS,
+# such as *haya*, *tulong* and *sabi* "tell" (#332), have no entry here:
+# core/lexicon.py makes theirs from the same feature.
 #
 # The verbs of INTRANS and TRANS also have a frame without a clause
 # (#330): *Pumayag si Ed*, *Inutusan ko siya*, *Umiwas siya*.
@@ -239,26 +243,6 @@
     CTRL_CLASS: KNOW
   intrinsic: PSYCH_CONTROL
 
-- lemma: naririnig
-  pred: "HEAR <SUBJ, COMP>"
-  a_structure: [EXPERIENCER, COMPLEMENT]
-  gf_defaults:
-    EXPERIENCER: SUBJ
-    COMPLEMENT: COMP
-  morph_constraints:
-    CTRL_CLASS: KNOW
-  intrinsic: PSYCH_CONTROL
-
-- lemma: naaalala
-  pred: "REMEMBER <SUBJ, COMP>"
-  a_structure: [EXPERIENCER, COMPLEMENT]
-  gf_defaults:
-    EXPERIENCER: SUBJ
-    COMPLEMENT: COMP
-  morph_constraints:
-    CTRL_CLASS: KNOW
-  intrinsic: PSYCH_CONTROL
-
 # === MODAL (XCOMP, AGENT subject) ===
 - lemma: dapat
   pred: "DAPAT <SUBJ, XCOMP>"
@@ -329,6 +313,18 @@
   gf_defaults:
     AGENT: SUBJ
     COMPLEMENT: XCOMP
+  morph_constraints:
+    CTRL_CLASS: INTRANS
+  intrinsic: INTRANS_CONTROL
+
+# *Pumayag siyang umalis si Juan*: someone else acts (Kroeger 1991 §4.5.1; #332)
+- lemma: payag
+  voice: AV
+  pred: "AGREE <SUBJ, COMP>"
+  a_structure: [AGENT, COMPLEMENT]
+  gf_defaults:
+    AGENT: SUBJ
+    COMPLEMENT: COMP
   morph_constraints:
     CTRL_CLASS: INTRANS
   intrinsic: INTRANS_CONTROL

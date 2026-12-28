@@ -10,7 +10,8 @@ asked about is the subject of the clause that Maria wants. So the gap can be the
 the `XCOMP` or `COMP` of *gusto* and its kind (*ayaw*, *nais*, *ibig*, *kaya*) and of *dapat*,
 *puwede*, *maaari* and *kailangan*. Such clauses have their own categories, `S_GAP_WANTED` and
 its relatives, whose rules state the one path that applies: `(↑ REL-PRO) = (↑ XCOMP SUBJ)` or
-`(↑ REL-PRO) = (↑ COMP SUBJ)`.
+`(↑ REL-PRO) = (↑ COMP SUBJ)`. [ADR-0032](0032-tried-clause-is-the-subject.md) adds a third
+path for verbs like *subukan*.
 
 This is an exception to one consequence of
 [ADR-0003](0003-relativize-subjects-only.md), which says that a subject inside `COMP`

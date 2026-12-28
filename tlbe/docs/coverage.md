@@ -5614,6 +5614,67 @@ Known wrong parses:
   `Ayaw ng gobyerno si Juan.` The other reading is second.
 - What is given can be who gives, if neither noun is a person: `Gustong bigyan ng pera ng gobyerno ang bata.`
 
+## Subordinate clauses and reported speech (#332)
+
+Clauses of time, reason, condition and purpose, joined clauses, reported speech, and verbs whose actor also acts in
+the next clause. They follow Schachter & Otanes 1972 §3.28, §6.14 to §6.18 and §7.19, Kroeger 1991 ch. 4 and 6, and
+Ramos & Cena 1990, which gains most.
+
+| Source | Before | After |
+| ------ | ------ | ----- |
+| Wave 1 | 146 / 211 (69.2%) | 151 / 211 (71.6%) |
+| Ramos 1971 | 194 / 206 (94.2%) | 194 / 206 (94.2%) |
+| Ramos & Cena 1990 | 672 / 981 (68.5%) | 809 / 981 (82.5%) |
+| Ramos & Goulet, *Intermediate* | 1,229 / 1,902 (64.6%) | 1,287 / 1,902 (67.7%) |
+| Ramos & Goulet, *Conversational* | 536 / 648 (82.7%) | 545 / 648 (84.1%) |
+| Schachter & Otanes 1972 | 617 / 902 (68.4%) | 675 / 902 (74.8%) |
+| Kroeger 1991 | 156 / 215 (72.6%) | 163 / 215 (75.8%) |
+| Zamar 2023 | 412 / 500 (82.4%) | 441 / 500 (88.2%) |
+| Domigpe & Domingo 2012 | 1,092 / 1,484 (73.6%) | 1,172 / 1,484 (79.0%) |
+| Unattributed | 168 / 168 | 168 / 168 |
+| All | 5,222 / 7,217 (72.4%) | 5,605 / 7,217 (77.7%) |
+
+- **One reading at a time:** a sentence with a *kapag* clause no longer holds two readings of it at once.
+- **Words that open a clause:** *noong*, *tuwing*, *kasi*, *gayong*, *sakaling*, *palibhasa'y*, *imbes na* and
+  others, and forms such as *pagdating niya* and *pagkagising ko*. `Pagkatapos kumain ni Ana, umalis siya.`
+- **Who acts, when the clause doesn't say it:** `Umalis siya para bumili ng kotse.`, `Hinalikan ni David si Linda at
+  umalis.` David is the one who left. Where the sentence doesn't settle it, there is no parse.
+- **Clauses side by side:** `Kumanta si Ana, sumayaw si Ben at natulog si Carla.` Each keeps its own particles.
+- **Reported speech and thought:** `Sabi niya, umalis si Ana.`, `Ang sinabi ni Ben ay umalis si Ana.`,
+  `Narinig ko ang balita na umalis si Juan.`
+- **One person in two clauses:** `Natatakot akong umalis.`, `Sinubukan niya akong hulihin.`, `Hayaan mong bumili ng
+  kendi ang bata.`, `Inasahan siya ni Mariang mahalikan ng pangulo.` ADR-0032 has the reasoning for the first two.
+- **Set words:** *muntik na*, *manawari*, *dili*, *kadinig-dinig ko*.
+- ***Wala nang* "no more" and *mayroon nang*, before a noun:** `Wala nang tubig sa pitsel.`
+
+Counting each text once, 376 more parse, 4 are lost, 34 have the same first parse but others below it, and 381 have a
+new first parse:
+
+- **230** only have a new feature on a word, such as `CONTENT` on *sagot* or `CMD_ROOT` on *trabaho*.
+- **70** have a particle in its own clause now, or an opening word that isn't read as a particle.
+- **81** have another analysis. Most say who acts, or no longer read a clause as a description: `Natatakot si Pedrong
+  tanungin ng pulis.` was about "Pedro, who is questioned". In `Papalabas na si Pedro nang umulan.` Pedro no longer
+  rains.
+
+The four lost sentences had wrong parses:
+
+- `Ano ang ginagawa ng tao para mangayayat?` What he does got thin, and not the person.
+- `Kakakain lang niya sa restawran nang pumasok ako.` The restaurant came in.
+- `Kumain kayo ng kendi at matatamis.` *Matatamis* was "will be sweet".
+- `Tanghali na kasi siya nagising.` The parse left out *nagising*.
+
+47 of the 1,461 pinned parses changed. Most only have a new feature. In `Kumain ka ba o pumunta siya?`, *ba* has moved
+to the clause that it is in, and *kahit sino* "anyone" no longer makes a sentence a question.
+
+`Ibibigay ko sa iyo pagdating sa bahay.`, from the issue, has no parse on purpose: it doesn't say what is given, and
+nothing tells who arrives.
+
+Known wrong parses:
+
+- A particle in a reported or relative clause is read with the main verb: `Sinabi ni Ana na kumain na si Ben.`
+- `Umuwi si Ana at niluto ang isda.` doesn't say that Ana cooked, only that somebody did.
+- `Bago ang kotse, luma ang bahay.` is read as "before the car".
+
 ## How to regenerate
 
 ```sh

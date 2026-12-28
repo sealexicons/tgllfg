@@ -229,18 +229,17 @@ class TestPhase8mOutOfScope:
             "SubordClause not in ADJUNCT set"
         )
 
-    def test_postmatrix_comma_audit_oov_blocker(self) -> None:
+    def test_postmatrix_comma_after_nasa(self) -> None:
         """``Nasa daan na si Max, nang bumuhos ang malakas na ulan.``
-        — uses C2's new shape but ``bumuhos`` is OOV. C2 rule fires
-        on minimal pairs (verified above); this audit corpus target
-        needs the separate ``buhos`` lex addition."""
+        parses since *na* after *nasa daan* is "already" (#332)."""
         from tgllfg.core.pipeline import parse_text
         parses = parse_text(
             "Nasa daan na si Max, "
             "nang bumuhos ang malakas na ulan.",
             n_best=3,
         )
-        assert len(parses) == 0, (
-            "Audit target now parses — flip if buhos lex sub-PR "
-            "added the missing entry."
-        )
+        [(_, fs, _, _)] = parses
+        assert fs.feats["PRED"] == "LOC <SUBJ>"
+        [clause] = fs.feats["ADJUNCT"]
+        assert clause.feats["PRED"] == "BUHOS <SUBJ>"
+        assert clause.feats["SUBORD_TYPE"] == "TEMP_WHEN"

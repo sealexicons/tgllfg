@@ -40,12 +40,14 @@ References: Schachter & Otanes 1972 §4.21, types 4 to 7; Kroeger 1991 ch. 6.
 
 from itertools import product
 
-from ._helpers import _eqs
+from ._helpers import (
+    _LINKERS, _NO_ACTOR, _NOT_NANG, _WITH_ACTOR, _eqs, _i_and_you,
+    _no_ng_actor,
+)
 from .grammar import Rule
 
 _WANT = "V[CTRL_CLASS=PSYCH]"
 _MODAL = "V[CTRL_CLASS=MODAL]"  # dapat, puwede, maaari, kailangan
-_LINKERS = ("PART[LINK=NA]", "PART[LINK=NG]")
 _MAY = "PART[EXISTENTIAL, POLARITY=POS]"
 _WALA = "PART[EXISTENTIAL, POLARITY=NEG]"
 
@@ -64,12 +66,6 @@ _MODAL_ACTION: tuple[tuple[str, ...], ...] = (
     ("V[CTRL_CLASS=MODAL, LEMMA=dapat]",),
 )
 
-# An action without the one who acts, and with that person, whose function
-# follows. *Pakainin* "feed" has an OBJ-CAUSER, and its own categories, so that
-# other verbs don't get every tree twice.
-_NO_ACTOR = (("S_GAP_NA", "OBJ-AGENT"), ("S_GAP_NA_CAUSER", "OBJ-CAUSER"))
-_WITH_ACTOR = (("S_GAP", "OBJ-AGENT"), ("S_GAP_CAUSER", "OBJ-CAUSER"))
-
 
 def _acts_on_gap(actor: str) -> tuple[str, str]:
     """The one who wants also acts, and the gap is the thing wanted."""
@@ -81,9 +77,6 @@ def _acts_on_gap(actor: str) -> tuple[str, str]:
 
 # What *may gusto* "has a liking for" is about, and its function
 _LIKED = (("NP[CASE=GEN]", "OBJ"), ("NP[CASE=DAT]", "OBL-GOAL"))
-
-# *Nang* has a LEMMA, and the linkers *na* and *-ng* don't
-_NOT_NANG = "¬ (↓{} LEMMA)"
 
 
 def _fed_or_given_rules() -> list[Rule]:
@@ -740,7 +733,8 @@ def _before_linker_rules() -> list[Rule]:
                 f"(↑ SUBJ) = ↓{person}",
                 "(↑ COMP) = ↓5",
                 f"(↑ COMP REL-PRO) = ↓{actor}",
-                "(↓5 VOICE) =c 'AV'",
+                # In actor voice, also if there are two: *umalis at matulog*
+                *_no_ng_actor("↓5"),
                 _NOT_NANG.format(4),
             )))
         # ``Gusto ko si Charlie na lutuin niya ang suman.`` *Niya* is Charlie.
@@ -818,17 +812,9 @@ def _kita_rules() -> list[Rule]:
     ``Gusto kita.``, ``Mahal kita.``, ``Gusto kitang tawagin.`` "I want to
     call you.", ``Ayaw kitang umalis.`` "I don't want you to leave."
     """
-    def i_and_you(me: str, you: str) -> list[str]:
-        return [
-            f"({path} {feat}) = '{value}'"
-            for path, values in ((me, ("1", "SG", "GEN")),
-                                 (you, ("2", "SG", "NOM")))
-            for feat, value in zip(("PERS", "NUM", "CASE"), values, strict=True)
-        ] + ["(↓2 KITA) =c true"]
-
     rules = [Rule("S", ["ADJ[STATIVE_PRED]", "PRON[KITA]"], [
         "(↑ PRED) = 'ADJ <SUBJ, OBJ-AGENT>'",
-        *i_and_you("↑ OBJ-AGENT", "↑ SUBJ"),
+        *_i_and_you("↑ OBJ-AGENT", "↑ SUBJ"),
         "(↑ ADJ_LEMMA) = ↓1 LEMMA",
         "(↑ PREDICATIVE) = true",
         "(↑ STATIVE_PRED) = true",
@@ -838,12 +824,12 @@ def _kita_rules() -> list[Rule]:
             *(Rule("S", [word, "PRON[KITA]", link, verb], _eqs(
                 "(↑ XCOMP) = ↓4",
                 f"(↑ XCOMP {actor}) = (↑ SUBJ)",
-                *i_and_you("↑ SUBJ", "↑ XCOMP SUBJ"),
+                *_i_and_you("↑ SUBJ", "↑ XCOMP SUBJ"),
             )) for verb, actor in _NO_ACTOR),
             Rule("S", [word, "PRON[KITA]", link, "S_XCOMP"], _eqs(
                 "(↑ COMP) = ↓4",
                 "(↓4 VOICE) =c 'AV'",
-                *i_and_you("↑ SUBJ", "↑ COMP REL-PRO"),
+                *_i_and_you("↑ SUBJ", "↑ COMP REL-PRO"),
             )),
         ]
     return rules
