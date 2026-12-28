@@ -25,6 +25,7 @@ from ..core.lexicon_loader import load_frames
 from .paradigms import (
     MWE,
     AdjectiveCell,
+    CliticPriority,
     MorphData,
     Operation,
     Particle,
@@ -97,6 +98,7 @@ def load_morph_data(data_dir: Path | None = None) -> MorphData:
         sandhi_rules=_load_sandhi_rules(base / "sandhi.yaml"),
         mwes=_load_mwes(base / "mwe.yaml"),
         frames=load_frames(base / "lexicon"),
+        clitic_priorities=_load_clitic_priorities(base / "clitics.yaml"),
     )
 
 
@@ -406,6 +408,26 @@ def _load_sandhi_rules(path: Path) -> list[SandhiRule]:
             replacement=rec.get("replacement", ""),
             context=rec.get("context", ""),
         ))
+    return out
+
+
+def _load_clitic_priorities(path: Path) -> list[CliticPriority]:
+    out: list[CliticPriority] = []
+    seen: set[str] = set()
+    for i, rec in enumerate(_read_yaml(path)):
+        where = f"{path}[{i}]"
+        surface = _require(rec, "surface", where)
+        priority = _require(rec, "priority", where)
+        texts = {k: v for k, v in rec.items() if k != "priority"}
+        _check_text_fields(texts, frozenset({"surface", "notes"}), where)
+        if type(priority) is not int:  # ``True`` is an ``int`` too
+            raise ValueError(f"{where}: 'priority' must be a whole number, not {priority!r}")
+        if surface != surface.lower():
+            raise ValueError(f"{where}: the clitic {surface!r} must be in lower case")
+        if surface in seen:
+            raise ValueError(f"{where}: the clitic {surface!r} is listed twice")
+        seen.add(surface)
+        out.append(CliticPriority(**rec))
     return out
 
 

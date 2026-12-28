@@ -385,6 +385,25 @@ class Pronoun(Base):
     ordering: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("0"))
 
 
+class CliticPriority(Base):
+    """The place of a clitic among several, from ``clitics.yaml``."""
+
+    __tablename__ = "clitic_priority"
+    __table_args__ = (
+        UniqueConstraint("language_id", "surface", name="uq_clitic_priority_lang_surface"),
+    )
+    id: Mapped[UUID] = mapped_column(
+        PG_UUID(as_uuid=True), primary_key=True, server_default=_UUID_PK_DEFAULT
+    )
+    language_id: Mapped[UUID] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("language.id"), nullable=False
+    )
+    surface: Mapped[str] = mapped_column(Text, nullable=False)
+    priority: Mapped[int] = mapped_column(Integer, nullable=False)
+    notes: Mapped[str | None] = mapped_column(Text)
+    ordering: Mapped[int] = mapped_column(Integer, nullable=False)
+
+
 class Example(Base):
     __tablename__ = "example"
     id: Mapped[UUID] = mapped_column(
@@ -468,6 +487,7 @@ __all__ = [
     "VERBAL_KIND",
     "Affix",
     "Base",
+    "CliticPriority",
     "Example",
     "Gender",
     "IntrinsicProfile",

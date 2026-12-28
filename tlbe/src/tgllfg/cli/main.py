@@ -271,7 +271,9 @@ def main(argv: Sequence[str] | None = None) -> None:
             f"proper_name={report.names} "
             f"affix={report.affixes} paradigm_cell={report.paradigm_cells} "
             f"sandhi_rule={report.sandhi_rules} particle={report.particles} "
-            f"pronoun={report.pronouns} lex_entry={report.frames} voice_alias={report.voice_aliases} "
+            f"pronoun={report.pronouns} lex_entry={report.frames} "
+            f"clitic_priority={report.clitic_priorities} "
+            f"voice_alias={report.voice_aliases} "
             f"metadata={report.metadata_keys}\n"
         )
         return

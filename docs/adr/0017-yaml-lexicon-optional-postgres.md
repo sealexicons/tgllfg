@@ -16,8 +16,8 @@ editing. The database serves fuzzy search and the API.
 
 ## Consequences
 
-- The `db` setting covers roots, names, particles, pronouns, paradigms and the argument
-  frames in `data/tgl/lexicon/`. Clitic order and multiword expressions always load from
+- The `db` setting covers roots, names, particles, pronouns, paradigms, the argument
+  frames in `data/tgl/lexicon/` and clitic order. Multiword expressions always load from
   YAML.
 
 Details: [lexicon.md](../../tlbe/docs/lexicon.md);

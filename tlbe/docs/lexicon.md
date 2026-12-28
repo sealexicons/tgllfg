@@ -25,7 +25,7 @@ sources:
 <!-- markdownlint-disable MD013 -->
 | Module | Purpose |
 | --------------------------- | ------------------------------------------------------------------ |
-| `alembic/` | Schema migrations. Migration 0001 is the §6.2 baseline; 0002 adds `paradigm_cell` and `lemma.transitivity` / `lemma.affix_class`; 0004 adds `lemma_sense`; 0008 adds the fields that seeding used to drop; 0009 adds `proper_name`; 0010 adds the lookup tables and the synonyms, and keeps the order of features; 0011 fills in `lex_entry`. |
+| `alembic/` | Schema migrations. Migration 0001 is the §6.2 baseline; 0002 adds `paradigm_cell` and `lemma.transitivity` / `lemma.affix_class`; 0004 adds `lemma_sense`; 0008 adds the fields that seeding used to drop; 0009 adds `proper_name`; 0010 adds the lookup tables and the synonyms, and keeps the order of features; 0011 fills in `lex_entry` and adds `clitic_priority`. |
 | `src/tgllfg/lex/models.py` | SQLAlchemy 2.x ORM mirroring the migrations. |
 | `src/tgllfg/lex/cache.py` | Frozen-dataclass `LexCache` + `build_cache(session)`. Parser-facing, no SQLAlchemy types leak. |
 | `src/tgllfg/lex/repo.py` | `AsyncLexRepository` for ad-hoc reads. |
@@ -120,10 +120,10 @@ stored as `json`, not as `jsonb`, which reorders keys. `test_lex_adapter.py` com
 in full, and `uv run poe test-gate`, the final gate before a commit,
 always runs it.
 
-A new field on a root, name, cell, particle or pronoun
-(`morph/paradigms.py`), or on an argument frame (`core/common.py`), needs a column (`lex/models.py` and a
-migration), a value in `lex/seed.py`, and a line in `lex/cache.py` and
-`lex/adapter.py`. Once an entry in the YAML uses the field, the
+A new field on a root, name, cell, particle, pronoun or clitic priority
+(`morph/paradigms.py`), or on an argument frame (`core/common.py`), needs
+a column (`lex/models.py` and a migration), a value in `lex/seed.py`, and
+a line in `lex/cache.py` and `lex/adapter.py`. Once an entry in the YAML uses the field, the
 comparison fails until it has them, even if the analyzer doesn't use it.
 
 ### Values that repeat
@@ -173,6 +173,14 @@ those that the YAML adds to the automatic ones, or `NULL` if the YAML
 gives them all. `intrinsic_profile` has the values of a profile as well as
 its name. A frame that lists its own values has them in
 `lex_entry.intrinsic_classification`.
+
+### Order of clitics
+
+`clitic_priority` has one row for each entry in `clitics.yaml`. Of several
+clitics, the one with the lowest `priority` comes first, and one that isn't
+listed comes last. Spellings of the same word share a priority (*niya* and
+*nya*). `ordering` is only the place in the file. The loader rejects a
+clitic that is listed twice, and one with a capital.
 
 ## Data-version compatibility
 
@@ -254,8 +262,8 @@ needed — the cache is built fresh on each load).
 See the migrations in `alembic/versions/` for the canonical
 specification. Tables: `language`, `source`,
 `lemma`, `lemma_sense`, `lex_entry`, `affix`, `paradigm`, `paradigm_slot`,
-`paradigm_cell`, `sandhi_rule`, `particle`, `pronoun`, `proper_name`,
-`example`, `voice_alias`, `lex_metadata`, and the
+`paradigm_cell`, `sandhi_rule`, `particle`, `pronoun`, `clitic_priority`,
+`proper_name`, `example`, `voice_alias`, `lex_metadata`, and the
 [lookup tables](#values-that-repeat). Plan §6.2 has the rationale for each;
 `docs/analysis-choices.md` records the deviations made when
 finalising the schema.

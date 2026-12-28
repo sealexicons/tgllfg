@@ -298,6 +298,15 @@ class SandhiRule:
 
 
 @dataclass
+class CliticPriority:
+    """The place of a clitic among several. The one with the lowest
+    ``priority`` comes first."""
+    surface: str
+    priority: int
+    notes: str = ""
+
+
+@dataclass
 class MWE:
     """A fixed multi-word expression recognized as a *single* token by the
     pre-parse :func:`tgllfg.text.merge_multiword_compounds` pass and then
@@ -356,10 +365,12 @@ class MorphData:
     sandhi_rules: list[SandhiRule] = field(default_factory=list)
     mwes: list[MWE] = field(default_factory=list)
     frames: list[Frame] = field(default_factory=list)
+    clitic_priorities: list[CliticPriority] = field(default_factory=list)
 
 
 __all__ = [
     "AdjectiveCell",
+    "CliticPriority",
     "MorphData",
     "Operation",
     "ParadigmCell",

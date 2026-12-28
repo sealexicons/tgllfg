@@ -439,6 +439,9 @@ class Analyzer:
     def __init__(self, data: MorphData) -> None:
         self._data = data
         self.entries = entries_by_lemma(data.frames)
+        self.clitic_priorities = {
+            c.surface: c.priority for c in data.clitic_priorities
+        }
         self._index = _Index()
         self._build_index()
 

@@ -446,7 +446,7 @@ clitics, following Schachter & Otanes 1972 §6.7. Priorities are
 integers, lower-sorts-first. Pronouns occupy priority < 100; the
 adverbial cluster is 100-200, internally ordered as
 `na < pa < ba < daw/raw < din/rin < lang < nga < pala < kasi <
-man < yata`. Unknown surfaces sort after listed ones at
+man < sana < yata`. Unknown surfaces sort after listed ones at
 `DEFAULT_PRIORITY=999`.
 
 ### Filtering ambiguous-clitic analyses in the cluster

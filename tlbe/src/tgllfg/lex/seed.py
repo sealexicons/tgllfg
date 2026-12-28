@@ -10,7 +10,7 @@ Postgres-backed schema. Idempotent: re-running produces zero diffs.
 Seeded tables: ``language``, ``source``, ``lemma``, ``lemma_sense``,
 ``proper_name`` and the lookup tables these refer to, ``affix``,
 ``paradigm_cell``, ``sandhi_rule``, ``particle``, ``pronoun``,
-``lex_entry``, ``voice_alias``, plus a ``data_version`` row in
+``lex_entry``, ``clitic_priority``, ``voice_alias``, plus a ``data_version`` row in
 ``lex_metadata``. ``paradigm`` and ``paradigm_slot`` stay empty.
 
 Idempotency strategy:
@@ -47,6 +47,7 @@ from tgllfg.core.common import Frame
 from tgllfg.lex import models as m
 from tgllfg.morph.loader import load_morph_data, load_sources
 from tgllfg.morph.paradigms import (
+    CliticPriority,
     ParadigmCell,
     ProperName,
     Root,
@@ -80,6 +81,7 @@ class SeedReport:
     particles: int
     pronouns: int
     frames: int
+    clitic_priorities: int
     voice_aliases: int
     metadata_keys: int
 
@@ -553,6 +555,27 @@ async def _insert_frames(
     await session.execute(pg_insert(m.LexEntry), rows)
 
 
+async def _replace_clitic_priorities(
+    session: AsyncSession, language_id: UUID, priorities: list[CliticPriority]
+) -> None:
+    await session.execute(
+        delete(m.CliticPriority).where(m.CliticPriority.language_id == language_id)
+    )
+    if not priorities:
+        return
+    rows = [
+        {
+            "language_id": language_id,
+            "surface": c.surface,
+            "priority": c.priority,
+            "notes": c.notes or None,
+            "ordering": i,
+        }
+        for i, c in enumerate(priorities)
+    ]
+    await session.execute(pg_insert(m.CliticPriority).values(rows))
+
+
 async def _replace_voice_aliases(
     session: AsyncSession, language_id: UUID, alias_records: list[dict[str, Any]]
 ) -> int:
@@ -642,6 +665,9 @@ async def seed_database(
                 await _replace_particles(session, language_id, morph.particles)
                 await _replace_pronouns(session, language_id, morph.pronouns)
                 await _insert_frames(session, language_id, morph.frames)
+                await _replace_clitic_priorities(
+                    session, language_id, morph.clitic_priorities
+                )
                 await _replace_voice_aliases(session, language_id, voice_alias_records)
                 await _upsert_metadata(session, "data_version", data_version)
 
@@ -656,6 +682,7 @@ async def seed_database(
                     particles=await _count(session, "particle"),
                     pronouns=await _count(session, "pronoun"),
                     frames=await _count(session, "lex_entry"),
+                    clitic_priorities=await _count(session, "clitic_priority"),
                     voice_aliases=await _count(session, "voice_alias"),
                     metadata_keys=await _count(session, "lex_metadata"),
                 )

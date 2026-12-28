@@ -182,6 +182,16 @@ class PronounEntry:
 
 
 @dataclass(frozen=True)
+class CliticPriorityEntry:
+    id: UUID
+    language_id: UUID
+    surface: str
+    priority: int
+    ordering: int
+    notes: str | None = None
+
+
+@dataclass(frozen=True)
 class VoiceAliasEntry:
     id: UUID
     language_id: UUID
@@ -207,6 +217,7 @@ class LexCache:
     sandhi_rules: tuple[SandhiRuleEntry, ...] = ()
     particles: tuple[ParticleEntry, ...] = ()
     pronouns: tuple[PronounEntry, ...] = ()
+    clitic_priorities: tuple[CliticPriorityEntry, ...] = ()
     voice_aliases: tuple[VoiceAliasEntry, ...] = ()
     metadata: Mapping[str, str] = field(default_factory=dict)
 
@@ -417,6 +428,17 @@ async def build_cache(session: AsyncSession) -> LexCache:
     ]
     particles = [particle_entry(r) for r in (await session.scalars(select(m.Particle))).all()]
     pronouns = [pronoun_entry(r) for r in (await session.scalars(select(m.Pronoun))).all()]
+    clitic_priorities = [
+        CliticPriorityEntry(
+            id=r.id,
+            language_id=r.language_id,
+            surface=r.surface,
+            priority=r.priority,
+            ordering=r.ordering,
+            notes=r.notes,
+        )
+        for r in (await session.scalars(select(m.CliticPriority))).all()
+    ]
     voice_aliases = [
         VoiceAliasEntry(
             id=r.id,
@@ -452,6 +474,7 @@ async def build_cache(session: AsyncSession) -> LexCache:
         sandhi_rules=tuple(sandhi_rules),
         particles=tuple(particles),
         pronouns=tuple(pronouns),
+        clitic_priorities=tuple(clitic_priorities),
         voice_aliases=tuple(voice_aliases),
         metadata=metadata,
         particles_by_surface=_group(particles, "surface"),
@@ -463,6 +486,7 @@ async def build_cache(session: AsyncSession) -> LexCache:
 
 __all__ = [
     "AffixEntry",
+    "CliticPriorityEntry",
     "LanguageEntry",
     "LemmaEntry",
     "LemmaSenseEntry",

@@ -6,7 +6,7 @@
 
 The analyzer in :mod:`tgllfg.morph` consumes ``MorphData``: a flat,
 list-valued container of Roots, ProperNames, ParadigmCells, Particles, Pronouns,
-SandhiRules and Frames. This module is the bridge from the DB-backed cache
+SandhiRules, Frames and CliticPriorities. This module is the bridge from the DB-backed cache
 to that shape, so the existing analyzer needs no changes when it runs
 off the database.
 
@@ -31,6 +31,7 @@ from tgllfg.lex.models import ADJECTIVAL_KIND, VERBAL_KIND
 from tgllfg.morph.loader import load_mwes
 from tgllfg.morph.paradigms import (
     AdjectiveCell,
+    CliticPriority,
     MorphData,
     Operation,
     Particle,
@@ -236,6 +237,12 @@ def cache_to_morph_data(cache: LexCache, iso_code: str = "tgl") -> MorphData:
         if (word_id := row.lemma_sense_id or row.particle_id) in lemma_by_word
     ]
 
+    clitic_priorities = [
+        CliticPriority(surface=c.surface, priority=c.priority, notes=c.notes or "")
+        for c in sorted(cache.clitic_priorities, key=lambda c: c.ordering)
+        if c.language_id == lang_id
+    ]
+
     return MorphData(
         roots=roots,
         names=names,
@@ -248,6 +255,7 @@ def cache_to_morph_data(cache: LexCache, iso_code: str = "tgl") -> MorphData:
         # same data/tgl/mwe.yaml the YAML backend uses.
         mwes=load_mwes(),
         frames=frames,
+        clitic_priorities=clitic_priorities,
     )
 
 

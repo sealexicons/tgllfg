@@ -53,6 +53,7 @@ _EXPECTED_TABLES = {
     "name_kind",
     "gender",
     "intrinsic_profile",
+    "clitic_priority",
 }
 
 _EXPECTED_EXTENSIONS = {"pgcrypto", "pg_trgm"}

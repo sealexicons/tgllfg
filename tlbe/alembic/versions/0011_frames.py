@@ -1,7 +1,7 @@
 # Copyright (c) 2025-2026 G & R Associates LLC
 # SPDX-License-Identifier: MIT OR Apache-2.0
 
-"""Store the argument frames of verbs.
+"""Store the argument frames of verbs and the order of clitics.
 
 Revision ID: 0011
 Revises: 0010
@@ -12,6 +12,9 @@ particle, such as *dapat*, and it has what the YAML says besides the
 values that follow from that: the voice, whether it is transitive, the
 extra constraints, and the name of its intrinsic profile.
 Its ``jsonb`` columns become ``json``, which keeps the order of keys.
+
+``clitic_priority`` has the entries of ``clitics.yaml``, which the parser
+read from the file with either backend.
 
 ``tgllfg lex seed`` has to follow.
 """
@@ -93,8 +96,33 @@ def upgrade() -> None:
     )
     op.create_index("ix_lex_entry_particle", "lex_entry", ["particle_id"])
 
+    op.create_table(
+        "clitic_priority",
+        sa.Column(
+            "id",
+            postgresql.UUID(as_uuid=True),
+            primary_key=True,
+            server_default=sa.text("gen_random_uuid()"),
+        ),
+        sa.Column(
+            "language_id",
+            postgresql.UUID(as_uuid=True),
+            sa.ForeignKey("language.id"),
+            nullable=False,
+        ),
+        sa.Column("surface", sa.Text, nullable=False),
+        sa.Column("priority", sa.Integer, nullable=False),
+        sa.Column("notes", sa.Text),
+        sa.Column("ordering", sa.Integer, nullable=False),
+        sa.UniqueConstraint(
+            "language_id", "surface", name="uq_clitic_priority_lang_surface"
+        ),
+    )
+
 
 def downgrade() -> None:
+    op.drop_table("clitic_priority")
+
     # Version 0.4.0 has no frames, and no place for those of particles.
     op.execute("DELETE FROM lex_entry")
     op.drop_index("ix_lex_entry_particle", table_name="lex_entry")
