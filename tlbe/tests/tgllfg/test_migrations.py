@@ -19,7 +19,7 @@ import pytest_asyncio
 from alembic import command
 from alembic.autogenerate import compare_metadata
 from alembic.migration import MigrationContext
-from sqlalchemy import Connection, text
+from sqlalchemy import Connection, inspect, text
 from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker, create_async_engine
 from testcontainers.community.postgres import PostgresContainer  # type: ignore[import-untyped]
 
@@ -46,6 +46,12 @@ _EXPECTED_TABLES = {
     "paradigm_cell",
     "lemma_sense",
     "proper_name",
+    "loan",
+    "subclass",
+    "lemma_sense_subclass",
+    "lemma_sense_synonym",
+    "name_kind",
+    "gender",
 }
 
 _EXPECTED_EXTENSIONS = {"pgcrypto", "pg_trgm"}
@@ -165,6 +171,43 @@ async def test_uuid_default_uses_pgcrypto(
         result = await session.execute(text("SELECT id FROM language WHERE iso_code = 'tgl'"))
         row = result.one()
         assert row[0] is not None
+
+
+async def test_repeated_values_are_foreign_keys(
+    postgres_container: PostgresContainer, fresh_pg_engine: AsyncEngine
+) -> None:
+    await _reset_database(fresh_pg_engine)
+    cfg = build_alembic_config(postgres_container.get_connection_url())
+    await asyncio.to_thread(command.upgrade, cfg, "head")
+
+    def references(conn: Connection) -> set[tuple[str, str, str]]:
+        inspector = inspect(conn)
+        return {
+            (table, key["constrained_columns"][0], key["referred_table"])
+            for table in (
+                "lemma",
+                "lemma_sense",
+                "lemma_sense_subclass",
+                "lemma_sense_synonym",
+                "proper_name",
+            )
+            for key in inspector.get_foreign_keys(table)
+        }
+
+    async with fresh_pg_engine.connect() as conn:
+        actual = await conn.run_sync(references)
+    assert {
+        ("lemma", "import_source_id", "source"),
+        ("lemma_sense", "source_id", "source"),
+        ("lemma_sense", "loan_id", "loan"),
+        ("lemma_sense_subclass", "lemma_sense_id", "lemma_sense"),
+        ("lemma_sense_subclass", "subclass_id", "subclass"),
+        ("lemma_sense_synonym", "lemma_sense_id", "lemma_sense"),
+        ("lemma_sense_synonym", "synonym_id", "lemma"),
+        ("proper_name", "kind_id", "name_kind"),
+        ("proper_name", "gender_id", "gender"),
+        ("proper_name", "source_id", "source"),
+    } <= actual
 
 
 def _include_non_index(

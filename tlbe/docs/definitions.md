@@ -450,7 +450,7 @@ spellings in `redup_syllables:`: *hiking* has `[ha]`, giving *nagha-hiking*, and
 | IPA | International Phonetic Alphabet | |
 | ISO | International Organization for Standardization | Used in `language.iso_code`. |
 | JSON | JavaScript Object Notation | |
-| JSONB | JSON binary | PostgreSQL JSON column type used for AVMs and lists. |
+| JSONB | JSON binary | PostgreSQL JSON column type, used where the order of keys doesn't matter. It doesn't keep the order of keys, so features use `json`. |
 | MORPH | Morphology | The rule-cascade morphological analyzer / generator (Phase 2 / 2C). |
 | MR | Merge Request | Synonym for PR in some shops; user uses both. |
 | OBE | Overcome By Events | A planned item rendered moot by prior work — e.g. Phase 12.G (`cnode_label` plumbing already shipped in Phases 6/10). Used in plan ledgers + breadcrumb docstrings to mark a carry-forward closed with no new code. |
@@ -487,7 +487,7 @@ spellings in `redup_syllables:`: *hiking* has `[ha]`, giving *nagha-hiking*, and
 | R71 | Ramos 1971, *Tagalog Dictionary*. |
 | R&B | Ramos & Bautista 1986, *Handbook of Tagalog Verbs*. |
 | R&C | Ramos & Cena 1990, *Modern Tagalog: Grammatical Explanations and Exercises for Non-native Speakers*. |
-| R&G | Ramos & Goulet 1981 — *Conversational Tagalog* (PALI 25) and *Intermediate Tagalog: Developing Cultural Awareness through Language*. |
+| R&G | Ramos & Goulet 1981, *Intermediate Tagalog: Developing Cultural Awareness through Language*. Also used for Ramos 1985, *Conversational Tagalog: A Functional-Situational Approach* (PALI 25), which is by Ramos alone. |
 | S&O | Schachter & Otanes 1972, *Tagalog Reference Grammar*. |
 | K&Z | Kaplan & Zaenen 1989, "Long-Distance Dependencies, Constituent Structure, and Functional Uncertainty". |
 

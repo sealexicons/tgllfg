@@ -39,17 +39,20 @@ Omit for common nouns.
 
 ### `source:` — short-code citation
 
-Closed enum:
+One of the short names in `data/tgl/sources.yaml`, which has the full
+citations:
 
 - `S&O-1972` — Schachter & Otanes 1972
 - `R&C-1990` — Ramos & Cena 1990
 - `R&G-Intermediate` — Ramos & Goulet 1981 *Intermediate Tagalog*
-- `R&G-Conversational` — Ramos & Goulet 1981 *Conversational Tagalog*
+- `R&G-Conversational` — Ramos 1985 *Conversational Tagalog* (by Ramos
+  alone, in spite of the short name)
 - `Ramos-1971` — Ramos 1971 dictionary
 - `rg81-transcriptions` — hand-transcribed R&G 1981 excerpts
 - `audit-corpus` — generic Phase 8/9 audit harvest attribution
 - `ref-grammar` — generic Tagalog-grammar attribution for entries
   with no audit-corpus pressure
+- `stopwords-tl` — the Tagalog word list of Stopwords ISO
 
 Section anchors (e.g., `§7.20`) are dropped — git blame + the
 source-grammar PDF/transcription serve as the canonical locator.
@@ -68,25 +71,30 @@ loan: ENGLISH    # boss, party
 loan: CHINESE    # susi "key", pansit, madyong
 ```
 
-### `orth_variants:` — list of alternate surfaces / OCR variants
+### `synonyms:` — other roots with the same meaning
 
-Strings indexed by the analyzer as alternate surfaces pointing at
-the canonical lemma (`citation:`). Mirrors the orthographic-variant
-LEMMA-pointer pattern documented in
-`.claude/projects/.../feedback_orthographic_variants.md`.
+A list of citations. Each must be a root with the same part of speech,
+so add a missing word first. A synonym doesn't have to name this word in
+return: colloquial *eskwela* lists *paaralan*, but not the other way
+round.
 
 ```yaml
-- citation: blas
+- citation: aklat
   pos: NOUN
-  gloss: Blas
-  subclass: [PERSON, MALE]
-  source: R&C-1990
-  orth_variants: [bias]    # OCR'd form
+  gloss: book
+  synonyms: [libro]
+```
 
-- citation: tita
+## Spelling variants
+
+A variant gets its own entry, which points at the canonical spelling with
+`LEMMA`. The loader rejects the old `orth_variants:` field.
+
+```yaml
+- citation: tiya
   pos: NOUN
   gloss: aunt
-  orth_variants: [tiya]    # spelling variant
+  feats: {LEMMA: tita}
 ```
 
 ## Register annotations
@@ -144,14 +152,15 @@ The loader validates:
 - `subclass:` atoms are in the named-entity ∪ gender enum.
 - At most one named-entity tag and at most one gender tag per
   entry (no `[LANGUAGE, NATIONAL]` or `[MALE, FEMALE]` combinations).
-- `source:` is in the source short-code enum.
+- `source:` is in `sources.yaml`.
 - `loan:` is in the loan-language enum.
-- `orth_variants:` is a list.
+- `synonyms:` are other roots with the same part of speech.
+- `orth_variants:` isn't used.
 
-Any violation raises `ValueError` with the file path and record
-index. To extend an enum, edit the corresponding `frozenset` in
+Any violation raises `ValueError` with the file path and record index,
+or for a synonym with the lexicon directory and the word. To extend an enum, edit the corresponding `frozenset` in
 `src/tgllfg/morph/loader.py` (`_SUBCLASS_NAMED_ENTITY`,
-`_GENDERS`, `_SOURCE_ALLOWED`, `_LOAN_ALLOWED`).
+`_GENDERS`, `_LOAN_ALLOWED`). To add a source, add it to `sources.yaml`.
 
 ## Scope
 

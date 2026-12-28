@@ -7,7 +7,8 @@ Reads the existing ``data/tgl/`` YAML files (the same source the
 in-process morphology engine consumes) and upserts them into the
 Postgres-backed schema. Idempotent: re-running produces zero diffs.
 
-Seeded tables: ``language``, ``lemma``, ``lemma_sense``, ``proper_name``, ``affix``,
+Seeded tables: ``language``, ``source``, ``lemma``, ``lemma_sense``,
+``proper_name`` and the lookup tables these refer to, ``affix``,
 ``paradigm_cell``, ``sandhi_rule``, ``particle``, ``pronoun``,
 ``voice_alias``, plus a ``data_version`` row in ``lex_metadata``. The
 richer ``lex_entry`` / ``paradigm`` / ``paradigm_slot`` mappings (which require deriving
@@ -16,12 +17,14 @@ semantics) are populated alongside the parser wiring.
 
 Idempotency strategy:
 
-* ``language`` and ``lex_metadata`` use ``ON CONFLICT DO UPDATE``
+* ``language``, ``source`` and ``lex_metadata`` use ``ON CONFLICT DO UPDATE``
   upserts on their natural keys.
 * ``lemma`` upserts on the (``language_id``, ``citation_form``,
   ``pos``) unique constraint; the other columns are refreshed on each
   run so YAML edits propagate. Lemmas that left the YAML are deleted,
   except those that ``lex import`` added.
+* ``loan``, ``subclass``, ``name_kind`` and ``gender`` only gain values.
+  One that the YAML no longer uses stays.
 * The other tables mostly lack natural unique keys in §6.2
   (homophones are first-class for particles), so for these the seed truncates the language's rows
   and re-inserts. YAML is the source of truth for these tables; the
@@ -29,21 +32,23 @@ Idempotency strategy:
 """
 
 import logging
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
-from uuid import UUID
+from uuid import UUID, uuid4
 
 import yaml
-from sqlalchemy import delete, select, text, update
+from sqlalchemy import ARRAY, ColumnElement, Uuid, any_, delete, literal, select, text, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+from sqlalchemy.orm import InstrumentedAttribute
 
 from tgllfg.lex import models as m
-from tgllfg.morph.loader import load_morph_data
-from tgllfg.morph.paradigms import ParadigmCell, ProperName, Root, VerbalCell
+from tgllfg.morph.loader import load_morph_data, load_sources
+from tgllfg.morph.paradigms import ParadigmCell, ProperName, Root, Source, VerbalCell
 
-DATA_VERSION = "0.3.0"
+DATA_VERSION = "0.4.0"
 DEFAULT_LANGUAGE_ISO = "tgl"
 DEFAULT_LANGUAGE_NAME = "Tagalog"
 
@@ -105,8 +110,50 @@ async def _upsert_language(session: AsyncSession, iso_code: str, name: str) -> U
     return result.scalar_one()
 
 
+async def _upsert_sources(
+    session: AsyncSession, sources: list[Source]
+) -> dict[str, UUID]:
+    """Upsert ``sources`` and return the ID of each. Other sources stay,
+    because imports add their own."""
+    if not sources:
+        return {}
+    stmt = pg_insert(m.Source).values(
+        [{"short_name": s.short_name, "full_citation": s.full_citation} for s in sources]
+    )
+    result = await session.execute(
+        stmt.on_conflict_do_update(
+            index_elements=["short_name"],
+            set_={"full_citation": stmt.excluded.full_citation},
+        ).returning(m.Source.short_name, m.Source.id)
+    )
+    return {short_name: id_ for short_name, id_ in result}
+
+
+async def _lookup_ids(
+    session: AsyncSession, table: type[m.LookupTable], names: Iterable[str]
+) -> dict[str, UUID]:
+    """The ID of each of ``names``, which are added to ``table`` if they
+    are new. An empty name means that there is no value."""
+    if rows := [{"name": name} for name in sorted(set(names)) if name]:
+        await session.execute(
+            pg_insert(table).values(rows).on_conflict_do_nothing(index_elements=["name"])
+        )
+    return {row.name: row.id for row in await session.scalars(select(table))}
+
+
+def _is_any_of(
+    column: InstrumentedAttribute[UUID], ids: list[UUID]
+) -> ColumnElement[bool]:
+    """Like ``column.in_(ids)``, but the IDs are one value in the statement,
+    so there can be more of them than PostgreSQL allows values."""
+    return column == any_(literal(ids, ARRAY(Uuid())))
+
+
 async def _upsert_lemmas(
-    session: AsyncSession, language_id: UUID, roots: list[Root]
+    session: AsyncSession,
+    language_id: UUID,
+    roots: list[Root],
+    source_ids: Mapping[str, UUID],
 ) -> int:
     """Upsert one ``lemma`` row per ``(citation, pos)`` and one
     ``lemma_sense`` row per ``Root`` — Phase 5n.C.4 Commit 9 closes
@@ -141,15 +188,17 @@ async def _upsert_lemmas(
             "gloss": head.gloss or None,
             **{f: getattr(head, f) for f in m.LEMMA_MORPH_FIELDS},
         })
-    stmt = pg_insert(m.Lemma).values(lemma_rows)
+    # The rows go apart from the statement, here and for the senses, so that
+    # they are sent in batches. PostgreSQL limits the values in a statement.
+    stmt = pg_insert(m.Lemma)
     stmt = stmt.on_conflict_do_update(
         constraint="uq_lemma_lang_form_pos",
         set_={
             f: getattr(stmt.excluded, f) for f in ("gloss", *m.LEMMA_MORPH_FIELDS)
         },
-        where=m.Lemma.source_ref.is_(None),
+        where=m.Lemma.import_source_id.is_(None),
     )
-    await session.execute(stmt)
+    await session.execute(stmt, lemma_rows)
 
     # Fetch the lemmas so we can attach sense rows.
     result = await session.scalars(
@@ -157,23 +206,31 @@ async def _upsert_lemmas(
     )
     lemma_by_key = {(lemma.citation_form, lemma.pos): lemma for lemma in result}
 
-    await _delete_removed_lemmas(
-        session, [lemma.id for key, lemma in lemma_by_key.items() if key not in by_key]
-    )
-
     # Replace senses for every touched lemma. The simplest idempotent
     # strategy: delete all senses for these lemmas, then insert the
     # group ordered as Roots appeared in the YAML.
     await session.execute(
         delete(m.LemmaSense).where(
-            m.LemmaSense.lemma_id.in_([lemma_by_key[k].id for k in by_key])
+            _is_any_of(m.LemmaSense.lemma_id, [lemma_by_key[k].id for k in by_key])
         )
     )
+    # Only now, because those senses may refer to a removed lemma as a synonym.
+    await _delete_removed_lemmas(
+        session, [lemma.id for key, lemma in lemma_by_key.items() if key not in by_key]
+    )
+    loan_ids = await _lookup_ids(session, m.Loan, (r.loan for r in roots))
+    subclass_ids = await _lookup_ids(
+        session, m.Subclass, (s for r in roots for s in r.subclass)
+    )
     sense_rows = []
+    subclass_rows = []
+    synonym_rows = []
     for key, group in by_key.items():
         lemma = lemma_by_key[key]
         for sense_index, (ordering, r) in enumerate(group):
+            sense_id = uuid4()
             sense_rows.append({
+                "id": sense_id,
                 "lemma_id": lemma.id,
                 "sense_index": sense_index,
                 "feats": dict(r.feats),
@@ -184,31 +241,50 @@ async def _upsert_lemmas(
                     if getattr(r, f) != getattr(lemma, f)
                 },
                 "ordering": ordering,
+                "source_id": source_ids[r.source] if r.source else None,
+                "loan_id": loan_ids[r.loan] if r.loan else None,
             })
-    await session.execute(pg_insert(m.LemmaSense).values(sense_rows))
+            subclass_rows += [
+                {
+                    "lemma_sense_id": sense_id,
+                    "position": position,
+                    "subclass_id": subclass_ids[subclass],
+                }
+                for position, subclass in enumerate(r.subclass)
+            ]
+            synonym_rows += [
+                {
+                    "lemma_sense_id": sense_id,
+                    "position": position,
+                    "synonym_id": lemma_by_key[synonym, r.pos].id,
+                }
+                for position, synonym in enumerate(r.synonyms)
+            ]
+    await session.execute(pg_insert(m.LemmaSense), sense_rows)
+    if subclass_rows:
+        await session.execute(pg_insert(m.LemmaSenseSubclass), subclass_rows)
+    if synonym_rows:
+        await session.execute(pg_insert(m.LemmaSenseSynonym), synonym_rows)
     return len(lemma_rows)
 
 
 async def _delete_removed_lemmas(session: AsyncSession, lemma_ids: list[UUID]) -> None:
     """Delete what seeding once wrote for ``lemma_ids``, the lemmas that
-    aren't in the YAML. ``tgllfg lex import`` sets ``source_ref``, so a
-    lemma with a source stays and only loses what came from the YAML:
-    its senses, and the columns that an import doesn't fill.
+    aren't in the YAML. An imported lemma stays and only loses what came
+    from the YAML: its senses, and the columns that an import doesn't fill.
     """
     await session.execute(
-        delete(m.LemmaSense).where(
-            m.LemmaSense.lemma_id.in_(lemma_ids), m.LemmaSense.source_ref.is_(None)
-        )
+        delete(m.LemmaSense).where(_is_any_of(m.LemmaSense.lemma_id, lemma_ids))
     )
     await session.execute(
         update(m.Lemma)
-        .where(m.Lemma.id.in_(lemma_ids))
+        .where(_is_any_of(m.Lemma.id, lemma_ids))
         .values(sandhi_flags=[], suffix_stem="", redup_syllables=[])
         .execution_options(synchronize_session=False)
     )
     deleted = await session.scalars(
         delete(m.Lemma)
-        .where(m.Lemma.id.in_(lemma_ids), m.Lemma.source_ref.is_(None))
+        .where(_is_any_of(m.Lemma.id, lemma_ids), m.Lemma.import_source_id.is_(None))
         .returning(m.Lemma.citation_form)
         .execution_options(synchronize_session=False)
     )
@@ -217,21 +293,26 @@ async def _delete_removed_lemmas(session: AsyncSession, lemma_ids: list[UUID]) -
 
 
 async def _replace_names(
-    session: AsyncSession, language_id: UUID, names: list[ProperName]
+    session: AsyncSession,
+    language_id: UUID,
+    names: list[ProperName],
+    source_ids: Mapping[str, UUID],
 ) -> None:
     await session.execute(
         delete(m.ProperName).where(m.ProperName.language_id == language_id)
     )
     if not names:
         return
+    kind_ids = await _lookup_ids(session, m.NameKind, (n.kind for n in names))
+    gender_ids = await _lookup_ids(session, m.Gender, (n.gender for n in names))
     rows = [
         {
             "language_id": language_id,
             "name": n.name,
-            "kind": n.kind,
-            "gender": n.gender or None,
+            "kind_id": kind_ids[n.kind],
+            "gender_id": gender_ids[n.gender] if n.gender else None,
             "gloss": n.gloss or None,
-            "source": n.source or None,
+            "source_id": source_ids[n.source] if n.source else None,
             "ordering": i,
         }
         for i, n in enumerate(names)
@@ -430,13 +511,17 @@ async def seed_database(
     may be the plain ``postgresql://`` form; it is rewritten to
     ``postgresql+asyncpg://`` automatically.
 
-    Raises :class:`ValueError` if ``data_dir`` has no roots: seeding from
-    it would empty the lexicon.
+    Raises :class:`ValueError` if ``data_dir`` has no roots, because seeding
+    from it would empty the lexicon, or if its ``sources.yaml`` lacks a source.
     """
     base = Path(data_dir) if data_dir is not None else _DEFAULT_DATA_DIR
     morph = load_morph_data(base)
     if not morph.roots:
         raise ValueError(f"{base}: no roots found; is this the lexicon directory?")
+    sources = load_sources(base)
+    used = {r.source for r in morph.roots} | {n.source for n in morph.names}
+    if unlisted := used - {s.short_name for s in sources} - {""}:
+        raise ValueError(f"{base}: not in sources.yaml: {', '.join(sorted(unlisted))}")
     affix_records = _read_yaml_list(base / "affixes.yaml")
     voice_alias_records = _read_yaml_list(base / "voice_aliases.yaml")
 
@@ -446,8 +531,9 @@ async def seed_database(
         async with sessionmaker() as session:
             async with session.begin():
                 language_id = await _upsert_language(session, iso_code, language_name)
-                await _upsert_lemmas(session, language_id, morph.roots)
-                await _replace_names(session, language_id, morph.names)
+                source_ids = await _upsert_sources(session, sources)
+                await _upsert_lemmas(session, language_id, morph.roots, source_ids)
+                await _replace_names(session, language_id, morph.names, source_ids)
                 await _replace_affixes(session, language_id, affix_records)
                 await _replace_paradigm_cells(
                     session, language_id, [*morph.paradigm_cells, *morph.adjective_cells]

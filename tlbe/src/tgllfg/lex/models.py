@@ -17,7 +17,7 @@ from typing import Any
 from uuid import UUID
 
 from sqlalchemy import Boolean, ForeignKey, Integer, Text, UniqueConstraint, text
-from sqlalchemy.dialects.postgresql import JSONB, UUID as PG_UUID
+from sqlalchemy.dialects.postgresql import JSON, JSONB, UUID as PG_UUID
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -26,6 +26,9 @@ class Base(DeclarativeBase):
 
 
 _UUID_PK_DEFAULT = text("gen_random_uuid()")
+
+# Features are ``JSON``, not ``JSONB``, which doesn't keep the order of keys.
+# The parser builds equations in that order.
 
 # The ``Root`` fields that ``lemma`` stores in a column of the same name.
 # ``lemma_sense.morph_overrides`` may replace any of them.
@@ -62,7 +65,42 @@ class Source(Base):
     notes: Mapped[str | None] = mapped_column(Text)
 
 
+class LookupTable(Base):
+    """A table that gives an ID to each value of a field."""
+
+    __abstract__ = True
+    id: Mapped[UUID] = mapped_column(
+        PG_UUID(as_uuid=True), primary_key=True, server_default=_UUID_PK_DEFAULT
+    )
+    name: Mapped[str] = mapped_column(Text, nullable=False, unique=True)
+
+
+class Loan(LookupTable):
+    """A language that a word was borrowed from."""
+
+    __tablename__ = "loan"
+
+
+class Subclass(LookupTable):
+    __tablename__ = "subclass"
+
+
+class NameKind(LookupTable):
+    __tablename__ = "name_kind"
+
+
+class Gender(LookupTable):
+    __tablename__ = "gender"
+
+
 class Lemma(Base):
+    """A word with its part of speech.
+
+    ``import_source_id`` is set only by ``tgllfg lex import``, and seeding
+    never deletes a lemma that has one. The source that the YAML gives is
+    in ``LemmaSense.source_id``.
+    """
+
     __tablename__ = "lemma"
     __table_args__ = (
         UniqueConstraint("language_id", "citation_form", "pos", name="uq_lemma_lang_form_pos"),
@@ -77,7 +115,9 @@ class Lemma(Base):
     pos: Mapped[str] = mapped_column(Text, nullable=False)
     gloss: Mapped[str | None] = mapped_column(Text)
     notes: Mapped[str | None] = mapped_column(Text)
-    source_ref: Mapped[str | None] = mapped_column(Text)
+    import_source_id: Mapped[UUID | None] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("source.id")
+    )
     transitivity: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("''"))
     affix_class: Mapped[Any] = mapped_column(
         JSONB, nullable=False, server_default=text("'[]'::jsonb")
@@ -105,10 +145,16 @@ class ProperName(Base):
         PG_UUID(as_uuid=True), ForeignKey("language.id"), nullable=False
     )
     name: Mapped[str] = mapped_column(Text, nullable=False)
-    kind: Mapped[str] = mapped_column(Text, nullable=False)
-    gender: Mapped[str | None] = mapped_column(Text)
+    kind_id: Mapped[UUID] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("name_kind.id"), nullable=False
+    )
+    gender_id: Mapped[UUID | None] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("gender.id")
+    )
     gloss: Mapped[str | None] = mapped_column(Text)
-    source: Mapped[str | None] = mapped_column(Text)
+    source_id: Mapped[UUID | None] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("source.id")
+    )
     ordering: Mapped[int] = mapped_column(Integer, nullable=False)
 
 
@@ -122,7 +168,7 @@ class LemmaSense(Base):
     schema couldn't carry it.
 
     ``morph_overrides`` maps names in ``LEMMA_MORPH_FIELDS`` to this
-    sense's own value, where it differs from the lemma's. ``ordering``
+    sense's own value. It has at least those that differ from the lemma's. ``ordering``
     is the entry's place in the YAML, or NULL if seeding didn't write it.
     """
 
@@ -140,15 +186,51 @@ class LemmaSense(Base):
     )
     sense_index: Mapped[int] = mapped_column(Integer, nullable=False)
     feats: Mapped[Any] = mapped_column(
-        JSONB, nullable=False, server_default=text("'{}'::jsonb")
+        JSON, nullable=False, server_default=text("'{}'::json")
     )
     morph_overrides: Mapped[Any] = mapped_column(
         JSONB, nullable=False, server_default=text("'{}'::jsonb")
     )
     ordering: Mapped[int | None] = mapped_column(Integer)
     gloss: Mapped[str | None] = mapped_column(Text)
-    source_ref: Mapped[str | None] = mapped_column(Text)
+    source_id: Mapped[UUID | None] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("source.id")
+    )
+    loan_id: Mapped[UUID | None] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("loan.id")
+    )
     notes: Mapped[str | None] = mapped_column(Text)
+
+
+class LemmaSenseSubclass(Base):
+    """One item in the list of subclasses of a sense."""
+
+    __tablename__ = "lemma_sense_subclass"
+    lemma_sense_id: Mapped[UUID] = mapped_column(
+        PG_UUID(as_uuid=True),
+        ForeignKey("lemma_sense.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    position: Mapped[int] = mapped_column(Integer, primary_key=True)
+    subclass_id: Mapped[UUID] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("subclass.id"), nullable=False
+    )
+
+
+class LemmaSenseSynonym(Base):
+    """One item in the list of synonyms of a sense. It refers to a lemma,
+    because the YAML doesn't say which sense of the synonym is meant."""
+
+    __tablename__ = "lemma_sense_synonym"
+    lemma_sense_id: Mapped[UUID] = mapped_column(
+        PG_UUID(as_uuid=True),
+        ForeignKey("lemma_sense.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    position: Mapped[int] = mapped_column(Integer, primary_key=True)
+    synonym_id: Mapped[UUID] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("lemma.id"), nullable=False
+    )
 
 
 class LexEntry(Base):
@@ -182,7 +264,7 @@ class Affix(Base):
     )
     shape: Mapped[str] = mapped_column(Text, nullable=False)
     type: Mapped[str] = mapped_column(Text, nullable=False)
-    features: Mapped[Any] = mapped_column(JSONB, nullable=False)
+    features: Mapped[Any] = mapped_column(JSON, nullable=False)
     position: Mapped[int | None] = mapped_column(Integer)
     notes: Mapped[str | None] = mapped_column(Text)
 
@@ -235,7 +317,7 @@ class Particle(Base):
     )
     surface: Mapped[str] = mapped_column(Text, nullable=False)
     pos: Mapped[str] = mapped_column(Text, nullable=False)
-    features: Mapped[Any] = mapped_column(JSONB, nullable=False)
+    features: Mapped[Any] = mapped_column(JSON, nullable=False)
     is_clitic: Mapped[bool] = mapped_column(Boolean, nullable=False)
     clitic_class: Mapped[str | None] = mapped_column(Text)
     affix_class: Mapped[Any] = mapped_column(
@@ -254,7 +336,7 @@ class Pronoun(Base):
         PG_UUID(as_uuid=True), ForeignKey("language.id"), nullable=False
     )
     surface: Mapped[str] = mapped_column(Text, nullable=False)
-    features: Mapped[Any] = mapped_column(JSONB, nullable=False)
+    features: Mapped[Any] = mapped_column(JSON, nullable=False)
     is_clitic: Mapped[bool] = mapped_column(Boolean, nullable=False)
     affix_class: Mapped[Any] = mapped_column(
         JSONB, nullable=False, server_default=text("'[]'::jsonb")
@@ -324,7 +406,7 @@ class ParadigmCellRow(Base):
     affix_class: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("''"))
     operations: Mapped[Any] = mapped_column(JSONB, nullable=False)
     feats: Mapped[Any] = mapped_column(
-        JSONB, nullable=False, server_default=text("'{}'::jsonb")
+        JSON, nullable=False, server_default=text("'{}'::json")
     )
     lemma_redup_hyphen: Mapped[bool] = mapped_column(
         Boolean, nullable=False, server_default=text("false")
@@ -346,17 +428,25 @@ __all__ = [
     "Affix",
     "Base",
     "Example",
+    "Gender",
     "Language",
     "Lemma",
     "LemmaSense",
+    "LemmaSenseSubclass",
+    "LemmaSenseSynonym",
     "LexEntry",
     "LexMetadata",
+    "Loan",
+    "LookupTable",
+    "NameKind",
     "Paradigm",
     "ParadigmCellRow",
     "ParadigmSlot",
     "Particle",
     "Pronoun",
+    "ProperName",
     "SandhiRule",
     "Source",
+    "Subclass",
     "VoiceAlias",
 ]

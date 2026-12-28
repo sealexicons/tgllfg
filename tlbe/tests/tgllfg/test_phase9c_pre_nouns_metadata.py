@@ -19,7 +19,7 @@ from pathlib import Path
 
 import pytest
 
-from tgllfg.morph.loader import load_mwes
+from tgllfg.morph.loader import load_morph_data, load_mwes, load_sources
 
 
 # ---- Schema-validation tests --------------------------------------
@@ -92,6 +92,21 @@ class TestSchemaValidation:
                 "  source: 'Bogus-Source'\n"
             )
 
+    @pytest.mark.parametrize("entry,message", [
+        ("{full_citation: C}", "missing required field 'short_name'"),
+        ("{short_name: S}", "missing required field 'full_citation'"),
+        ("{short_name: S, full_citation: ''}", "'full_citation' must be text"),
+        ("{short_name: S, full_citation: C, year: 1}", "unknown field"),
+        ("{short_name: S, full_citation: C}\n- {short_name: S, full_citation: D}",
+         "listed twice"),
+    ])
+    def test_bad_source_entry_raises(
+        self, tmp_path: Path, entry: str, message: str
+    ) -> None:
+        (tmp_path / "sources.yaml").write_text(f"- {entry}\n", encoding="utf-8")
+        with pytest.raises(ValueError, match=message):
+            load_sources(tmp_path)
+
     def test_valid_loan_loads(self) -> None:
         roots = self._load_from_yaml_text(
             "- citation: foo\n"
@@ -127,6 +142,34 @@ class TestSchemaValidation:
                 "  pos: NOUN\n"
                 "  subclass: 'NATIONAL'\n"
             )
+
+    @staticmethod
+    def _load_with_synonym(tmp_path: Path, synonym: str):
+        """*foo* with a synonym. *bar* is a noun and *baz* is a verb."""
+        (tmp_path / "nouns.yaml").write_text(
+            f"- {{citation: foo, pos: NOUN, synonyms: [{synonym}]}}\n"
+            "- {citation: bar, pos: NOUN}\n",
+            encoding="utf-8",
+        )
+        (tmp_path / "verbs.yaml").write_text(
+            "- {citation: baz, pos: VERB}\n", encoding="utf-8"
+        )
+        return load_morph_data(tmp_path)
+
+    def test_valid_synonym_loads(self, tmp_path: Path) -> None:
+        roots = self._load_with_synonym(tmp_path, "bar").roots
+        assert {r.citation: r.synonyms for r in roots} == {"foo": ["bar"], "bar": [], "baz": []}
+
+    @pytest.mark.parametrize("synonym", ["barr", "baz"])
+    def test_synonym_must_be_a_root_with_the_same_pos(
+        self, tmp_path: Path, synonym: str
+    ) -> None:
+        with pytest.raises(ValueError, match=f"'foo': the synonym '{synonym}' isn't a NOUN root"):
+            self._load_with_synonym(tmp_path, synonym)
+
+    def test_a_word_is_not_its_own_synonym(self, tmp_path: Path) -> None:
+        with pytest.raises(ValueError, match="'foo' is listed as its own synonym"):
+            self._load_with_synonym(tmp_path, "foo")
 
     def test_empty_new_fields_load_as_defaults(self) -> None:
         """Entries without new fields load with empty defaults."""

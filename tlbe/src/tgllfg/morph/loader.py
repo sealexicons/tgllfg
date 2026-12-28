@@ -15,6 +15,7 @@ strict about per-record shape: a malformed entry raises
 """
 
 from dataclasses import fields
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -30,6 +31,7 @@ from .paradigms import (
     ProperName,
     Root,
     SandhiRule,
+    Source,
     VerbalCell,
 )
 
@@ -52,27 +54,7 @@ _GENDERS = frozenset({"MALE", "FEMALE"})
 _SUBCLASS_ALLOWED = _SUBCLASS_NAMED_ENTITY | _GENDERS
 _NAME_KINDS = frozenset({"PERSON", "SURNAME", "PLACE"})
 _NAME_FIELDS = frozenset(f.name for f in fields(ProperName))
-
-# Source: short-code citations matching the reference grammars
-# loaded under ``data/tgl/references/`` plus a generic ``audit-
-# corpus`` bucket for items surfaced by the Phase 8/9 audit harvest
-# without a single canonical source.
-_SOURCE_ALLOWED = frozenset({
-    "S&O-1972",
-    "R&C-1990",
-    "R&G-Intermediate",
-    "R&G-Conversational",
-    "Ramos-1971",
-    "rg81-transcriptions",
-    "audit-corpus",
-    "ref-grammar",
-    # Phase 9.X.post-1: stopwords-iso/stopwords-tl coverage probe
-    # surfaces high-frequency function/discourse forms that aren't
-    # in the curated reference grammars or audit corpora; route to
-    # this bucket so the loader's source-attribution audit stays
-    # explicit about provenance.
-    "stopwords-tl",
-})
+_SOURCE_FIELDS = frozenset(f.name for f in fields(Source))
 
 # Loan-source language. Empty (default) = native Tagalog.
 _LOAN_ALLOWED = frozenset({"SPANISH", "ENGLISH", "CHINESE"})
@@ -86,24 +68,26 @@ def load_morph_data(data_dir: Path | None = None) -> MorphData:
     if not base.is_dir():
         return MorphData()
 
+    # The seed lexicon is split by POS: verbs.yaml first (so the
+    # paradigm-generating VERB roots get indexed in their original
+    # order), then nouns.yaml, then adjectives.yaml. Together they
+    # reproduce the iteration order of the pre-split
+    # data/tgl/roots.yaml plus the Phase 5g adjective additions.
+    roots = (
+        _load_roots(base / "verbs.yaml")
+        + _load_roots(base / "nouns.yaml")
+        + _load_roots(base / "adjectives.yaml")
+        # Phase 5n.C.3 Commit 3 (§18 L31): NUM-pos roots for the
+        # cardinal numerals. These drive the ``tig_distrib``
+        # paradigm cell (and any future ``base_pos: NUM``
+        # paradigms). Bare-NUM lookup continues to come from
+        # ``particles.yaml``; the NUM-roots are paradigm inputs
+        # only — they are NOT indexed as bare surfaces.
+        + _load_roots(base / "numerals.yaml")
+    )
+    _check_synonyms(roots, base)
     return MorphData(
-        # The seed lexicon is split by POS: verbs.yaml first (so the
-        # paradigm-generating VERB roots get indexed in their original
-        # order), then nouns.yaml, then adjectives.yaml. Together they
-        # reproduce the iteration order of the pre-split
-        # data/tgl/roots.yaml plus the Phase 5g adjective additions.
-        roots=(
-            _load_roots(base / "verbs.yaml")
-            + _load_roots(base / "nouns.yaml")
-            + _load_roots(base / "adjectives.yaml")
-            # Phase 5n.C.3 Commit 3 (§18 L31): NUM-pos roots for the
-            # cardinal numerals. These drive the ``tig_distrib``
-            # paradigm cell (and any future ``base_pos: NUM``
-            # paradigms). Bare-NUM lookup continues to come from
-            # ``particles.yaml``; the NUM-roots are paradigm inputs
-            # only — they are NOT indexed as bare surfaces.
-            + _load_roots(base / "numerals.yaml")
-        ),
+        roots=roots,
         names=_load_names(base / "names.yaml"),
         paradigm_cells=_load_paradigm_cells(base / "paradigms.yaml"),
         adjective_cells=_load_adjective_cells(base / "adj_paradigms.yaml"),
@@ -122,6 +106,30 @@ def load_mwes(data_dir: Path | None = None) -> list[MWE]:
     can read the same small static file. Missing ``mwe.yaml`` yields ``[]``."""
     base = Path(data_dir) if data_dir is not None else _DEFAULT_DATA_DIR
     return _load_mwes(base / "mwe.yaml")
+
+
+def load_sources(data_dir: Path | None = None) -> list[Source]:
+    """Load ``sources.yaml``. The parser doesn't need it, so it isn't in
+    :class:`MorphData`. A missing file yields ``[]``."""
+    path = (Path(data_dir) if data_dir is not None else _DEFAULT_DATA_DIR) / "sources.yaml"
+    out: list[Source] = []
+    seen: set[str] = set()
+    for i, rec in enumerate(_read_yaml(path)):
+        where = f"{path}[{i}]"
+        short_name = _require(rec, "short_name", where)
+        _require(rec, "full_citation", where)
+        _check_text_fields(rec, _SOURCE_FIELDS, where)
+        if short_name in seen:
+            raise ValueError(f"{where}: the source {short_name!r} is listed twice")
+        seen.add(short_name)
+        out.append(Source(**rec))
+    return out
+
+
+@cache
+def _known_sources() -> frozenset[str]:
+    """The short names that ``source`` allows, whatever the data directory."""
+    return frozenset(s.short_name for s in load_sources())
 
 
 def _read_yaml(path: Path) -> list[dict[str, Any]]:
@@ -144,6 +152,18 @@ def _require(record: dict[str, Any], key: str, where: str) -> Any:
     return record[key]
 
 
+def _check_text_fields(
+    record: dict[str, Any], allowed: frozenset[str], where: str
+) -> None:
+    """Reject a ``record`` with other fields than ``allowed``, or with a
+    value that isn't text."""
+    if unknown := record.keys() - allowed:
+        raise ValueError(f"{where}: unknown field {sorted(unknown)}")
+    for field, value in record.items():
+        if not (isinstance(value, str) and value):
+            raise ValueError(f"{where}: {field!r} must be text, not {value!r}")
+
+
 def _check_value(
     field: str, value: str, allowed: frozenset[str], where: str
 ) -> None:
@@ -161,14 +181,10 @@ def _load_names(path: Path) -> list[ProperName]:
         where = f"{path}[{i}]"
         name = _require(rec, "name", where)
         _require(rec, "kind", where)
-        if unknown := rec.keys() - _NAME_FIELDS:
-            raise ValueError(f"{where}: unknown field {sorted(unknown)}")
-        for field, value in rec.items():
-            if not (isinstance(value, str) and value):
-                raise ValueError(f"{where}: {field!r} must be text, not {value!r}")
+        _check_text_fields(rec, _NAME_FIELDS, where)
         _check_value("kind", rec["kind"], _NAME_KINDS, where)
         _check_value("gender", rec.get("gender", ""), _GENDERS, where)
-        _check_value("source", rec.get("source", ""), _SOURCE_ALLOWED, where)
+        _check_value("source", rec.get("source", ""), _known_sources(), where)
         if not name[:1].isupper():
             raise ValueError(f"{where}: the name {name!r} needs a capital")
         if name.lower() in seen:
@@ -234,7 +250,7 @@ def _load_roots(path: Path) -> list[Root]:
                 f"got {gender_tags!r}"
             )
         source_raw = rec.get("source", "")
-        _check_value("source", source_raw, _SOURCE_ALLOWED, where)
+        _check_value("source", source_raw, _known_sources(), where)
         loan_raw = rec.get("loan", "")
         _check_value("loan", loan_raw, _LOAN_ALLOWED, where)
         # 9.X.pre-1.21: reject lingering ``orth_variants`` YAML
@@ -262,6 +278,20 @@ def _load_roots(path: Path) -> list[Root]:
             loan=loan_raw,
         ))
     return out
+
+
+def _check_synonyms(roots: list[Root], base: Path) -> None:
+    """Reject a synonym that isn't another root with the same part of
+    speech. The database refers to it by ID."""
+    known = {(r.citation, r.pos) for r in roots}
+    for r in roots:
+        for synonym in r.synonyms:
+            if synonym == r.citation:
+                raise ValueError(f"{base}: {r.citation!r} is listed as its own synonym")
+            if (synonym, r.pos) not in known:
+                raise ValueError(
+                    f"{base}: {r.citation!r}: the synonym {synonym!r} isn't a {r.pos} root"
+                )
 
 
 def _load_paradigm_cells(path: Path) -> list[VerbalCell]:

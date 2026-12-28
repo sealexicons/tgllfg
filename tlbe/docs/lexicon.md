@@ -8,7 +8,7 @@ SPDX-License-Identifier: MIT OR Apache-2.0
 The Phase 3 lexicon is a Postgres 17 database authored from two
 sources:
 
-- **Project-owned YAML** under `data/tgl/`: roots, names, paradigms,
+- **Project-owned YAML** under `data/tgl/`: roots, names, sources, paradigms,
   particles, pronouns, sandhi rules, affix inventory. Loaded into
   the DB by `tgllfg lex seed`. The YAML is the source of truth for
   these tables; re-seeding overwrites them, and deletes the lemmas
@@ -16,16 +16,16 @@ sources:
 - **External CSV imports** with citation tracking, e.g. public-domain
   wordlists or OCR'd dictionaries. Loaded by `tgllfg lex import`,
   attributed to a `source` row. Idempotent UPSERT on
-  `(language_id, citation_form, pos)`. Imported lemmas have a
-  `source_ref`, and seeding never deletes them. While the YAML has the
-  same word, the parser uses the YAML entry.
+  `(language_id, citation_form, pos)`. Imported lemmas have an
+  `import_source_id`, and seeding never deletes them. While the YAML has
+  the same word, the parser uses the YAML entry.
 
 ## Components
 
 <!-- markdownlint-disable MD013 -->
 | Module | Purpose |
 | --------------------------- | ------------------------------------------------------------------ |
-| `alembic/` | Schema migrations. Migration 0001 is the §6.2 baseline; 0002 adds `paradigm_cell` and `lemma.transitivity` / `lemma.affix_class`; 0004 adds `lemma_sense`; 0008 adds the fields that seeding used to drop; 0009 adds `proper_name`. |
+| `alembic/` | Schema migrations. Migration 0001 is the §6.2 baseline; 0002 adds `paradigm_cell` and `lemma.transitivity` / `lemma.affix_class`; 0004 adds `lemma_sense`; 0008 adds the fields that seeding used to drop; 0009 adds `proper_name`; 0010 adds the lookup tables and the synonyms, and keeps the order of features. |
 | `src/tgllfg/lex/models.py` | SQLAlchemy 2.x ORM mirroring the migrations. |
 | `src/tgllfg/lex/cache.py` | Frozen-dataclass `LexCache` + `build_cache(session)`. Parser-facing, no SQLAlchemy types leak. |
 | `src/tgllfg/lex/repo.py` | `AsyncLexRepository` for ad-hoc reads. |
@@ -113,16 +113,43 @@ keep working without any database (`TGLLFG_LEX_BACKEND` unset →
 ### Both backends give the same lexicon
 
 A freshly seeded database gives the same entries as the YAML, in the
-same order, and so the same words with the same analyses.
-`test_lex_adapter.py` compares the two in full, and `uv run poe
-test-gate`, the final gate before a commit, always runs it.
+same order, and so the same words with the same analyses. The keys of
+the features are in the same order too, because the parser builds
+equations in that order. That is why features are stored as `json`, not
+as `jsonb`, which reorders keys. `test_lex_adapter.py` compares the two
+in full, and `uv run poe test-gate`, the final gate before a commit,
+always runs it.
 
 A new field on a root, name, cell, particle or pronoun
 (`morph/paradigms.py`) therefore needs a column (`lex/models.py` and a
 migration), a value in `lex/seed.py`, and a line in `lex/cache.py` and
 `lex/adapter.py`. Once an entry in the YAML uses the field, the
-comparison fails until it has them. It leaves out `synonyms`, `subclass`, `source` and `loan` of a root,
-which the database doesn't store and the analyzer doesn't use.
+comparison fails until it has them, even if the analyzer doesn't use it.
+
+### Values that repeat
+
+A field with few different values has a lookup table, and rows refer to
+it by ID:
+
+| Field in the YAML | Lookup table | Referred to by |
+| --- | --- | --- |
+| `source` | `source` | `lemma_sense.source_id`, `proper_name.source_id` |
+| `loan` | `loan` | `lemma_sense.loan_id` |
+| `subclass` | `subclass` | `lemma_sense_subclass`, one row for each item, in order |
+| `kind` of a name | `name_kind` | `proper_name.kind_id` |
+| `gender` of a name | `gender` | `proper_name.gender_id` |
+
+Those of a root are on `lemma_sense`, not on `lemma`, because a word can have several
+entries in the YAML, each with its own source. `lemma.import_source_id`
+is something else: the source that `tgllfg lex import` was given.
+
+The `synonyms` of a root work in the same way, but refer to words:
+`lemma_sense_synonym` has one row for each synonym, in order, with the ID
+of its `lemma`. The loader therefore rejects a synonym that isn't a root
+with the same part of speech.
+
+Seeding adds every source in `sources.yaml`, and the values that the YAML
+uses of the other fields.
 
 ## Data-version compatibility
 
@@ -158,7 +185,9 @@ Proper names are in a file of their own, `names.yaml`, and in the table
 | `source` | As for roots (optional) |
 
 The parser treats a name as a noun, and so does the search
-(`/api/v1/lex/search`), which looks in both tables.
+(`/api/v1/lex/search`), which looks in both tables. The search shows every
+entry of a word: *pilit* has one match for "force, compel" and one for
+"insist", with the same `id`.
 
 ## Adding a lemma end-to-end
 
@@ -202,7 +231,8 @@ needed — the cache is built fresh on each load).
 See the migrations in `alembic/versions/` for the canonical
 specification. Tables: `language`, `source`,
 `lemma`, `lemma_sense`, `lex_entry`, `affix`, `paradigm`, `paradigm_slot`,
-`paradigm_cell`, `sandhi_rule`, `particle`, `pronoun`, `example`,
-`voice_alias`, `lex_metadata`. Plan §6.2 has the rationale for each;
+`paradigm_cell`, `sandhi_rule`, `particle`, `pronoun`, `proper_name`,
+`example`, `voice_alias`, `lex_metadata`, and the
+[lookup tables](#values-that-repeat). Plan §6.2 has the rationale for each;
 `docs/analysis-choices.md` records the deviations made when
 finalising the schema.

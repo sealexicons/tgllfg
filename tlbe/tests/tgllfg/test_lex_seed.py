@@ -27,6 +27,7 @@ from testcontainers.community.postgres import PostgresContainer  # type: ignore[
 from tgllfg.lex import aload_morph_data_from_url, build_alembic_config
 from tgllfg.lex.import_csv import import_lemmas_csv
 from tgllfg.lex.seed import _DEFAULT_DATA_DIR, DATA_VERSION, seed_database
+from tgllfg.morph.loader import load_morph_data
 from tgllfg.morph.paradigms import Root
 
 pytestmark = pytest.mark.postgres
@@ -163,7 +164,7 @@ async def _import_verbs(url: str, tmp_path: Path, *verbs: str) -> None:
     await import_lemmas_csv(url, csv_path, source_short_name="S", source_full_citation="C")
 
 
-async def _test_verbs(url: str) -> dict[str, Root]:
+async def _test_words(url: str) -> dict[str, Root]:
     data = await aload_morph_data_from_url(url)
     return {r.citation: r for r in data.roots if r.citation.endswith("-salita")}
 
@@ -185,14 +186,43 @@ async def test_seed_deletes_lemmas_removed_from_the_yaml(
 
     await seed_database(url)
 
-    assert await _test_verbs(url) == {
+    assert await _test_words(url) == {
         verb: _imported(verb) for verb in ("bagong-salita", "hiram-salita")
     }
     async with empty_migrated_engine.connect() as conn:
         senses = await conn.scalar(
-            text("SELECT count(*) FROM lemma_sense WHERE feats ? 'OLD'")
+            text("SELECT count(*) FROM lemma_sense WHERE feats -> 'OLD' IS NOT NULL")
         )
     assert senses == 0
+
+
+async def test_seed_replaces_synonyms(
+    postgres_container: PostgresContainer,
+    empty_migrated_engine: AsyncEngine,
+    tmp_path: Path,
+) -> None:
+    """In the order of the YAML. A synonym can leave the YAML, alone or
+    together with the word that refers to it."""
+    url = postgres_container.get_connection_url()
+    words = {
+        "una-salita": ["tatlo-salita", "dalawa-salita"],
+        "dalawa-salita": ["una-salita"],
+        "tatlo-salita": [],
+    }
+
+    async def seeded(words: dict[str, list[str]], name: str) -> dict[str, list[str]]:
+        data_dir = _yaml_with(tmp_path / name)
+        with (data_dir / "nouns.yaml").open("a", encoding="utf-8") as fh:
+            for word, synonyms in words.items():
+                entry = {"citation": word, "pos": "NOUN", "synonyms": synonyms}
+                fh.write("\n" + yaml.safe_dump([entry]))
+        await seed_database(url, data_dir)
+        return {word: root.synonyms for word, root in (await _test_words(url)).items()}
+
+    assert await seeded(words, "all") == words
+    fewer = {"una-salita": ["dalawa-salita"], "dalawa-salita": []}
+    assert await seeded(fewer, "fewer") == fewer
+    assert await seeded({}, "none") == {}
 
 
 async def test_import_is_intact_after_the_yaml_had_the_word(
@@ -205,13 +235,129 @@ async def test_import_is_intact_after_the_yaml_had_the_word(
     await _import_verbs(url, tmp_path, "hiram-salita")
 
     await seed_database(url, _yaml_with(tmp_path, "hiram-salita"))
-    in_yaml = (await _test_verbs(url))["hiram-salita"]
+    in_yaml = (await _test_words(url))["hiram-salita"]
     assert (in_yaml.gloss, in_yaml.transitivity, in_yaml.affix_class, in_yaml.suffix_stem) == (
         "from the YAML", "TR", ["mag"], "salit"
     )
 
     await seed_database(url)
-    assert await _test_verbs(url) == {"hiram-salita": _imported("hiram-salita")}
+    assert await _test_words(url) == {"hiram-salita": _imported("hiram-salita")}
+
+
+async def test_import_does_not_change_a_word_of_the_yaml(
+    postgres_container: PostgresContainer,
+    empty_migrated_engine: AsyncEngine,
+    tmp_path: Path,
+) -> None:
+    """Neither before nor after the next seeding, for each of its entries.
+    The second has other values than the first, and no gloss."""
+    url = postgres_container.get_connection_url()
+    data_dir = _yaml_with(tmp_path, "hiram-salita")
+    with (data_dir / "verbs.yaml").open("a", encoding="utf-8") as fh:
+        fh.write("\n- {citation: hiram-salita, pos: VERB, transitivity: INTR, affix_class: [ma]}\n")
+
+    async def entries() -> list[Root]:
+        data = await aload_morph_data_from_url(url)
+        return [r for r in data.roots if r.citation == "hiram-salita"]
+
+    in_yaml = [r for r in load_morph_data(data_dir).roots if r.citation == "hiram-salita"]
+    assert len(in_yaml) == 2
+    await seed_database(url, data_dir)
+    assert await entries() == in_yaml
+
+    for _ in range(2):
+        await _import_verbs(url, tmp_path, "hiram-salita")
+        assert await entries() == in_yaml
+        await seed_database(url, data_dir)
+        assert await entries() == in_yaml
+
+    await seed_database(url)
+    assert await entries() == [_imported("hiram-salita")]
+
+
+async def test_imports_and_removed_words_after_a_migration(
+    postgres_container: PostgresContainer,
+    empty_migrated_engine: AsyncEngine,
+    tmp_path: Path,
+) -> None:
+    """Revision 0010 replaces ``lemma.source_ref``, which marked imported
+    words. Seeding must still keep those and delete the others that left
+    the YAML."""
+    url = postgres_container.get_connection_url()
+    await seed_database(url, _yaml_with(tmp_path, "dating-salita", "hiram-salita"))
+    await _import_verbs(url, tmp_path, "hiram-salita", "bagong-salita")
+    cfg = build_alembic_config(url)
+    names = "SELECT name, kind, gender, source FROM proper_name WHERE name = 'Bob'"
+
+    await asyncio.to_thread(command.downgrade, cfg, "0009")
+    async with empty_migrated_engine.begin() as conn:
+        assert (await conn.execute(text(names))).one() == ("Bob", "PERSON", "MALE", "R&C-1990")
+        imported = await conn.scalars(
+            text("SELECT citation_form FROM lemma WHERE source_ref = 'S' ORDER BY 1")
+        )
+        assert imported.all() == ["bagong-salita", "hiram-salita"]
+        # Nothing required a source to be in the ``source`` table.
+        await conn.execute(
+            text("UPDATE lemma SET source_ref = 'X' WHERE citation_form = 'bagong-salita'")
+        )
+    await asyncio.to_thread(command.upgrade, cfg, "head")
+    async with empty_migrated_engine.connect() as conn:
+        assert (await conn.execute(text(
+            "SELECT p.name, k.name, g.name, s.short_name FROM proper_name p "
+            "JOIN name_kind k ON k.id = kind_id JOIN gender g ON g.id = gender_id "
+            "JOIN source s ON s.id = source_id WHERE p.name = 'Bob'"
+        ))).one() == ("Bob", "PERSON", "MALE", "R&C-1990")
+    await seed_database(url)
+
+    assert await _test_words(url) == {
+        verb: _imported(verb) for verb in ("bagong-salita", "hiram-salita")
+    }
+
+
+async def test_seeded_sources_equal_the_yaml(
+    postgres_container: PostgresContainer,
+    empty_migrated_engine: AsyncEngine,
+    tmp_path: Path,
+) -> None:
+    """With their citations, which the parser doesn't read. A source that
+    an import added stays."""
+    url = postgres_container.get_connection_url()
+    await seed_database(url)
+    await _import_verbs(url, tmp_path, "bagong-salita")
+    await seed_database(url)
+
+    sources = yaml.safe_load((_DEFAULT_DATA_DIR / "sources.yaml").read_text(encoding="utf-8"))
+    async with empty_migrated_engine.connect() as conn:
+        rows = await conn.execute(text("SELECT short_name, full_citation FROM source"))
+        stored = {name: citation for name, citation in rows}
+    assert stored.pop("S") == "C"
+    assert stored == {s["short_name"]: s["full_citation"] for s in sources}
+
+
+async def test_seed_rejects_an_unlisted_source(
+    postgres_container: PostgresContainer,
+    empty_migrated_engine: AsyncEngine,
+    tmp_path: Path,
+) -> None:
+    data_dir = _yaml_with(tmp_path)
+    (data_dir / "sources.yaml").write_text(
+        "- {short_name: S, full_citation: C}\n", encoding="utf-8"
+    )
+    with pytest.raises(ValueError, match="not in sources.yaml: .*audit-corpus"):
+        await seed_database(postgres_container.get_connection_url(), data_dir)
+
+
+async def test_seed_has_room_for_more_words(
+    postgres_container: PostgresContainer,
+    empty_migrated_engine: AsyncEngine,
+    tmp_path: Path,
+) -> None:
+    """PostgreSQL allows 32,767 parameters in a statement, so the words
+    can't all go into one."""
+    verbs = [f"v{i}-salita" for i in range(2000)]
+    url = postgres_container.get_connection_url()
+    await seed_database(url, _yaml_with(tmp_path, *verbs))
+    assert (await _test_words(url)).keys() == set(verbs)
 
 
 async def test_seed_rejects_a_directory_without_a_lexicon(
@@ -250,6 +396,10 @@ async def test_seeded_affixes_and_voice_aliases_equal_the_yaml(
 
     assert affixes and aliases
     assert [without_blanks(r) for r in affix_rows] == [without_blanks(r) for r in affixes]
+    # Two dicts are equal whatever the order of their keys.
+    assert [list(r["features"]) for r in affix_rows] == [
+        list(r.get("features", {})) for r in affixes
+    ]
     by_label = {r["label"]: without_blanks(r) for r in alias_rows}
     assert by_label == {r["label"]: without_blanks(r) for r in aliases}
 
