@@ -15,6 +15,7 @@ strict about per-record shape: a malformed entry raises
 """
 
 from dataclasses import fields
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -30,6 +31,7 @@ from .paradigms import (
     ProperName,
     Root,
     SandhiRule,
+    Source,
     VerbalCell,
 )
 
@@ -52,27 +54,7 @@ _GENDERS = frozenset({"MALE", "FEMALE"})
 _SUBCLASS_ALLOWED = _SUBCLASS_NAMED_ENTITY | _GENDERS
 _NAME_KINDS = frozenset({"PERSON", "SURNAME", "PLACE"})
 _NAME_FIELDS = frozenset(f.name for f in fields(ProperName))
-
-# Source: short-code citations matching the reference grammars
-# loaded under ``data/tgl/references/`` plus a generic ``audit-
-# corpus`` bucket for items surfaced by the Phase 8/9 audit harvest
-# without a single canonical source.
-_SOURCE_ALLOWED = frozenset({
-    "S&O-1972",
-    "R&C-1990",
-    "R&G-Intermediate",
-    "R&G-Conversational",
-    "Ramos-1971",
-    "rg81-transcriptions",
-    "audit-corpus",
-    "ref-grammar",
-    # Phase 9.X.post-1: stopwords-iso/stopwords-tl coverage probe
-    # surfaces high-frequency function/discourse forms that aren't
-    # in the curated reference grammars or audit corpora; route to
-    # this bucket so the loader's source-attribution audit stays
-    # explicit about provenance.
-    "stopwords-tl",
-})
+_SOURCE_FIELDS = frozenset(f.name for f in fields(Source))
 
 # Loan-source language. Empty (default) = native Tagalog.
 _LOAN_ALLOWED = frozenset({"SPANISH", "ENGLISH", "CHINESE"})
@@ -124,6 +106,30 @@ def load_mwes(data_dir: Path | None = None) -> list[MWE]:
     return _load_mwes(base / "mwe.yaml")
 
 
+def load_sources(data_dir: Path | None = None) -> list[Source]:
+    """Load ``sources.yaml``. The parser doesn't need it, so it isn't in
+    :class:`MorphData`. A missing file yields ``[]``."""
+    path = (Path(data_dir) if data_dir is not None else _DEFAULT_DATA_DIR) / "sources.yaml"
+    out: list[Source] = []
+    seen: set[str] = set()
+    for i, rec in enumerate(_read_yaml(path)):
+        where = f"{path}[{i}]"
+        short_name = _require(rec, "short_name", where)
+        _require(rec, "full_citation", where)
+        _check_text_fields(rec, _SOURCE_FIELDS, where)
+        if short_name in seen:
+            raise ValueError(f"{where}: the source {short_name!r} is listed twice")
+        seen.add(short_name)
+        out.append(Source(**rec))
+    return out
+
+
+@cache
+def _known_sources() -> frozenset[str]:
+    """The short names that ``source`` allows, whatever the data directory."""
+    return frozenset(s.short_name for s in load_sources())
+
+
 def _read_yaml(path: Path) -> list[dict[str, Any]]:
     if not path.exists():
         return []
@@ -144,6 +150,18 @@ def _require(record: dict[str, Any], key: str, where: str) -> Any:
     return record[key]
 
 
+def _check_text_fields(
+    record: dict[str, Any], allowed: frozenset[str], where: str
+) -> None:
+    """Reject a ``record`` with other fields than ``allowed``, or with a
+    value that isn't text."""
+    if unknown := record.keys() - allowed:
+        raise ValueError(f"{where}: unknown field {sorted(unknown)}")
+    for field, value in record.items():
+        if not (isinstance(value, str) and value):
+            raise ValueError(f"{where}: {field!r} must be text, not {value!r}")
+
+
 def _check_value(
     field: str, value: str, allowed: frozenset[str], where: str
 ) -> None:
@@ -161,14 +179,10 @@ def _load_names(path: Path) -> list[ProperName]:
         where = f"{path}[{i}]"
         name = _require(rec, "name", where)
         _require(rec, "kind", where)
-        if unknown := rec.keys() - _NAME_FIELDS:
-            raise ValueError(f"{where}: unknown field {sorted(unknown)}")
-        for field, value in rec.items():
-            if not (isinstance(value, str) and value):
-                raise ValueError(f"{where}: {field!r} must be text, not {value!r}")
+        _check_text_fields(rec, _NAME_FIELDS, where)
         _check_value("kind", rec["kind"], _NAME_KINDS, where)
         _check_value("gender", rec.get("gender", ""), _GENDERS, where)
-        _check_value("source", rec.get("source", ""), _SOURCE_ALLOWED, where)
+        _check_value("source", rec.get("source", ""), _known_sources(), where)
         if not name[:1].isupper():
             raise ValueError(f"{where}: the name {name!r} needs a capital")
         if name.lower() in seen:
@@ -234,7 +248,7 @@ def _load_roots(path: Path) -> list[Root]:
                 f"got {gender_tags!r}"
             )
         source_raw = rec.get("source", "")
-        _check_value("source", source_raw, _SOURCE_ALLOWED, where)
+        _check_value("source", source_raw, _known_sources(), where)
         loan_raw = rec.get("loan", "")
         _check_value("loan", loan_raw, _LOAN_ALLOWED, where)
         # 9.X.pre-1.21: reject lingering ``orth_variants`` YAML

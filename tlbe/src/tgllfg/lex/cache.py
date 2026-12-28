@@ -44,7 +44,7 @@ class LemmaEntry:
     citation_form: str
     pos: str
     gloss: str | None = None
-    source_ref: str | None = None
+    import_source: str | None = None
     transitivity: str = ""
     affix_class: tuple[str, ...] = ()
     sandhi_flags: tuple[str, ...] = ()
@@ -78,7 +78,9 @@ class LemmaSenseEntry:
     sense_index: int
     feats: Mapping[str, Any] = field(default_factory=dict)
     gloss: str | None = None
-    source_ref: str | None = None
+    source: str | None = None
+    loan: str | None = None
+    subclass: tuple[str, ...] = ()
     morph_overrides: Mapping[str, Any] = field(default_factory=dict)
     ordering: int | None = None
 
@@ -240,6 +242,12 @@ def pronoun_entry(row: m.Pronoun) -> PronounEntry:
     )
 
 
+async def _names_by_id(
+    session: AsyncSession, table: type[m.LookupTable]
+) -> dict[UUID | None, str]:
+    return {r.id: r.name for r in await session.scalars(select(table))}
+
+
 async def build_cache(session: AsyncSession) -> LexCache:
     """Build a :class:`LexCache` from a live async session.
 
@@ -256,6 +264,12 @@ async def build_cache(session: AsyncSession) -> LexCache:
         )
         for r in (await session.scalars(select(m.Source))).all()
     ]
+    # Rows without a value have the ID ``None``, which isn't a key.
+    source_names: dict[UUID | None, str] = {s.id: s.short_name for s in sources}
+    loans = await _names_by_id(session, m.Loan)
+    subclasses = await _names_by_id(session, m.Subclass)
+    name_kinds = await _names_by_id(session, m.NameKind)
+    genders = await _names_by_id(session, m.Gender)
     lemmas = [
         LemmaEntry(
             id=r.id,
@@ -263,7 +277,7 @@ async def build_cache(session: AsyncSession) -> LexCache:
             citation_form=r.citation_form,
             pos=r.pos,
             gloss=r.gloss,
-            source_ref=r.source_ref,
+            import_source=source_names.get(r.import_source_id),
             transitivity=r.transitivity or "",
             affix_class=tuple(r.affix_class or ()),
             sandhi_flags=tuple(r.sandhi_flags or ()),
@@ -272,6 +286,11 @@ async def build_cache(session: AsyncSession) -> LexCache:
         )
         for r in (await session.scalars(select(m.Lemma))).all()
     ]
+    subclasses_by_sense: dict[UUID, list[str]] = defaultdict(list)
+    for link in await session.scalars(
+        select(m.LemmaSenseSubclass).order_by(m.LemmaSenseSubclass.position)
+    ):
+        subclasses_by_sense[link.lemma_sense_id].append(subclasses[link.subclass_id])
     lemma_senses = [
         LemmaSenseEntry(
             id=r.id,
@@ -279,7 +298,9 @@ async def build_cache(session: AsyncSession) -> LexCache:
             sense_index=r.sense_index,
             feats=r.feats or {},
             gloss=r.gloss,
-            source_ref=r.source_ref,
+            source=source_names.get(r.source_id),
+            loan=loans.get(r.loan_id),
+            subclass=tuple(subclasses_by_sense.get(r.id, ())),
             morph_overrides=r.morph_overrides,
             ordering=r.ordering,
         )
@@ -290,11 +311,11 @@ async def build_cache(session: AsyncSession) -> LexCache:
             id=r.id,
             language_id=r.language_id,
             name=r.name,
-            kind=r.kind,
+            kind=name_kinds[r.kind_id],
             ordering=r.ordering,
-            gender=r.gender,
+            gender=genders.get(r.gender_id),
             gloss=r.gloss,
-            source=r.source,
+            source=source_names.get(r.source_id),
         )
         for r in (await session.scalars(select(m.ProperName))).all()
     ]

@@ -84,12 +84,11 @@ class Root:
     # A future sub-PR can promote specific atoms to feats if a
     # grammar rule needs to gate on them.
     subclass: list[str] = field(default_factory=list)
-    # ``source`` is a short-code citation of the lex entry's
-    # provenance (strict enum). See ``_SOURCE_ALLOWED`` in
-    # ``morph/loader.py``.
+    # ``source`` is the short name of a ``Source``: where the entry
+    # comes from.
     source: str = ""
     # ``loan`` records the source language for loanwords (closed
-    # enum: SPANISH / ENGLISH). Empty = native Tagalog.
+    # enum: SPANISH / ENGLISH / CHINESE). Empty = native Tagalog.
     loan: str = ""
     # NB: ``orth_variants`` was removed in Phase 9.X.pre-1.21 — it
     # was loader-validated but never consulted by the analyzer.
@@ -325,6 +324,13 @@ class MWE:
 
 
 @dataclass
+class Source:
+    """What the ``source`` of a root or name refers to."""
+    short_name: str
+    full_citation: str
+
+
+@dataclass
 class ProperName:
     """The name of a person or place. Only the few that a capital isn't
     enough for are listed (ADR-0029)."""
@@ -358,5 +364,6 @@ __all__ = [
     "ProperName",
     "Root",
     "SandhiRule",
+    "Source",
     "VerbalCell",
 ]

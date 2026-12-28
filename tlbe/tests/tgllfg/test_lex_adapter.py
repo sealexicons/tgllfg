@@ -76,9 +76,6 @@ async def seeded_engine(
 # that is lost.
 _UNSEEDED_ROOT_FIELDS: dict[str, Any] = {
     "synonyms": [],
-    "subclass": [],
-    "source": "",
-    "loan": "",
 }
 
 

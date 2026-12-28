@@ -119,10 +119,11 @@ async def test_search_lemmas_trgm(migrated_engine: AsyncEngine) -> None:
                 ),
                 {"lang": lang, "cf": cf},
             )
+        await session.execute(text("INSERT INTO name_kind (name) VALUES ('PLACE')"))
         await session.execute(
             text(
-                "INSERT INTO proper_name (language_id, name, kind, gloss, ordering) "
-                "VALUES (:lang, 'Maynila', 'PLACE', 'Manila', 0)"
+                "INSERT INTO proper_name (language_id, name, kind_id, gloss, ordering) "
+                "SELECT :lang, 'Maynila', id, 'Manila', 0 FROM name_kind"
             ),
             {"lang": lang},
         )

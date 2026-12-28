@@ -487,7 +487,7 @@ spellings in `redup_syllables:`: *hiking* has `[ha]`, giving *nagha-hiking*, and
 | R71 | Ramos 1971, *Tagalog Dictionary*. |
 | R&B | Ramos & Bautista 1986, *Handbook of Tagalog Verbs*. |
 | R&C | Ramos & Cena 1990, *Modern Tagalog: Grammatical Explanations and Exercises for Non-native Speakers*. |
-| R&G | Ramos & Goulet 1981 — *Conversational Tagalog* (PALI 25) and *Intermediate Tagalog: Developing Cultural Awareness through Language*. |
+| R&G | Ramos & Goulet 1981, *Intermediate Tagalog: Developing Cultural Awareness through Language*. Also used for Ramos 1985, *Conversational Tagalog: A Functional-Situational Approach* (PALI 25), which is by Ramos alone. |
 | S&O | Schachter & Otanes 1972, *Tagalog Reference Grammar*. |
 | K&Z | Kaplan & Zaenen 1989, "Long-Distance Dependencies, Constituent Structure, and Functional Uncertainty". |
 

@@ -8,7 +8,7 @@ SPDX-License-Identifier: MIT OR Apache-2.0
 The Phase 3 lexicon is a Postgres 17 database authored from two
 sources:
 
-- **Project-owned YAML** under `data/tgl/`: roots, names, paradigms,
+- **Project-owned YAML** under `data/tgl/`: roots, names, sources, paradigms,
   particles, pronouns, sandhi rules, affix inventory. Loaded into
   the DB by `tgllfg lex seed`. The YAML is the source of truth for
   these tables; re-seeding overwrites them, and deletes the lemmas
@@ -16,16 +16,16 @@ sources:
 - **External CSV imports** with citation tracking, e.g. public-domain
   wordlists or OCR'd dictionaries. Loaded by `tgllfg lex import`,
   attributed to a `source` row. Idempotent UPSERT on
-  `(language_id, citation_form, pos)`. Imported lemmas have a
-  `source_ref`, and seeding never deletes them. While the YAML has the
-  same word, the parser uses the YAML entry.
+  `(language_id, citation_form, pos)`. Imported lemmas have an
+  `import_source_id`, and seeding never deletes them. While the YAML has
+  the same word, the parser uses the YAML entry.
 
 ## Components
 
 <!-- markdownlint-disable MD013 -->
 | Module | Purpose |
 | --------------------------- | ------------------------------------------------------------------ |
-| `alembic/` | Schema migrations. Migration 0001 is the §6.2 baseline; 0002 adds `paradigm_cell` and `lemma.transitivity` / `lemma.affix_class`; 0004 adds `lemma_sense`; 0008 adds the fields that seeding used to drop; 0009 adds `proper_name`. |
+| `alembic/` | Schema migrations. Migration 0001 is the §6.2 baseline; 0002 adds `paradigm_cell` and `lemma.transitivity` / `lemma.affix_class`; 0004 adds `lemma_sense`; 0008 adds the fields that seeding used to drop; 0009 adds `proper_name`; 0010 adds the lookup tables and keeps the order of features. |
 | `src/tgllfg/lex/models.py` | SQLAlchemy 2.x ORM mirroring the migrations. |
 | `src/tgllfg/lex/cache.py` | Frozen-dataclass `LexCache` + `build_cache(session)`. Parser-facing, no SQLAlchemy types leak. |
 | `src/tgllfg/lex/repo.py` | `AsyncLexRepository` for ad-hoc reads. |
@@ -124,8 +124,28 @@ A new field on a root, name, cell, particle or pronoun
 (`morph/paradigms.py`) therefore needs a column (`lex/models.py` and a
 migration), a value in `lex/seed.py`, and a line in `lex/cache.py` and
 `lex/adapter.py`. Once an entry in the YAML uses the field, the
-comparison fails until it has them. It leaves out `synonyms`, `subclass`, `source` and `loan` of a root,
+comparison fails until it has them. It leaves out the `synonyms` of a root,
 which the database doesn't store and the analyzer doesn't use.
+
+### Values that repeat
+
+A field with few different values has a lookup table, and rows refer to
+it by ID:
+
+| Field in the YAML | Lookup table | Referred to by |
+| --- | --- | --- |
+| `source` | `source` | `lemma_sense.source_id`, `proper_name.source_id` |
+| `loan` | `loan` | `lemma_sense.loan_id` |
+| `subclass` | `subclass` | `lemma_sense_subclass`, one row for each item, in order |
+| `kind` of a name | `name_kind` | `proper_name.kind_id` |
+| `gender` of a name | `gender` | `proper_name.gender_id` |
+
+They are on `lemma_sense`, not on `lemma`, because a word can have several
+entries in the YAML, each with its own source. `lemma.import_source_id`
+is something else: the source that `tgllfg lex import` was given.
+
+Seeding adds the values that the YAML uses. The full citations of the
+sources come from `sources.yaml`.
 
 ## Data-version compatibility
 
@@ -205,7 +225,8 @@ needed — the cache is built fresh on each load).
 See the migrations in `alembic/versions/` for the canonical
 specification. Tables: `language`, `source`,
 `lemma`, `lemma_sense`, `lex_entry`, `affix`, `paradigm`, `paradigm_slot`,
-`paradigm_cell`, `sandhi_rule`, `particle`, `pronoun`, `example`,
-`voice_alias`, `lex_metadata`. Plan §6.2 has the rationale for each;
+`paradigm_cell`, `sandhi_rule`, `particle`, `pronoun`, `proper_name`,
+`example`, `voice_alias`, `lex_metadata`, and the
+[lookup tables](#values-that-repeat). Plan §6.2 has the rationale for each;
 `docs/analysis-choices.md` records the deviations made when
 finalising the schema.

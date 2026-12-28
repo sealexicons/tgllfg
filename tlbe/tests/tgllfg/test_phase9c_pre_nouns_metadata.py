@@ -19,7 +19,7 @@ from pathlib import Path
 
 import pytest
 
-from tgllfg.morph.loader import load_mwes
+from tgllfg.morph.loader import load_mwes, load_sources
 
 
 # ---- Schema-validation tests --------------------------------------
@@ -91,6 +91,21 @@ class TestSchemaValidation:
                 "  pos: NOUN\n"
                 "  source: 'Bogus-Source'\n"
             )
+
+    @pytest.mark.parametrize("entry,message", [
+        ("{full_citation: C}", "missing required field 'short_name'"),
+        ("{short_name: S}", "missing required field 'full_citation'"),
+        ("{short_name: S, full_citation: ''}", "'full_citation' must be text"),
+        ("{short_name: S, full_citation: C, year: 1}", "unknown field"),
+        ("{short_name: S, full_citation: C}\n- {short_name: S, full_citation: D}",
+         "listed twice"),
+    ])
+    def test_bad_source_entry_raises(
+        self, tmp_path: Path, entry: str, message: str
+    ) -> None:
+        (tmp_path / "sources.yaml").write_text(f"- {entry}\n", encoding="utf-8")
+        with pytest.raises(ValueError, match=message):
+            load_sources(tmp_path)
 
     def test_valid_loan_loads(self) -> None:
         roots = self._load_from_yaml_text(

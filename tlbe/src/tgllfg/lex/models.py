@@ -65,7 +65,42 @@ class Source(Base):
     notes: Mapped[str | None] = mapped_column(Text)
 
 
+class LookupTable(Base):
+    """A table that gives an ID to each value of a field."""
+
+    __abstract__ = True
+    id: Mapped[UUID] = mapped_column(
+        PG_UUID(as_uuid=True), primary_key=True, server_default=_UUID_PK_DEFAULT
+    )
+    name: Mapped[str] = mapped_column(Text, nullable=False, unique=True)
+
+
+class Loan(LookupTable):
+    """A language that a word was borrowed from."""
+
+    __tablename__ = "loan"
+
+
+class Subclass(LookupTable):
+    __tablename__ = "subclass"
+
+
+class NameKind(LookupTable):
+    __tablename__ = "name_kind"
+
+
+class Gender(LookupTable):
+    __tablename__ = "gender"
+
+
 class Lemma(Base):
+    """A word with its part of speech.
+
+    ``import_source_id`` is set only by ``tgllfg lex import``, and seeding
+    never deletes a lemma that has one. The source that the YAML gives is
+    in ``LemmaSense.source_id``.
+    """
+
     __tablename__ = "lemma"
     __table_args__ = (
         UniqueConstraint("language_id", "citation_form", "pos", name="uq_lemma_lang_form_pos"),
@@ -80,7 +115,9 @@ class Lemma(Base):
     pos: Mapped[str] = mapped_column(Text, nullable=False)
     gloss: Mapped[str | None] = mapped_column(Text)
     notes: Mapped[str | None] = mapped_column(Text)
-    source_ref: Mapped[str | None] = mapped_column(Text)
+    import_source_id: Mapped[UUID | None] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("source.id")
+    )
     transitivity: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("''"))
     affix_class: Mapped[Any] = mapped_column(
         JSONB, nullable=False, server_default=text("'[]'::jsonb")
@@ -108,10 +145,16 @@ class ProperName(Base):
         PG_UUID(as_uuid=True), ForeignKey("language.id"), nullable=False
     )
     name: Mapped[str] = mapped_column(Text, nullable=False)
-    kind: Mapped[str] = mapped_column(Text, nullable=False)
-    gender: Mapped[str | None] = mapped_column(Text)
+    kind_id: Mapped[UUID] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("name_kind.id"), nullable=False
+    )
+    gender_id: Mapped[UUID | None] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("gender.id")
+    )
     gloss: Mapped[str | None] = mapped_column(Text)
-    source: Mapped[str | None] = mapped_column(Text)
+    source_id: Mapped[UUID | None] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("source.id")
+    )
     ordering: Mapped[int] = mapped_column(Integer, nullable=False)
 
 
@@ -150,8 +193,28 @@ class LemmaSense(Base):
     )
     ordering: Mapped[int | None] = mapped_column(Integer)
     gloss: Mapped[str | None] = mapped_column(Text)
-    source_ref: Mapped[str | None] = mapped_column(Text)
+    source_id: Mapped[UUID | None] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("source.id")
+    )
+    loan_id: Mapped[UUID | None] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("loan.id")
+    )
     notes: Mapped[str | None] = mapped_column(Text)
+
+
+class LemmaSenseSubclass(Base):
+    """One item in the list of subclasses of a sense."""
+
+    __tablename__ = "lemma_sense_subclass"
+    lemma_sense_id: Mapped[UUID] = mapped_column(
+        PG_UUID(as_uuid=True),
+        ForeignKey("lemma_sense.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    position: Mapped[int] = mapped_column(Integer, primary_key=True)
+    subclass_id: Mapped[UUID] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("subclass.id"), nullable=False
+    )
 
 
 class LexEntry(Base):
@@ -349,17 +412,24 @@ __all__ = [
     "Affix",
     "Base",
     "Example",
+    "Gender",
     "Language",
     "Lemma",
     "LemmaSense",
+    "LemmaSenseSubclass",
     "LexEntry",
     "LexMetadata",
+    "Loan",
+    "LookupTable",
+    "NameKind",
     "Paradigm",
     "ParadigmCellRow",
     "ParadigmSlot",
     "Particle",
     "Pronoun",
+    "ProperName",
     "SandhiRule",
     "Source",
+    "Subclass",
     "VoiceAlias",
 ]

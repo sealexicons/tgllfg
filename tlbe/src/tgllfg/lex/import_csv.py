@@ -66,7 +66,7 @@ async def import_lemmas_csv(
 
     The source row is upserted on ``short_name``; lemmas are upserted
     on ``(language_id, citation_form, pos)`` and have their
-    ``source_ref`` set to the source's ``short_name``.
+    ``import_source_id`` set to that row.
     """
     rows_read = 0
     rows_upserted = 0
@@ -77,7 +77,9 @@ async def import_lemmas_csv(
         async with sessionmaker() as session:
             async with session.begin():
                 lang_id = await _resolve_language_id(session, iso_code)
-                await _upsert_source(session, source_short_name, source_full_citation)
+                source_id = await _upsert_source(
+                    session, source_short_name, source_full_citation
+                )
 
                 with csv_path.open(encoding="utf-8", newline="") as fh:
                     reader = csv.DictReader(fh)
@@ -100,22 +102,23 @@ async def import_lemmas_csv(
                                 "affix_class": _parse_affix_class(
                                     row.get("affix_class") or ""
                                 ),
-                                "source_ref": source_short_name,
+                                "import_source_id": source_id,
                             }
                         )
 
                 if batch:
-                    stmt = pg_insert(m.Lemma).values(batch)
+                    # Apart from the rows, so that they are sent in batches.
+                    stmt = pg_insert(m.Lemma)
                     stmt = stmt.on_conflict_do_update(
                         constraint="uq_lemma_lang_form_pos",
                         set_={
                             "gloss": stmt.excluded.gloss,
                             "transitivity": stmt.excluded.transitivity,
                             "affix_class": stmt.excluded.affix_class,
-                            "source_ref": stmt.excluded.source_ref,
+                            "import_source_id": stmt.excluded.import_source_id,
                         },
                     )
-                    await session.execute(stmt)
+                    await session.execute(stmt, batch)
                     rows_upserted = len(batch)
     finally:
         await engine.dispose()
@@ -146,7 +149,7 @@ async def _resolve_language_id(session: object, iso_code: str) -> UUID:
     return row[0]
 
 
-async def _upsert_source(session: object, short_name: str, full_citation: str) -> None:
+async def _upsert_source(session: object, short_name: str, full_citation: str) -> UUID:
     stmt = (
         pg_insert(m.Source)
         .values(short_name=short_name, full_citation=full_citation)
@@ -154,8 +157,10 @@ async def _upsert_source(session: object, short_name: str, full_citation: str) -
             index_elements=["short_name"],
             set_={"full_citation": full_citation},
         )
+        .returning(m.Source.id)
     )
-    await session.execute(stmt)  # type: ignore[attr-defined]
+    result = await session.execute(stmt)  # type: ignore[attr-defined]
+    return result.scalar_one()
 
 
 __all__ = ["ImportReport", "import_lemmas_csv"]

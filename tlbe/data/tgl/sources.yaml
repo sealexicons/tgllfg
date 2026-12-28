@@ -1,0 +1,55 @@
+# Copyright (c) 2025-2026 G & R Associates LLC
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# data/tgl/sources.yaml
+#
+# What the ``source`` field of roots and names refers to. The loader
+# rejects a source that isn't listed here.
+#
+# Fields: short_name and full_citation.
+
+- short_name: S&O-1972
+  full_citation: >-
+    Schachter, Paul, and Fe T. Otanes. 1972. Tagalog Reference Grammar.
+    Berkeley and Los Angeles: University of California Press.
+
+- short_name: R&C-1990
+  full_citation: >-
+    Ramos, Teresita V., and Resty M. Cena. 1990. Modern Tagalog: Grammatical
+    Explanations and Exercises for Non-native Speakers. Honolulu: University
+    of Hawaii Press.
+
+- short_name: R&G-Intermediate
+  full_citation: >-
+    Ramos, Teresita V., and Rosalina Morales Goulet. 1981. Intermediate
+    Tagalog: Developing Cultural Awareness through Language. Honolulu:
+    University Press of Hawaii.
+
+# By Ramos alone, in spite of its short name.
+- short_name: R&G-Conversational
+  full_citation: >-
+    Ramos, Teresita V. 1985. Conversational Tagalog: A Functional-Situational
+    Approach. Honolulu: University of Hawaii Press.
+
+- short_name: Ramos-1971
+  full_citation: >-
+    Ramos, Teresita V. 1971. Tagalog Dictionary. Honolulu: University of
+    Hawaii Press.
+
+- short_name: rg81-transcriptions
+  full_citation: >-
+    Excerpts transcribed by hand from Ramos and Goulet 1981, Intermediate
+    Tagalog.
+
+- short_name: audit-corpus
+  full_citation: >-
+    The sentences in data/tgl/exemplars/, for a word that they need and that
+    has no single source.
+
+- short_name: ref-grammar
+  full_citation: Tagalog reference grammars in general.
+
+- short_name: stopwords-tl
+  full_citation: >-
+    Stopwords ISO. Tagalog stopwords.
+    https://github.com/stopwords-iso/stopwords-tl

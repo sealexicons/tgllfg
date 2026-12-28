@@ -214,6 +214,91 @@ async def test_import_is_intact_after_the_yaml_had_the_word(
     assert await _test_verbs(url) == {"hiram-salita": _imported("hiram-salita")}
 
 
+async def test_imports_and_removed_words_after_a_migration(
+    postgres_container: PostgresContainer,
+    empty_migrated_engine: AsyncEngine,
+    tmp_path: Path,
+) -> None:
+    """Revision 0010 replaces ``lemma.source_ref``, which marked imported
+    words. Seeding must still keep those and delete the others that left
+    the YAML."""
+    url = postgres_container.get_connection_url()
+    await seed_database(url, _yaml_with(tmp_path, "dating-salita", "hiram-salita"))
+    await _import_verbs(url, tmp_path, "hiram-salita", "bagong-salita")
+    cfg = build_alembic_config(url)
+    names = "SELECT name, kind, gender, source FROM proper_name WHERE name = 'Bob'"
+
+    await asyncio.to_thread(command.downgrade, cfg, "0009")
+    async with empty_migrated_engine.begin() as conn:
+        assert (await conn.execute(text(names))).one() == ("Bob", "PERSON", "MALE", "R&C-1990")
+        imported = await conn.scalars(
+            text("SELECT citation_form FROM lemma WHERE source_ref = 'S' ORDER BY 1")
+        )
+        assert imported.all() == ["bagong-salita", "hiram-salita"]
+        # Nothing required a source to be in the ``source`` table.
+        await conn.execute(
+            text("UPDATE lemma SET source_ref = 'X' WHERE citation_form = 'bagong-salita'")
+        )
+    await asyncio.to_thread(command.upgrade, cfg, "head")
+    async with empty_migrated_engine.connect() as conn:
+        assert (await conn.execute(text(
+            "SELECT p.name, k.name, g.name, s.short_name FROM proper_name p "
+            "JOIN name_kind k ON k.id = kind_id JOIN gender g ON g.id = gender_id "
+            "JOIN source s ON s.id = source_id WHERE p.name = 'Bob'"
+        ))).one() == ("Bob", "PERSON", "MALE", "R&C-1990")
+    await seed_database(url)
+
+    assert await _test_verbs(url) == {
+        verb: _imported(verb) for verb in ("bagong-salita", "hiram-salita")
+    }
+
+
+async def test_seeded_sources_equal_the_yaml(
+    postgres_container: PostgresContainer,
+    empty_migrated_engine: AsyncEngine,
+    tmp_path: Path,
+) -> None:
+    """With their citations, which the parser doesn't read. A source that
+    an import added stays."""
+    url = postgres_container.get_connection_url()
+    await seed_database(url)
+    await _import_verbs(url, tmp_path, "bagong-salita")
+    await seed_database(url)
+
+    sources = yaml.safe_load((_DEFAULT_DATA_DIR / "sources.yaml").read_text(encoding="utf-8"))
+    async with empty_migrated_engine.connect() as conn:
+        rows = await conn.execute(text("SELECT short_name, full_citation FROM source"))
+        stored = {name: citation for name, citation in rows}
+    assert stored.pop("S") == "C"
+    assert stored == {s["short_name"]: s["full_citation"] for s in sources}
+
+
+async def test_seed_rejects_an_unlisted_source(
+    postgres_container: PostgresContainer,
+    empty_migrated_engine: AsyncEngine,
+    tmp_path: Path,
+) -> None:
+    data_dir = _yaml_with(tmp_path)
+    (data_dir / "sources.yaml").write_text(
+        "- {short_name: S, full_citation: C}\n", encoding="utf-8"
+    )
+    with pytest.raises(ValueError, match="not in sources.yaml: .*audit-corpus"):
+        await seed_database(postgres_container.get_connection_url(), data_dir)
+
+
+async def test_seed_has_room_for_more_words(
+    postgres_container: PostgresContainer,
+    empty_migrated_engine: AsyncEngine,
+    tmp_path: Path,
+) -> None:
+    """PostgreSQL allows 32,767 parameters in a statement, so the words
+    can't all go into one."""
+    verbs = [f"v{i}-salita" for i in range(2000)]
+    url = postgres_container.get_connection_url()
+    await seed_database(url, _yaml_with(tmp_path, *verbs))
+    assert (await _test_verbs(url)).keys() == set(verbs)
+
+
 async def test_seed_rejects_a_directory_without_a_lexicon(
     postgres_container: PostgresContainer,
     empty_migrated_engine: AsyncEngine,
