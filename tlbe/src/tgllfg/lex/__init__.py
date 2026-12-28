@@ -10,10 +10,13 @@ re-exports only; implementation lives in sibling modules.
 
 from tgllfg.lex.cache import (
     AffixEntry,
+    CliticPriorityEntry,
     LanguageEntry,
     LemmaEntry,
+    LemmaSenseEntry,
     LexCache,
     LexEntryRow,
+    MultiwordExpressionEntry,
     ParadigmCellEntry,
     ParadigmEntry,
     ParadigmSlotEntry,
@@ -37,11 +40,14 @@ from tgllfg.lex.repo import AsyncLexRepository, LemmaMatch
 __all__ = [
     "AffixEntry",
     "AsyncLexRepository",
+    "CliticPriorityEntry",
     "LanguageEntry",
     "LemmaEntry",
     "LemmaMatch",
+    "LemmaSenseEntry",
     "LexCache",
     "LexEntryRow",
+    "MultiwordExpressionEntry",
     "ParadigmCellEntry",
     "ParadigmEntry",
     "ParadigmSlotEntry",

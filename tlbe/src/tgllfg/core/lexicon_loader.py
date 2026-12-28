@@ -198,9 +198,8 @@ def _parse_record(rec: Any, where: str) -> Frame:
     morph_constraints: dict[str, FeatureValue] = {}
     if explicit_constraints_raw is not None:
         # Full override: replace the auto-fill entirely. Used by
-        # applicative entries (BEN / INSTR / REASON) authored as
-        # bare LexicalEntry(...) in BASE that intentionally
-        # under-specify CAUS / TR for a looser match, and by
+        # applicative entries (BEN / INSTR / REASON) that
+        # intentionally under-specify CAUS / TR for a looser match, and by
         # pseudo-verb control entries (gusto / ayaw / kaya / …)
         # that carry no VOICE at all.
         for k, v in explicit_constraints_raw.items():

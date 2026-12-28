@@ -13,8 +13,8 @@ textbook cases.
 
 Tagalog voice morphology is handled by storing per-voice intrinsic
 profiles directly on the lex entry: each voice-affixed verb form is a
-separate ``lex_entry`` row, so its ``intrinsic_classification`` JSONB
-already encodes which role is the pivot. The engine therefore
+separate argument frame, so its ``intrinsic_classification`` already
+encodes which role is the pivot. The engine therefore
 consumes pre-attached intrinsics — ``apply_voice_constraints`` exists
 for completeness, but the runtime caller typically passes
 ``voice_constraints=None``.

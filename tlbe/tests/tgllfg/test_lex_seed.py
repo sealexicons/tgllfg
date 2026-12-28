@@ -28,7 +28,7 @@ from tgllfg.lex import aload_morph_data_from_url, build_alembic_config
 from tgllfg.lex.import_csv import import_lemmas_csv
 from tgllfg.lex.seed import _DEFAULT_DATA_DIR, DATA_VERSION, seed_database
 from tgllfg.morph.loader import load_morph_data
-from tgllfg.morph.paradigms import Root
+from tgllfg.morph.paradigms import MorphData, Root
 
 pytestmark = pytest.mark.postgres
 
@@ -200,6 +200,38 @@ async def test_seed_deletes_lemmas_removed_from_the_yaml(
             text("SELECT count(*) FROM lemma_sense WHERE feats -> 'OLD' IS NOT NULL")
         )
     assert senses == 0
+
+
+async def test_seed_deletes_frames_clitics_and_expressions_removed_from_the_yaml(
+    postgres_container: PostgresContainer,
+    empty_migrated_engine: AsyncEngine,
+    tmp_path: Path,
+) -> None:
+    url = postgres_container.get_connection_url()
+    longer = _yaml_with(tmp_path)
+    for file, entry in {
+        "lexicon/plain_transitive.yaml": (
+            "{lemma: kain, voice: AV, pred: 'OLD <SUBJ>', a_structure: [ACTOR], "
+            "gf_defaults: {ACTOR: SUBJ}}"
+        ),
+        "clitics.yaml": "{surface: lumang-salita, priority: 500}",
+        "mwe.yaml": "{surface: lumang salita, pos: NOUN}",
+    }.items():
+        with (longer / file).open("a", encoding="utf-8") as fh:
+            fh.write(f"\n- {entry}\n")
+
+    def counts(data: MorphData) -> list[int]:
+        return [len(data.frames), len(data.clitic_priorities), len(data.mwes)]
+
+    shipped = load_morph_data()
+    await seed_database(url, longer)
+    assert counts(await aload_morph_data_from_url(url)) == [n + 1 for n in counts(shipped)]
+
+    await seed_database(url)
+    data = await aload_morph_data_from_url(url)
+    assert data.frames == shipped.frames
+    assert data.clitic_priorities == shipped.clitic_priorities
+    assert data.mwes == shipped.mwes
 
 
 async def test_seed_replaces_synonyms(
@@ -424,19 +456,30 @@ async def test_frames_keep_the_name_and_values_of_their_profile(
     assert both == 0
 
 
+@pytest.mark.parametrize(
+    ("lemma", "kind"),
+    [
+        ("wala-salita", "voice: AV"),
+        ("wala-salita", "morph_constraints: {CTRL_CLASS: PSYCH}"),
+        # The word is a particle, but not one with this feature.
+        ("gusto", "morph_constraints: {CTRL_CLASS: WALA}"),
+    ],
+)
 async def test_seed_rejects_a_frame_for_an_unknown_word(
     postgres_container: PostgresContainer,
     empty_migrated_engine: AsyncEngine,
     tmp_path: Path,
+    lemma: str,
+    kind: str,
 ) -> None:
     data_dir = _yaml_with(tmp_path)
     with (data_dir / "lexicon" / "control.yaml").open("a", encoding="utf-8") as fh:
         fh.write(
-            "\n- lemma: wala-salita\n  voice: AV\n  pred: 'X <SUBJ>'\n"
+            f"\n- lemma: {lemma}\n  {kind}\n  pred: 'X <SUBJ>'\n"
             "  a_structure: [ACTOR]\n  gf_defaults: {ACTOR: SUBJ}\n"
         )
 
-    with pytest.raises(ValueError, match="wala-salita"):
+    with pytest.raises(ValueError, match=f"no verb for the argument frame of '{lemma}'"):
         await seed_database(postgres_container.get_connection_url(), data_dir)
 
 

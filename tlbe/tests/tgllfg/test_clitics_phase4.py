@@ -279,6 +279,9 @@ def test_priorities_keep_what_the_yaml_says(tmp_path: Path) -> None:
     [
         ("- {surface: na}", "missing required field 'priority'"),
         ("- {priority: 100}", "missing required field 'surface'"),
+        ("- surface", r"clitics.yaml\[0\]: expected mapping, got str"),
+        ("- 5", r"clitics.yaml\[0\]: expected mapping, got int"),
+        ("- {surface: na, priority: 100, note: x, 1: y}", "unknown field"),
         ("- {surface: na, priority: 100, note: x}", "unknown field"),
         ("- {surface: na, priority: first}", "'priority' must be a whole number"),
         ("- {surface: na, priority: true}", "'priority' must be a whole number"),

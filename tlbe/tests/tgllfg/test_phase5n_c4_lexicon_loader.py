@@ -206,8 +206,7 @@ def test_morph_constraints_voice_must_agree(tmp_path: Path) -> None:
 
 def test_extra_constraints_overrides_and_extends(tmp_path: Path) -> None:
     """``extra_constraints`` adds MOOD/CAUS/APPL keys and overrides
-    the auto-filled defaults — mirrors the existing ``_entry()`` +
-    bespoke LexicalEntry constructions."""
+    the auto-filled defaults."""
     _write(
         tmp_path / "applicative.yaml",
         [

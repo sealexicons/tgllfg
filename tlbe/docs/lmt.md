@@ -84,8 +84,8 @@ top of lexical intrinsics; raises `ValueError` on conflict.
 ### `IntrinsicClassification`
 
 A `(role, intrinsics)` pair. Lex entries store a list of these
-as `LexicalEntry.intrinsic_classification`, keyed by role-name
-string for JSONB compatibility.
+as `LexicalEntry.intrinsic_classification`, keyed by role name,
+which can be stored as JSON.
 
 ### `MappingResult`
 
@@ -96,8 +96,9 @@ The output of `compute_mapping`: `mapping: dict[Role, str]` plus
 
 ### Step 1 — lex entry intrinsics
 
-Happens at the call site. The lexicon (`src/tgllfg/lexicon.py`
-`BASE` and `_synthesize_verb_entry`) attaches a per-voice profile
+Happens at the call site. The lexicon (the argument frames in
+`data/tgl/lexicon/`, and `_synthesize_verb_entry` in
+`src/tgllfg/core/lexicon.py`) attaches a per-voice profile
 to each entry. Each profile pins exactly one role at `[-r, -o]`
 (the pivot for that voice form); non-pivot ng-NPs are `[+r, +o]`
 (typed `OBJ-θ`) and non-pivot sa-NPs are `[+r, -o]` (typed

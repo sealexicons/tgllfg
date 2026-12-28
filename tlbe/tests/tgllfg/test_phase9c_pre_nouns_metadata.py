@@ -387,6 +387,8 @@ class TestMultiwordLoan:
             ("- {surface: post office, pos: NOUN, loan: KLINGON}", "unknown loan"),
             ("- {surface: post office}", "missing required field 'pos'"),
             ("- {pos: NOUN}", "missing required field 'surface'"),
+            ("- surface", r"mwe.yaml\[0\]: expected mapping, got str"),
+            ("- {surface: post office, pos: NOUN, laon: x, 1: y}", "unknown field"),
             ("- {surface: post office, pos: NOUN, laon: ENGLISH}", "unknown field"),
             ("- {surface: post office, pos: NOUN, gloss: 1}", "'gloss' must be text"),
             ("- {surface: post office, pos: NOUN, feats: [A]}", "'feats' must be a mapping"),

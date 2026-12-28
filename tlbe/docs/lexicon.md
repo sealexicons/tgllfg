@@ -9,8 +9,9 @@ The Phase 3 lexicon is a Postgres 17 database authored from two
 sources:
 
 - **Project-owned YAML** under `data/tgl/`: roots, names, sources, paradigms,
-  particles, pronouns, sandhi rules, affix inventory, argument frames. Loaded into
-  the DB by `tgllfg lex seed`. The YAML is the source of truth for
+  particles, pronouns, sandhi rules, affix inventory, argument frames,
+  clitic priorities, multiword expressions. Loaded into the DB by
+  `tgllfg lex seed`. The YAML is the source of truth for
   these tables; re-seeding overwrites them, and deletes the lemmas
   that are no longer in the YAML.
 - **External CSV imports** with citation tracking, e.g. public-domain
@@ -116,17 +117,17 @@ A freshly seeded database gives the same entries as the YAML, in the
 same order, and so the same words with the same analyses. The keys of
 the features are in the same order too, because the parser builds
 equations in that order. That is why features and argument frames are
-stored as `json`, not as `jsonb`, which reorders keys. `test_lex_adapter.py` compares the two
-in full, and `uv run poe test-gate`, the final gate before a commit,
-always runs it.
+stored as `json`, not as `jsonb`, which reorders keys.
+`test_lex_adapter.py` compares the two in full, and
+`uv run poe test-gate`, the final gate before a commit, always runs it.
 
 With `db`, the parser reads no YAML at all.
 
 A new field on a root, name, cell, particle, pronoun, clitic priority or
 multiword expression (`morph/paradigms.py`), or on an argument frame
-(`core/common.py`), needs
-a column (`lex/models.py` and a migration), a value in `lex/seed.py`, and
-a line in `lex/cache.py` and `lex/adapter.py`. Once an entry in the YAML uses the field, the
+(`core/common.py`), needs a column (`lex/models.py` and a migration), a
+value in `lex/seed.py`, and a line in `lex/cache.py` and
+`lex/adapter.py`. Once an entry in the YAML uses the field, the
 comparison fails until it has them, even if the analyzer doesn't use it.
 
 ### Values that repeat

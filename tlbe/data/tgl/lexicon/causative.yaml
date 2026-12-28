@@ -11,10 +11,9 @@
 #     is matrix SUBJ, the caused event is XCOMP.
 #
 # All entries use the explicit ``morph_constraints`` override
-# form: BASE constructed them as bare ``LexicalEntry(...)`` with
-# only ``{VOICE, CAUS}`` (or ``{VOICE, CAUS, CTRL_CLASS}``) — no
-# CAUS=NONE default, no TR=TR, no APPL=NONE. Preserving the
-# loose-match shape.
+# form, with only ``{VOICE, CAUS}`` (or ``{VOICE, CAUS,
+# CTRL_CLASS}``): no CAUS=NONE default, no TR=TR, no APPL=NONE.
+# That gives a looser match.
 
 # kain — eat / feed / cause-to-eat.
 - lemma: kain

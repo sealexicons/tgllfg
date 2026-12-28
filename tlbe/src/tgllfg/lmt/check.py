@@ -288,7 +288,7 @@ def apply_lmt_with_check(
     doesn't trigger a redundant check.
 
     The fallback path keeps the synthesizer-driven parses
-    (verbs absent from :data:`BASE`) producing an :class:`AStructure`
+    (verbs without an argument frame) producing an :class:`AStructure`
     even though the LMT bridge has nothing to read intrinsics from.
     No LMT diagnostics are emitted on the fallback — the synthesizer's
     own intrinsics already match its ``gf_defaults``, so the legacy

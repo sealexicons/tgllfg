@@ -353,7 +353,7 @@ class ProperName:
 
 @dataclass
 class MorphData:
-    """The fully-loaded morphological lexicon, ready to drive analysis."""
+    """The whole lexicon that the parser uses, from either backend."""
     roots: list[Root] = field(default_factory=list)
     names: list[ProperName] = field(default_factory=list)
     paradigm_cells: list[VerbalCell] = field(default_factory=list)

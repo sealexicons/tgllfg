@@ -20,9 +20,9 @@ from .common import LexicalEntry, MorphAnalysis
 # Per-voice ``[±r, ±o]`` intrinsic profiles for the Phase 4 anchor
 # patterns. Keyed by the canonical pattern name; values are the
 # intrinsic-classification dicts ready to pass to ``LexicalEntry``.
-# Each profile pins exactly one role at ``[-r, -o]`` (the pivot for that voice form); non-pivot ng-NPs are ``[+r, +o]``
-# (typed OBJ-θ via the BK truth table) and non-pivot sa-NPs are
-# ``[+r, -o]`` (typed OBL-θ).
+# Each profile pins exactly one role at ``[-r, -o]`` (the pivot for
+# that voice form); non-pivot ng-NPs are ``[+r, +o]`` (typed OBJ-θ via
+# the BK truth table) and non-pivot sa-NPs are ``[+r, -o]`` (typed OBL-θ).
 #
 # Multi-GEN-NP frames (3-arg applicatives / causatives) are
 # documented in ``tests/tgllfg/test_lmt_voice_mappings.py`` but not
@@ -515,7 +515,7 @@ def lookup_lexicon(
     """
     from ..morph.analyzer import _get_default
 
-    base = _get_default().entries
+    base = _get_default().entries_by_lemma
     out: list[list[tuple[MorphAnalysis, LexicalEntry | None]]] = []
     for cand_list in mlist:
         pairs: list[tuple[MorphAnalysis, LexicalEntry | None]] = []

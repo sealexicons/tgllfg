@@ -138,6 +138,9 @@ def _read_yaml(path: Path) -> list[dict[str, Any]]:
         raise ValueError(
             f"{path}: expected top-level list, got {type(loaded).__name__}"
         )
+    for i, rec in enumerate(loaded):
+        if not isinstance(rec, dict):
+            raise ValueError(f"{path}[{i}]: expected mapping, got {type(rec).__name__}")
     return loaded
 
 
@@ -153,7 +156,7 @@ def _check_text_fields(
     """Reject a ``record`` with other fields than ``allowed``, or with a
     value that isn't text."""
     if unknown := record.keys() - allowed:
-        raise ValueError(f"{where}: unknown field {sorted(unknown)}")
+        raise ValueError(f"{where}: unknown field {sorted(unknown, key=str)}")
     for field, value in record.items():
         if not (isinstance(value, str) and value):
             raise ValueError(f"{where}: {field!r} must be text, not {value!r}")

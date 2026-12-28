@@ -6,7 +6,9 @@
 from .analyzer import Analyzer, analyze_tokens, generate_form
 from .loader import load_morph_data
 from .paradigms import (
+    MWE,
     AdjectiveCell,
+    CliticPriority,
     MorphData,
     Operation,
     ParadigmCell,
@@ -19,8 +21,10 @@ from .paradigms import (
 )
 
 __all__ = [
+    "MWE",
     "AdjectiveCell",
     "Analyzer",
+    "CliticPriority",
     "MorphData",
     "Operation",
     "ParadigmCell",

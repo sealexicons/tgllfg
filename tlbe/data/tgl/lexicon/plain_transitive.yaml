@@ -3,16 +3,15 @@
 
 # Plain-transitive AV / OV lex entries — Phase 5n.C.4 Commit 14.
 #
-# Each record migrates one ``LexicalEntry`` authored via ``_entry()``
-# in the ``BASE`` dict at ``src/tgllfg/core/lexicon.py``. The
+# The schema is in ``docs/lex-yaml-schema.md``. The
 # defining property of this file: VOICE ∈ {AV, OV}, TR=TR,
 # CAUS=NONE, APPL=NONE, no CTRL_CLASS. Applicative DV / IV / BV / LV
 # entries live in ``applicative.yaml``; causative entries in
 # ``causative.yaml``; control verbs in ``control.yaml``.
 #
-# Each lemma's AV entry precedes its OV entry to preserve the
-# BASE-side first-match-wins order (the analyzer picks the first
-# entry whose ``morph_constraints`` match the MorphAnalysis).
+# All the entries whose ``morph_constraints`` match an analysis are
+# used, in the order of this file. That order can decide which parse
+# of a sentence comes first.
 
 # kain — eat. AV transitive ("Kumain siya ng mansanas") + OV
 # patient pivot ("Kinain niya ang mansanas").

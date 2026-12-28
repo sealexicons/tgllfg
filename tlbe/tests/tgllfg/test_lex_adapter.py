@@ -14,6 +14,9 @@ order of their keys, so the tests compare the ``repr`` of an entry.
 """
 
 import asyncio
+import os
+import subprocess
+import sys
 from collections.abc import AsyncIterator
 from dataclasses import fields
 from itertools import zip_longest
@@ -132,6 +135,8 @@ async def test_both_backends_give_identical_parses(
         "Maganda ang bahay ni Juan.",
         "Gusto ko ng isda.",
         "Dapat kumain ang bata.",
+        # A multiword expression, and several clitics.
+        "Kumain ba na siya ng ice cream?",
     ]
     from_yaml = [_parses_as_text(s) for s in sentences]
     assert all(from_yaml)
@@ -141,24 +146,45 @@ async def test_both_backends_give_identical_parses(
     assert [_parses_as_text(s) for s in sentences] == from_yaml
 
 
-async def test_db_backend_reads_no_yaml(
-    postgres_container: PostgresContainer,
-    seeded_engine: AsyncEngine,
-    monkeypatch: pytest.MonkeyPatch,
+_PARSE_WITHOUT_YAML = """
+import sys
+import yaml
+
+def no_yaml(*args, **kwargs):
+    raise AssertionError("read a YAML file")
+
+yaml.load = no_yaml  # ``safe_load`` calls it
+
+from tgllfg.core.pipeline import parse_text
+
+for sentence in sys.argv[1:]:
+    assert parse_text(sentence), sentence
+"""
+
+
+@pytest.mark.parametrize("backend", ["db", "yaml"])
+async def test_only_the_yaml_backend_reads_yaml(
+    postgres_container: PostgresContainer, seeded_engine: AsyncEngine, backend: str
 ) -> None:
-    """Neither to load the lexicon nor to parse (#324)."""
-
-    def no_yaml(*args: object, **kwargs: object) -> object:
-        raise AssertionError("the db backend read a YAML file")
-
-    monkeypatch.setenv(BACKEND_ENV, "db")
-    monkeypatch.setenv(DATABASE_URL_ENV, postgres_container.get_connection_url())
-    monkeypatch.setattr("tgllfg.morph.analyzer._default_analyzer", None)
-    monkeypatch.setattr("yaml.safe_load", no_yaml)
-
-    # The second one has a multiword expression and several clitics.
-    for sentence in ("Kumain ang aso ng isda.", "Kumain ba na siya ng ice cream?"):
-        assert await asyncio.to_thread(parse_text, sentence), sentence
+    """The db backend reads none when it is imported, when it loads the
+    lexicon, or when it parses (#324). In a new process, because in this
+    one the modules are imported and the caches may be full."""
+    result = await asyncio.to_thread(
+        subprocess.run,
+        [
+            sys.executable, "-c", _PARSE_WITHOUT_YAML,
+            "Kumain ang aso ng isda.", "Kumain ba na siya ng ice cream?",
+        ],
+        env=os.environ
+        | {BACKEND_ENV: backend, DATABASE_URL_ENV: postgres_container.get_connection_url()},
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if backend == "db":
+        assert result.returncode == 0, result.stderr
+    else:
+        assert "read a YAML file" in result.stderr
 
 
 async def test_db_equals_yaml_after_seeding_twice(

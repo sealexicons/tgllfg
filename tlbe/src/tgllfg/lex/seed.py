@@ -11,7 +11,8 @@ Seeded tables: ``language``, ``source``, ``lemma``, ``lemma_sense``,
 ``proper_name`` and the lookup tables these refer to, ``affix``,
 ``paradigm_cell``, ``sandhi_rule``, ``particle``, ``pronoun``,
 ``lex_entry``, ``clitic_priority``, ``multiword_expression``,
-``voice_alias``, plus a ``data_version`` row in ``lex_metadata``. ``paradigm`` and ``paradigm_slot`` stay empty.
+``voice_alias``, plus a ``data_version`` row in ``lex_metadata``.
+``paradigm`` and ``paradigm_slot`` stay empty.
 
 Idempotency strategy:
 
