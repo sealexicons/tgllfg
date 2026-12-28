@@ -327,6 +327,16 @@ class _Earley:
         self._predicted: list[set[CategoryPattern]] = [
             set() for _ in range(n + 1)
         ]
+        # The unfinished states of each column, by the category they
+        # need next.
+        self._waiting: list[dict[str, list[StateInfo]]] = [
+            {} for _ in range(n + 1)
+        ]
+        # The words that can fill each column, by category. They are
+        # made once, because nearly every state asks for them.
+        self._leaves = [
+            _leaves_by_category(col, cands) for col, cands in enumerate(tokens)
+        ]
 
     def run(self) -> PackedForest:
         # Seed: every rule with an LHS compatible with the start symbol.
@@ -408,29 +418,18 @@ class _Earley:
     ) -> None:
         if col >= len(self.tokens):
             return
-        for ma, le in self.tokens[col]:
-            lex_pat = _ma_to_pattern(ma)
-            if not matches(expected, lex_pat):
-                continue
-            leaf = LeafCompletion(
-                surface=ma.lemma,
-                category=lex_pat,
-                equations=_lex_equations(ma, le),
-                span=(col, col + 1),
-                gloss=ma.gloss,
-            )
-            self._advance(state, leaf, col + 1)
+        for leaf in self._leaves[col].get(expected.category, ()):
+            if matches(expected, leaf.category):
+                self._advance(state, leaf, col + 1)
 
     def _complete(self, state: StateInfo) -> None:
         # Index for retroactive completion
         key = (state.rule.lhs.category, state.start)
         self._completed_by_start.setdefault(key, []).append(state)
         # Find waiting parents
-        for waiter in list(self._chart[state.start].values()):
-            if waiter.dot >= len(waiter.rule.rhs):
-                continue
-            expected = waiter.rule.rhs[waiter.dot]
-            if matches(expected, state.rule.lhs):
+        waiting = self._waiting[state.start].get(key[0], ())
+        for waiter in list(waiting):
+            if matches(waiter.rule.rhs[waiter.dot], state.rule.lhs):
                 self._advance(waiter, state, state.end)
 
     def _advance(
@@ -463,6 +462,9 @@ class _Earley:
         chart_col[key] = state
         self._state_count += 1
         self._agenda.append((col, state))
+        if state.dot < len(state.rule.rhs):
+            needed = state.rule.rhs[state.dot].category
+            self._waiting[col].setdefault(needed, []).append(state)
         return state
 
 
@@ -680,6 +682,25 @@ def _ma_to_pattern(ma: MorphAnalysis) -> CategoryPattern:
             feats.append((k, v))
     feats.sort(key=lambda kv: kv[0])
     return CategoryPattern(cat, tuple(feats))
+
+
+def _leaves_by_category(
+    col: int, cands: list[tuple[MorphAnalysis, LexicalEntry | None]]
+) -> dict[str, list[LeafCompletion]]:
+    """The leaves a token at ``col`` can be, in the order of ``cands``."""
+    leaves: dict[str, list[LeafCompletion]] = {}
+    for ma, le in cands:
+        pattern = _ma_to_pattern(ma)
+        leaves.setdefault(pattern.category, []).append(
+            LeafCompletion(
+                surface=ma.lemma,
+                category=pattern,
+                equations=_lex_equations(ma, le),
+                span=(col, col + 1),
+                gloss=ma.gloss,
+            )
+        )
+    return leaves
 
 
 def _lex_equations(

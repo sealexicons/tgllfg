@@ -8,9 +8,11 @@ import pytest
 from tgllfg.core.common import LexicalEntry, MorphAnalysis
 from tgllfg.parse import (
     PackedForest,
+    earley,
     parse_with_annotations,
 )
 from tgllfg.cfg import CategoryPattern, CompiledGrammar, Grammar, Rule
+from tgllfg.cfg.compile import matches
 
 
 # === Helpers ===============================================================
@@ -173,6 +175,68 @@ class TestEquationPropagation:
         v = forest.trees[0].children[0]
         assert "(↑ PRED) = 'EAT <SUBJ, OBJ>'" in v.equations
         assert "(↑ LEX-ASTRUCT) = 'AGENT,PATIENT'" in v.equations
+
+
+# === Work per parse =======================================================
+
+class TestWorkPerParse:
+    """Rules that ask for something else add no work per word."""
+
+    @staticmethod
+    def _rules(others: int) -> Grammar:
+        # None of the others fits: they want a V with a feature it
+        # lacks, or a category that isn't in the sentence.
+        return _grammar(
+            Rule("S", ["A", "B"], []),
+            Rule("A", ["V"], []),
+            Rule("B", ["N"], []),
+            *(Rule("S", [f"V[F{i}=X]", "B"], []) for i in range(others)),
+            *(Rule("S", [f"C{i}", "B"], []) for i in range(others)),
+        )
+
+    def _parse(self, others: int) -> None:
+        forest = parse_with_annotations(
+            [_tok("V"), _tok("N")], self._rules(others)
+        )
+        assert len(forest.trees) == 1
+
+    def test_a_words_category_is_worked_out_once(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        words: list[str] = []
+        to_pattern = earley._ma_to_pattern
+
+        def counted(ma: MorphAnalysis) -> CategoryPattern:
+            words.append(ma.pos)
+            return to_pattern(ma)
+
+        monkeypatch.setattr(earley, "_ma_to_pattern", counted)
+        self._parse(50)
+        assert words == ["V", "N"]
+
+    def _comparisons(
+        self, others: int, monkeypatch: pytest.MonkeyPatch
+    ) -> int:
+        """How often a finished phrase is compared with what a rule needs."""
+        compared = 0
+
+        def counted(
+            expected: CategoryPattern, candidate: CategoryPattern
+        ) -> bool:
+            nonlocal compared
+            compared += candidate.category in ("A", "B")
+            return matches(expected, candidate)
+
+        monkeypatch.setattr(earley, "matches", counted)
+        self._parse(others)
+        return compared
+
+    def test_a_finished_phrase_only_meets_rules_that_need_its_kind(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        assert self._comparisons(50, monkeypatch) == self._comparisons(
+            0, monkeypatch
+        )
 
 
 # === Forest size cap ======================================================
