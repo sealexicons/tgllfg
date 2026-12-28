@@ -20,14 +20,16 @@ def _preds(word: str) -> list[str]:
 
 
 def test_lookup_uses_the_frames_of_the_analyzer(monkeypatch: pytest.MonkeyPatch) -> None:
-    assert _preds("gusto") == ["WANT <SUBJ, XCOMP>", "WANT <SUBJ, OBJ>"]
+    assert _preds("gusto") == [
+        "WANT <SUBJ, XCOMP>", "WANT <SUBJ, OBJ>", "WANT <SUBJ, COMP>",
+    ]
 
     data = load_morph_data()
     others = [f for f in data.frames if f.entry.pred != "WANT <SUBJ, OBJ>"]
     monkeypatch.setattr(
         "tgllfg.morph.analyzer._default_analyzer", Analyzer(replace(data, frames=others))
     )
-    assert _preds("gusto") == ["WANT <SUBJ, XCOMP>"]
+    assert _preds("gusto") == ["WANT <SUBJ, XCOMP>", "WANT <SUBJ, COMP>"]
 
 
 def test_frames_keep_what_the_yaml_says() -> None:

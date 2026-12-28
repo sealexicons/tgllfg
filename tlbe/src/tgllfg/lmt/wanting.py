@@ -14,7 +14,8 @@ rules alone would allow readings that :func:`check_wanting` rejects:
   not about wanting Maria. A person is definite, so takes *ang*, *si*
   or *sa* (Schachter & Otanes 1972 §4.21);
 * a clause that is wanted as a relative clause: *Gusto kong kumain ng
-  isda* is not "I, who ate, want fish".
+  isda* is not "I, who ate, want fish", and *ang maaaring kumain* is not
+  "the possibility that ate" (#330).
 
 These conditions depend on what kind of phrase fills a role, and on two
 of its features together, which the equation language can't negate.
@@ -38,6 +39,17 @@ def _object_frames(lex_items: LexItems) -> set[str]:
     }
 
 
+def _modals(lex_items: LexItems) -> set[str]:
+    """The lemmas in the sentence that can mean "can" or "need", such as
+    *maaari* and *kailangan*. Both are also nouns."""
+    return {
+        ma.lemma
+        for candidates in lex_items
+        for ma, _ in candidates
+        if ma.feats.get("CTRL_CLASS") == "MODAL"
+    }
+
+
 def _is_person(f: FStructure) -> bool:
     """Whether a *ng* phrase is a personal pronoun or a person's name."""
     if "COORD" in f.feats:
@@ -48,7 +60,11 @@ def _is_person(f: FStructure) -> bool:
 
 
 def _relatives(f: FStructure) -> list[FStructure]:
-    return [m for m in members(f, "ADJ") if "REL-PRO" in m.feats]
+    """The relative clauses on `f`. One before the noun can lack a REL-PRO
+    (*kaining isda*)."""
+    return [
+        m for m in members(f, "ADJ") if "REL-PRO" in m.feats or "VOICE" in m.feats
+    ]
 
 
 def _has_bare_relative(f: FStructure) -> bool:
@@ -71,10 +87,28 @@ def check_wanting(f: FStructure, lex_items: LexItems) -> list[Diagnostic]:
         diagnostics.append(Diagnostic(kind=kind, message=message, path=path))
 
     preds = _object_frames(lex_items)
+    modals = _modals(lex_items)
     for node, path in walk_fstructures(f):
+        if node.feats.get("LEMMA") in modals:
+            # ang kailangang gawin, ang kailangan mong gawin
+            owner = node.feats.get("POSS")
+            relatives = _relatives(node)
+            if isinstance(owner, FStructure) and _is_person(owner):
+                relatives += _relatives(owner)
+            if any("VOICE" in r.feats for r in relatives):
+                reject("wanted-clause-read-as-relative",
+                       "a clause after maaari or kailangan is not a relative",
+                       (*path, "ADJ"))
         if (
             any(r.feats.get("STATIVE_PRED") is True for r in _relatives(node))
-            and _has_bare_relative(node)
+            and (
+                _has_bare_relative(node)
+                # ang gusto kong mangyari
+                or node.feats.get("PRED") == "PRO"
+                and any(
+                    r.feats.get("ASPECT") == "CTPL" for r in _relatives(node)
+                )
+            )
         ):
             reject("wanted-clause-read-as-relative",
                    "what is wanted is a clause, not a second relative",

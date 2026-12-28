@@ -5489,27 +5489,32 @@ def register_rules(rules: list[Rule]) -> None:
     #
     # Reference: S&O 1972 §11.5 (existential HAVE with RC body);
     # R&G 1981 ANG MANOK sent-25.
-    rules.append(Rule(
-        "S",
-        [
-            "PART[EXISTENTIAL, POLARITY=POS]",
-            "V",
-            "PRON[CASE=NOM]",
-            "PART[LINK=NG]",
-            "N",
-        ],
-        [
-            "(↑ PRED) = 'EXIST <SUBJ>'",
-            "(↑ SUBJ) = ↓5",
-            "(↑ SUBJ POSSESSOR) = ↓3",
-            "(↑ CLAUSE_TYPE) = 'EXISTENTIAL'",
-            "(↑ POLARITY) = 'POS'",
-            "(↑ HAVE) = true",
-            "(↓1 EXISTENTIAL) =c true",
-            "(↓1 POLARITY) =c 'POS'",
-            "(↓4 LINK) =c 'NG'",
-        ],
-    ))
+    #
+    # Not *gusto* or *dapat*: ``May gusto akong kaining isda.`` is in
+    # cfg/wanting.py.
+    for verb_or_alam in ("(↓2 VOICE)", "(↓2 CTRL_CLASS) =c 'KNOW'"):
+        rules.append(Rule(
+            "S",
+            [
+                "PART[EXISTENTIAL, POLARITY=POS]",
+                "V",
+                "PRON[CASE=NOM]",
+                "PART[LINK=NG]",
+                "N",
+            ],
+            [
+                "(↑ PRED) = 'EXIST <SUBJ>'",
+                "(↑ SUBJ) = ↓5",
+                "(↑ SUBJ POSSESSOR) = ↓3",
+                "(↑ CLAUSE_TYPE) = 'EXISTENTIAL'",
+                "(↑ POLARITY) = 'POS'",
+                "(↑ HAVE) = true",
+                "(↓1 EXISTENTIAL) =c true",
+                "(↓1 POLARITY) =c 'POS'",
+                verb_or_alam,
+                "(↓4 LINK) =c 'NG'",
+            ],
+        ))
 
     # Commit 5b: positive HAVE — internal clitic possessor.
     rules.append(Rule(

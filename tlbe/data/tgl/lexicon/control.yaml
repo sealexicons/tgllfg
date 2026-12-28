@@ -4,10 +4,11 @@
 # Control verb lex entries — Phase 5n.C.4 Commit 16.
 #
 # Five sub-classes by ``CTRL_CLASS``:
-#   * PSYCH    — gusto / ayaw / kaya. GEN experiencer is matrix
-#                SUBJ; pseudo-verbs (no morphological voice).
+#   * PSYCH    — gusto / ayaw / ibig / nais / kaya. GEN experiencer
+#                is matrix SUBJ; pseudo-verbs (no morphological voice).
 #                gusto / ayaw also take a ng object (their second
-#                entry; #287).
+#                entry; #287). All but kaya also take a clause with
+#                its own subject as COMP (#330).
 #   * KNOW     — alam / akala / isip / naririnig / naaalala.
 #                COMP complement (vs XCOMP); same SUBJ binding.
 #   * MODAL    — dapat / puwede / maaari / kailangan. AGENT-pivot
@@ -71,6 +72,68 @@
   gf_defaults:
     EXPERIENCER: SUBJ
     COMPLEMENT: XCOMP
+  morph_constraints:
+    CTRL_CLASS: PSYCH
+  intrinsic: PSYCH_CONTROL
+
+- lemma: ibig
+  pred: "WISH <SUBJ, XCOMP>"
+  a_structure: [EXPERIENCER, COMPLEMENT]
+  gf_defaults:
+    EXPERIENCER: SUBJ
+    COMPLEMENT: XCOMP
+  morph_constraints:
+    CTRL_CLASS: PSYCH
+  intrinsic: PSYCH_CONTROL
+
+- lemma: nais
+  pred: "WISH <SUBJ, XCOMP>"
+  a_structure: [EXPERIENCER, COMPLEMENT]
+  gf_defaults:
+    EXPERIENCER: SUBJ
+    COMPLEMENT: XCOMP
+  morph_constraints:
+    CTRL_CLASS: PSYCH
+  intrinsic: PSYCH_CONTROL
+
+# Wanting someone else to do something: *gusto ni Maria na gawin ni Juan*
+# (S&O 1972 §4.21, type 5; #330). *Kaya* can't be used like this.
+- lemma: gusto
+  pred: "WANT <SUBJ, COMP>"
+  a_structure: [EXPERIENCER, COMPLEMENT]
+  gf_defaults:
+    EXPERIENCER: SUBJ
+    COMPLEMENT: COMP
+  morph_constraints:
+    CTRL_CLASS: PSYCH
+  intrinsic: PSYCH_CONTROL
+
+- lemma: ayaw
+  pred: "DISLIKE <SUBJ, COMP>"
+  a_structure: [EXPERIENCER, COMPLEMENT]
+  gf_defaults:
+    EXPERIENCER: SUBJ
+    COMPLEMENT: COMP
+  morph_constraints:
+    CTRL_CLASS: PSYCH
+  intrinsic: PSYCH_CONTROL
+
+- lemma: ibig
+  pred: "WISH <SUBJ, COMP>"
+  a_structure: [EXPERIENCER, COMPLEMENT]
+  gf_defaults:
+    EXPERIENCER: SUBJ
+    COMPLEMENT: COMP
+  morph_constraints:
+    CTRL_CLASS: PSYCH
+  intrinsic: PSYCH_CONTROL
+
+- lemma: nais
+  pred: "WISH <SUBJ, COMP>"
+  a_structure: [EXPERIENCER, COMPLEMENT]
+  gf_defaults:
+    EXPERIENCER: SUBJ
+    COMPLEMENT: COMP
   morph_constraints:
     CTRL_CLASS: PSYCH
   intrinsic: PSYCH_CONTROL

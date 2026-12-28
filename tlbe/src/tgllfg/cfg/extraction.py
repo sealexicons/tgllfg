@@ -256,6 +256,8 @@ def register_rules(rules: list[Rule]) -> None:
     #      ``taong mahilig magtanim ng bulaklak``
     #   3. V + DAT-PP (locative / sa-OBL):
     #      ``taong mahilig pumunta sa Maynila``
+    #
+    # Not *ayaw*: ``Sino ang ayaw kumain?`` is in cfg/wanting.py.
     rules.append(Rule(
         "S_GAP",
         ["ADJ[PREDICATIVE]", "V[VOICE=AV]"],
@@ -267,6 +269,7 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑ ADJ_LEMMA) = ↓1 LEMMA",
             "(↑ PREDICATIVE) = true",
             "(↓1 PREDICATIVE) =c true",
+            "¬ (↓1 STATIVE_PRED)",
         ],
     ))
     rules.append(Rule(
@@ -281,6 +284,7 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑ ADJ_LEMMA) = ↓1 LEMMA",
             "(↑ PREDICATIVE) = true",
             "(↓1 PREDICATIVE) =c true",
+            "¬ (↓1 STATIVE_PRED)",
         ],
     ))
     rules.append(Rule(
@@ -295,6 +299,7 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑ ADJ_LEMMA) = ↓1 LEMMA",
             "(↑ PREDICATIVE) = true",
             "(↓1 PREDICATIVE) =c true",
+            "¬ (↓1 STATIVE_PRED)",
         ],
     ))
 

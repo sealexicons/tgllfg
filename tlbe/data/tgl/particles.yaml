@@ -522,10 +522,18 @@
   feats: {CTRL_CLASS: PSYCH, REDUP: FULL, REDUP_SEM: INTENS, LEMMA: gusto}
 - surface: ayaw
   pos: VERB
-  feats: {CTRL_CLASS: PSYCH}
+  feats: {CTRL_CLASS: PSYCH, LEMMA: ayaw}
 - surface: kaya
   pos: VERB
   feats: {CTRL_CLASS: PSYCH}
+# *Ibig* and *nais* mean the same as *gusto*, and are more formal (S&O 1972
+# §4.21; #330).
+- surface: ibig
+  pos: VERB
+  feats: {CTRL_CLASS: PSYCH, LEMMA: ibig}
+- surface: nais
+  pos: VERB
+  feats: {CTRL_CLASS: PSYCH, LEMMA: nais}
 
 # Phase 5i Commit 8: indirect-Q embedding ``alam`` "know". Like
 # the psych pseudo-verbs above, ``alam`` is uninflected (no voice
@@ -2766,10 +2774,6 @@
 - surface: nasaan
   pos: ADV
   feats: {WH: true, ADV_TYPE: LOCATION, LOC_EXISTENTIAL: true, LEMMA: nasaan}
-
-- surface: nais
-  pos: VERB
-  feats: {CTRL_CLASS: PSYCH, LEMMA: nais}
 
 - surface: maging
   pos: VERB

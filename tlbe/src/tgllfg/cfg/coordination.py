@@ -255,20 +255,32 @@ def register_rules(rules: list[Rule]) -> None:
         # conjuncts share the matrix's SUBJ — when the headless-RC
         # wrap later binds matrix SUBJ to the head NP, both V
         # daughters see it as their pivot.
-        rules.append(Rule(
-            "S_GAP",
-            [
+        #
+        # If only the second verb has its actor expressed, the first one
+        # shares it: ``Ano ang niluto at kinain ni Taka?`` is about what
+        # Taka cooked. That is in cfg/wanting.py, and the gates keep "what
+        # was cooked, and eaten by Taka" out.
+        for gate in (
+            ["¬ (↓3 OBJ-AGENT CASE)"],
+            ["(↓3 OBJ-AGENT CASE)", "(↓1 OBJ-AGENT CASE)"],
+            ["(↓3 OBJ-AGENT CASE)", "(↓1 VOICE) =c 'AV'"],
+            ["(↓3 OBJ-AGENT CASE)", "¬ (↓1 VOICE)"],
+        ):
+            rules.append(Rule(
                 "S_GAP",
-                f"PART[COORD={coord}]",
-                "S_GAP",
-            ],
-            [
-                "(↑) = ↓1",
-                "↓3 ∈ (↑ CONJUNCTS)",
-                "(↓3 SUBJ) = (↑ SUBJ)",
-                f"(↓2 COORD) =c '{coord}'",
-            ],
-        ))
+                [
+                    "S_GAP",
+                    f"PART[COORD={coord}]",
+                    "S_GAP",
+                ],
+                [
+                    "(↑) = ↓1",
+                    "↓3 ∈ (↑ CONJUNCTS)",
+                    "(↓3 SUBJ) = (↑ SUBJ)",
+                    f"(↓2 COORD) =c '{coord}'",
+                    *gate,
+                ],
+            ))
 
 
     # --- Phase 10.J.post-12.11: S_XCOMP coord (binary + 3-conjunct) -----

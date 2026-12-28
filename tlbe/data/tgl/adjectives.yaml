@@ -776,6 +776,12 @@
   affix_class: []
   source: audit-corpus
 
+- citation: ibig
+  pos: ADJ
+  gloss: wanted, liked (predicate "ibig ko X" = "I want / like X")
+  affix_class: []
+  feats: {STATIVE_PRED: true}
+
 - citation: ikli
   pos: ADJ
   gloss: short (in length)
@@ -1519,6 +1525,12 @@
   pos: ADJ
   gloss: cheap, inexpensive (antonym of mahal); young, tender, unripe, immature
   affix_class: [adj_redup, bare_adj, ka_redup_an]
+
+- citation: nais
+  pos: ADJ
+  gloss: wanted, wished for (predicate "nais ko X" = "I wish for X")
+  affix_class: []
+  feats: {STATIVE_PRED: true}
 
 - citation: nakapagtataka
   pos: ADJ

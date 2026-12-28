@@ -1,0 +1,329 @@
+# Copyright (c) 2025-2026 G & R Associates LLC
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# tgllfg/cfg/wanting.py
+
+"""Clauses about wanting an action, with a gap (#330).
+
+``Ano ang gusto mong kainin?`` "What do you want to eat?" asks about the
+thing eaten, which belongs to the second verb. The clause after *ang* is
+a relative clause with its gap one clause down. There are two kinds:
+
+* ``S_GAP_WANTED``: the gap is in the action. ``REL-PRO`` is the subject
+  of the ``XCOMP`` (*gusto mong kainin*, where the one who wants also
+  acts) or of the ``COMP`` (*gusto ni Maria na gawin ni Juan*, where
+  someone else acts).
+* ``S_GAP_WANTER``: the gap is the one who wants (*gustong kumain*).
+
+*Dapat* "should", *puwede* and *maaari* "can" and *kailangan* "need" have
+the same clauses, except that nobody else can act: ``Ano ang dapat kong
+gawin?``
+
+``S_GAP`` can't be used for them, because its gap is always its own
+subject. The simple questions (``Ano ang gusto mo?``) use ``S_GAP``; see
+the STATIVE_PRED rule in :mod:`tgllfg.cfg.extraction`. The clauses with
+no gap (``Gusto kong kumain.``) are in :mod:`tgllfg.cfg.control`.
+
+Reference: Schachter & Otanes 1972 §4.21, types 5 and 6.
+"""
+
+from itertools import product
+
+from ._helpers import _eqs
+from .grammar import Rule
+
+_WANT = "V[CTRL_CLASS=PSYCH]"
+_MODAL = "V[CTRL_CLASS=MODAL]"  # dapat, puwede, maaari, kailangan
+_LINKERS = ("PART[LINK=NA]", "PART[LINK=NG]")
+_MAY = "PART[EXISTENTIAL, POLARITY=POS]"
+
+# What comes before the action if the person doesn't: the word and its
+# linker. After these words, which end in a consonant, *na* can be left out:
+# ``Ano ang ayaw gawin ni Dexter?``
+_WANT_ACTION: tuple[tuple[str, ...], ...] = (
+    *((_WANT, link) for link in _LINKERS),
+    *(
+        (f"V[CTRL_CLASS=PSYCH, LEMMA={lemma}]",)
+        for lemma in ("ayaw", "ibig", "nais")
+    ),
+)
+_MODAL_ACTION: tuple[tuple[str, ...], ...] = (
+    *((_MODAL, link) for link in _LINKERS),
+    ("V[CTRL_CLASS=MODAL, LEMMA=dapat]",),
+)
+
+# The one who wants also acts, and the gap is the thing wanted
+_ACTS_ON_GAP = (
+    "(↑ XCOMP OBJ-AGENT) = (↑ SUBJ)",
+    "(↑ REL-PRO) = (↑ XCOMP SUBJ)",
+)
+
+# *Nang* has a LEMMA, and the linkers *na* and *-ng* don't
+_NOT_NANG = "¬ (↓{} LEMMA)"
+
+
+def _wanted_rules() -> list[Rule]:
+    """``S_GAP_WANTED``: the question is about what is wanted."""
+    gap = "S_GAP_WANTED"
+    rules = []
+
+    # The one who wants also acts: ``gusto mong kainin``
+    for word, link in product((_WANT, _MODAL), _LINKERS):
+        rules.append(Rule(gap, [word, "NP[CASE=GEN]", link, "S_GAP_NA"], _eqs(
+            "(↑ SUBJ) = ↓2",
+            "(↑ XCOMP) = ↓4",
+            *_ACTS_ON_GAP,
+            _NOT_NANG.format(3),
+        )))
+    for head in (*_WANT_ACTION, *_MODAL_ACTION):
+        # ``gustong gawin ni Miriam``, like ``gusto ni Miriam na gawin``.
+        # The person must be expressed.
+        action = len(head) + 1
+        rules.append(Rule(gap, [*head, "S_GAP"], _eqs(
+            f"(↑ XCOMP) = ↓{action}",
+            *_ACTS_ON_GAP,
+            f"(↓{action} OBJ-AGENT CASE)",
+        )))
+    for head in _MODAL_ACTION:
+        # ``Ano ang dapat gawin?`` "What should be done?"
+        rules.append(Rule(gap, [*head, "S_GAP_NA"], _eqs(
+            f"(↑ XCOMP) = ↓{len(head) + 1}",
+            "(↑ SUBJ PRED) = 'PRO'",
+            *_ACTS_ON_GAP,
+        )))
+    for head in _WANT_ACTION:
+        action = len(head) + 1
+        # ``ibig mangyari ng Presidente`` "what the President wants to
+        # happen". Nobody acts, so *ng Presidente* can only be the one who
+        # wants.
+        rules.append(Rule(
+            gap, [*head, "V[VOICE=AV, TR=INTR]", "NP[CASE=GEN]"], _eqs(
+                f"(↑ SUBJ) = ↓{action + 1}",
+                f"(↑ COMP) = ↓{action}",
+                "(↑ REL-PRO) = (↑ COMP SUBJ)",
+                f"(↓{action} PRED) =c 'YARI <SUBJ>'",
+            ),
+        ))
+
+    # Someone else acts: ``gusto ni Maria na gawin ni Juan``, ``gusto mong
+    # kumanta``. The one who acts must be expressed, or be the gap.
+    for link in _LINKERS:
+        for gate in ("(↓4 OBJ-AGENT CASE)", "(↓4 VOICE) =c 'AV'"):
+            rules.append(Rule(gap, [_WANT, "NP[CASE=GEN]", link, "S_GAP"], _eqs(
+                "(↑ SUBJ) = ↓2",
+                "(↑ COMP) = ↓4",
+                "(↑ REL-PRO) = (↑ COMP SUBJ)",
+                _NOT_NANG.format(3),
+                gate,
+            )))
+    return rules
+
+
+def _wanter_rules() -> list[Rule]:
+    """``S_GAP_WANTER``: the question is about the one who wants."""
+    gap = "S_GAP_WANTER"
+    return [
+        *(
+            Rule(gap, [*head, "S_XCOMP"], _eqs(
+                "(↑ SUBJ) = (↑ REL-PRO)",
+                f"(↑ XCOMP) = ↓{len(head) + 1}",
+                "(↑ SUBJ) = (↑ XCOMP REL-PRO)",
+            ))
+            for head in (*_WANT_ACTION, *_MODAL_ACTION)
+        ),
+        # ``Sino ang may gusto ng litson?`` (Kroeger 1991)
+        Rule(gap, [_MAY, _WANT, "NP[CASE=GEN]"], [
+            "(↑ PRED) = ↓2 PRED",
+            "(↑ SUBJ) = (↑ REL-PRO)",
+            "(↑ OBJ) = ↓3",
+        ]),
+    ]
+
+
+def _phrases_with(gap: str) -> list[Rule]:
+    """Where a clause with this gap can stand. The same places as for
+    ``S_GAP`` in :mod:`tgllfg.cfg.extraction`."""
+    rules = [
+        Rule(gap, ["PART[POLARITY=NEG]", gap], [
+            "(↑) = ↓2", "(↑ POLARITY) = 'NEG'",
+        ]),
+        # ``Ang libro ay gusto kong bilhin.``
+        Rule("S", ["NP[CASE=NOM]", "PART[LINK=AY]", gap], [
+            "(↑) = ↓3",
+            "(↑ TOPIC) = ↓1",
+            "(↓3 REL-PRO) = ↓1",
+        ]),
+    ]
+    for case in ("NOM", "GEN", "DAT"):
+        marker = ("DET" if case == "NOM" else "ADP") + f"[CASE={case}, DEM=false]"
+        # ``ang gusto mong kainin``, ``ang mga gusto mong kainin``
+        for plural in ([], ["PART"]):
+            clause = f"↓{len(plural) + 2}"
+            rules.append(Rule(f"NP[CASE={case}]", [marker, *plural, gap], [
+                "(↑ PRED) = 'PRO'",
+                f"(↑ CASE) = '{case}'",
+                "(↑ MARKER) = ↓1 MARKER",
+                f"{clause} ∈ (↑ ADJ)",
+                f"({clause} REL-PRO PRED) = 'PRO'",
+                f"({clause} REL-PRO CASE) = '{case}'",
+                # *Ni Juan* after ``ang gusto ni Maria na gawin`` is the one
+                # who acts, and not an owner
+                "¬ (↑ POSS)",
+                *(["(↑ NUM) = 'PL'", "(↓2 PLURAL_MARKER) =c true"]
+                  if plural else []),
+            ]))
+    for link in _LINKERS:
+        # ``May batang gustong kumain.``
+        rules.append(Rule("N", ["N", link, gap], [
+            "(↑) = ↓1",
+            "↓3 ∈ (↑ ADJ)",
+            "(↓3 REL-PRO PRED) = (↓1 PRED)",
+            "(↑ N_RC) = true",
+        ]))
+    return rules
+
+
+def _noun_and_wanted_rules() -> list[Rule]:
+    """``ang librong gusto kong bilhin``, ``ang gusto kong bilhing libro``.
+
+    After a noun, ``S_GAP_WANTER`` isn't needed: *ang batang gustong kumain*
+    uses the ``S_XCOMP`` rule in :mod:`tgllfg.cfg.extraction`.
+    """
+    rules = []
+    for link in _LINKERS:
+        for case in ("NOM", "GEN", "DAT"):
+            noun = f"NP[CASE={case}]"
+            rules.append(Rule(noun, [noun, link, "S_GAP_WANTED"], [
+                "(↑) = ↓1",
+                "↓3 ∈ (↑ ADJ)",
+                "(↓3 REL-PRO PRED) = (↓1 PRED)",
+                "(↓3 REL-PRO CASE) = (↓1 CASE)",
+                # Not a pronoun: ``marami tayong dapat gawin`` isn't about
+                # "us who should be made"
+                "(↓1 LEMMA)",
+            ]))
+        # Before the noun, the person can only be a pronoun, or nobody in
+        # particular (*ang dapat gawing trabaho*). In ``dapat gawin ng
+        # nanalong manok``, *nanalo* describes the chicken.
+        for gate in (
+            ["¬ (↓1 SUBJ PRED)", "¬ (↓1 SUBJ COORD)"],
+            ["(↓1 SUBJ PRED) =c 'PRO'", "¬ (↓1 SUBJ CASE)"],
+        ):
+            rules.append(Rule("N", ["S_GAP_WANTED", link, "N"], [
+                "(↑) = ↓3",
+                "↓1 ∈ (↑ ADJ)",
+                "(↓1 REL-PRO PRED) = (↓3 PRED)",
+                *gate,
+            ]))
+    return rules
+
+
+def _may_rules() -> list[Rule]:
+    """*May* "there is" before *gusto* (S&O p. 279).
+
+    ``May gusto akong kainin.`` "There's something I want to eat." Here the
+    one who wants is an *ang* phrase, as in ``May kinain ako.``
+    """
+    gap = "S_GAP_MAY_WANTED"
+    liked = "S_GAP_MAY_LIKED"
+    exists = [
+        "(↑ PRED) = 'EXIST <SUBJ>'",
+        "(↑ CLAUSE_TYPE) = 'EXISTENTIAL'",
+        "(↑ POLARITY) = 'POS'",
+        "↓2 ∈ (↑ SUBJ ADJ)",
+    ]
+    something = ["(↑ SUBJ PRED) = 'PRO'", "(↓2 REL-PRO PRED) = 'PRO'"]
+    # Each clause, and the function of the one who wants or likes in it
+    has = [
+        (clause, ["(↑ HAVE) = true", f"(↑ SUBJ POSSESSOR) = (↓2 {person})"])
+        for clause, person in ((gap, "SUBJ"), (liked, "OBJ-AGENT"))
+    ]
+    rules = [
+        *(
+            Rule("S", [_MAY, clause], [*exists, *something, *possessor])
+            for clause, possessor in has
+        ),
+        # ``May gustong kumain.`` "Someone wants to eat."
+        Rule("S", [_MAY, "S_GAP_WANTER"], [*exists, *something]),
+    ]
+    for link in _LINKERS:
+        for word in (_WANT, _MODAL):
+            rules.append(Rule(
+                gap, [word, "NP[CASE=NOM]", link, "S_GAP_NA"], _eqs(
+                    "(↑ SUBJ) = ↓2",
+                    "(↑ XCOMP) = ↓4",
+                    *_ACTS_ON_GAP,
+                ),
+            ))
+        # ``May gusto akong kaining isda.``, ``May gusto akong isda.``
+        for clause, possessor in has:
+            rules.append(Rule("S", [_MAY, clause, link, "N"], [
+                *exists,
+                *possessor,
+                "(↑ SUBJ) = ↓4",
+                "(↓2 REL-PRO PRED) = (↓4 PRED)",
+            ]))
+    # ``May gusto ako.`` *Kailangan* here is the noun "need".
+    rules.append(Rule(liked, ["ADJ[STATIVE_PRED]", "NP[CASE=NOM]"], [
+        "(↑ PRED) = 'ADJ <SUBJ, OBJ-AGENT>'",
+        "(↑ SUBJ) = (↑ REL-PRO)",
+        "(↑ OBJ-AGENT) = ↓2",
+        "(↑ ADJ_LEMMA) = ↓1 LEMMA",
+        "(↑ PREDICATIVE) = true",
+        "(↑ STATIVE_PRED) = true",
+        "(↓1 LEMMA) ≠ 'kailangan'",
+    ]))
+    for head in (*_WANT_ACTION, *_MODAL_ACTION):
+        action = len(head) + 1
+        rules.append(Rule(gap, [*head, "S_GAP_NA", "NP[CASE=NOM]"], _eqs(
+            f"(↑ SUBJ) = ↓{action + 1}",
+            f"(↑ XCOMP) = ↓{action}",
+            *_ACTS_ON_GAP,
+        )))
+    return rules
+
+
+def _shared_person_rules() -> list[Rule]:
+    """Two words that share the person, before or after it: ``Ano ang gusto
+    at ayaw ni Taka?``, ``Ano ang binili at kinain mo?``"""
+    rules = []
+    for coord in ("AND", "OR"):
+        joined = [
+            "↓3 ∈ (↑ CONJUNCTS)",
+            "(↓3 SUBJ) = (↑ SUBJ)",
+            "(↑ OBJ-AGENT) = (↓3 OBJ-AGENT)",
+            f"(↓2 COORD) =c '{coord}'",
+        ]
+        conjunction = f"PART[COORD={coord}]"
+        rules += [
+            Rule("S_GAP", ["S_GAP_NA", conjunction, "S_GAP"], [
+                "(↑) = ↓1", *joined, "(↓3 OBJ-AGENT CASE)",
+            ]),
+            Rule("S_GAP", ["S_GAP", conjunction, "S_GAP_NA"], [
+                "(↑) = ↓1", *joined, "(↓1 OBJ-AGENT CASE)",
+            ]),
+            Rule("S_GAP", ["ADJ[STATIVE_PRED]", conjunction, "S_GAP"], [
+                "(↑ PRED) = 'ADJ <SUBJ, OBJ-AGENT>'",
+                "(↑ SUBJ) = (↑ REL-PRO)",
+                "(↑ ADJ_LEMMA) = ↓1 LEMMA",
+                "(↑ PREDICATIVE) = true",
+                "(↑ STATIVE_PRED) = true",
+                *joined,
+                "(↓3 STATIVE_PRED) =c true",
+            ]),
+        ]
+    return rules
+
+
+def register_rules(rules: list[Rule]) -> None:
+    """Append the rules for clauses about wanting, with a gap."""
+    rules += _wanted_rules()
+    rules += _wanter_rules()
+    for gap in ("S_GAP_WANTED", "S_GAP_WANTER"):
+        rules += _phrases_with(gap)
+    rules += _noun_and_wanted_rules()
+    rules += _may_rules()
+    rules += _shared_person_rules()
+
+
+__all__ = ["register_rules"]
