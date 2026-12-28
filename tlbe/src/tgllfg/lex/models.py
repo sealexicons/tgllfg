@@ -168,7 +168,7 @@ class LemmaSense(Base):
     schema couldn't carry it.
 
     ``morph_overrides`` maps names in ``LEMMA_MORPH_FIELDS`` to this
-    sense's own value, where it differs from the lemma's. ``ordering``
+    sense's own value. It has at least those that differ from the lemma's. ``ordering``
     is the entry's place in the YAML, or NULL if seeding didn't write it.
     """
 

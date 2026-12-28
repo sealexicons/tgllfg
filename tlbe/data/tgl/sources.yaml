@@ -6,6 +6,9 @@
 # What the ``source`` field of roots and names refers to. The loader
 # rejects a source that isn't listed here.
 #
+# Another lexicon directory needs a copy of this file to be seeded. The
+# loader still allows only the sources listed here.
+#
 # Fields: short_name and full_citation.
 
 - short_name: S&O-1972

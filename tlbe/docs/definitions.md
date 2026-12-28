@@ -450,7 +450,7 @@ spellings in `redup_syllables:`: *hiking* has `[ha]`, giving *nagha-hiking*, and
 | IPA | International Phonetic Alphabet | |
 | ISO | International Organization for Standardization | Used in `language.iso_code`. |
 | JSON | JavaScript Object Notation | |
-| JSONB | JSON binary | PostgreSQL JSON column type used for lists. It doesn't keep the order of keys, so features use `json`. |
+| JSONB | JSON binary | PostgreSQL JSON column type, used where the order of keys doesn't matter. It doesn't keep the order of keys, so features use `json`. |
 | MORPH | Morphology | The rule-cascade morphological analyzer / generator (Phase 2 / 2C). |
 | MR | Merge Request | Synonym for PR in some shops; user uses both. |
 | OBE | Overcome By Events | A planned item rendered moot by prior work — e.g. Phase 12.G (`cnode_label` plumbing already shipped in Phases 6/10). Used in plan ledgers + breadcrumb docstrings to mark a carry-forward closed with no new code. |

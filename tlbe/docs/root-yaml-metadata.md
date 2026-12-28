@@ -85,25 +85,16 @@ round.
   synonyms: [libro]
 ```
 
-### `orth_variants:` — list of alternate surfaces / OCR variants
+## Spelling variants
 
-Strings indexed by the analyzer as alternate surfaces pointing at
-the canonical lemma (`citation:`). Mirrors the orthographic-variant
-LEMMA-pointer pattern documented in
-`.claude/projects/.../feedback_orthographic_variants.md`.
+A variant gets its own entry, which points at the canonical spelling with
+`LEMMA`. The loader rejects the old `orth_variants:` field.
 
 ```yaml
-- citation: blas
-  pos: NOUN
-  gloss: Blas
-  subclass: [PERSON, MALE]
-  source: R&C-1990
-  orth_variants: [bias]    # OCR'd form
-
-- citation: tita
+- citation: tiya
   pos: NOUN
   gloss: aunt
-  orth_variants: [tiya]    # spelling variant
+  feats: {LEMMA: tita}
 ```
 
 ## Register annotations
@@ -163,10 +154,11 @@ The loader validates:
   entry (no `[LANGUAGE, NATIONAL]` or `[MALE, FEMALE]` combinations).
 - `source:` is in `sources.yaml`.
 - `loan:` is in the loan-language enum.
-- `orth_variants:` is a list.
+- `synonyms:` are other roots with the same part of speech.
+- `orth_variants:` isn't used.
 
-Any violation raises `ValueError` with the file path and record
-index. To extend an enum, edit the corresponding `frozenset` in
+Any violation raises `ValueError` with the file path and record index,
+or for a synonym with the lexicon directory and the word. To extend an enum, edit the corresponding `frozenset` in
 `src/tgllfg/morph/loader.py` (`_SUBCLASS_NAMED_ENTITY`,
 `_GENDERS`, `_LOAN_ALLOWED`). To add a source, add it to `sources.yaml`.
 

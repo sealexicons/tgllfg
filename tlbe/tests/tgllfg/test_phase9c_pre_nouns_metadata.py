@@ -167,6 +167,10 @@ class TestSchemaValidation:
         with pytest.raises(ValueError, match=f"'foo': the synonym '{synonym}' isn't a NOUN root"):
             self._load_with_synonym(tmp_path, synonym)
 
+    def test_a_word_is_not_its_own_synonym(self, tmp_path: Path) -> None:
+        with pytest.raises(ValueError, match="'foo' is listed as its own synonym"):
+            self._load_with_synonym(tmp_path, "foo")
+
     def test_empty_new_fields_load_as_defaults(self) -> None:
         """Entries without new fields load with empty defaults."""
         roots = self._load_from_yaml_text(

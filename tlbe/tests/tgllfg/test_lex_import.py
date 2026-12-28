@@ -148,26 +148,44 @@ async def test_import_lemmas_refreshes_gloss_on_conflict(
         assert result.scalar_one() == "new gloss"
 
 
+async def test_import_rejects_a_word_listed_twice(
+    postgres_container: PostgresContainer,
+    seeded_engine: AsyncEngine,
+    tmp_path: Path,
+) -> None:
+    """An imported word has one gloss, so the second would replace the first."""
+    csv_path = _write_csv(tmp_path, ["pilas,NOUN,row,,", "pilas,ADJ,torn,,", "pilas,NOUN,tear,,"])
+    with pytest.raises(ValueError, match=r"lemmas\.csv:4: 'pilas' \(NOUN\) is listed twice"):
+        await import_lemmas_csv(
+            postgres_container.get_connection_url(),
+            csv_path,
+            source_short_name="S",
+            source_full_citation="C",
+        )
+
+
 async def test_import_of_a_large_file(
     postgres_container: PostgresContainer,
     seeded_engine: AsyncEngine,
     tmp_path: Path,
 ) -> None:
     """PostgreSQL allows 32,767 parameters in a statement, so the words
-    can't all go into one."""
+    can't all go into one. Seeding keeps them, however many there are."""
+    url = postgres_container.get_connection_url()
     report = await import_lemmas_csv(
-        postgres_container.get_connection_url(),
-        _write_csv(tmp_path, [f"salita{i},NOUN,word,," for i in range(6000)]),
+        url,
+        _write_csv(tmp_path, [f"salita{i},NOUN,word,," for i in range(33_000)]),
         source_short_name="S",
         source_full_citation="C",
     )
-    assert report.rows_upserted == 6000
+    assert report.rows_upserted == 33_000
+    await seed_database(url)
 
     async with seeded_engine.connect() as conn:
         imported = await conn.scalar(
             text("SELECT count(*) FROM lemma WHERE import_source_id IS NOT NULL")
         )
-    assert imported == 6000
+    assert imported == 33_000
 
 
 async def test_import_requires_seeded_language(

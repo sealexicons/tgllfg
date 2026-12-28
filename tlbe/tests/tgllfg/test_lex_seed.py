@@ -27,6 +27,7 @@ from testcontainers.community.postgres import PostgresContainer  # type: ignore[
 from tgllfg.lex import aload_morph_data_from_url, build_alembic_config
 from tgllfg.lex.import_csv import import_lemmas_csv
 from tgllfg.lex.seed import _DEFAULT_DATA_DIR, DATA_VERSION, seed_database
+from tgllfg.morph.loader import load_morph_data
 from tgllfg.morph.paradigms import Root
 
 pytestmark = pytest.mark.postgres
@@ -241,6 +242,37 @@ async def test_import_is_intact_after_the_yaml_had_the_word(
 
     await seed_database(url)
     assert await _test_words(url) == {"hiram-salita": _imported("hiram-salita")}
+
+
+async def test_import_does_not_change_a_word_of_the_yaml(
+    postgres_container: PostgresContainer,
+    empty_migrated_engine: AsyncEngine,
+    tmp_path: Path,
+) -> None:
+    """Neither before nor after the next seeding, for each of its entries.
+    The second has other values than the first, and no gloss."""
+    url = postgres_container.get_connection_url()
+    data_dir = _yaml_with(tmp_path, "hiram-salita")
+    with (data_dir / "verbs.yaml").open("a", encoding="utf-8") as fh:
+        fh.write("\n- {citation: hiram-salita, pos: VERB, transitivity: INTR, affix_class: [ma]}\n")
+
+    async def entries() -> list[Root]:
+        data = await aload_morph_data_from_url(url)
+        return [r for r in data.roots if r.citation == "hiram-salita"]
+
+    in_yaml = [r for r in load_morph_data(data_dir).roots if r.citation == "hiram-salita"]
+    assert len(in_yaml) == 2
+    await seed_database(url, data_dir)
+    assert await entries() == in_yaml
+
+    for _ in range(2):
+        await _import_verbs(url, tmp_path, "hiram-salita")
+        assert await entries() == in_yaml
+        await seed_database(url, data_dir)
+        assert await entries() == in_yaml
+
+    await seed_database(url)
+    assert await entries() == [_imported("hiram-salita")]
 
 
 async def test_imports_and_removed_words_after_a_migration(

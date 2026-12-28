@@ -23,6 +23,8 @@ Idempotency strategy:
   ``pos``) unique constraint; the other columns are refreshed on each
   run so YAML edits propagate. Lemmas that left the YAML are deleted,
   except those that ``lex import`` added.
+* ``loan``, ``subclass``, ``name_kind`` and ``gender`` only gain values.
+  One that the YAML no longer uses stays.
 * The other tables mostly lack natural unique keys in §6.2
   (homophones are first-class for particles), so for these the seed truncates the language's rows
   and re-inserts. YAML is the source of truth for these tables; the
@@ -37,9 +39,10 @@ from typing import Any
 from uuid import UUID, uuid4
 
 import yaml
-from sqlalchemy import delete, select, text, update
+from sqlalchemy import ARRAY, ColumnElement, Uuid, any_, delete, literal, select, text, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+from sqlalchemy.orm import InstrumentedAttribute
 
 from tgllfg.lex import models as m
 from tgllfg.morph.loader import load_morph_data, load_sources
@@ -138,6 +141,14 @@ async def _lookup_ids(
     return {row.name: row.id for row in await session.scalars(select(table))}
 
 
+def _is_any_of(
+    column: InstrumentedAttribute[UUID], ids: list[UUID]
+) -> ColumnElement[bool]:
+    """Like ``column.in_(ids)``, but the IDs are one value in the statement,
+    so there can be more of them than PostgreSQL allows values."""
+    return column == any_(literal(ids, ARRAY(Uuid())))
+
+
 async def _upsert_lemmas(
     session: AsyncSession,
     language_id: UUID,
@@ -200,7 +211,7 @@ async def _upsert_lemmas(
     # group ordered as Roots appeared in the YAML.
     await session.execute(
         delete(m.LemmaSense).where(
-            m.LemmaSense.lemma_id.in_([lemma_by_key[k].id for k in by_key])
+            _is_any_of(m.LemmaSense.lemma_id, [lemma_by_key[k].id for k in by_key])
         )
     )
     # Only now, because those senses may refer to a removed lemma as a synonym.
@@ -263,17 +274,17 @@ async def _delete_removed_lemmas(session: AsyncSession, lemma_ids: list[UUID]) -
     from the YAML: its senses, and the columns that an import doesn't fill.
     """
     await session.execute(
-        delete(m.LemmaSense).where(m.LemmaSense.lemma_id.in_(lemma_ids))
+        delete(m.LemmaSense).where(_is_any_of(m.LemmaSense.lemma_id, lemma_ids))
     )
     await session.execute(
         update(m.Lemma)
-        .where(m.Lemma.id.in_(lemma_ids))
+        .where(_is_any_of(m.Lemma.id, lemma_ids))
         .values(sandhi_flags=[], suffix_stem="", redup_syllables=[])
         .execution_options(synchronize_session=False)
     )
     deleted = await session.scalars(
         delete(m.Lemma)
-        .where(m.Lemma.id.in_(lemma_ids), m.Lemma.import_source_id.is_(None))
+        .where(_is_any_of(m.Lemma.id, lemma_ids), m.Lemma.import_source_id.is_(None))
         .returning(m.Lemma.citation_form)
         .execution_options(synchronize_session=False)
     )

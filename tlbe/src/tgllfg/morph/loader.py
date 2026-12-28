@@ -281,11 +281,13 @@ def _load_roots(path: Path) -> list[Root]:
 
 
 def _check_synonyms(roots: list[Root], base: Path) -> None:
-    """Reject a synonym that isn't itself a root with the same part of
+    """Reject a synonym that isn't another root with the same part of
     speech. The database refers to it by ID."""
     known = {(r.citation, r.pos) for r in roots}
     for r in roots:
         for synonym in r.synonyms:
+            if synonym == r.citation:
+                raise ValueError(f"{base}: {r.citation!r} is listed as its own synonym")
             if (synonym, r.pos) not in known:
                 raise ValueError(
                     f"{base}: {r.citation!r}: the synonym {synonym!r} isn't a {r.pos} root"

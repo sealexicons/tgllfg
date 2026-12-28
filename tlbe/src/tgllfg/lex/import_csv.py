@@ -15,7 +15,8 @@ CSV format (one row per lemma; header required):
     citation_form,pos,gloss,transitivity,affix_class
 
 * ``citation_form`` and ``pos`` are required; the (language, form,
-  pos) tuple is the natural key used for UPSERT.
+  pos) tuple is the natural key used for UPSERT. The file can list it
+  only once.
 * ``gloss`` is optional; empty strings become NULL.
 * ``transitivity`` is optional ("TR" / "INTR" / blank).
 * ``affix_class`` is a semicolon-delimited list ("um;mag" → ["um", "mag"]).
@@ -30,12 +31,12 @@ from dataclasses import dataclass
 from pathlib import Path
 from uuid import UUID
 
-from sqlalchemy import text
+from sqlalchemy import literal_column, func, select, text, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
-from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from tgllfg.lex import models as m
-from tgllfg.lex.seed import _ensure_async_url
+from tgllfg.lex.seed import _ensure_async_url, _is_any_of
 
 logger = logging.getLogger(__name__)
 
@@ -66,7 +67,8 @@ async def import_lemmas_csv(
 
     The source row is upserted on ``short_name``; lemmas are upserted
     on ``(language_id, citation_form, pos)`` and have their
-    ``import_source_id`` set to that row.
+    ``import_source_id`` set to that row. The parser's entries for a word
+    that is also in the YAML stay the same.
     """
     rows_read = 0
     rows_upserted = 0
@@ -84,6 +86,7 @@ async def import_lemmas_csv(
                 with csv_path.open(encoding="utf-8", newline="") as fh:
                     reader = csv.DictReader(fh)
                     batch: list[dict[str, object]] = []
+                    seen: set[tuple[str, str]] = set()
                     for row in reader:
                         rows_read += 1
                         citation = (row.get("citation_form") or "").strip()
@@ -92,6 +95,12 @@ async def import_lemmas_csv(
                             raise ValueError(
                                 f"{csv_path}:{rows_read + 1}: missing citation_form or pos"
                             )
+                        if (citation, pos) in seen:
+                            raise ValueError(
+                                f"{csv_path}:{rows_read + 1}: "
+                                f"{citation!r} ({pos}) is listed twice"
+                            )
+                        seen.add((citation, pos))
                         batch.append(
                             {
                                 "language_id": lang_id,
@@ -107,6 +116,7 @@ async def import_lemmas_csv(
                         )
 
                 if batch:
+                    await _keep_seeded_values(session, lang_id, seen)
                     # Apart from the rows, so that they are sent in batches.
                     stmt = pg_insert(m.Lemma)
                     stmt = stmt.on_conflict_do_update(
@@ -134,6 +144,32 @@ async def import_lemmas_csv(
         rows_read=rows_read,
         rows_upserted=rows_upserted,
         source_short_name=source_short_name,
+    )
+
+
+async def _keep_seeded_values(
+    session: AsyncSession, language_id: UUID, words: set[tuple[str, str]]
+) -> None:
+    """Copy to the senses of ``words`` what the import is about to replace
+    in their lemmas. Only seeding writes senses, so other words have none."""
+    seeded = await session.execute(
+        select(m.Lemma.id, m.Lemma.citation_form, m.Lemma.pos).where(
+            m.Lemma.language_id == language_id, m.Lemma.id.in_(select(m.LemmaSense.lemma_id))
+        )
+    )
+    values = func.jsonb_build_object(
+        literal_column("'transitivity'"), m.Lemma.transitivity,
+        literal_column("'affix_class'"), m.Lemma.affix_class,
+    )
+    await session.execute(
+        update(m.LemmaSense)
+        .where(
+            m.LemmaSense.lemma_id == m.Lemma.id,
+            _is_any_of(m.Lemma.id, [id_ for id_, *word in seeded if tuple(word) in words]),
+        )
+        # What a sense already has of its own wins.
+        .values(morph_overrides=values.op("||")(m.LemmaSense.morph_overrides))
+        .execution_options(synchronize_session=False)
     )
 
 

@@ -139,7 +139,7 @@ it by ID:
 | `kind` of a name | `name_kind` | `proper_name.kind_id` |
 | `gender` of a name | `gender` | `proper_name.gender_id` |
 
-They are on `lemma_sense`, not on `lemma`, because a word can have several
+Those of a root are on `lemma_sense`, not on `lemma`, because a word can have several
 entries in the YAML, each with its own source. `lemma.import_source_id`
 is something else: the source that `tgllfg lex import` was given.
 
@@ -148,8 +148,8 @@ The `synonyms` of a root work in the same way, but refer to words:
 of its `lemma`. The loader therefore rejects a synonym that isn't a root
 with the same part of speech.
 
-Seeding adds the values that the YAML uses. The full citations of the
-sources come from `sources.yaml`.
+Seeding adds every source in `sources.yaml`, and the values that the YAML
+uses of the other fields.
 
 ## Data-version compatibility
 
