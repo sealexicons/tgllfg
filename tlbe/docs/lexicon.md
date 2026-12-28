@@ -138,8 +138,8 @@ needs a table and a query.
 
 ### Values that repeat
 
-A field with few different values has a lookup table, and rows refer to
-it by ID:
+These fields have few different values. Each has a lookup table, and rows
+refer to it by ID:
 
 | Field in the YAML | Lookup table | Referred to by |
 | --- | --- | --- |
@@ -149,7 +149,8 @@ it by ID:
 | `kind` of a name | `name_kind` | `proper_name.kind_id` |
 | `gender` of a name | `gender` | `proper_name.gender_id` |
 | `intrinsic` of an argument frame | `intrinsic_profile` | `lex_entry.intrinsic_profile_id` |
-| `pos`, `base_pos` | `part_of_speech` | `pos_id` of every table with words or cells, `paradigm_cell.base_pos_id` |
+| `pos`, `base_pos` | `part_of_speech` | `pos_id` of `lemma`, `particle`, `multiword_expression` and `paradigm_cell`, |
+| | | `paradigm_cell.base_pos_id` |
 | `voice` | `voice` | `voice_id` of `paradigm_cell`, `lex_entry` and `voice_alias` |
 | `aspect` | `aspect` | `paradigm_cell.aspect_id` |
 | `mood` | `mood` | `paradigm_cell.mood_id` |

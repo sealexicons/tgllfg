@@ -8,12 +8,10 @@ import asyncio
 from pathlib import Path
 
 import pytest
-from alembic import command
 from sqlalchemy import text
-from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker, create_async_engine
+from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker
 from testcontainers.community.postgres import PostgresContainer  # type: ignore[import-untyped]
 
-from tgllfg.lex import build_alembic_config
 from tgllfg.lex.import_csv import import_lemmas_csv
 from tgllfg.lex.loader import (
     BACKEND_ENV,
@@ -213,20 +211,11 @@ async def test_import_of_a_large_file(
 
 async def test_import_requires_seeded_language(
     postgres_container: PostgresContainer,
+    empty_migrated_engine: AsyncEngine,
     tmp_path: Path,
 ) -> None:
     """Importing into a freshly-migrated but unseeded database must
     fail loudly: the language row hasn't been created yet."""
-    engine = create_async_engine(postgres_container.get_connection_url(), future=True)
-    async with engine.begin() as conn:
-        await conn.execute(text("DROP SCHEMA public CASCADE"))
-        await conn.execute(text("CREATE SCHEMA public"))
-        await conn.execute(text("DROP EXTENSION IF EXISTS pg_trgm"))
-        await conn.execute(text("DROP EXTENSION IF EXISTS pgcrypto"))
-    cfg = build_alembic_config(postgres_container.get_connection_url())
-    await asyncio.to_thread(command.upgrade, cfg, "head")
-    await engine.dispose()
-
     csv_path = _write_csv(tmp_path, ["halimbawa,NOUN,example,,"])
     with pytest.raises(RuntimeError, match="language with iso_code"):
         await import_lemmas_csv(

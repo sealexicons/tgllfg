@@ -125,10 +125,10 @@ async def pg_session(pg_engine: AsyncEngine) -> AsyncIterator[AsyncSession]:
 
 
 @pytest_asyncio.fixture
-async def seeded_engine(
+async def empty_migrated_engine(
     postgres_container: PostgresContainer,
 ) -> AsyncIterator[AsyncEngine]:
-    """A new database with the whole YAML lexicon."""
+    """A new database with all the tables and no lexicon."""
     url = postgres_container.get_connection_url()
     engine = create_async_engine(url, future=True)
     async with engine.begin() as conn:
@@ -138,12 +138,20 @@ async def seeded_engine(
         await conn.execute(text("DROP EXTENSION IF EXISTS pgcrypto"))
 
     await asyncio.to_thread(command.upgrade, build_alembic_config(url), "head")
-    await seed_database(url)
 
     try:
         yield engine
     finally:
         await engine.dispose()
+
+
+@pytest_asyncio.fixture
+async def seeded_engine(
+    postgres_container: PostgresContainer, empty_migrated_engine: AsyncEngine
+) -> AsyncEngine:
+    """A new database with the whole YAML lexicon."""
+    await seed_database(postgres_container.get_connection_url())
+    return empty_migrated_engine
 
 
 @pytest.fixture

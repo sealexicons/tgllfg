@@ -12,15 +12,13 @@ cleanly through the seed path.
 
 import asyncio
 import shutil
-from collections.abc import AsyncIterator
 from pathlib import Path
 
 import pytest
-import pytest_asyncio
 import yaml
 from alembic import command
 from sqlalchemy import text
-from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker, create_async_engine
+from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker
 from testcontainers.community.postgres import PostgresContainer  # type: ignore[import-untyped]
 
 from tgllfg.lex import aload_morph_data_from_url, build_alembic_config
@@ -30,28 +28,6 @@ from tgllfg.morph.loader import load_morph_data
 from tgllfg.morph.paradigms import MorphData, Root
 
 pytestmark = pytest.mark.postgres
-
-
-@pytest_asyncio.fixture
-async def empty_migrated_engine(
-    postgres_container: PostgresContainer,
-) -> AsyncIterator[AsyncEngine]:
-    engine = create_async_engine(postgres_container.get_connection_url(), future=True)
-    sessionmaker = async_sessionmaker(engine, expire_on_commit=False)
-    async with sessionmaker() as session:
-        await session.execute(text("DROP SCHEMA public CASCADE"))
-        await session.execute(text("CREATE SCHEMA public"))
-        await session.execute(text("DROP EXTENSION IF EXISTS pg_trgm"))
-        await session.execute(text("DROP EXTENSION IF EXISTS pgcrypto"))
-        await session.commit()
-
-    cfg = build_alembic_config(postgres_container.get_connection_url())
-    await asyncio.to_thread(command.upgrade, cfg, "head")
-
-    try:
-        yield engine
-    finally:
-        await engine.dispose()
 
 
 async def test_seed_populates_every_table(

@@ -224,7 +224,8 @@ class LemmaSense(Base):
 
     A polysemous lemma has one ``lemma`` row plus N ``lemma_sense`` rows;
     a monosemous lemma has the same one lemma row plus exactly one
-    sense at ``sense_index = 0``. Per-sense ``feats`` is the
+    sense at ``sense_index = 0``. A lemma that only an import gave has
+    none. Per-sense ``feats`` is the
     discriminator that prior Phase 5f writes had to drop because the
     schema couldn't carry it.
 

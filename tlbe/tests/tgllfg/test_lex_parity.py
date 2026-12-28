@@ -235,10 +235,26 @@ _SEQUENCES = (
 )
 
 
+class _Loader(yaml.SafeLoader):
+    """A loader that refuses a key given twice in one mapping."""
+
+    def construct_mapping(self, node: yaml.MappingNode, deep: bool = False) -> dict[Any, Any]:
+        seen = set()
+        for key, _ in node.value:
+            if key.value in seen:
+                raise yaml.constructor.ConstructorError(
+                    problem=f"{key.value!r} is given twice", problem_mark=key.start_mark
+                )
+            seen.add(key.value)
+        return super().construct_mapping(node, deep)
+
+
 def _read_files(data_dir: Path) -> Files:
     """The entries of every YAML file, by its path in ``data_dir``."""
     return {
-        path.relative_to(data_dir).as_posix(): yaml.safe_load(path.read_text(encoding="utf-8"))
+        path.relative_to(data_dir).as_posix(): yaml.load(
+            path.read_text(encoding="utf-8"), _Loader
+        )
         for path in sorted(data_dir.rglob("*"))
         if path.suffix in {".yaml", ".yml"}
     }
@@ -342,3 +358,12 @@ async def test_the_comparison_finds_every_kind_of_difference(
                 changed = [*entries]
                 changed[i] = entries[i] | {key: variant}
                 assert found(file, changed), f"{file}[{i}]: {key!r} as {variant!r}"
+
+
+def test_a_key_given_twice_is_an_error(tmp_path: Path) -> None:
+    """YAML would keep the last value and lose the first."""
+    (tmp_path / "nouns.yaml").write_text(
+        "- citation: aso\n  gloss: dog\n  gloss: cat\n", encoding="utf-8"
+    )
+    with pytest.raises(yaml.constructor.ConstructorError, match="'gloss' is given twice"):
+        _read_files(tmp_path)

@@ -186,7 +186,9 @@ opt-in flags:
 These rules are also threaded through the Phase 3 DB-backed loader:
 migration 0003 adds `lemma.sandhi_flags JSONB` and the seed +
 adapter round-trip the flags so the DB-backend analyzer behaves
-identically to the YAML-backend one.
+identically to the YAML-backend one. Since migration 0012 each entry
+of a word has its own flags, in `lemma_sense_sandhi_flag`
+([lexicon.md](lexicon.md#values-that-repeat)).
 
 ### Affix-class lexicon convention
 
