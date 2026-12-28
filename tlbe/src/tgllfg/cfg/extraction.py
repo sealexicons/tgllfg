@@ -1533,6 +1533,21 @@ def register_rules(rules: list[Rule]) -> None:
                 "↓2 ∈ (↑ ADJUNCT)",
             ),
         ))
+    # With what is given (#330): ``Gusto ko siyang bigyan ng pera.``, and
+    # with the giver too: ``ang batang binigyan ni Linda ng pera``. Only a
+    # verb with a frame for it, such as *bigyan*, can have an OBJ-PATIENT.
+    for gap, agent in (("S_GAP_NA", []), ("S_GAP", ["NP[CASE=GEN]"])):
+        given = 2 + len(agent)
+        rules.append(Rule(
+            gap,
+            ["V[VOICE=DV, CAUS=NONE]", *agent, "NP[CASE=GEN]"],
+            _eqs(
+                "(↑ SUBJ) = (↑ REL-PRO)",
+                *(["(↑ OBJ-AGENT) = ↓2"] if agent else []),
+                f"(↑ OBJ-PATIENT) = ↓{given}",
+                f"(↓{given} MARKER) =c 'NG'",
+            ),
+        ))
     rules.append(Rule(
         "S_GAP_NA",
         ["PART[POLARITY=NEG]", "S_GAP_NA"],

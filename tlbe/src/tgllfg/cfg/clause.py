@@ -1897,20 +1897,28 @@ def register_rules(rules: list[Rule]) -> None:
     # the S level via the existing ``S → S PART[CLITIC_CLASS=2P]``
     # rule, so ``Kilala mo ba si Steve?`` parses by first building
     # the bare 2-arg S and then absorbing ``ba``.
-    rules.append(Rule(
-        "S",
-        ["ADJ[STATIVE_PRED]", "NP[CASE=GEN]", "NP[CASE=NOM]"],
-        [
-            "(↑ PRED) = 'ADJ <SUBJ, OBJ-AGENT>'",
-            "(↑ SUBJ) = ↓3",
-            "(↑ OBJ-AGENT) = ↓2",
-            "(↑ ADJ_LEMMA) = ↓1 LEMMA",
-            "(↑ PREDICATIVE) = true",
-            "(↑ STATIVE_PRED) = true",
-            "(↓1 STATIVE_PRED) =c true",
-            "(↓1 PREDICATIVE) =c true",
-        ],
-    ))
+    #
+    # An *ang* pronoun comes first: ``Gusto ako ni Manuel.`` "Manuel likes
+    # me." (#330)
+    for order, known, knower, pronoun in (
+        (["NP[CASE=GEN]", "NP[CASE=NOM]"], 3, 2, []),
+        (["NP[CASE=NOM]", "NP[CASE=GEN]"], 2, 3, ["¬ (↓2 MARKER)"]),
+    ):
+        rules.append(Rule(
+            "S",
+            ["ADJ[STATIVE_PRED]", *order],
+            [
+                "(↑ PRED) = 'ADJ <SUBJ, OBJ-AGENT>'",
+                f"(↑ SUBJ) = ↓{known}",
+                f"(↑ OBJ-AGENT) = ↓{knower}",
+                "(↑ ADJ_LEMMA) = ↓1 LEMMA",
+                "(↑ PREDICATIVE) = true",
+                "(↑ STATIVE_PRED) = true",
+                "(↓1 STATIVE_PRED) =c true",
+                "(↓1 PREDICATIVE) =c true",
+                *pronoun,
+            ],
+        ))
 
 
     # --- Phase 5n.B Commit 1: predicative-Q clause (§18 L42 + L52) ---

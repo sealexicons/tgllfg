@@ -1227,18 +1227,19 @@ def _enclosing_anchor_for_clitic(
         if _is_comma_token(cands) and last_boundary != -1:
             last_boundary = -1
             continue
-        # ``Napansin mong huli ka na.``: so does *-ng* after a pronoun (#318)
+        # ``Napansin mong huli ka na.``: so does *-ng* after a pronoun
+        # (#318), and in ``Gusto kong mahalin mo ako.`` (#330)
         is_reported_ng = (
             _is_ng_linker(cands)
             and any(ma.pos == "PRON" for ma in _word_before_particles(analyses, j))
-            and _is_after_clause_taker(analyses, j)
+            and _is_after_clause_taker(analyses, j, *_WANTING)
         )
         if is_confirmed_linker or is_complementizer or is_reported_ng:
             last_boundary = j
     if last_boundary == -1:
         return matrix_anchor
     if _is_after_clause_taker(
-        analyses, last_boundary
+        analyses, last_boundary, *_WANTING
     ) and _starts_with_verbless_predicate(analyses, last_boundary):
         # ``Sinabi niya na maganda siya.`` (#318)
         predicate = _find_verbless_anchor(analyses[last_boundary + 1:])
@@ -1684,19 +1685,24 @@ def _word_before_particles(
     return analyses[before] if before >= 0 else []
 
 
+# *Gusto* and its kind, and *dapat*, *puwede*, *maaari* and *kailangan*
+_WANTING = ("PSYCH", "MODAL")
+
+
 def _is_after_clause_taker(
-    analyses: list[list[MorphAnalysis]], i: int
+    analyses: list[list[MorphAnalysis]], i: int, *classes: str
 ) -> bool:
     """True if the verb before ``analyses[i]`` takes a clause, and nothing
     between the two starts one: *na* in ``Sinabi niya sa akin na umalis si
-    Ana.`` (#318)."""
+    Ana.`` (#318). `classes` are CTRL_CLASS values that count besides verbs
+    of saying and *alam*."""
     for cands in reversed(analyses[:i]):
         if _is_clitic_token(cands):
             continue
         if _is_verb_token(cands):
             return any(
                 ma.feats.get("SAY_CLASS") is True
-                or ma.feats.get("CTRL_CLASS") == "KNOW"
+                or ma.feats.get("CTRL_CLASS") in ("KNOW", *classes)
                 for ma in cands
             )
         if _is_punct_token(cands) or any(
@@ -1776,7 +1782,7 @@ def _is_na_before_wanted_thing(
     if i + 1 >= len(analyses) or _starts_with_subject(analyses, i):
         return False
     if not any(
-        ma.feats.get("CTRL_CLASS") in ("PSYCH", "MODAL")
+        ma.feats.get("CTRL_CLASS") in _WANTING
         for ma in analyses[i - 2]
     ):
         return False

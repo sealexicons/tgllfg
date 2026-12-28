@@ -332,6 +332,10 @@ surface as `lmt-mismatch` diagnostics.
 | What is wanted is a clause, but it is read as a relative clause (*Gusto kong kumain ng isda* as "I, who ate, want fish") | `wanted-clause-read-as-relative` | **Blocking** |
 | The *ng* object of *gusto*, *ayaw* or *kailangan* is a personal pronoun or is marked as a person's name (*ni*), or so is the object of what is not wanted (*Ayaw kumain ni Juan* as "eating Juan") | `person-as-ng-object` | **Blocking** |
 | The *ng* phrase after the action is its object, but it is read as the one who wants it (*Ayaw kumain ng isda* as "the fish doesn't want to eat") | `object-read-as-wanter` | **Blocking** |
+| The *ang* phrase is not a person, or the *ng* phrase is, but *ayaw* is read the other way round (*Ayaw ng bata ang isda* as "the fish doesn't like children") | `object-read-as-wanter` | **Blocking** |
+| The *ang* phrase of *makausap*, *makilala* or *makasama* is read as who should act (*Gusto kong makausap si Maria* as "I want Maria to talk"). The lexicon has these verbs in actor voice | `object-read-as-wanter` | **Blocking** |
+| A verb that isn't in the basic form is read as what somebody should do (*Gusto ko ang batang nag-aaral* as "I want the child to study") | `inflected-verb-read-as-wanted` | **Blocking** |
+| With *gusto* and its kind, the *ng* phrase owns the pronoun that is liked (*Gusto ako ni Manuel* as "Manuel's me"; `wanting.py`) | `object-read-as-owner` | **Blocking** |
 | The person who is liked is read as a place (*May gusto si Juan kay Maria* as "there is something at Maria's that Juan likes") | `person-as-place` | **Blocking** |
 | GF-set differences (OBJ ⇄ OBJ-θ, OBL classification leftovers) | `lmt-mismatch` | Informational (in `NON_BLOCKING_KINDS`) |
 <!-- markdownlint-enable MD013 -->

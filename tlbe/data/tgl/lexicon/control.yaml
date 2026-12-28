@@ -13,7 +13,8 @@
 #                COMP complement (vs XCOMP); same SUBJ binding.
 #   * MODAL    — dapat / puwede / maaari / kailangan. AGENT-pivot
 #                modal pseudo-verbs. kailangan also takes a ng
-#                object (#287).
+#                object (#287), and a clause with its own subject
+#                as COMP (#330).
 #   * INTRANS  — payag (AV-inflected). AGENT pivot, XCOMP.
 #   * TRANS    — pilit (OV) / utos (DV). 3-arg control with
 #                a syntactic argument controlling the XCOMP SUBJ.
@@ -302,6 +303,17 @@
   morph_constraints:
     CTRL_CLASS: MODAL
   intrinsic: AV_TR_AGENT_THEME
+
+# *Kailangan ni John na umalis si Paul*: someone else acts (#330).
+- lemma: kailangan
+  pred: "KAILANGAN <SUBJ, COMP>"
+  a_structure: [AGENT, COMPLEMENT]
+  gf_defaults:
+    AGENT: SUBJ
+    COMPLEMENT: COMP
+  morph_constraints:
+    CTRL_CLASS: MODAL
+  intrinsic: INTRANS_CONTROL
 
 # === Inflected intransitive control: payag (AV) ===
 - lemma: payag

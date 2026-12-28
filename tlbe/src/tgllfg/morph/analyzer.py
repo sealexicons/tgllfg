@@ -1195,6 +1195,7 @@ class Analyzer:
                 pos="VERB",
                 feats=feats,
                 gloss=root.gloss,
+                affix_class=cell.affix_class,
             )
             # Phase 10.J.post-7.1 / post-7.4: ``surfaces`` is the list
             # of variants from ``_generate_form_variants`` — single

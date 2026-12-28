@@ -214,6 +214,35 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑ OBJ-AGENT) = (↑ REL-PRO)",
         ),
     ))
+    # A *sa* phrase before the *ang* phrase, and what is given (#330):
+    # ``Gusto kong ibigay sa iyo ang libro.``, ``Gusto kong bigyan si Linda
+    # ng pera.``
+    for verb in (
+        "V[VOICE=OV, CAUS=NONE]", "V[VOICE=DV, CAUS=NONE]", "V[VOICE=IV]"
+    ):
+        rules.append(Rule(
+            "S_XCOMP",
+            [verb, "NP[CASE=DAT]", "NP[CASE=NOM]"],
+            _eqs(
+                "(↑ SUBJ) = ↓3",
+                "↓2 ∈ (↑ ADJUNCT)",
+                "(↑ OBJ-AGENT) = (↑ REL-PRO)",
+            ),
+        ))
+    for order, person, given in (
+        (["NP[CASE=NOM]", "NP[CASE=GEN]"], 2, 3),
+        (["NP[CASE=GEN]", "NP[CASE=NOM]"], 3, 2),
+    ):
+        rules.append(Rule(
+            "S_XCOMP",
+            ["V[VOICE=DV, CAUS=NONE]", *order],
+            _eqs(
+                f"(↑ SUBJ) = ↓{person}",
+                f"(↑ OBJ-PATIENT) = ↓{given}",
+                f"(↓{given} MARKER) =c 'NG'",
+                "(↑ OBJ-AGENT) = (↑ REL-PRO)",
+            ),
+        ))
     # Phase 5d Commit 9: IV multi-GEN (3-arg) under control.
     # Phase 5b admitted top-level multi-GEN-NP IV-BEN frames
     # (``Ipinaggawa ng nanay ng silya ang kapatid``) with three

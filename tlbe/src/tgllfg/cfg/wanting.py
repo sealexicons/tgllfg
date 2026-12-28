@@ -28,7 +28,12 @@ no gap (``Gusto kong kumain.``) are in :mod:`tgllfg.cfg.control`, except
 the one where the person follows the action: ``Gustong kumain ni Maria.``
 (:func:`_person_after_action_rules`).
 
-Reference: Schachter & Otanes 1972 §4.21, types 5 and 6.
+The other clauses with no gap are those where someone else acts
+(:func:`_someone_else_acts_rules`), where a phrase of the action comes
+before the linker (:func:`_before_linker_rules`), and where the one who
+doesn't want is the *ang* phrase (:func:`_ayaw_rules`).
+
+References: Schachter & Otanes 1972 §4.21, types 4 to 7; Kroeger 1991 ch. 6.
 """
 
 from itertools import product
@@ -363,6 +368,203 @@ def _person_after_action_rules() -> list[Rule]:
     return rules
 
 
+def _someone_else_acts_rules() -> list[Rule]:
+    """``Gusto ni Marco na uminom ng gamot si Susan.`` "Marco wants Susan to
+    take medicine." (S&O type 5; Kroeger 6:4a)
+
+    The clause after the linker has its own *ang* phrase. It must also say who
+    acts, or the one who wants does: ``Gusto kong tawagin si Maria.`` Of the
+    modals, only *kailangan* has a frame for this.
+    """
+    return [
+        Rule("S", [word, "NP[CASE=GEN]", link, "S_DECL_COMP"], _eqs(
+            "(↑ SUBJ) = ↓2",
+            "(↑ COMP) = ↓4",
+            *clause,
+        ))
+        for word, link in product((_WANT, _MODAL), _LINKERS)
+        for clause in (
+            ("(↓4 SUBJ CASE)", "(↓4 VOICE) =c 'AV'"),
+            ("(↓4 SUBJ CASE)", "(↓4 OBJ-AGENT CASE)"),
+            # ``Kailangan kong naroon siya.``
+            ("(↓4 SUBJ CASE)", "¬ (↓4 VOICE)"),
+            # ``Gusto kong may pera ka.``
+            ("(↓4 CLAUSE_TYPE) =c 'EXISTENTIAL'",),
+        )
+    ]
+
+
+def _before_linker_rules() -> list[Rule]:
+    """A phrase of the action can come before the linker.
+
+    * ``Gusto ko silang mag-aral.`` "I want them to study." The one who acts,
+      with a basic verb form in actor voice.
+      :func:`tgllfg.lmt.wanting.check_wanting` rejects other forms.
+    * ``Gusto ko siyang tawagin.`` "I want to call her." The *ang* phrase,
+      if the one who wants also acts. *Gusto ko siyang tawagin ni Maria*
+      isn't possible, and neither is *Gusto ako ni Manuel na patayin*. The
+      short *ka* does come first: ``Gusto ka niyang tawagin.``
+    * ``Gusto akong patayin ni Manuel.`` The same, with the person after the
+      action.
+
+    With *dapat*, *puwede* and *maaari*, only pronouns can do this.
+
+    References: Schachter & Otanes 1972 pp. 267-269; Kroeger 1991 §2.3 and
+    §§6.2.2, 6.3.3, 6.5.
+    """
+    ng, ang = "NP[CASE=GEN]", "NP[CASE=NOM]"
+    rules = []
+    for word, link in product((_WANT, _MODAL), _LINKERS):
+        for order, person, actor in (([ng, ang], 2, 3), ([ang, ng], 3, 2)):
+            rules.append(Rule("S", [word, *order, link, "S_XCOMP"], _eqs(
+                f"(↑ SUBJ) = ↓{person}",
+                "(↑ COMP) = ↓5",
+                f"(↑ COMP REL-PRO) = ↓{actor}",
+                "(↓5 VOICE) =c 'AV'",
+                _NOT_NANG.format(4),
+            )))
+        # ``Gusto ko si Charlie na lutuin niya ang suman.`` *Niya* is Charlie.
+        rules.append(Rule("S", [word, ng, ang, link, "S_DECL_COMP"], _eqs(
+            "(↑ SUBJ) = ↓2",
+            "(↑ COMP) = ↓5",
+            "(↑ COMP TOPIC) = ↓3",
+            "(↓3 MARKER)",
+            "(↓5 OBJ-AGENT CASE)",
+            "¬ (↓5 OBJ-AGENT MARKER)",
+            "(↓5 SUBJ CASE)",
+            _NOT_NANG.format(4),
+        )))
+    pronoun, not_pronoun = "¬ (↓{} MARKER)", "(↓{} MARKER)"
+    acts = "(↑ XCOMP OBJ-AGENT) = (↑ SUBJ)"
+    # *Na* can be left out after *dapat*: ``Hindi ko siya dapat tawagin.``
+    links = [
+        *((word, [link]) for word in (_WANT, _MODAL) for link in _LINKERS),
+        ("V[CTRL_CLASS=MODAL, LEMMA=dapat]", []),
+    ]
+    for word, linker in links:
+        action = 4 + len(linker)
+        for phrase in (
+            [()] if word == _WANT else [
+                (pronoun.format(3),),
+                (not_pronoun.format(3),
+                 "(↑ PRED) =c 'KAILANGAN <SUBJ, XCOMP>'"),
+            ]
+        ):
+            rules.append(Rule("S", [word, ng, ang, *linker, "S_GAP_NA"], _eqs(
+                "(↑ SUBJ) = ↓2",
+                f"(↑ XCOMP) = ↓{action}",
+                acts,
+                "(↑ XCOMP REL-PRO) = ↓3",
+                *phrase,
+            )))
+        rules.append(Rule("S", [word, ang, ng, *linker, "S_GAP_NA"], _eqs(
+            "(↑ SUBJ) = ↓3",
+            f"(↑ XCOMP) = ↓{action}",
+            acts,
+            "(↑ XCOMP REL-PRO) = ↓2",
+            pronoun.format(2),
+            pronoun.format(3),
+        )))
+        action -= 1
+        rules.append(Rule("S", [word, ang, *linker, "S_GAP"], _eqs(
+            f"(↑ XCOMP) = ↓{action}",
+            "(↑ XCOMP REL-PRO) = ↓2",
+            pronoun.format(2),
+            f"(↓{action} VOICE) ≠ 'AV'",
+            *(
+                [acts, f"(↓{action} OBJ-AGENT MARKER)"]
+                if word == _WANT
+                # ``Dapat siyang paluin ng guro.`` "He should be spanked."
+                else ["(↑ SUBJ) = ↓2"]
+            ),
+        )))
+    return rules
+
+
+def _kita_rules() -> list[Rule]:
+    """*Kita* is *ko* and *ka* in one word: "I ... you" (S&O §3.2).
+
+    ``Gusto kita.``, ``Mahal kita.``, ``Gusto kitang tawagin.`` "I want to
+    call you.", ``Ayaw kitang umalis.`` "I don't want you to leave."
+    """
+    def i_and_you(me: str, you: str) -> list[str]:
+        return [
+            f"({path} {feat}) = '{value}'"
+            for path, values in ((me, ("1", "SG", "GEN")),
+                                 (you, ("2", "SG", "NOM")))
+            for feat, value in zip(("PERS", "NUM", "CASE"), values, strict=True)
+        ] + ["(↓2 KITA) =c true"]
+
+    rules = [Rule("S", ["ADJ[STATIVE_PRED]", "PRON[KITA]"], [
+        "(↑ PRED) = 'ADJ <SUBJ, OBJ-AGENT>'",
+        *i_and_you("↑ OBJ-AGENT", "↑ SUBJ"),
+        "(↑ ADJ_LEMMA) = ↓1 LEMMA",
+        "(↑ PREDICATIVE) = true",
+        "(↑ STATIVE_PRED) = true",
+    ])]
+    for word, link in product((_WANT, _MODAL), _LINKERS):
+        rules += [
+            Rule("S", [word, "PRON[KITA]", link, "S_GAP_NA"], _eqs(
+                "(↑ XCOMP) = ↓4",
+                "(↑ XCOMP OBJ-AGENT) = (↑ SUBJ)",
+                *i_and_you("↑ SUBJ", "↑ XCOMP SUBJ"),
+            )),
+            Rule("S", [word, "PRON[KITA]", link, "S_XCOMP"], _eqs(
+                "(↑ COMP) = ↓4",
+                "(↓4 VOICE) =c 'AV'",
+                *i_and_you("↑ SUBJ", "↑ COMP REL-PRO"),
+            )),
+        ]
+    return rules
+
+
+def _ayaw_rules() -> list[Rule]:
+    """``Ayaw ng mansanas si Juan.`` "Juan doesn't like apples."
+
+    With *ayaw*, the one who doesn't want can be the *ang* phrase (S&O types 4
+    and 7; Kroeger ch. 6 note 82). Few speakers allow this with *gusto*, and
+    Kroeger rejects *Sino ang gusto ng litson?*
+
+    ``Ayaw ng bata ang isda.`` is the other way round, so
+    :func:`tgllfg.lmt.wanting.check_wanting` looks at who can want something.
+    """
+    ayaw, ang = "V[CTRL_CLASS=PSYCH, LEMMA=ayaw]", "NP[CASE=NOM]"
+    rules = []
+    for what, function in _LIKED:
+        rules += [
+            Rule("S", [ayaw, what, ang], _eqs(
+                "(↑ SUBJ) = ↓3", f"(↑ {function}) = ↓2",
+            )),
+            Rule("S", [ayaw, ang, what], _eqs(
+                "(↑ SUBJ) = ↓2", f"(↑ {function}) = ↓3",
+            )),
+            # ``Umiyak ang batang ayaw ng isda.``
+            Rule("S_GAP", [ayaw, what], _eqs(
+                "(↑ SUBJ) = (↑ REL-PRO)", f"(↑ {function}) = ↓2",
+            )),
+        ]
+    for link in _LINKERS:
+        rules += [
+            # ``Ayaw silang mangisda.``
+            Rule("S", [ayaw, ang, link, "S_XCOMP"], _eqs(
+                "(↑ SUBJ) = ↓2",
+                "(↑ XCOMP) = ↓4",
+                "(↑ XCOMP REL-PRO) = (↑ SUBJ)",
+                "(↓4 VOICE) =c 'AV'",
+            )),
+            # ``Ayaw na mangisda sila.`` For a noun or a name, see
+            # :func:`_person_after_action_rules`.
+            Rule("S", [ayaw, link, "S"], _eqs(
+                "(↑ XCOMP) = ↓3",
+                "(↑ SUBJ) = (↑ XCOMP SUBJ)",
+                "(↓3 VOICE) =c 'AV'",
+                "(↓3 SUBJ CASE)",
+                "¬ (↓3 SUBJ MARKER)",
+            )),
+        ]
+    return rules
+
+
 def _shared_person_rules() -> list[Rule]:
     """Two words that share the person, before or after it: ``Ano ang gusto
     at ayaw ni Taka?``, ``Ano ang binili at kinain mo?``"""
@@ -396,7 +598,7 @@ def _shared_person_rules() -> list[Rule]:
 
 
 def register_rules(rules: list[Rule]) -> None:
-    """Append the rules for clauses about wanting, with a gap."""
+    """Append the rules for clauses about wanting."""
     rules += _wanted_rules()
     rules += _wanter_rules()
     for gap in ("S_GAP_WANTED", "S_GAP_WANTER"):
@@ -404,6 +606,10 @@ def register_rules(rules: list[Rule]) -> None:
     rules += _noun_and_wanted_rules()
     rules += _may_rules()
     rules += _person_after_action_rules()
+    rules += _someone_else_acts_rules()
+    rules += _before_linker_rules()
+    rules += _kita_rules()
+    rules += _ayaw_rules()
     rules += _shared_person_rules()
 
 

@@ -61,7 +61,7 @@ from .unclaimed_object import (
     relatives_without_object,
     unlikely_owners,
 )
-from .wanting import wanters_left_out
+from .wanting import unlikely_wanting
 from .principles import (
     ROLE_HIERARCHY,
     apply_voice_constraints,
@@ -88,7 +88,7 @@ __all__ = [
     "members",
     "relatives_without_object",
     "unlikely_owners",
-    "wanters_left_out",
+    "unlikely_wanting",
     # Principles
     "ROLE_HIERARCHY",
     "apply_voice_constraints",

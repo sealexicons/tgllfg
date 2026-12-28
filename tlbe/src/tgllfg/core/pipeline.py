@@ -45,7 +45,7 @@ from ..lmt import (
     members,
     relatives_without_object,
     unlikely_owners,
-    wanters_left_out,
+    unlikely_wanting,
 )
 from ..morph import analyze_tokens
 from ..parse import parse_with_annotations
@@ -2415,12 +2415,12 @@ def _parse_rank(
 ) -> tuple[int, tuple[int, int], int, int, int]:
     """Smaller is better: first what a verb of saying or perceiving is about
     (:func:`_reported_clauses`), and nouns that look like verbs
-    (:func:`_nouns_as_relatives`), and who wants something
-    (:func:`~tgllfg.lmt.wanting.wanters_left_out`), then the tree (:func:`_rank_key`), then
-    the rest of the f-structure."""
+    (:func:`_nouns_as_relatives`), and who wants what
+    (:func:`~tgllfg.lmt.wanting.unlikely_wanting`), then the tree
+    (:func:`_rank_key`), then the rest of the f-structure."""
     return (
         _nouns_as_relatives(f, lex_items)
-        + wanters_left_out(f, lex_items)
+        + unlikely_wanting(f, lex_items)
         - _reported_clauses(ctree),
         _rank_key(ctree),
         -_ilan_questions(f, lex_items),
@@ -2439,12 +2439,22 @@ def _reported_clauses(ctree: CNode) -> int:
     batang umalis si Ana* about the child who left. There a clause counts
     only after *na*, and only if it has a verb or says what somebody said
     (*sabi*).
+
+    After *gusto* and *kailangan* it counts against the clause if the one who
+    acts comes after the *ang* phrase (#330). ``Kailangan mong hugasan ang
+    kamay mo.`` is about your hands, and not about you as a second person who
+    washes them.
     """
     count = 0
     for i, child in enumerate(ctree.children):
         count += _reported_clauses(child)
         if child.label == "S_DECL_COMP" and i > 1:
             actor, link = ctree.children[i - 2:i]
+            if _is_wanting_word(ctree.children[0]) and _has_agent_after_ang(
+                child
+            ):
+                count -= 1
+                continue
             count += _is_named_or_pronoun(actor) or (
                 "(↑ LINK) = 'NA'" in link.equations
                 and (
@@ -2456,6 +2466,28 @@ def _reported_clauses(ctree: CNode) -> int:
                 )
             )
     return count
+
+
+def _is_wanting_word(word: CNode) -> bool:
+    """True for *gusto* and its kind, and for *kailangan*."""
+    return not {
+        "(↑ CTRL_CLASS) = 'PSYCH'", "(↑ CTRL_CLASS) = 'MODAL'"
+    }.isdisjoint(word.equations)
+
+
+def _has_agent_after_ang(clause: CNode) -> bool:
+    """True if a *ng* phrase follows the verb and the *ang* phrase, as in
+    ``Hugasan ang kamay mo.`` with *mo* as the one who acts. In actor voice
+    such a phrase is the object."""
+    labels = [c.label for c in clause.children]
+    if labels[0] == "V":
+        return "(↑ VOICE) = 'AV'" not in clause.children[0].equations and (
+            labels[1:3] == ["NP[CASE=NOM]", "NP[CASE=GEN]"]
+        )
+    return any(
+        _has_agent_after_ang(c) for c in clause.children
+        if c.label.partition("[")[0] == "S"
+    )
 
 
 def _is_named_or_pronoun(phrase: CNode) -> bool:
