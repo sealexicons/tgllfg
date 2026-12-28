@@ -15,9 +15,15 @@
 #                modal pseudo-verbs. kailangan also takes a ng
 #                object (#287), and a clause with its own subject
 #                as COMP (#330).
-#   * INTRANS  — payag (AV-inflected). AGENT pivot, XCOMP.
-#   * TRANS    — pilit (OV) / utos (DV). 3-arg control with
+#   * INTRANS  — payag (AV-inflected) / iwas (AV and DV). The
+#                AGENT does what the clause says. In AV the clause
+#                is XCOMP, and in DV it is the subject, as what is
+#                avoided (#330).
+#   * TRANS    — pilit (OV and DV) / utos (DV). 3-arg control with
 #                a syntactic argument controlling the XCOMP SUBJ.
+#
+# The verbs of INTRANS and TRANS also have a frame without a clause
+# (#330): *Pumayag si Ed*, *Inutusan ko siya*, *Umiwas siya*.
 #   * RAISING  — mukha / baka / parang / tila. Bare COMPLEMENT
 #                (no thematic role) with structure-sharing onto
 #                XCOMP.SUBJ via the grammar's raising binding.
@@ -315,7 +321,7 @@
     CTRL_CLASS: MODAL
   intrinsic: INTRANS_CONTROL
 
-# === Inflected intransitive control: payag (AV) ===
+# === Inflected intransitive control: payag (AV), iwas (AV, DV) ===
 - lemma: payag
   voice: AV
   pred: "AGREE <SUBJ, XCOMP>"
@@ -327,7 +333,62 @@
     CTRL_CLASS: INTRANS
   intrinsic: INTRANS_CONTROL
 
-# === Inflected transitive control: pilit (OV), utos (DV) ===
+- lemma: payag
+  voice: AV
+  pred: "AGREE <SUBJ>"
+  a_structure: [AGENT]
+  gf_defaults:
+    AGENT: SUBJ
+  morph_constraints:
+    CTRL_CLASS: INTRANS
+  intrinsic: AV_INTR_AGENT
+
+- lemma: iwas
+  voice: AV
+  pred: "AVOID <SUBJ, XCOMP>"
+  a_structure: [AGENT, COMPLEMENT]
+  gf_defaults:
+    AGENT: SUBJ
+    COMPLEMENT: XCOMP
+  morph_constraints:
+    CTRL_CLASS: INTRANS
+  intrinsic: INTRANS_CONTROL
+
+- lemma: iwas
+  voice: AV
+  pred: "AVOID <SUBJ, OBJ>"
+  a_structure: [AGENT, PATIENT]
+  gf_defaults:
+    AGENT: SUBJ
+    PATIENT: OBJ
+  morph_constraints:
+    CTRL_CLASS: INTRANS
+  intrinsic: AV_TR_AGENT_PATIENT
+
+- lemma: iwas
+  voice: AV
+  pred: "AVOID <SUBJ>"
+  a_structure: [AGENT]
+  gf_defaults:
+    AGENT: SUBJ
+  morph_constraints:
+    CTRL_CLASS: INTRANS
+  intrinsic: AV_INTR_AGENT
+
+# With and without a second verb: *Iniwasan kong tumingin* (Kroeger 1991
+# ch. 2, example 35) and *Iniwasan ko si Lorna*
+- lemma: iwas
+  voice: DV
+  pred: "AVOID <SUBJ, OBJ-AGENT>"
+  a_structure: [AGENT, RECIPIENT]
+  gf_defaults:
+    RECIPIENT: SUBJ
+    AGENT: OBJ-AGENT
+  morph_constraints:
+    CTRL_CLASS: INTRANS
+  intrinsic: DV_TR_AGENT_RECIPIENT
+
+# === Inflected transitive control: pilit (OV, DV), utos (DV) ===
 - lemma: pilit
   voice: OV
   pred: "FORCE <SUBJ, OBJ-AGENT, XCOMP>"
@@ -340,6 +401,42 @@
     CTRL_CLASS: TRANS
   intrinsic: OV_TRANS_CONTROL
 
+- lemma: pilit
+  voice: OV
+  pred: "FORCE <SUBJ, OBJ-AGENT>"
+  a_structure: [AGENT, PATIENT]
+  gf_defaults:
+    PATIENT: SUBJ
+    AGENT: OBJ-AGENT
+  morph_constraints:
+    CTRL_CLASS: TRANS
+  intrinsic: OV_TR_AGENT_PATIENT
+
+# *Napilitan* "was forced by circumstances" (Kroeger 1991 ch. 4, example 36).
+# Its agent is never said.
+- lemma: pilit
+  voice: DV
+  pred: "FORCE <SUBJ, OBJ-AGENT, XCOMP>"
+  a_structure: [AGENT, RECIPIENT, COMPLEMENT]
+  gf_defaults:
+    RECIPIENT: SUBJ
+    AGENT: OBJ-AGENT
+    COMPLEMENT: XCOMP
+  morph_constraints:
+    CTRL_CLASS: TRANS
+  intrinsic: DV_TRANS_CONTROL
+
+- lemma: pilit
+  voice: DV
+  pred: "FORCE <SUBJ, OBJ-AGENT>"
+  a_structure: [AGENT, RECIPIENT]
+  gf_defaults:
+    RECIPIENT: SUBJ
+    AGENT: OBJ-AGENT
+  morph_constraints:
+    CTRL_CLASS: TRANS
+  intrinsic: DV_TR_AGENT_RECIPIENT
+
 - lemma: utos
   voice: DV
   pred: "ORDER <SUBJ, OBJ-AGENT, XCOMP>"
@@ -351,6 +448,17 @@
   morph_constraints:
     CTRL_CLASS: TRANS
   intrinsic: DV_TRANS_CONTROL
+
+- lemma: utos
+  voice: DV
+  pred: "ORDER <SUBJ, OBJ-AGENT>"
+  a_structure: [AGENT, RECIPIENT]
+  gf_defaults:
+    RECIPIENT: SUBJ
+    AGENT: OBJ-AGENT
+  morph_constraints:
+    CTRL_CLASS: TRANS
+  intrinsic: DV_TR_AGENT_RECIPIENT
 
 # === Raising verbs (no thematic argument; XCOMP only) ===
 - lemma: mukha

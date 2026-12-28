@@ -1254,15 +1254,15 @@ def _enclosing_anchor_for_clitic(
     return matrix_anchor
 
 
-def _is_post_noun_na_at_clause_boundary(
+def _is_na_at_clause_boundary(
     analyses: list[list[MorphAnalysis]], i: int
 ) -> bool:
-    """True if ``analyses[i]`` is the ``na`` token immediately
-    preceded by a NOUN and immediately followed by a clause-boundary
+    """True if ``analyses[i]``, the ``na`` token, is not the first
+    word and is immediately followed by a clause-boundary
     marker (comma punct, or the orthographic-terminator period
     surface).
 
-    Phase 9.W: distinguishes the ALREADY-aspectual reading
+    Phase 9.W: after a NOUN, distinguishes the ALREADY-aspectual reading
     (``pag tanghali na,`` / ``Tanghali na.``) from the linker
     reading (``aklat na binasa``, ``bata na malaki``). At a clause
     boundary there's no follow-up linker target, so both readings
@@ -1373,7 +1373,7 @@ def disambiguate_homophone_clitics(
             # branch was incorrectly stripping the ALREADY reading
             # for ADJ-PRED + ALREADY clauses (``Puno na ang mga
             # bus.``).
-            if _is_post_noun_na_at_clause_boundary(analyses, i):
+            if _is_na_at_clause_boundary(analyses, i):
                 out.append(cands)
             else:
                 out.append([ma for ma in cands if ma.feats.get("is_clitic") is not True])
@@ -1570,12 +1570,13 @@ def disambiguate_homophone_clitics(
             #    linker, unless a pronoun or particle follows. Without
             #    this, nested-control sentences like
             #    ``Gusto kong pumayag na kumain`` lose the linker
-            #    and don't parse.
+            #    and don't parse. In ``Pumayag na si Ed.`` there is
+            #    no clause (#330).
             # 2. PRON preceded by a control verb (Phase 4 §7.10):
             #    ``Kaya namin na kumain`` — psych control with
             #    consonant-final pronominal experiencer; the
             #    following ``na`` is the linker introducing XCOMP, unless
-            #    a noun phrase follows: ``Ayaw ko na sa iyo.`` (#330).
+            #    no clause follows: ``Ayaw ko na sa iyo.`` (#330).
             # 3. PRON preceded by a NOUN (NP-internal possessive)
             #    + ``na`` + VERB (Phase 5e Commit 6, lifting Phase
             #    5d Commit 10's deferral): ``bata ko na nakita``
@@ -1599,6 +1600,7 @@ def disambiguate_homophone_clitics(
             is_ctrl_verb = (
                 "VERB" in prev_pos
                 and not is_before_clitic
+                and not _is_na_without_clause(analyses, i)
                 and any(
                     ma.pos == "VERB"
                     and ma.feats.get("CTRL_CLASS") not in (None, "NONE")
@@ -1614,7 +1616,7 @@ def disambiguate_homophone_clitics(
                     and ma.feats.get("CTRL_CLASS") not in (None, "NONE")
                     for ma in prev_prev
                 )
-                and not _is_na_before_wanted_thing(analyses, i)
+                and not _is_na_without_clause(analyses, i)
             )
             is_post_noun_pron_with_v_following = (
                 "PRON" in prev_pos
@@ -1772,18 +1774,22 @@ def _starts_with_subject(
     return False
 
 
-def _is_na_before_wanted_thing(
+def _is_na_without_clause(
     analyses: list[list[MorphAnalysis]], i: int
 ) -> bool:
-    """True if *na* at ``analyses[i]`` follows a word such as *gusto* or
-    *kailangan* and its person, and what is wanted is a noun phrase: *Gusto
-    ko na ng isda*, *Ayaw ko na sa iyo* (#330). In *Gusto ko na si Ana ang
-    umalis* it is a clause."""
+    """True if *na* at ``analyses[i]`` is "already" after a word that can take
+    a clause, or after that word and a pronoun, because no clause follows
+    (#330). What follows is the end, or a noun phrase: *Inuutusan ka na*,
+    *Pumayag na si Ed*, *Gusto ko na ng isda*, *Ayaw ko na sa iyo*. In *Gusto
+    ko na si Ana ang umalis* it is a clause."""
+    if _is_na_at_clause_boundary(analyses, i):
+        return True
     if i + 1 >= len(analyses) or _starts_with_subject(analyses, i):
         return False
+    word = analyses[i - 1 if _is_verb_token(analyses[i - 1]) else i - 2]
     if not any(
-        ma.feats.get("CTRL_CLASS") in _WANTING
-        for ma in analyses[i - 2]
+        ma.feats.get("CTRL_CLASS") in (*_WANTING, "INTRANS", "TRANS")
+        for ma in word
     ):
         return False
     return any(

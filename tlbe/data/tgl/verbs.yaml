@@ -2939,6 +2939,7 @@
   gloss: avoid, evade
   transitivity: TR
   affix_class: [um, mag, an_oblig, maka, ma_an]
+  feats: {CTRL_CLASS: INTRANS}
 
 - citation: iwi
   pos: VERB
@@ -3254,6 +3255,14 @@
   source: audit-corpus
   loan: SPANISH
 
+# *Gusto kitang makasama*. For *Hindi siya makakasama* see *sama*.
+- citation: kasama
+  pos: VERB
+  gloss: be with, have as a companion
+  transitivity: TR
+  affix_class: [ma_obj]
+  source: audit-corpus
+
 - citation: katok
   pos: VERB
   gloss: knock (on a door)
@@ -3264,7 +3273,8 @@
   pos: VERB
   gloss: converse with, talk with (as addressee)
   transitivity: TR
-  affix_class: [um, mag, in_oblig, maka]
+  # *Makausap*: the subject is the person talked to (R&B 1986, #330)
+  affix_class: [um, mag, in_oblig, maka, ma_obj]
   source: audit-corpus
   # Phase 9.X.post-3: um affix_class added — generates AV forms
   # kumausap / kumakausap / kakausap for the talker / addresser
@@ -3333,18 +3343,8 @@
   pos: VERB
   gloss: know; recognize
   transitivity: TR
-  # Phase 10.J.post-8.1: ``ma`` admits the ma-NVOL paradigm so
-  # ``nakilala`` (the canonical PFV form in
-  # ``Nakilala ko siya.`` "I recognized him" — recognition is
-  # inherently potentive in Tagalog: an unwilled cognitive act)
-  # surfaces. Without ``ma`` the lex generated only
-  # ``magkilala`` (SOC AV) and ``kinikilala`` (OV IPFV), so the
-  # natural ``nakilala ko siya`` ZPF'd across waves 2-5
-  # (rg-intermediate sent-126; so1972 sent-786/1076; zamar2023
-  # page-54/sent-2). ``AV_ABSOL: true`` licenses bare V[AV]+NP
-  # nom-only forms in absolutive AV context (`Nakikilala ako.`
-  # "I am being recognized"). Parallel to ``maneho`` (post-7.5),
-  # ``kuwento`` (post-7.6), ``sagot`` (post-7.1).
+  # *Makilala* is in object voice: the subject is the person met or
+  # recognized, and *makakilala* is its actor voice (R&B 1986, #330).
   #
   # Phase 10.J.post-8.5.3: ``also_n_epenthesis`` generates BOTH
   # the default ``-h-`` epenthesis ``kilalahin`` AND the
@@ -3354,8 +3354,7 @@
   # post-7.4). Defensive additive — audit-absent at present, but
   # the n-form is the more modern principal surface per Zamar
   # 2023 §13.4 conventions.
-  affix_class: [mag, ma, in_oblig, an_oblig, maka, ma_inf, pag_gerund]
-  feats: {AV_ABSOL: true}
+  affix_class: [mag, ma_obj, in_oblig, an_oblig, maka, pag_gerund]
   sandhi_flags: [also_n_epenthesis]
 
 - citation: kilig
@@ -5625,13 +5624,15 @@
   pos: VERB
   gloss: accompany, go with; bring along
   transitivity: TR
-  affix_class: [um, mag, i_oblig, an_oblig, maka, maki, magpa]
+  affix_class: [um, mag, i_oblig, an_oblig, maki, magpa]
 
+# *Hindi siya makakasama sa atin*. For *Hindi ko siya makakasama* see *kasama*
+# (#330).
 - citation: sama
   pos: VERB
   gloss: be included, go along
   transitivity: INTR
-  affix_class: [ma, pa_in]
+  affix_class: [ma, pa_in, maka]
   source: audit-corpus
 
 # Phase 10.J.post-8.5.4: ``samasama`` VERB — the reduplicated /
@@ -7292,8 +7293,9 @@
   transitivity: TR
   # Phase 10.J.post-12.12: ``makipag`` opt-in admits AV-INTERACTION
   # ``makipag-usap`` "talk with X" (S&O 1972 §5.27, the canonical
-  # example).
-  affix_class: [mag, in_oblig, an_oblig, maka, makipag, pag_gerund, pag_an, makapag]
+  # example). *Makausap* belongs to *kausap*, and the ability form of
+  # *mag-usap* is *makapag-usap* (R&B 1986, #330).
+  affix_class: [mag, in_oblig, an_oblig, makipag, pag_gerund, pag_an, makapag]
 
 - citation: usap
   pos: VERB

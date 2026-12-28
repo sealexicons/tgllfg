@@ -163,7 +163,7 @@ group.
 | BEN | Beneficiary | Pivot in `ipag-` IV-BEN applicative (e.g. *ipinaggawa*); typed `OBL-BEN` otherwise. |
 | CAUSEE | Causee | The forced participant in `pa-` direct (monoclausal) causatives; pivot in *pinakain ang bata*. Surfaces as embedded SUBJ in `magpa-` indirect causatives. |
 | CAUSER | Causer | The instigator in causatives. SUBJ in `magpa-` indirect (matrix); `OBJ-CAUSER` (typed OBJ-θ) in `pa-` direct. |
-| COMPLEMENT | Open-complement target | The XCOMP-bound argument of control verbs (gusto, payag, pilit, utos). Off the [±r, ±o] truth table. |
+| COMPLEMENT | Open-complement target | The XCOMP-bound argument of control verbs (gusto, payag, iwas, pilit, utos). Off the [±r, ±o] truth table. |
 | CONVEYED | Conveyed | The object conveyed in IV (e.g. *liham* in *isinulat ang liham*). |
 | EVENT | Caused event | XCOMP-bound argument of `magpa-` indirect causatives. Off the [±r, ±o] truth table. |
 | EXPERIENCER | Experiencer | Mental subject of psych control verbs (gusto, ayaw, kaya). GEN-marked but maps to SUBJ — see `docs/lmt.md`. |
@@ -183,7 +183,7 @@ group.
 | APPL | Applicative | `INSTR`, `BEN`, `REASON`, `CONVEY`, `∅` | Subset of voice that an applicative selects. |
 | ASK_CLASS | Verbal-ask class | `true`, `∅` | Verbs that take a question as a clause (`tanong`): *Itinanong niya kung sino ang umalis*. |
 | CAUS | Causative | `DIRECT`, `INDIRECT`, `∅` | `pa-` direct vs biclausal indirect. |
-| CTRL_CLASS | Control class | `PSYCH`, `INTRANS`, `TRANS`, `NONE`, `MODAL`, `KNOW`, `HABIT` | Phase 4 §7.6 — discriminates control-verb subtypes for the SUBJ-binding equation. Phase 5i adds `KNOW` for indirect-Q embedders. `HABIT` is on the nouns *ugali* and *hilig*, which can come before a verb like *gusto*: `Ugaling tumakbo si Linda.` (#330). |
+| CTRL_CLASS | Control class | `PSYCH`, `INTRANS`, `TRANS`, `NONE`, `MODAL`, `KNOW`, `HABIT` | Phase 4 §7.6 — discriminates control-verb subtypes for the SUBJ-binding equation. Phase 5i adds `KNOW` for indirect-Q embedders. `HABIT` is on the nouns *ugali* and *hilig*, which can come before a verb like *gusto*: `Ugaling tumakbo si Linda.` (#330). `INTRANS` (*payag*, *iwas*) and `TRANS` (*pilit*, *utos*) verbs can also have no second verb: `Pumayag si Ed.` (#330). |
 | SAY_CLASS | Verbal-say class | `true`, `∅` | Verbs of saying, thinking and perceiving (`sabi`, `alam`, `kita`): take a clause with a linker, *Nakita ko na umalis siya*, or a question like an `ASK_CLASS` verb. |
 
 ### f-structure feats (Phase 5–11) — source of truth

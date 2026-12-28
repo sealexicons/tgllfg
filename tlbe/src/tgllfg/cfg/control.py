@@ -982,6 +982,38 @@ def register_rules(rules: list[Rule]) -> None:
             ),
         ))
 
+        # *Iniwasan kong tumingin kay Lorna* (Kroeger 1991 ch. 2,
+        # example 35c; #330). In DV the clause is the subject, as what
+        # is avoided, and the GEN agent does what it says.
+        rules.append(Rule(
+            "S",
+            [
+                "V[CTRL_CLASS=INTRANS, VOICE=DV]",
+                "NP[CASE=GEN]",
+                f"PART[LINK={link}]",
+                "S_XCOMP",
+            ],
+            _eqs(
+                "(↑ OBJ-AGENT) = ↓2",
+                "(↑ SUBJ) = ↓4",
+                "(↑ OBJ-AGENT) = (↑ SUBJ REL-PRO)",
+            ),
+        ))
+        # The same after another such word: *Dapat kong iwasang kumain*
+        rules.append(Rule(
+            "S_XCOMP",
+            [
+                "V[CTRL_CLASS=INTRANS, VOICE=DV]",
+                f"PART[LINK={link}]",
+                "S_XCOMP",
+            ],
+            _eqs(
+                "(↑ OBJ-AGENT) = (↑ REL-PRO)",
+                "(↑ SUBJ) = ↓3",
+                "(↑ OBJ-AGENT) = (↑ SUBJ REL-PRO)",
+            ),
+        ))
+
     # **Transitive control** (pilit OV, utos DV): NOM-marked
     # pivot is matrix SUBJ (forcee / orderee); GEN-marked agent
     # is matrix OBJ-AGENT (typed under the Phase 5b
@@ -1063,6 +1095,24 @@ def register_rules(rules: list[Rule]) -> None:
                 "(↑ OBJ-AGENT) = ↓2",
                 "(↑ XCOMP) = ↓4",
                 "(↑ SUBJ PRED) = 'PRO'",
+                "(↑ SUBJ) = (↑ XCOMP REL-PRO)",
+            ),
+        ))
+        # Nobody is said to force or order it: *Inutusan tayong
+        # magsiyasat*, and always with *napilitan* "was forced by
+        # circumstances" (Kroeger 1991 ch. 4, example 36; #330).
+        rules.append(Rule(
+            "S",
+            [
+                "V[CTRL_CLASS=TRANS]",
+                "NP[CASE=NOM]",
+                f"PART[LINK={link}]",
+                "S_XCOMP",
+            ],
+            _eqs(
+                "(↑ SUBJ) = ↓2",
+                "(↑ XCOMP) = ↓4",
+                "(↑ OBJ-AGENT PRED) = 'PRO'",
                 "(↑ SUBJ) = (↑ XCOMP REL-PRO)",
             ),
         ))

@@ -2714,6 +2714,9 @@ def register_rules(rules: list[Rule]) -> None:
                 np_cat,
                 [np_cat, f"PART[LINK={link}]", "S_GAP"],
                 [
+                    # not *nang*, which has a LEMMA: *Umirap siya nang
+                    # utusan ko* is not about "him, whom I sent" (#330)
+                    "¬ (↓2 LEMMA)",
                     "(↑) = ↓1",
                     "↓3 ∈ (↑ ADJ)",
                     "(↓3 REL-PRO PRED) = (↓1 PRED)",

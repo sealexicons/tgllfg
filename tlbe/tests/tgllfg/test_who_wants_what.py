@@ -140,15 +140,6 @@ class TestSomeoneElseActs:
         text = "Kailangan mong magmumog ng tubig na may asin."
         assert "KAILANGAN <SUBJ, COMP>" not in _preds(text)
 
-    @pytest.mark.parametrize("text", [
-        "Gusto kong makausap si Maria.", "Nais ko siyang makausap.",
-        "Gusto kong makilala si Maria.",
-    ])
-    def test_the_person_talked_to(self, text: str) -> None:
-        # The lexicon has these verbs in the wrong voice. "I want Maria to
-        # talk" would be worse than no parse.
-        assert _all(text) == []
-
     def test_talking_together(self) -> None:
         f = _best("Gusto kong mag-usap sila.")
         assert _who(f, "COMP", "SUBJ") == "NOM"

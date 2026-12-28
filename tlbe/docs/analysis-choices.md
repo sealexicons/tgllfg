@@ -677,6 +677,24 @@ which case-marked NP fills the matrix SUBJ slot:
   this is the canonical Tagalog control pattern under the
   OBJ-uniform analysis.
 
+Two verbs were completed in #330:
+
+- **Avoiding** (``iwas``) is in the intransitive class. In AV it is like
+  ``pumayag``: ``Umiwas akong tumingin kay Lorna``. In DV, ``iniwasan``,
+  the clause is the subject, as with ``sinabi``: it is what is avoided.
+  Its actor is the GEN agent: ``Iniwasan kong tumingin kay Lorna``, with
+  ``(↑ OBJ-AGENT) = (↑ SUBJ REL-PRO)``. The voice of either verb doesn't
+  change who acts (Kroeger 1991 ch. 2, example 35).
+- **Being forced** (``napilitan``) has no agent that could be named,
+  since it is by circumstances (Kroeger 1991 ch. 4, example 36). Its
+  ``OBJ-AGENT`` is a ``PRO``, as in ``Inutusan tayong mag-aral`` "we were
+  told to study".
+
+All of these also have a frame without a clause: ``Pumayag si Ed``. The
+clause doesn't describe the person if it could be what the person should
+do, so ``Pumayag si Mariang kumain`` still has one reading
+(``lmt/wanting.py``).
+
 ### Psych predicates take GEN-marked SUBJ
 
 ``gusto``-class predicates take a GEN-marked experiencer that
@@ -958,6 +976,10 @@ The check generalises the existing rule for "PRON preceded by a
 control verb" (`Kaya namin na kumain`, Phase 4 §7.10): both
 patterns have a control verb in the immediate left context that
 needs a linker for its XCOMP.
+
+Since #330 these verbs don't always have a clause. At the end of a
+clause or before a noun phrase, ``na`` is "already": ``Inuutusan ka
+na``, ``Pumayag na si Ed``.
 
 ### Negation composes at any level
 
