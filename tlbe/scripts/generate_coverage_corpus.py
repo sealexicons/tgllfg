@@ -40,7 +40,7 @@ _OUT = (
 
 # === Lexical pools ========================================================
 
-# Anchor verbs with their available voices (from BASE in lexicon.py).
+# Anchor verbs with their available voices (from data/tgl/lexicon/).
 # Each entry: lemma → list of (voice, AV-form, OV-form, DV-form, IV-form, surface).
 # We use surface forms directly to avoid round-tripping through morph.
 

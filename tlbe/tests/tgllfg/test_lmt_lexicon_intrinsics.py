@@ -16,7 +16,8 @@ import pytest
 
 from tgllfg.core.common import LexicalEntry, MorphAnalysis
 from tgllfg.fstruct.checks import parse_pred_template
-from tgllfg.core.lexicon import BASE, _synthesize_verb_entry
+from tgllfg.core.lexicon import _synthesize_verb_entry
+from tgllfg.core.lexicon_loader import load_lex_entries
 from tgllfg.lmt import (
     IntrinsicFeatures,
     Role,
@@ -26,12 +27,14 @@ from tgllfg.lmt import (
     stipulated_gfs_for,
 )
 
+BASE = load_lex_entries()
+
 
 # === Coverage: every BASE entry has intrinsics ============================
 
 
 class TestBaseCoverage:
-    """Every hand-authored entry in :data:`tgllfg.lexicon.BASE`
+    """Every hand-authored entry in ``data/tgl/lexicon/``
     declares ``intrinsic_classification`` for every role in its
     ``a_structure``. A failure here means a new lex entry was
     added without per-voice intrinsics — the LMT bridge will fall

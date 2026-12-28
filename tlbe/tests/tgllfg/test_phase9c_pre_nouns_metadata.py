@@ -19,7 +19,7 @@ from pathlib import Path
 
 import pytest
 
-from tgllfg.morph.loader import load_morph_data, load_mwes, load_sources
+from tgllfg.morph.loader import load_morph_data, load_sources
 
 
 # ---- Schema-validation tests --------------------------------------
@@ -365,7 +365,7 @@ class TestMultiwordLoan:
     """``mwe.yaml`` entries say where they come from too (#319)."""
 
     def test_languages_of_the_borrowed_expressions(self) -> None:
-        loans = {m.surface: m.loan for m in load_mwes() if m.loan}
+        loans = {m.surface: m.loan for m in load_morph_data().mwes if m.loan}
         assert loans == {
             "ala una": "SPANISH",
             "alta presyon": "SPANISH",
@@ -381,9 +381,35 @@ class TestMultiwordLoan:
             "tour guide": "ENGLISH",
         }
 
-    def test_unknown_loan_is_rejected(self, tmp_path: Path) -> None:
+    @pytest.mark.parametrize(
+        ("entries", "message"),
+        [
+            ("- {surface: post office, pos: NOUN, loan: KLINGON}", "unknown loan"),
+            ("- {surface: post office}", "missing required field 'pos'"),
+            ("- {pos: NOUN}", "missing required field 'surface'"),
+            ("- surface", r"mwe.yaml\[0\]: expected mapping, got str"),
+            ("- {surface: post office, pos: NOUN, laon: x, 1: y}", "unknown field"),
+            ("- {surface: post office, pos: NOUN, laon: ENGLISH}", "unknown field"),
+            ("- {surface: post office, pos: NOUN, gloss: 1}", "'gloss' must be text"),
+            ("- {surface: post office, pos: NOUN, feats: [A]}", "'feats' must be a mapping"),
+            (
+                "- {surface: post office, pos: NOUN}\n"
+                "- {surface: Post Office, pos: NOUN}",
+                "listed twice",
+            ),
+        ],
+    )
+    def test_malformed_expressions_are_rejected(
+        self, tmp_path: Path, entries: str, message: str
+    ) -> None:
+        (tmp_path / "mwe.yaml").write_text(entries, encoding="utf-8")
+        with pytest.raises(ValueError, match=message):
+            load_morph_data(tmp_path)
+
+    def test_expression_with_two_parts_of_speech(self, tmp_path: Path) -> None:
         (tmp_path / "mwe.yaml").write_text(
-            "- {surface: post office, pos: NOUN, loan: KLINGON}\n"
+            "- {surface: long distance, pos: NOUN}\n"
+            "- {surface: long distance, pos: ADJ}\n",
+            encoding="utf-8",
         )
-        with pytest.raises(ValueError, match="unknown loan"):
-            load_mwes(tmp_path)
+        assert [m.pos for m in load_morph_data(tmp_path).mwes] == ["NOUN", "ADJ"]

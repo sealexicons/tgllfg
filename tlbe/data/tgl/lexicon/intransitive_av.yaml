@@ -3,11 +3,6 @@
 
 # Intransitive AV lex entries — Phase 5n.C.4 Commit 13.
 #
-# Each record migrates one ``LexicalEntry`` originally authored as
-# an ``_entry(..., transitive=False)`` call (or as a direct
-# ``LexicalEntry(...)`` with no ``TR`` in ``morph_constraints``)
-# inside the ``BASE`` dict at ``src/tgllfg/core/lexicon.py``.
-#
 # The full schema lives in ``docs/lex-yaml-schema.md``. Briefly:
 #   * ``voice`` is the LFG voice abbreviation (here always AV).
 #   * ``transitive: false`` omits ``TR`` from morph_constraints —
@@ -18,9 +13,7 @@
 #   * ``intrinsic`` names a Phase 5 §8 Bresnan–Kanerva profile from
 #     ``src/tgllfg/core/lexicon.py``.
 #
-# Order within this file mirrors the entries' appearance order in
-# ``BASE`` so the parity test passes; per-lemma entries adjacent to
-# each other.
+# The entries of a lemma are next to each other.
 
 # kain — eat. AV-intransitive ("Kumain ang aso") + mag-…-an
 # reciprocal ("Nagkainan sila." — they ate together).

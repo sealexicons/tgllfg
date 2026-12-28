@@ -24,7 +24,6 @@ from tgllfg.clitics.placement import (
     CliticOrder,
     disambiguate_homophone_clitics,
     ends_with_question_word,
-    load_clitic_order,
     reorder_clitics,
 )
 
@@ -32,6 +31,5 @@ __all__ = [
     "CliticOrder",
     "disambiguate_homophone_clitics",
     "ends_with_question_word",
-    "load_clitic_order",
     "reorder_clitics",
 ]

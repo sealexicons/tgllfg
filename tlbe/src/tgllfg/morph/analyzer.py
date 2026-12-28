@@ -48,6 +48,7 @@ import re
 from dataclasses import dataclass, field, replace
 
 from ..core.common import MorphAnalysis, Token
+from ..core.lexicon_loader import entries_by_lemma
 from .names import find_names
 from .paradigms import (
     MorphData,
@@ -432,11 +433,16 @@ class _Index:
 
 
 class Analyzer:
-    """Tagalog morphological analyzer driven by the seed YAML
-    lexicon under ``data/tgl/``."""
+    """Tagalog morphological analyzer driven by the lexicon in
+    ``data``. It also holds the argument frames and the clitic priorities
+    of that lexicon, for the later steps of the parser."""
 
     def __init__(self, data: MorphData) -> None:
         self._data = data
+        self.entries_by_lemma = entries_by_lemma(data.frames)
+        self.clitic_priorities = {
+            c.surface: c.priority for c in data.clitic_priorities
+        }
         self._index = _Index()
         self._build_index()
 

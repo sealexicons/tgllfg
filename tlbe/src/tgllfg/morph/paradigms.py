@@ -17,6 +17,8 @@ cell. Operations are interpreted by the analyzer in a fixed order
 
 from dataclasses import dataclass, field
 
+from ..core.common import Frame
+
 
 @dataclass
 class Root:
@@ -296,6 +298,15 @@ class SandhiRule:
 
 
 @dataclass
+class CliticPriority:
+    """The place of a clitic among several. The one with the lowest
+    ``priority`` comes first."""
+    surface: str
+    priority: int
+    notes: str = ""
+
+
+@dataclass
 class MWE:
     """A fixed multi-word expression recognized as a *single* token by the
     pre-parse :func:`tgllfg.text.merge_multiword_compounds` pass and then
@@ -305,14 +316,12 @@ class MWE:
     ``parang kailan lang``); its lowercase :attr:`norm` is both the merge key
     and the analyzer's index key. ``pos`` routes the synthesized
     ``MorphAnalysis`` to the matching index table (NOUN → nouns, ADV / PART →
-    particles, …). The inventory is small and static, so both lex backends
-    read it from ``data/tgl/mwe.yaml`` — MWEs are not DB-seeded.
+    particles, …).
     """
     surface: str
     pos: str
     gloss: str = ""
     feats: dict[str, object] = field(default_factory=dict)
-    pred: str = ""  # optional PRED for predicative MWEs (none in the seed yet)
     loan: str = ""  # as for ``Root``
 
     @property
@@ -344,7 +353,7 @@ class ProperName:
 
 @dataclass
 class MorphData:
-    """The fully-loaded morphological lexicon, ready to drive analysis."""
+    """The whole lexicon that the parser uses, from either backend."""
     roots: list[Root] = field(default_factory=list)
     names: list[ProperName] = field(default_factory=list)
     paradigm_cells: list[VerbalCell] = field(default_factory=list)
@@ -353,10 +362,14 @@ class MorphData:
     pronouns: list[Pronoun] = field(default_factory=list)
     sandhi_rules: list[SandhiRule] = field(default_factory=list)
     mwes: list[MWE] = field(default_factory=list)
+    frames: list[Frame] = field(default_factory=list)
+    clitic_priorities: list[CliticPriority] = field(default_factory=list)
 
 
 __all__ = [
+    "MWE",
     "AdjectiveCell",
+    "CliticPriority",
     "MorphData",
     "Operation",
     "ParadigmCell",

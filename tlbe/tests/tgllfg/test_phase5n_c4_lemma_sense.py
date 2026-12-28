@@ -12,8 +12,8 @@ take in Commit 2), and verifies:
   ``sense_index = 0`` with empty feats.
 * The unique constraint on ``(lemma_id, sense_index)`` rejects a
   duplicate at the same index.
-* The ``lex_entry.lemma_sense_id`` FK is nullable in C1 (dual-FK
-  during the additive migration window) and round-trips when set.
+* A ``lex_entry`` needs a ``lemma_sense`` or a ``particle``, and the
+  ``lemma_sense_id`` FK round-trips when set.
 """
 
 import asyncio
@@ -158,16 +158,15 @@ async def test_polysemous_lemma_two_senses_via_distinct_indexes(
     assert rows[1] == (1, {"SEM_CLASS": "FRACTION"}, "quarter")
 
 
-async def test_lex_entry_lemma_sense_id_required_after_c9(
+async def test_lex_entry_needs_a_word(
     migrated_with_pre_populated_lemma: tuple[AsyncEngine, uuid.UUID, uuid.UUID],
 ) -> None:
-    """Phase 5n.C.4 Commit 9 enforced NOT NULL on
-    ``lex_entry.lemma_sense_id`` and dropped ``lemma_id``. An
-    INSERT without a sense_id must fail."""
-    engine, _lang_id, lemma_id = migrated_with_pre_populated_lemma
+    """An argument frame refers to a sense or to a particle (#324). An
+    INSERT with neither must fail."""
+    engine, _lang_id, _lemma_id = migrated_with_pre_populated_lemma
     sessionmaker = async_sessionmaker(engine, expire_on_commit=False)
     async with sessionmaker() as session:
-        with pytest.raises(Exception, match="lemma_sense_id"):
+        with pytest.raises(Exception, match="ck_lex_entry_one_word"):
             await session.execute(
                 text(
                     "INSERT INTO lex_entry "

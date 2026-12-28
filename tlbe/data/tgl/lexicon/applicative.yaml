@@ -3,12 +3,11 @@
 
 # Applicative DV / IV / BV / LV lex entries — Phase 5n.C.4 Commit 15.
 #
-# Each record migrates one ``LexicalEntry`` from ``BASE`` whose
-# VOICE is DV / IV / BV / LV and that is NOT a causative
-# (CAUS=NONE) and NOT a control verb (no CTRL_CLASS).
+# The entries whose VOICE is DV / IV / BV / LV and that are NOT causatives
+# (CAUS=NONE) and NOT control verbs (no CTRL_CLASS).
 #
 # Two morph_constraints shapes coexist:
-#   * Full ``_entry()`` shape: ``{VOICE, CAUS=NONE, TR=TR, APPL}``.
+#   * Full shape: ``{VOICE, CAUS=NONE, TR=TR, APPL}``.
 #     Loader auto-fills these from voice + transitive flag +
 #     extra_constraints. Used for DV/IV plain (CONVEY/RECIPIENT).
 #   * Minimal direct shape: ``{VOICE, APPL}`` only. Used for

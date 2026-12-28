@@ -26,7 +26,7 @@ Algorithm
 3. Remove the remaining clitics from their original positions,
    leaving a cluster-free skeleton.
 4. Insert all moved clitics immediately after the anchor, sorted
-   by the priority loaded from ``data/tgl/clitics.yaml``.
+   by the priorities in the lexicon (``data/tgl/clitics.yaml``).
    Clitics not in the priority table sort after the listed ones
    (priority = ``DEFAULT_PRIORITY``).
 
@@ -56,9 +56,6 @@ pronoun that is its subject stays there too (``Limang taon na siya.``, #293).
 
 from collections.abc import Mapping
 from dataclasses import dataclass
-from pathlib import Path
-
-import yaml
 
 from tgllfg.core.common import MorphAnalysis, Token
 from tgllfg.core.feats import TIME_CLASSES
@@ -67,8 +64,6 @@ DEFAULT_PRIORITY: int = 999
 
 # Nouns in a time phrase, with *medya* "half past" (#291)
 _TIME_NOUN_CLASSES = (*TIME_CLASSES, "FRACTION")
-
-_DEFAULT_DATA_DIR = Path(__file__).resolve().parents[3] / "data" / "tgl"
 
 
 @dataclass(frozen=True)
@@ -82,35 +77,11 @@ class CliticOrder:
         return self.priorities.get(surface.lower(), DEFAULT_PRIORITY)
 
 
-def load_clitic_order(data_dir: Path | None = None) -> CliticOrder:
-    """Load the priority table from ``clitics.yaml``."""
-    base = Path(data_dir) if data_dir is not None else _DEFAULT_DATA_DIR
-    path = base / "clitics.yaml"
-    if not path.exists():
-        return CliticOrder(priorities={})
-    with path.open(encoding="utf-8") as fh:
-        loaded = yaml.safe_load(fh) or []
-    if not isinstance(loaded, list):
-        raise ValueError(f"{path}: expected top-level list")
-    priorities: dict[str, int] = {}
-    for i, rec in enumerate(loaded):
-        if "surface" not in rec or "priority" not in rec:
-            raise ValueError(
-                f"{path}[{i}]: clitics entry must have 'surface' and 'priority'"
-            )
-        priorities[str(rec["surface"]).lower()] = int(rec["priority"])
-    return CliticOrder(priorities=priorities)
-
-
-# Module-level cached instance — loaded once.
-_default_order: CliticOrder | None = None
-
-
 def _get_default_order() -> CliticOrder:
-    global _default_order
-    if _default_order is None:
-        _default_order = load_clitic_order()
-    return _default_order
+    """The order in the lexicon that the parser uses."""
+    from ..morph.analyzer import _get_default
+
+    return CliticOrder(priorities=_get_default().clitic_priorities)
 
 
 def _is_clitic_token(cands: list[MorphAnalysis]) -> bool:
@@ -2191,8 +2162,9 @@ def reorder_clitics(
       as members of the matrix's ``ADJ`` set.
 
     Within each group, clitics are sorted by the priority table
-    loaded from ``data/tgl/clitics.yaml``. Clitics not in the
-    table sort after listed ones (priority = ``DEFAULT_PRIORITY``).
+    in the lexicon (``data/tgl/clitics.yaml``), unless ``order`` is
+    given. Clitics not in the table sort after listed ones
+    (priority = ``DEFAULT_PRIORITY``).
 
     Before the move, the ``-ng`` of *sinong* and *anong* is read as the
     linker or as *ang* (:func:`_read_contracted_ang`).
@@ -2408,6 +2380,5 @@ def reorder_clitics(
 __all__ = [
     "CliticOrder",
     "DEFAULT_PRIORITY",
-    "load_clitic_order",
     "reorder_clitics",
 ]

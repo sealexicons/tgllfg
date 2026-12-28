@@ -206,8 +206,7 @@ def test_morph_constraints_voice_must_agree(tmp_path: Path) -> None:
 
 def test_extra_constraints_overrides_and_extends(tmp_path: Path) -> None:
     """``extra_constraints`` adds MOOD/CAUS/APPL keys and overrides
-    the auto-filled defaults — mirrors the existing ``_entry()`` +
-    bespoke LexicalEntry constructions."""
+    the auto-filled defaults."""
     _write(
         tmp_path / "applicative.yaml",
         [
@@ -469,3 +468,20 @@ def test_files_concatenate_in_canonical_order(tmp_path: Path) -> None:
     # alphabetical filesystem order.
     assert entries[0].pred == "EAT <SUBJ>"
     assert entries[1].pred == "FEED <SUBJ, OBJ-CAUSER>"
+
+
+def test_unknown_field_raises(tmp_path: Path) -> None:
+    """A misspelled field would otherwise be ignored (#324)."""
+    _write(
+        tmp_path / "intransitive_av.yaml",
+        [{
+            "lemma": "kain",
+            "voice": "AV",
+            "pred": "EAT <SUBJ>",
+            "a_structure": ["ACTOR"],
+            "gf_defaults": {"ACTOR": "SUBJ"},
+            "transitve": False,
+        }],
+    )
+    with pytest.raises(ValueError, match=r"intransitive_av.yaml\[0\].*transitve"):
+        load_lex_entries(tmp_path)

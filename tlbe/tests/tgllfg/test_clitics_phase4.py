@@ -20,11 +20,16 @@ These tests cover:
   to canonical input.
 """
 
+from dataclasses import replace
+from pathlib import Path
 from typing import Any
+
+import pytest
 
 from tgllfg.clitics import CliticOrder, reorder_clitics
 from tgllfg.core.common import FStructure, MorphAnalysis
-from tgllfg.morph import analyze_tokens
+from tgllfg.morph import Analyzer, analyze_tokens, load_morph_data
+from tgllfg.morph.paradigms import CliticPriority
 from tgllfg.core.pipeline import parse_text
 from tgllfg.text import split_enclitics, tokenize
 
@@ -213,13 +218,11 @@ def test_word_order_invariance() -> None:
     assert f2.feats.get("ADJ") is not None
 
 
-# === Order-table loader ===================================================
+# === Priorities ===========================================================
 
 
 def test_clitic_order_priority_lookup() -> None:
-    from tgllfg.clitics import load_clitic_order
-
-    order = load_clitic_order()
+    order = CliticOrder(Analyzer(load_morph_data()).clitic_priorities)
     # Pronominal clitics: priorities < 100.
     assert order.priority_for("ko") < order.priority_for("na")
     assert order.priority_for("mo") < order.priority_for("ba")
@@ -231,6 +234,71 @@ def test_clitic_order_priority_lookup() -> None:
     from tgllfg.clitics.placement import DEFAULT_PRIORITY
 
     assert order.priority_for("zzz") == DEFAULT_PRIORITY
+
+
+def test_reorder_uses_the_priorities_of_the_analyzer(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """They come from the lexicon of the parser, whichever backend that
+    was loaded from (#324)."""
+
+    def particles() -> list[str]:
+        out = reorder_clitics(_analyse("Kumain ba na ang bata."))
+        return [s for s in _surfaces(out) if s in ("na", "ba")]
+
+    assert particles() == ["na", "ba"]
+
+    data = load_morph_data()
+    swapped = {"na": 120, "ba": 100}
+    priorities = [
+        replace(c, priority=swapped.get(c.surface, c.priority))
+        for c in data.clitic_priorities
+    ]
+    monkeypatch.setattr(
+        "tgllfg.morph.analyzer._default_analyzer",
+        Analyzer(replace(data, clitic_priorities=priorities)),
+    )
+    assert particles() == ["ba", "na"]
+
+
+def test_priorities_keep_what_the_yaml_says(tmp_path: Path) -> None:
+    """In the order of the file, which isn't that of the priorities."""
+    (tmp_path / "clitics.yaml").write_text(
+        "- {surface: sana, priority: 195, notes: counterfactual}\n"
+        "- {surface: na, priority: 100}\n",
+        encoding="utf-8",
+    )
+    assert load_morph_data(tmp_path).clitic_priorities == [
+        CliticPriority("sana", 195, "counterfactual"),
+        CliticPriority("na", 100),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("entries", "message"),
+    [
+        ("- {surface: na}", "missing required field 'priority'"),
+        ("- {priority: 100}", "missing required field 'surface'"),
+        ("- surface", r"clitics.yaml\[0\]: expected mapping, got str"),
+        ("- 5", r"clitics.yaml\[0\]: expected mapping, got int"),
+        ("- {surface: na, priority: 100, note: x, 1: y}", "unknown field"),
+        ("- {surface: na, priority: 100, note: x}", "unknown field"),
+        ("- {surface: na, priority: first}", "'priority' must be a whole number"),
+        ("- {surface: na, priority: true}", "'priority' must be a whole number"),
+        ("- {surface: 1, priority: 100}", "'surface' must be text"),
+        ("- {surface: Na, priority: 100}", "lower case"),
+        (
+            "- {surface: na, priority: 100}\n- {surface: na, priority: 110}",
+            "listed twice",
+        ),
+    ],
+)
+def test_malformed_priorities_are_rejected(
+    tmp_path: Path, entries: str, message: str
+) -> None:
+    (tmp_path / "clitics.yaml").write_text(entries, encoding="utf-8")
+    with pytest.raises(ValueError, match=message):
+        load_morph_data(tmp_path)
 
 
 def test_clitic_order_custom_table() -> None:

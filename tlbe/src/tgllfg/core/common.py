@@ -71,6 +71,20 @@ class LexicalEntry:
 
 
 @dataclass
+class Frame:
+    """An argument frame of ``data/tgl/lexicon/``: the entry that the
+    parser uses, and what the YAML says to get it."""
+    entry: LexicalEntry
+    voice: str = ""
+    transitive: bool = True
+    # What the YAML adds to the constraints that follow from ``voice`` and
+    # ``transitive``. ``None`` if it gives all the constraints itself.
+    extra_constraints: dict[str, FeatureValue] | None = field(default_factory=dict)
+    # The name of the intrinsic profile, if it has one.
+    intrinsic: str = ""
+
+
+@dataclass
 class CNode:
     label: str
     children: list["CNode"] = field(default_factory=list)

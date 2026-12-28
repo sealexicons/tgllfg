@@ -10,10 +10,9 @@ Postgres-backed schema. Idempotent: re-running produces zero diffs.
 Seeded tables: ``language``, ``source``, ``lemma``, ``lemma_sense``,
 ``proper_name`` and the lookup tables these refer to, ``affix``,
 ``paradigm_cell``, ``sandhi_rule``, ``particle``, ``pronoun``,
-``voice_alias``, plus a ``data_version`` row in ``lex_metadata``. The
-richer ``lex_entry`` / ``paradigm`` / ``paradigm_slot`` mappings (which require deriving
-``pred_template`` and structured argument frames from a-structure
-semantics) are populated alongside the parser wiring.
+``lex_entry``, ``clitic_priority``, ``multiword_expression``,
+``voice_alias``, plus a ``data_version`` row in ``lex_metadata``.
+``paradigm`` and ``paradigm_slot`` stay empty.
 
 Idempotency strategy:
 
@@ -24,7 +23,8 @@ Idempotency strategy:
   run so YAML edits propagate. Lemmas that left the YAML are deleted,
   except those that ``lex import`` added.
 * ``loan``, ``subclass``, ``name_kind`` and ``gender`` only gain values.
-  One that the YAML no longer uses stays.
+  One that the YAML no longer uses stays. ``intrinsic_profile`` does too,
+  and its values are refreshed.
 * The other tables mostly lack natural unique keys in §6.2
   (homophones are first-class for particles), so for these the seed truncates the language's rows
   and re-inserts. YAML is the source of truth for these tables; the
@@ -44,11 +44,20 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import InstrumentedAttribute
 
+from tgllfg.core.common import Frame
 from tgllfg.lex import models as m
 from tgllfg.morph.loader import load_morph_data, load_sources
-from tgllfg.morph.paradigms import ParadigmCell, ProperName, Root, Source, VerbalCell
+from tgllfg.morph.paradigms import (
+    MWE,
+    CliticPriority,
+    ParadigmCell,
+    ProperName,
+    Root,
+    Source,
+    VerbalCell,
+)
 
-DATA_VERSION = "0.4.0"
+DATA_VERSION = "0.5.0"
 DEFAULT_LANGUAGE_ISO = "tgl"
 DEFAULT_LANGUAGE_NAME = "Tagalog"
 
@@ -73,6 +82,9 @@ class SeedReport:
     sandhi_rules: int
     particles: int
     pronouns: int
+    frames: int
+    clitic_priorities: int
+    mwes: int
     voice_aliases: int
     metadata_keys: int
 
@@ -454,6 +466,145 @@ async def _replace_affixes(
     return len(rows)
 
 
+async def _frame_words(
+    session: AsyncSession, language_id: UUID, frames: list[Frame]
+) -> list[dict[str, UUID | None]]:
+    """The word that each frame is for. One with a voice is for a verb root,
+    which inflects. One without is for a verb in ``particles.yaml`` that has
+    the features it asks for: *gusto* "want", and not the root *gusto*
+    "come to like".
+    """
+    senses = (
+        await session.execute(
+            select(m.Lemma.citation_form, m.LemmaSense.id, m.LemmaSense.feats)
+            .join(m.LemmaSense, m.LemmaSense.lemma_id == m.Lemma.id)
+            .where(m.Lemma.language_id == language_id, m.Lemma.pos == "VERB")
+            .order_by(m.LemmaSense.sense_index)
+        )
+    ).all()
+    particles = (
+        await session.scalars(
+            select(m.Particle)
+            .where(m.Particle.language_id == language_id, m.Particle.pos == "VERB")
+            .order_by(m.Particle.ordering)
+        )
+    ).all()
+
+    def word(frame: Frame) -> dict[str, UUID | None]:
+        lemma, constraints = frame.entry.lemma, frame.entry.morph_constraints
+        if "VOICE" in constraints:
+            found = [
+                (feats, sense_id)
+                for citation, sense_id, feats in senses
+                if citation == lemma == feats.get("LEMMA", citation)
+            ]
+            # Of several, the one in the frame's control class (*pilit*
+            # "force", not "insist"). The first if there is none, because
+            # that class can come from a prefix (*magpa-*).
+            wanted = constraints.get("CTRL_CLASS")
+            found.sort(key=lambda sense: sense[0].get("CTRL_CLASS") != wanted)
+            if found:
+                return {"lemma_sense_id": found[0][1], "particle_id": None}
+        else:
+            for particle in particles:
+                feats = particle.features
+                if lemma == feats.get("LEMMA", particle.surface) and all(
+                    feats.get(k) == v for k, v in constraints.items()
+                ):
+                    return {"lemma_sense_id": None, "particle_id": particle.id}
+        raise ValueError(f"no verb for the argument frame of {lemma!r}: {frame.entry.pred!r}")
+
+    return [word(frame) for frame in frames]
+
+
+async def _insert_frames(
+    session: AsyncSession, language_id: UUID, frames: list[Frame]
+) -> None:
+    """Insert ``frames``. The old ones went with their senses and particles,
+    which seeding has replaced."""
+    if not frames:
+        return
+    profiles = {f.intrinsic: f.entry.intrinsic_classification for f in frames if f.intrinsic}
+    profile_ids: dict[str, UUID] = {}
+    if profiles:
+        stmt = pg_insert(m.IntrinsicProfile).values(
+            [{"name": name, "classification": profiles[name]} for name in sorted(profiles)]
+        )
+        result = await session.execute(
+            stmt.on_conflict_do_update(
+                index_elements=["name"], set_={"classification": stmt.excluded.classification}
+            ).returning(m.IntrinsicProfile.name, m.IntrinsicProfile.id)
+        )
+        profile_ids = {name: id_ for name, id_ in result}
+    words = await _frame_words(session, language_id, frames)
+    rows = [
+        {
+            **word,
+            "voice": f.voice or None,
+            "transitive": f.transitive,
+            "pred_template": f.entry.pred,
+            "a_structure": f.entry.a_structure,
+            "morph_constraints": f.entry.morph_constraints,
+            "extra_constraints": f.extra_constraints,
+            "intrinsic_profile_id": profile_ids.get(f.intrinsic),
+            "intrinsic_classification": (
+                None if f.intrinsic else f.entry.intrinsic_classification
+            ),
+            "default_mapping": f.entry.gf_defaults,
+            "ordering": i,
+        }
+        for i, (f, word) in enumerate(zip(frames, words, strict=True))
+    ]
+    await session.execute(pg_insert(m.LexEntry), rows)
+
+
+async def _replace_clitic_priorities(
+    session: AsyncSession, language_id: UUID, priorities: list[CliticPriority]
+) -> None:
+    await session.execute(
+        delete(m.CliticPriority).where(m.CliticPriority.language_id == language_id)
+    )
+    if not priorities:
+        return
+    rows = [
+        {
+            "language_id": language_id,
+            "surface": c.surface,
+            "priority": c.priority,
+            "notes": c.notes or None,
+            "ordering": i,
+        }
+        for i, c in enumerate(priorities)
+    ]
+    await session.execute(pg_insert(m.CliticPriority).values(rows))
+
+
+async def _replace_mwes(
+    session: AsyncSession, language_id: UUID, mwes: list[MWE]
+) -> None:
+    await session.execute(
+        delete(m.MultiwordExpression).where(
+            m.MultiwordExpression.language_id == language_id
+        )
+    )
+    if not mwes:
+        return
+    loan_ids = await _lookup_ids(session, m.Loan, (e.loan for e in mwes))
+    rows = [
+        {
+            "language_id": language_id,
+            "surface": e.surface,
+            "pos": e.pos,
+            "gloss": e.gloss or None,
+            "features": e.feats,
+            "loan_id": loan_ids[e.loan] if e.loan else None,
+            "ordering": i,
+        }
+        for i, e in enumerate(mwes)
+    ]
+    await session.execute(pg_insert(m.MultiwordExpression).values(rows))
+
+
 async def _replace_voice_aliases(
     session: AsyncSession, language_id: UUID, alias_records: list[dict[str, Any]]
 ) -> int:
@@ -512,7 +663,8 @@ async def seed_database(
     ``postgresql+asyncpg://`` automatically.
 
     Raises :class:`ValueError` if ``data_dir`` has no roots, because seeding
-    from it would empty the lexicon, or if its ``sources.yaml`` lacks a source.
+    from it would empty the lexicon, if its ``sources.yaml`` lacks a source,
+    or if an argument frame is for an unknown word.
     """
     base = Path(data_dir) if data_dir is not None else _DEFAULT_DATA_DIR
     morph = load_morph_data(base)
@@ -541,6 +693,11 @@ async def seed_database(
                 await _replace_sandhi_rules(session, language_id, morph.sandhi_rules)
                 await _replace_particles(session, language_id, morph.particles)
                 await _replace_pronouns(session, language_id, morph.pronouns)
+                await _insert_frames(session, language_id, morph.frames)
+                await _replace_clitic_priorities(
+                    session, language_id, morph.clitic_priorities
+                )
+                await _replace_mwes(session, language_id, morph.mwes)
                 await _replace_voice_aliases(session, language_id, voice_alias_records)
                 await _upsert_metadata(session, "data_version", data_version)
 
@@ -554,6 +711,9 @@ async def seed_database(
                     sandhi_rules=await _count(session, "sandhi_rule"),
                     particles=await _count(session, "particle"),
                     pronouns=await _count(session, "pronoun"),
+                    frames=await _count(session, "lex_entry"),
+                    clitic_priorities=await _count(session, "clitic_priority"),
+                    mwes=await _count(session, "multiword_expression"),
                     voice_aliases=await _count(session, "voice_alias"),
                     metadata_keys=await _count(session, "lex_metadata"),
                 )

@@ -14,6 +14,9 @@ order of their keys, so the tests compare the ``repr`` of an entry.
 """
 
 import asyncio
+import os
+import subprocess
+import sys
 from collections.abc import AsyncIterator
 from dataclasses import fields
 from itertools import zip_longest
@@ -130,6 +133,10 @@ async def test_both_backends_give_identical_parses(
         "Kumain ang aso ng isda.",
         "Hindi niya binasa ang libro.",
         "Maganda ang bahay ni Juan.",
+        "Gusto ko ng isda.",
+        "Dapat kumain ang bata.",
+        # A multiword expression, and several clitics.
+        "Kumain ba na siya ng ice cream?",
     ]
     from_yaml = [_parses_as_text(s) for s in sentences]
     assert all(from_yaml)
@@ -137,6 +144,47 @@ async def test_both_backends_give_identical_parses(
     db_data = await aload_morph_data_from_url(postgres_container.get_connection_url())
     monkeypatch.setattr("tgllfg.morph.analyzer._default_analyzer", Analyzer(db_data))
     assert [_parses_as_text(s) for s in sentences] == from_yaml
+
+
+_PARSE_WITHOUT_YAML = """
+import sys
+import yaml
+
+def no_yaml(*args, **kwargs):
+    raise AssertionError("read a YAML file")
+
+yaml.load = no_yaml  # ``safe_load`` calls it
+
+from tgllfg.core.pipeline import parse_text
+
+for sentence in sys.argv[1:]:
+    assert parse_text(sentence), sentence
+"""
+
+
+@pytest.mark.parametrize("backend", ["db", "yaml"])
+async def test_only_the_yaml_backend_reads_yaml(
+    postgres_container: PostgresContainer, seeded_engine: AsyncEngine, backend: str
+) -> None:
+    """The db backend reads none when it is imported, when it loads the
+    lexicon, or when it parses (#324). In a new process, because in this
+    one the modules are imported and the caches may be full."""
+    result = await asyncio.to_thread(
+        subprocess.run,
+        [
+            sys.executable, "-c", _PARSE_WITHOUT_YAML,
+            "Kumain ang aso ng isda.", "Kumain ba na siya ng ice cream?",
+        ],
+        env=os.environ
+        | {BACKEND_ENV: backend, DATABASE_URL_ENV: postgres_container.get_connection_url()},
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if backend == "db":
+        assert result.returncode == 0, result.stderr
+    else:
+        assert "read a YAML file" in result.stderr
 
 
 async def test_db_equals_yaml_after_seeding_twice(
@@ -166,10 +214,14 @@ async def test_listed_name_comes_before_an_imported_noun(
 async def test_upgrading_a_seeded_database(
     postgres_container: PostgresContainer, seeded_engine: AsyncEngine
 ) -> None:
-    """A database seeded before revision 0010 must be seeded again
+    """A database seeded before revision 0011 must be seeded again
     before the parser accepts it, and then equals the YAML."""
     url = postgres_container.get_connection_url()
     cfg = build_alembic_config(url)
+
+    await asyncio.to_thread(command.downgrade, cfg, "0010")
+    with pytest.raises(IncompatibleDataVersionError, match="lex migrate"):
+        await aload_morph_data_from_url(url)
 
     await asyncio.to_thread(command.downgrade, cfg, "0009")
     with pytest.raises(IncompatibleDataVersionError, match="lex migrate"):

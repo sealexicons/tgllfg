@@ -82,7 +82,8 @@ affix data live in `data/tgl/`.
 ### Lexicon — `core/lexicon.py`, `lex/`, `data/tgl/`
 
 The default path looks entries up from the YAML lexicon (`data/tgl/`,
-loaded by `core/lexicon_loader.py`). `lex/` provides an optional
+loaded by `morph/loader.py`, with `core/lexicon_loader.py` for the
+argument frames). `lex/` provides an optional
 Postgres-backed repository (SQLAlchemy models, repo, seed, Alembic
 migrations; Phase 3) for scale. See [`lexicon.md`](lexicon.md) and
 [`lex-yaml-schema.md`](lex-yaml-schema.md).

@@ -6,8 +6,8 @@
 
 The analyzer in :mod:`tgllfg.morph` consumes ``MorphData``: a flat,
 list-valued container of Roots, ProperNames, ParadigmCells, Particles, Pronouns,
-and SandhiRules. This module is the bridge from the DB-backed cache
-to that shape, so the existing analyzer needs no changes when it runs
+SandhiRules, MWEs, Frames and CliticPriorities. This module is the bridge
+from the DB-backed cache to that shape, so the existing analyzer needs no changes when it runs
 off the database.
 
 Filtering by language: a single ``LexCache`` may carry rows for
@@ -17,12 +17,21 @@ takes an ISO code and projects only that language's rows.
 
 from dataclasses import replace
 from typing import Any
+from uuid import UUID
 
-from tgllfg.lex.cache import LemmaEntry, LemmaSenseEntry, LexCache, ParadigmCellEntry
+from tgllfg.core.common import Frame, LexicalEntry
+from tgllfg.lex.cache import (
+    LemmaEntry,
+    LemmaSenseEntry,
+    LexCache,
+    LexEntryRow,
+    ParadigmCellEntry,
+)
 from tgllfg.lex.models import ADJECTIVAL_KIND, VERBAL_KIND
-from tgllfg.morph.loader import load_mwes
 from tgllfg.morph.paradigms import (
+    MWE,
     AdjectiveCell,
+    CliticPriority,
     MorphData,
     Operation,
     Particle,
@@ -88,6 +97,27 @@ def _shared_cell_fields(cell: ParadigmCellEntry) -> dict[str, Any]:
         "feats": dict(cell.feats),
         "lemma_redup_hyphen": cell.lemma_redup_hyphen,
     }
+
+
+def _frame(row: LexEntryRow, lemma: str) -> Frame:
+    return Frame(
+        entry=LexicalEntry(
+            lemma=lemma,
+            pred=row.pred_template,
+            a_structure=list(row.a_structure),
+            morph_constraints=dict(row.morph_constraints),
+            gf_defaults=dict(row.default_mapping or {}),
+            intrinsic_classification={
+                role: (r, o) for role, (r, o) in row.intrinsic_classification.items()
+            },
+        ),
+        voice=row.voice or "",
+        transitive=row.transitive,
+        extra_constraints=(
+            None if row.extra_constraints is None else dict(row.extra_constraints)
+        ),
+        intrinsic=row.intrinsic_profile or "",
+    )
 
 
 def cache_to_morph_data(cache: LexCache, iso_code: str = "tgl") -> MorphData:
@@ -192,6 +222,39 @@ def cache_to_morph_data(cache: LexCache, iso_code: str = "tgl") -> MorphData:
         )
     ]
 
+    # The word of each frame, which is a verb sense or a particle.
+    lemma_by_word: dict[UUID | None, str] = {}
+    for lemma in cache.lemmas:
+        if lemma.language_id == lang_id:
+            for sense in cache.senses_by_lemma.get(lemma.id, ()):
+                lemma_by_word[sense.id] = lemma.citation_form
+    for p in cache.particles:
+        if p.language_id == lang_id:
+            lemma_by_word[p.id] = p.features.get("LEMMA", p.surface)
+    frames = [
+        _frame(row, lemma_by_word[word_id])
+        for row in sorted(cache.lex_entries, key=lambda row: row.ordering)
+        if (word_id := row.lemma_sense_id or row.particle_id) in lemma_by_word
+    ]
+
+    mwes = [
+        MWE(
+            surface=e.surface,
+            pos=e.pos,
+            gloss=e.gloss or "",
+            feats=dict(e.features),
+            loan=e.loan or "",
+        )
+        for e in sorted(cache.mwes, key=lambda e: e.ordering)
+        if e.language_id == lang_id
+    ]
+
+    clitic_priorities = [
+        CliticPriority(surface=c.surface, priority=c.priority, notes=c.notes or "")
+        for c in sorted(cache.clitic_priorities, key=lambda c: c.ordering)
+        if c.language_id == lang_id
+    ]
+
     return MorphData(
         roots=roots,
         names=names,
@@ -200,9 +263,9 @@ def cache_to_morph_data(cache: LexCache, iso_code: str = "tgl") -> MorphData:
         particles=particles,
         pronouns=pronouns,
         sandhi_rules=sandhi_rules,
-        # MWEs are a small static inventory (not DB-seeded); read them from the
-        # same data/tgl/mwe.yaml the YAML backend uses.
-        mwes=load_mwes(),
+        mwes=mwes,
+        frames=frames,
+        clitic_priorities=clitic_priorities,
     )
 
 

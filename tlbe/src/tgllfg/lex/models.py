@@ -16,7 +16,15 @@ field is the row keyed by ``data_version`` in ``lex_metadata.value``.
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import Boolean, ForeignKey, Integer, Text, UniqueConstraint, text
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    ForeignKey,
+    Integer,
+    Text,
+    UniqueConstraint,
+    text,
+)
 from sqlalchemy.dialects.postgresql import JSON, JSONB, UUID as PG_UUID
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
@@ -76,7 +84,7 @@ class LookupTable(Base):
 
 
 class Loan(LookupTable):
-    """A language that a word was borrowed from."""
+    """A language that a word or expression was borrowed from."""
 
     __tablename__ = "loan"
 
@@ -91,6 +99,17 @@ class NameKind(LookupTable):
 
 class Gender(LookupTable):
     __tablename__ = "gender"
+
+
+class IntrinsicProfile(LookupTable):
+    """A named classification of roles, with the values it stands for.
+
+    ``classification`` maps each role to its ``[r, o]``, where ``null``
+    is unspecified. The values are constants in ``core/lexicon.py``.
+    """
+
+    __tablename__ = "intrinsic_profile"
+    classification: Mapped[Any] = mapped_column(JSON, nullable=False)
 
 
 class Lemma(Base):
@@ -234,23 +253,45 @@ class LemmaSenseSynonym(Base):
 
 
 class LexEntry(Base):
+    """An argument frame, from ``data/tgl/lexicon/``.
+
+    It belongs to a sense, or to a particle: *dapat* and *gusto* "want"
+    are verbs in ``particles.yaml``. ``morph_constraints`` has all the
+    constraints. ``extra_constraints`` has those that the YAML adds to the
+    ones that follow from ``voice`` and ``transitive``, or is NULL if the
+    YAML gives all of them. ``intrinsic_classification`` is NULL if the
+    frame has a named profile. ``ordering`` is the place in the YAML.
+    """
+
     __tablename__ = "lex_entry"
+    __table_args__ = (
+        CheckConstraint(
+            "num_nonnulls(lemma_sense_id, particle_id) = 1", name="ck_lex_entry_one_word"
+        ),
+    )
     id: Mapped[UUID] = mapped_column(
         PG_UUID(as_uuid=True), primary_key=True, server_default=_UUID_PK_DEFAULT
     )
-    # Phase 5n.C.4 Commit 9: LexEntry FK points at ``lemma_sense``
-    # directly (the additive ``lex_entry.lemma_id`` was dropped in
-    # migration 0005). Every LexEntry is tied to one specific
-    # ``LemmaSense`` row, so polysemous lemmas get per-sense lex
-    # entries by construction.
-    lemma_sense_id: Mapped[UUID] = mapped_column(
-        PG_UUID(as_uuid=True), ForeignKey("lemma_sense.id"), nullable=False
+    lemma_sense_id: Mapped[UUID | None] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("lemma_sense.id", ondelete="CASCADE")
+    )
+    particle_id: Mapped[UUID | None] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("particle.id", ondelete="CASCADE")
+    )
+    voice: Mapped[str | None] = mapped_column(Text)
+    transitive: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, server_default=text("true")
     )
     pred_template: Mapped[str] = mapped_column(Text, nullable=False)
-    a_structure: Mapped[Any] = mapped_column(JSONB, nullable=False)
-    morph_constraints: Mapped[Any] = mapped_column(JSONB, nullable=False)
-    intrinsic_classification: Mapped[Any] = mapped_column(JSONB, nullable=False)
-    default_mapping: Mapped[Any | None] = mapped_column(JSONB)
+    a_structure: Mapped[Any] = mapped_column(JSON, nullable=False)
+    morph_constraints: Mapped[Any] = mapped_column(JSON, nullable=False)
+    extra_constraints: Mapped[Any | None] = mapped_column(JSON(none_as_null=True))
+    intrinsic_profile_id: Mapped[UUID | None] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("intrinsic_profile.id")
+    )
+    intrinsic_classification: Mapped[Any | None] = mapped_column(JSON(none_as_null=True))
+    default_mapping: Mapped[Any | None] = mapped_column(JSON(none_as_null=True))
+    ordering: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("0"))
     notes: Mapped[str | None] = mapped_column(Text)
 
 
@@ -344,6 +385,50 @@ class Pronoun(Base):
     ordering: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("0"))
 
 
+class CliticPriority(Base):
+    """The place of a clitic among several, from ``clitics.yaml``."""
+
+    __tablename__ = "clitic_priority"
+    __table_args__ = (
+        UniqueConstraint("language_id", "surface", name="uq_clitic_priority_lang_surface"),
+    )
+    id: Mapped[UUID] = mapped_column(
+        PG_UUID(as_uuid=True), primary_key=True, server_default=_UUID_PK_DEFAULT
+    )
+    language_id: Mapped[UUID] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("language.id"), nullable=False
+    )
+    surface: Mapped[str] = mapped_column(Text, nullable=False)
+    priority: Mapped[int] = mapped_column(Integer, nullable=False)
+    notes: Mapped[str | None] = mapped_column(Text)
+    ordering: Mapped[int] = mapped_column(Integer, nullable=False)
+
+
+class MultiwordExpression(Base):
+    """Several words that the parser reads as one, from ``mwe.yaml``."""
+
+    __tablename__ = "multiword_expression"
+    __table_args__ = (
+        UniqueConstraint(
+            "language_id", "surface", "pos", name="uq_multiword_expression_lang_surface_pos"
+        ),
+    )
+    id: Mapped[UUID] = mapped_column(
+        PG_UUID(as_uuid=True), primary_key=True, server_default=_UUID_PK_DEFAULT
+    )
+    language_id: Mapped[UUID] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("language.id"), nullable=False
+    )
+    surface: Mapped[str] = mapped_column(Text, nullable=False)
+    pos: Mapped[str] = mapped_column(Text, nullable=False)
+    gloss: Mapped[str | None] = mapped_column(Text)
+    features: Mapped[Any] = mapped_column(JSON, nullable=False)
+    loan_id: Mapped[UUID | None] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("loan.id")
+    )
+    ordering: Mapped[int] = mapped_column(Integer, nullable=False)
+
+
 class Example(Base):
     __tablename__ = "example"
     id: Mapped[UUID] = mapped_column(
@@ -427,8 +512,10 @@ __all__ = [
     "VERBAL_KIND",
     "Affix",
     "Base",
+    "CliticPriority",
     "Example",
     "Gender",
+    "IntrinsicProfile",
     "Language",
     "Lemma",
     "LemmaSense",
@@ -438,6 +525,7 @@ __all__ = [
     "LexMetadata",
     "Loan",
     "LookupTable",
+    "MultiwordExpression",
     "NameKind",
     "Paradigm",
     "ParadigmCellRow",
