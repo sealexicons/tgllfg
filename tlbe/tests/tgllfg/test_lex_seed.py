@@ -413,9 +413,9 @@ async def test_frames_refer_to_the_word_that_they_are_for(
     assert {tuple(row) for row in particles} == {
         (word, "VERB")
         for word in (
-            "akala", "alam", "ayaw", "baka", "dapat", "gusto", "isip", "kailangan",
-            "katatapos", "kaya", "maaari", "mukha", "naaalala", "naririnig", "parang",
-            "puwede", "tila",
+            "akala", "alam", "ayaw", "baka", "dapat", "gusto", "ibig", "isip",
+            "kailangan", "katatapos", "kaya", "maaari", "mukha", "naaalala", "nais",
+            "naririnig", "parang", "puwede", "tila",
         )
     }
 
@@ -449,6 +449,8 @@ async def test_frames_keep_the_name_and_values_of_their_profile(
     assert [tuple(row) for row in rows] == [
         ("PSYCH_CONTROL", {"EXPERIENCER": [False, False], "COMPLEMENT": [None, None]}),
         ("PSYCH_OBJECT", {"EXPERIENCER": [False, False], "THEME": [False, True]}),
+        ("PSYCH_GOAL", {"EXPERIENCER": [False, False], "GOAL": [True, False]}),
+        ("PSYCH_CONTROL", {"EXPERIENCER": [False, False], "COMPLEMENT": [None, None]}),
     ]
     assert inline > 0
     assert both == 0

@@ -146,6 +146,9 @@ DiagKind = Literal[
     # #287: gusto, ayaw and kailangan. Both blocking.
     "wanted-clause-read-as-relative",
     "person-as-ng-object",
+    # #330: the same words. Both blocking.
+    "person-as-place",
+    "object-read-as-wanter",
     # #288: huwag with a bare and a future verb form. Blocking.
     "mixed-command",
     # #292: "it is hot" for an adjective that describes something else in

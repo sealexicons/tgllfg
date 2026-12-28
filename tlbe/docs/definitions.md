@@ -70,7 +70,7 @@ group.
 | OBL | Oblique | Governable GF prefix; OBL-LOC, OBL-GOAL, OBL-BEN. |
 | OBL-AG | Oblique agent | Demoted-agent analysis used in older "passive" treatments of non-AV. Rejected; see §1 of this doc. |
 | OBL-BEN | Benefactive oblique | Typed OBL-θ; assigned by the LMT engine when a sa-NP role's intrinsics are `[+r, -o]` and the role is `BENEFICIARY`. |
-| OBL-GOAL | Goal oblique | Typed OBL-θ; LMT engine assigns it for `GOAL` roles with `[+r, -o]` intrinsics. |
+| OBL-GOAL | Goal oblique | Typed OBL-θ; LMT engine assigns it for `GOAL` roles with `[+r, -o]` intrinsics. With *gusto*, *ayaw*, *nais* and *ibig* it is the *sa* phrase: the place where someone wants to be, or the person who is liked (*Ayaw ko kay Pedro*; #330). |
 | OBL-INSTR | Instrumental oblique | Typed OBL-θ; LMT engine assigns it for `INSTRUMENT` roles. No current Phase 4 BASE entry emits one. |
 | OBL-LOC | Locative oblique | Typed OBL-θ; LMT engine assigns it for `LOCATION` roles. Used by motion verbs (e.g. `lakad`). |
 | OBL-RECIP | Recipient oblique | Typed OBL-θ; LMT engine assigns it for `RECIPIENT` roles in non-DV voices. |

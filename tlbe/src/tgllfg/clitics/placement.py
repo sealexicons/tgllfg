@@ -1573,7 +1573,8 @@ def disambiguate_homophone_clitics(
             # 2. PRON preceded by a control verb (Phase 4 §7.10):
             #    ``Kaya namin na kumain`` — psych control with
             #    consonant-final pronominal experiencer; the
-            #    following ``na`` is the linker introducing XCOMP.
+            #    following ``na`` is the linker introducing XCOMP, unless
+            #    a noun phrase follows: ``Ayaw ko na sa iyo.`` (#330).
             # 3. PRON preceded by a NOUN (NP-internal possessive)
             #    + ``na`` + VERB (Phase 5e Commit 6, lifting Phase
             #    5d Commit 10's deferral): ``bata ko na nakita``
@@ -1612,6 +1613,7 @@ def disambiguate_homophone_clitics(
                     and ma.feats.get("CTRL_CLASS") not in (None, "NONE")
                     for ma in prev_prev
                 )
+                and not _is_na_before_wanted_thing(analyses, i)
             )
             is_post_noun_pron_with_v_following = (
                 "PRON" in prev_pos
@@ -1762,6 +1764,26 @@ def _starts_with_subject(
         ):
             return False
     return False
+
+
+def _is_na_before_wanted_thing(
+    analyses: list[list[MorphAnalysis]], i: int
+) -> bool:
+    """True if *na* at ``analyses[i]`` follows a word such as *gusto* or
+    *kailangan* and its person, and what is wanted is a noun phrase: *Gusto
+    ko na ng isda*, *Ayaw ko na sa iyo* (#330). In *Gusto ko na si Ana ang
+    umalis* it is a clause."""
+    if i + 1 >= len(analyses) or _starts_with_subject(analyses, i):
+        return False
+    if not any(
+        ma.feats.get("CTRL_CLASS") in ("PSYCH", "MODAL")
+        for ma in analyses[i - 2]
+    ):
+        return False
+    return any(
+        ma.pos in ("DET", "ADP", "PRON") and "CASE" in ma.feats
+        for ma in analyses[i + 1]
+    )
 
 
 def _starts_with_verbless_predicate(

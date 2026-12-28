@@ -45,6 +45,7 @@ from ..lmt import (
     members,
     relatives_without_object,
     unlikely_owners,
+    wanters_left_out,
 )
 from ..morph import analyze_tokens
 from ..parse import parse_with_annotations
@@ -2414,10 +2415,13 @@ def _parse_rank(
 ) -> tuple[int, tuple[int, int], int, int, int]:
     """Smaller is better: first what a verb of saying or perceiving is about
     (:func:`_reported_clauses`), and nouns that look like verbs
-    (:func:`_nouns_as_relatives`), then the tree (:func:`_rank_key`), then
+    (:func:`_nouns_as_relatives`), and who wants something
+    (:func:`~tgllfg.lmt.wanting.wanters_left_out`), then the tree (:func:`_rank_key`), then
     the rest of the f-structure."""
     return (
-        _nouns_as_relatives(f, lex_items) - _reported_clauses(ctree),
+        _nouns_as_relatives(f, lex_items)
+        + wanters_left_out(f, lex_items)
+        - _reported_clauses(ctree),
         _rank_key(ctree),
         -_ilan_questions(f, lex_items),
         unlikely_owners(f),

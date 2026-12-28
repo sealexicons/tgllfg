@@ -549,6 +549,13 @@ def register_rules(rules: list[Rule]) -> None:
                 f"(↓1 CTRL_CLASS) =c '{ctrl_class}'",
             ),
         ))
+    # ``Gusto ko sa bahay.`` "I want to be at home.", ``Ayaw ko kay
+    # Pedro.`` "I don't like Pedro." (S&O types 1 and 3; #330).
+    rules.append(Rule(
+        "S",
+        ["V[CTRL_CLASS=PSYCH]", "NP[CASE=GEN]", "NP[CASE=DAT]"],
+        _eqs("(↑ SUBJ) = ↓2", "(↑ OBL-GOAL) = ↓3"),
+    ))
 
     # --- Phase 5j Commit 7: modal control wrap -----------------------
     #

@@ -8877,6 +8877,7 @@
 - citation: turista
   pos: NOUN
   gloss: tourist
+  feats: {SEM_CLASS: PERSON}
   source: audit-corpus
   loan: SPANISH
 

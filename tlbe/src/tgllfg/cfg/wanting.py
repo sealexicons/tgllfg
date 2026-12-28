@@ -3,7 +3,9 @@
 
 # tgllfg/cfg/wanting.py
 
-"""Clauses about wanting an action, with a gap (#330).
+"""Clauses about wanting something, or wanting to do it (#330).
+
+Most of the module is about clauses with a gap.
 
 ``Ano ang gusto mong kainin?`` "What do you want to eat?" asks about the
 thing eaten, which belongs to the second verb. The clause after *ang* is
@@ -22,7 +24,9 @@ gawin?``
 ``S_GAP`` can't be used for them, because its gap is always its own
 subject. The simple questions (``Ano ang gusto mo?``) use ``S_GAP``; see
 the STATIVE_PRED rule in :mod:`tgllfg.cfg.extraction`. The clauses with
-no gap (``Gusto kong kumain.``) are in :mod:`tgllfg.cfg.control`.
+no gap (``Gusto kong kumain.``) are in :mod:`tgllfg.cfg.control`, except
+the one where the person follows the action: ``Gustong kumain ni Maria.``
+(:func:`_person_after_action_rules`).
 
 Reference: Schachter & Otanes 1972 §4.21, types 5 and 6.
 """
@@ -57,6 +61,9 @@ _ACTS_ON_GAP = (
     "(↑ XCOMP OBJ-AGENT) = (↑ SUBJ)",
     "(↑ REL-PRO) = (↑ XCOMP SUBJ)",
 )
+
+# What *may gusto* "has a liking for" is about, and its function
+_LIKED = (("NP[CASE=GEN]", "OBJ"), ("NP[CASE=DAT]", "OBL-GOAL"))
 
 # *Nang* has a LEMMA, and the linkers *na* and *-ng* don't
 _NOT_NANG = "¬ (↓{} LEMMA)"
@@ -131,12 +138,16 @@ def _wanter_rules() -> list[Rule]:
             ))
             for head in (*_WANT_ACTION, *_MODAL_ACTION)
         ),
-        # ``Sino ang may gusto ng litson?`` (Kroeger 1991)
-        Rule(gap, [_MAY, _WANT, "NP[CASE=GEN]"], [
-            "(↑ PRED) = ↓2 PRED",
-            "(↑ SUBJ) = (↑ REL-PRO)",
-            "(↑ OBJ) = ↓3",
-        ]),
+        # ``Sino ang may gusto ng litson?`` (Kroeger 1991), ``Sino ang may
+        # gusto kay Maria?``
+        *(
+            Rule(gap, [_MAY, _WANT, liked], [
+                "(↑ PRED) = ↓2 PRED",
+                "(↑ SUBJ) = (↑ REL-PRO)",
+                f"(↑ {function}) = ↓3",
+            ])
+            for liked, function in _LIKED
+        ),
     ]
 
 
@@ -245,6 +256,15 @@ def _may_rules() -> list[Rule]:
         ),
         # ``May gustong kumain.`` "Someone wants to eat."
         Rule("S", [_MAY, "S_GAP_WANTER"], [*exists, *something]),
+        # ``May gusto si Juan kay Maria.`` "Juan likes Maria."
+        *(
+            Rule("S", [_MAY, _WANT, "NP[CASE=NOM]", phrase], [
+                "(↑ PRED) = ↓2 PRED",
+                "(↑ SUBJ) = ↓3",
+                f"(↑ {function}) = ↓4",
+            ])
+            for phrase, function in _LIKED
+        ),
     ]
     for link in _LINKERS:
         for word in (_WANT, _MODAL):
@@ -279,6 +299,66 @@ def _may_rules() -> list[Rule]:
             f"(↑ SUBJ) = ↓{action + 1}",
             f"(↑ XCOMP) = ↓{action}",
             *_ACTS_ON_GAP,
+        )))
+    return rules
+
+
+def _person_after_action_rules() -> list[Rule]:
+    """``Gustong kumain ni Maria.``, ``Ayaw pumunta ng bata sa doktor.``
+
+    The one who wants can follow the action (S&O §4.21, type 6), unless it
+    is a pronoun. The two categories are the action with that person, who
+    is the subject in actor voice, and ``OBJ-AGENT`` in the others.
+
+    In ``Ayaw kumain ng isda.`` the *ng* phrase is the object.
+    :func:`tgllfg.lmt.wanting.check_wanting` rejects the fish as the one who
+    wants. Doing that here would need a rule for each kind of person, and
+    copies of every tree.
+    """
+    ng, ang = "NP[CASE=GEN]", "NP[CASE=NOM]"
+    transitive = "V[VOICE=AV, TR=TR]"
+    frames: list[tuple[str, list[str], list[str]]] = [
+        ("SUBJ", ["V[VOICE=AV]", ng], ["(↑ SUBJ) = ↓2"]),
+        ("SUBJ", [transitive, ng, ng], ["(↑ SUBJ) = ↓2", "(↑ OBJ) = ↓3"]),
+        ("SUBJ", [transitive, ng, ng], ["(↑ OBJ) = ↓2", "(↑ SUBJ) = ↓3"]),
+    ]
+    for voice in ("OV", "DV", "IV"):
+        # ``Ayaw bilhin ni Maria ang kotse.``
+        verb = f"V[VOICE={voice}, CAUS=NONE]"
+        frames += [
+            ("AGENT", [verb, ng, ang], ["(↑ OBJ-AGENT) = ↓2", "(↑ SUBJ) = ↓3"]),
+            ("AGENT", [verb, ang, ng], ["(↑ SUBJ) = ↓2", "(↑ OBJ-AGENT) = ↓3"]),
+        ]
+    rules = []
+    for actor, rhs, equations in frames:
+        rules += [
+            Rule(f"S_WANTED_BY_{actor}", rhs, _eqs(*equations)),
+            Rule(f"S_WANTED_BY_{actor}", [*rhs, "NP[CASE=DAT]"], _eqs(
+                *equations, f"↓{len(rhs) + 1} ∈ (↑ ADJUNCT)",
+            )),
+        ]
+    for head, (actor, function) in product(
+        _WANT_ACTION, (("SUBJ", "SUBJ"), ("AGENT", "OBJ-AGENT"))
+    ):
+        action = len(head) + 1
+        rules.append(Rule("S", [*head, f"S_WANTED_BY_{actor}"], _eqs(
+            f"(↑ XCOMP) = ↓{action}",
+            f"(↑ SUBJ) = (↑ XCOMP {function})",
+            # Not a pronoun
+            f"(↓{action} {function} MARKER)",
+        )))
+    for link in _LINKERS:
+        # ``Gustong pumunta sa tindahan ang nanay.`` The person can be the
+        # *ang* phrase too (type 7), but only with a verb in actor voice.
+        # *Makita* counts as one in the lexicon, though the *ang* phrase
+        # after it is who is seen. *Kaya* isn't one of these words.
+        rules.append(Rule("S", [_WANT, link, "S"], _eqs(
+            "(↑ XCOMP) = ↓3",
+            "(↑ SUBJ) = (↑ XCOMP SUBJ)",
+            "(↓3 VOICE) =c 'AV'",
+            "(↓3 MOOD) ≠ 'NVOL'",
+            "(↓3 SUBJ MARKER)",
+            "(↑ PRED) ≠ 'ABLE <SUBJ, XCOMP>'",
         )))
     return rules
 
@@ -323,6 +403,7 @@ def register_rules(rules: list[Rule]) -> None:
         rules += _phrases_with(gap)
     rules += _noun_and_wanted_rules()
     rules += _may_rules()
+    rules += _person_after_action_rules()
     rules += _shared_person_rules()
 
 

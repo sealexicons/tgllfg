@@ -312,9 +312,8 @@ class TestAntiRegression:
                 f"{surface} should still analyze as mali-rooted"
 
     def test_adj_lk_s_manner_rule_preserved(self) -> None:
-        """The Phase 5g manner-style ``ADJ + LINK + S`` rule is
-        unchanged; ``Gustong kumain si Juan.`` still parses (and
-        will gain an extra parse from the new parallel V[NVOL]
-        rule — no regression)."""
-        parses = parse_text("Gustong kumain si Juan.", n_best=2)
+        """The Phase 5g manner-style ``ADJ + LINK + S`` rule still
+        applies. *Gustong* used to be the example here, but it says who
+        wants to eat, not how (#330)."""
+        parses = parse_text("Mabilis na kumain si Juan.", n_best=2)
         assert len(parses) >= 1

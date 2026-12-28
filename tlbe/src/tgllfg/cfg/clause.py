@@ -3536,14 +3536,17 @@ def register_rules(rules: list[Rule]) -> None:
     # No PRED override: the matrix S's PRED comes from the inner
     # S (the verbal predicate). The manner-adverb's identity is
     # accessible by traversing the matrix's ADJ adjunct set.
-    for link in ("NA", "NG"):
+    #
+    # *Gustong bilhin ni Maria* says who wants it, not how it is bought
+    # (#330). *Ayaw na ayaw ko sa kanya* "I really dislike him" has no verb.
+    for link, conditions in product(("NA", "NG"), (
+        ["¬ (↓1 STATIVE_PRED)"],
+        ["(↓1 STATIVE_PRED)", "¬ (↓3 VOICE)"],
+    )):
         rules.append(Rule(
             "S",
             ["ADJ", f"PART[LINK={link}]", "S"],
-            [
-                "(↑) = ↓3",
-                "↓1 ∈ (↑ ADJ)",
-            ],
+            ["(↑) = ↓3", "↓1 ∈ (↑ ADJ)", *conditions],
         ))
 
 

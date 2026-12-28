@@ -6,9 +6,9 @@
 # Five sub-classes by ``CTRL_CLASS``:
 #   * PSYCH    — gusto / ayaw / ibig / nais / kaya. GEN experiencer
 #                is matrix SUBJ; pseudo-verbs (no morphological voice).
-#                gusto / ayaw also take a ng object (their second
-#                entry; #287). All but kaya also take a clause with
-#                its own subject as COMP (#330).
+#                All but kaya also take a ng object (#287), a sa
+#                phrase, and a clause with its own subject as COMP
+#                (#330).
 #   * KNOW     — alam / akala / isip / naririnig / naaalala.
 #                COMP complement (vs XCOMP); same SUBJ binding.
 #   * MODAL    — dapat / puwede / maaari / kailangan. AGENT-pivot
@@ -95,6 +95,69 @@
   morph_constraints:
     CTRL_CLASS: PSYCH
   intrinsic: PSYCH_CONTROL
+
+# A *ng* object, and a *sa* phrase (S&O 1972 §4.21, types 1 to 3; #330). The
+# *sa* phrase is the place where someone wants to be, or the person who is
+# liked: *Ayaw nila kay Maria* can mean both, so there is one role for them.
+- lemma: ibig
+  pred: "WISH <SUBJ, OBJ>"
+  a_structure: [EXPERIENCER, THEME]
+  gf_defaults:
+    EXPERIENCER: SUBJ
+    THEME: OBJ
+  morph_constraints:
+    CTRL_CLASS: PSYCH
+  intrinsic: PSYCH_OBJECT
+
+- lemma: nais
+  pred: "WISH <SUBJ, OBJ>"
+  a_structure: [EXPERIENCER, THEME]
+  gf_defaults:
+    EXPERIENCER: SUBJ
+    THEME: OBJ
+  morph_constraints:
+    CTRL_CLASS: PSYCH
+  intrinsic: PSYCH_OBJECT
+
+- lemma: gusto
+  pred: "WANT <SUBJ, OBL-GOAL>"
+  a_structure: [EXPERIENCER, GOAL]
+  gf_defaults:
+    EXPERIENCER: SUBJ
+    GOAL: OBL-GOAL
+  morph_constraints:
+    CTRL_CLASS: PSYCH
+  intrinsic: PSYCH_GOAL
+
+- lemma: ayaw
+  pred: "DISLIKE <SUBJ, OBL-GOAL>"
+  a_structure: [EXPERIENCER, GOAL]
+  gf_defaults:
+    EXPERIENCER: SUBJ
+    GOAL: OBL-GOAL
+  morph_constraints:
+    CTRL_CLASS: PSYCH
+  intrinsic: PSYCH_GOAL
+
+- lemma: ibig
+  pred: "WISH <SUBJ, OBL-GOAL>"
+  a_structure: [EXPERIENCER, GOAL]
+  gf_defaults:
+    EXPERIENCER: SUBJ
+    GOAL: OBL-GOAL
+  morph_constraints:
+    CTRL_CLASS: PSYCH
+  intrinsic: PSYCH_GOAL
+
+- lemma: nais
+  pred: "WISH <SUBJ, OBL-GOAL>"
+  a_structure: [EXPERIENCER, GOAL]
+  gf_defaults:
+    EXPERIENCER: SUBJ
+    GOAL: OBL-GOAL
+  morph_constraints:
+    CTRL_CLASS: PSYCH
+  intrinsic: PSYCH_GOAL
 
 # Wanting someone else to do something: *gusto ni Maria na gawin ni Juan*
 # (S&O 1972 §4.21, type 5; #330). *Kaya* can't be used like this.

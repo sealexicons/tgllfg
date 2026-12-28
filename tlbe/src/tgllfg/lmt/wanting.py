@@ -15,7 +15,14 @@ rules alone would allow readings that :func:`check_wanting` rejects:
   or *sa* (Schachter & Otanes 1972 §4.21);
 * a clause that is wanted as a relative clause: *Gusto kong kumain ng
   isda* is not "I, who ate, want fish", and *ang maaaring kumain* is not
-  "the possibility that ate" (#330).
+  "the possibility that ate" (#330);
+* an object after the action as the one who wants: *Ayaw kumain ng isda*
+  is not about a fish that doesn't want to eat, and *Ayaw kumain ni Juan*
+  is not about eating Juan (#330);
+* the person who is liked as a place: *May gusto si Juan kay Maria*
+  (#330).
+
+:func:`wanters_left_out` helps the ranker with the same words.
 
 These conditions depend on what kind of phrase fills a role, and on two
 of its features together, which the equation language can't negate.
@@ -27,15 +34,69 @@ from ..fstruct.checks import walk_fstructures
 from .unclaimed_object import PERSON_MARKERS, LexItems, can_own, members
 
 
-def _object_frames(lex_items: LexItems) -> set[str]:
-    """The PREDs of *gusto*, *ayaw* and *kailangan* with a *ng* object."""
+def _phrase_frames(lex_items: LexItems) -> set[str]:
+    """The PREDs of *gusto* and its kind with a *ng* object or a *sa*
+    phrase, and no clause."""
     return {
         entry.pred
         for candidates in lex_items
         for ma, entry in candidates
         if entry is not None
         and ma.feats.get("CTRL_CLASS") in ("PSYCH", "MODAL")
-        and "OBJ" in entry.gf_defaults.values()
+        and not {"OBJ", "OBL-GOAL"}.isdisjoint(entry.gf_defaults.values())
+    }
+
+
+def _action_frames(lex_items: LexItems) -> set[str]:
+    """The PREDs of *gusto* and its kind before an action."""
+    return {
+        entry.pred
+        for candidates in lex_items
+        for ma, entry in candidates
+        if entry is not None
+        and ma.feats.get("CTRL_CLASS") == "PSYCH"
+        and "XCOMP" in entry.gf_defaults.values()
+    }
+
+
+def _verbs_with_ng_phrase(lex_items: LexItems) -> set[str]:
+    """The PREDs of actor-voice verbs that can have a *ng* phrase: an object
+    (*kumain ng isda*), or the place left (*lumabas ng bahay*)."""
+    return {
+        entry.pred
+        for candidates in lex_items
+        for ma, entry in candidates
+        if entry is not None
+        and ma.feats.get("VOICE") == "AV"
+        and (ma.feats.get("TR") == "TR" or ma.feats.get("LEAVE_CLASS") is True)
+    }
+
+
+def _can_want(f: FStructure, has_object: bool) -> bool:
+    """Whether a *ng* phrase after the action can be the one who wants it: a
+    person, or *ng mga nanonood* if the object is there too."""
+    if "COORD" in f.feats and any(
+        _can_want(m, has_object) for m in members(f, "CONJUNCTS")
+    ):
+        return True
+    return (
+        f.feats.get("HUMAN") is True
+        or f.feats.get("SEM_CLASS") == "PERSON"
+        or (
+            has_object
+            and f.feats.get("PRED") == "PRO"
+            and "DEIXIS" not in f.feats
+        )
+    )
+
+
+def _wanting_words(lex_items: LexItems) -> set[str]:
+    """Those of *gusto*, *ayaw*, *nais* and *ibig* that the sentence has."""
+    return {
+        ma.lemma
+        for candidates in lex_items
+        for ma, _ in candidates
+        if ma.feats.get("CTRL_CLASS") == "PSYCH"
     }
 
 
@@ -77,6 +138,26 @@ def _has_bare_relative(f: FStructure) -> bool:
     )
 
 
+def wanters_left_out(f: FStructure, lex_items: LexItems) -> int:
+    """How many clauses in `f` don't say who wants the action, so that the
+    ranker can put them last: *Ayaw kumain ng bata* is about a child who
+    doesn't want to eat, more likely than about eating a child."""
+    wanting = _wanting_words(lex_items)
+    if not wanting:
+        return 0
+    count = 0
+    for node, _ in walk_fstructures(f):
+        action = node.feats.get("SUBJ")
+        if (
+            node.feats.get("PRED") == "ADJ <SUBJ>"
+            and node.feats.get("ADJ_LEMMA") in wanting
+            and isinstance(action, FStructure)
+            and "VOICE" in action.feats
+        ):
+            count += 1
+    return count
+
+
 def check_wanting(f: FStructure, lex_items: LexItems) -> list[Diagnostic]:
     """Return a blocking diagnostic for each misread clause in `f`."""
     diagnostics: list[Diagnostic] = []
@@ -86,7 +167,10 @@ def check_wanting(f: FStructure, lex_items: LexItems) -> list[Diagnostic]:
     ) -> None:
         diagnostics.append(Diagnostic(kind=kind, message=message, path=path))
 
-    preds = _object_frames(lex_items)
+    preds = _phrase_frames(lex_items)
+    wanting = _wanting_words(lex_items)
+    wants_action = _action_frames(lex_items)
+    with_ng_phrase = _verbs_with_ng_phrase(lex_items)
     modals = _modals(lex_items)
     for node, path in walk_fstructures(f):
         if node.feats.get("LEMMA") in modals:
@@ -113,6 +197,54 @@ def check_wanting(f: FStructure, lex_items: LexItems) -> list[Diagnostic]:
             reject("wanted-clause-read-as-relative",
                    "what is wanted is a clause, not a second relative",
                    (*path, "ADJ"))
+        action = node.feats.get("XCOMP")
+        if (
+            node.feats.get("PRED") in wants_action
+            and isinstance(action, FStructure)
+            # Gusto ng aso na kumain has a REL-PRO
+            and "REL-PRO" not in action.feats
+            and action.feats.get("PRED") in with_ng_phrase
+        ):
+            # Ayaw kumain ng isda
+            wanter, eaten = action.feats.get("SUBJ"), action.feats.get("OBJ")
+            if (
+                isinstance(wanter, FStructure)
+                and wanter.feats.get("CASE") == "GEN"
+                and not _can_want(wanter, "OBJ" in action.feats)
+            ):
+                reject("object-read-as-wanter",
+                       "the ng phrase after the action is not who wants it",
+                       (*path, "XCOMP", "SUBJ"))
+            if isinstance(eaten, FStructure) and _is_person(eaten):
+                reject("person-as-ng-object",
+                       "a person can't be the ng object",
+                       (*path, "XCOMP", "OBJ"))
+        if node.feats.get("ADJ_LEMMA") in wanting:
+            # Ayaw kumain ni Juan
+            action = node.feats.get("SUBJ")
+            if isinstance(action, FStructure) and "VOICE" in action.feats:
+                eaten = action.feats.get("OBJ")
+                if isinstance(eaten, FStructure) and _is_person(eaten):
+                    reject("person-as-ng-object",
+                           "a person can't be the ng object",
+                           (*path, "SUBJ", "OBJ"))
+        if node.feats.get("CLAUSE_TYPE") == "EXISTENTIAL":
+            liked = node.feats.get("SUBJ")
+            if isinstance(liked, FStructure) and any(
+                r.feats.get("ADJ_LEMMA") in wanting for r in _relatives(liked)
+            ):
+                # May gusto si Juan kay Maria
+                owner = liked.feats.get("POSSESSOR")
+                places = members(node, "ADJUNCT")
+                if isinstance(owner, FStructure):
+                    places += members(owner, "ADJUNCT")
+                if any(
+                    p.feats.get("CASE") == "DAT" and _is_person(p)
+                    for p in places
+                ):
+                    reject("person-as-place",
+                           "the person after sa or kay is the one liked",
+                           (*path, "ADJUNCT"))
         wanted = None
         if node.feats.get("PRED") in preds:
             person_gf, wanted = "SUBJ", node.feats.get("OBJ")
@@ -132,8 +264,11 @@ def check_wanting(f: FStructure, lex_items: LexItems) -> list[Diagnostic]:
                 reject("object-read-as-owner",
                        "a ng phrase owns the person who wants something",
                        (*path, person_gf, "POSS"))
-            if _has_bare_relative(person) or (
-                _is_person(person) and _relatives(person)
+            if _has_bare_relative(person) or any(
+                _is_person(p) and _relatives(p)
+                # Ayaw ng nanay kong sumakay sa eroplano
+                for p in (person, owner)
+                if isinstance(p, FStructure)
             ):
                 reject("wanted-clause-read-as-relative",
                        "what is wanted is a clause, not a relative on the "
@@ -151,4 +286,4 @@ def check_wanting(f: FStructure, lex_items: LexItems) -> list[Diagnostic]:
     return diagnostics
 
 
-__all__ = ["check_wanting"]
+__all__ = ["check_wanting", "wanters_left_out"]
