@@ -5528,6 +5528,37 @@ Known wrong parses:
   second.
 - An adjective with a predicate noun is missing from the top parse: `Pinakamaliit na unggoy ang Tarsier.`
 
+## Corrected verb entries (#328)
+
+The entries that #272, #285, #318 and #319 added were compared with dictionaries afterwards. This corrects
+what was wrong in `verbs.yaml`. All audit sentences keep their top parse, so the counts stay at 5,147 of
+7,217 (71.3%).
+
+- **Glosses:** *magtapat* and *ipagtapat* "confess, tell the truth" are now an entry apart from *tapat*
+  "be in front of, match". *Pasakyan* "give a ride to" is apart from *sakay* "ride".
+- **No *-h-* after a final glottal stop:** *aruga*, *baha*, *bunggo*, *duro*, *gambala*, *gisi*, *hasa*,
+  *kaila*, *likha*, *nguya*, *pawi*, *piga*, *punla*, *suyo* and *tagpo* now give `arugain`, `bahain` and so on.
+- **R for *d*:** `kayurin`, `piniran`.
+- **Short forms:** `masdan` and `pinasakyan`. `Kitlin` and `sarhan` are accepted beside `kitilin` and
+  `sarahan`, which are also in use.
+- ***Tagpuan*, *tinagpuan*:** *tagpo* had a class that makes forms only for transitive verbs.
+
+For 72 affix classes, no form had been found in the audit sentences or the references. There is a source for
+62 of them after all:
+
+- **Tagalog Wikipedia or Tatoeba (52)**
+- **Schachter & Otanes 1972 (2):** *mangwalta*, *kuwaltahan*
+- **The audit sentences (1):** *magdadram*, from the spelling *dram*
+- **Wiktionary (5):** *bulatlatin*, *magsusi*, *ngumatngat*, *sumita*, *tumelepono*
+- **tagalog.com and tagalog-dictionary.com (2):** *bumaltak*, *maglulon*
+
+The other 10 are removed:
+
+- **Actor voice with *mag-*:** *approve*, *diretso*, *hersisyo*, *kansel*, *kontest*, *telepono*
+- **Actor voice with *-um-*:** *lamas*
+- **Ability with *maka-*:** *imbita*, *patawad*
+- ***Haranahan*:** the dictionaries define `haranahin`, which replaces it
+
 ## How to regenerate
 
 ```sh

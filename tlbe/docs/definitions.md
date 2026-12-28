@@ -418,6 +418,8 @@ extends the same machinery to PART (via `Particle.affix_class`).
 | ng_to_n | #318 — *mang-* becomes *man-* before the root's /l/ (*manligaw* "court"). |
 | high_vowel_deletion | Delete a stem-final /i/ or /u/ before a vowel-initial suffix (e.g. *bili* + *-in* → *bilhin*). |
 | also_high_vowel_deletion | Accept the form with the vowel and the one without it (*bilihin*, *bilhin*). |
+| medial_vowel_syncope | Delete the vowel before a stem-final consonant when a suffix follows (*masid* + *-an* → *masdan*). |
+| also_medial_vowel_syncope | Accept the form with that vowel and the one without it (*kitilin*, *kitlin*). |
 | also_no_o_raise | Accept the form with *u* and the one that keeps the *o* (*suutan*, *suotan*). |
 | redup_o_raise | In a doubled root, the first copy's last *o* becomes *u* (*tulung-tulong*), and the spelling with *o* is accepted too (*tulong-tulong*, #319). The lemma has the *u*. |
 | no_h_epenthesis | Join a vowel-final stem and a vowel-initial suffix without /h/ (e.g. *hiwa* + *-in* → *hiwain*). |
