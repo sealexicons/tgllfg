@@ -185,7 +185,9 @@ Proper names are in a file of their own, `names.yaml`, and in the table
 | `source` | As for roots (optional) |
 
 The parser treats a name as a noun, and so does the search
-(`/api/v1/lex/search`), which looks in both tables.
+(`/api/v1/lex/search`), which looks in both tables. The search shows every
+entry of a word: *pilit* has one match for "force, compel" and one for
+"insist", with the same `id`.
 
 ## Adding a lemma end-to-end
 
