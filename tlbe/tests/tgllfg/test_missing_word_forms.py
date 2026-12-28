@@ -604,7 +604,7 @@ NEW_PLAIN_WORDS = [
     ("ganyan", "PART", "ganiyan"),
     ("hayan", "PART", "ayan"),
     ("hayun", "PART", "ayun"),
-    ("imbis", "PART", "imbis"),
+    ("imbis", "PART", "imbes"),
     ("ispesyal", "ADJ", "espesyal"),
     ("kaanu-ano", "PRON", "kaano-ano"),
     ("kako", "PART", "kako"),

@@ -579,8 +579,9 @@
 
 - citation: ginaw
   pos: ADJ
-  gloss: cold (feeling cold)
+  gloss: cold (of the weather)
   affix_class: [ma_adj, adj_redup]
+  feats: {SEM_CLASS: AMBIENT}
 
 - citation: gising
   pos: ADJ

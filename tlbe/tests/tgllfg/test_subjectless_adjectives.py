@@ -246,18 +246,11 @@ class TestStillNoSentence:
         "Mabait siya at tahimik sa bahay.",
         "Mabait siya at tahimik dito.",
         "Mabait ang bata, pero tahimik sa bahay.",
-        "Masarap ang kape at mainit pa.",
-        "Masarap ang kape at mainit ngayon.",
         "May kape pero malamig na.",
         "Wala siyang kaibigan at tahimik sa klase.",
-        "Sinabi niya na dumating ang kape pero malamig na.",
         "Nahihiya siya kaya tahimik sa klase.",
         # Something in the main clause
-        "Kinain niya ang isda dahil mainit pa.",
-        "Kakainin ko ang isda kapag malamig na.",
         "Kapag malamig na, inumin mo ang kape.",
-        "Nang dumating ang kape, mainit pa.",
-        "Pagkatapos dumating ang kape, mainit pa.",
         "Mabait siya kahit maingay sa klase.",
         "Kumain na siya habang mainit pa.",
         # How something is done

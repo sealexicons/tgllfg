@@ -43,7 +43,8 @@ Subsequent phases extended the inventory: 9.O.3 (+1), 9.O.4 (+1),
 9.X.post-2 (+1), 10.E.1 (+1), 10.G (+1), 10.J.post-8.5.2 (+1),
 10.J.post-8.5.5 (+1), 10.J.post-12.2 (+2), 10.K.2 (+1),
 10.J.post-12.6 (+2), 11.B.1 (+1), #283 (+1), #284 (+1), #288
-(+1), #318 (+1), #319 (+1) → 80 total. Each extension is documented inline below.
+(+1), #318 (+1), #319 (+1), #332 (+1)
+→ 81 total. Each extension is documented inline below.
 
 Every entry below is migrated from string-sentinel `YES`/`NO` to
 Python `True`/`False`. Grammar rule patterns use the `[X]` shorthand
@@ -58,6 +59,7 @@ negative.
 
 | feat | role |
 | --- | --- |
+| `ACTOR_GAP` | category-level marker: variant of `S_XCOMP` whose gap is the actor of a verb with another *ang* phrase (#332) |
 | `APPROX` | NP is an approximator (e.g., `mga`) |
 | `ASK_CLASS` | verb is in the "ask"-class for indirect Q complementizer |
 | `AV_ABSOL` | root allows object voice with an unsaid argument, or a *ng* actor alone (ADR-0030) |

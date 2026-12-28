@@ -852,6 +852,9 @@ maintenance burden becomes meaningful.
 
 ### 2.5 Candidate E — Purposive PRO placeholder (subordination.py) (SHIPPED)
 
+**Since #332** these rules are in `cfg/shared_subjects.py`, with the same
+inside-out path for *bago*, *habang*, *kung* and the like as well.
+
 **Phase 11.B.3 shipping outcome (2026-06-04)**: shipped in
 **Phase 11.B.3 c2** (single commit on
 `feature/phase-11-b-3-pro-classification`, immediately preceded

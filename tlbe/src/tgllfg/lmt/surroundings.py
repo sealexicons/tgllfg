@@ -8,8 +8,9 @@ could be what it describes (#292).
 
 *Mainit pa* alone says that it is still hot. In *Kinain niya ang isda
 dahil mainit pa* "he ate the fish because it was still hot", it is the
-fish that was hot. The grammar has no rule for a subject that is left out
-this way, so the only parse would have the wrong reading.
+fish that was hot. The rules for that reading are in
+:mod:`tgllfg.cfg.shared_subjects` and :mod:`tgllfg.cfg.joined_verbs`. They
+don't cover every case, and elsewhere the only parse would be the wrong one.
 
 So a parse is rejected if someone or something is mentioned
 

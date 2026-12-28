@@ -24,6 +24,7 @@ the full audit and the migration plan.
 
 BINARY_FEATS: frozenset[str] = frozenset(
     {
+        "ACTOR_GAP",
         "APPROX",
         "ASK_CLASS",
         "AV_ABSOL",

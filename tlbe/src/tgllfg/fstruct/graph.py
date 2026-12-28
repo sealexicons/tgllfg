@@ -156,6 +156,8 @@ DiagKind = Literal[
     # #292: "it is hot" for an adjective that describes something else in
     # the sentence. Blocking.
     "adjective-read-as-it-is",
+    # #332: the wrong person or thing in a clause without its own. Blocking.
+    "wrong-shared-subject",
     # Informational only — do not block a parse from being returned.
     "deferred",
     "unsupported",

@@ -2321,7 +2321,8 @@ def _parse_rank(
     (:func:`_reported_clauses`), and nouns that look like verbs
     (:func:`_nouns_as_relatives`), who wants what
     (:func:`~tgllfg.lmt.wanting.unlikely_wanting`), people who rain
-    (:func:`_raining_people`), and particles in the wrong clause
+    (:func:`_raining_people`), who acts in both clauses
+    (:func:`_shared_actors`), and particles in the wrong clause
     (:func:`_late_particles`). Worse than such a particle, and counted twice,
     are "and other food" as a clause (:func:`_others_as_clauses`) and "then"
     read as something else (:func:`_misread_then`). Then comes the tree
@@ -2332,7 +2333,8 @@ def _parse_rank(
         + _raining_people(f, lex_items)
         + _late_particles(ctree)
         + 2 * (_others_as_clauses(f) + _misread_then(ctree))
-        - _reported_clauses(ctree),
+        - _reported_clauses(ctree)
+        - _shared_actors(f),
         _rank_key(ctree),
         -_ilan_questions(f, lex_items),
         unlikely_owners(f),
@@ -2354,6 +2356,8 @@ def _late_particles(ctree: CNode) -> int:
     ):
         clause = ctree.children[0]
         while clause.children and clause.label.partition("[")[0] == "S":
+            if _has_later_clause(clause):
+                return count + 1
             clause = clause.children[-1]
         if clause.label.partition("[")[0] == "S_THEN":
             # ``Kumain ako, tapos umalis na siya.``
@@ -2364,6 +2368,16 @@ def _late_particles(ctree: CNode) -> int:
         ):
             count += 1
     return count
+
+
+def _has_later_clause(clause: CNode) -> bool:
+    """Whether `clause` is two whole ones with *pero*, or a comma and *at*:
+    ``Mayaman na siya, pero nagtatrabaho pa rin siya.`` Each has its own
+    particles: see ``_joined_clause_start`` in clitics/placement.py."""
+    labels = [c.label.partition("[")[0] for c in clause.children]
+    return "(↑ COORD) = 'BUT'" in clause.equations and labels[-1] == "S" or (
+        labels == ["S", "PUNCT", "PART", "S"]
+    )
 
 
 def _misread_then(ctree: CNode) -> int:
@@ -2550,6 +2564,22 @@ def _others_as_clauses(f: FStructure) -> int:
         for node, _ in walk_fstructures(f)
         for member in members(node, "CONJUNCTS")
     )
+
+
+def _shared_actors(f: FStructure) -> int:
+    """How many clauses of time, purpose and the like have the actor of their
+    main clause (#332). In ``Umuwi siya pagkatapos basahin ang sulat.`` the one
+    who goes home has read the letter: :mod:`tgllfg.cfg.shared_subjects`."""
+    count = 0
+    for node, _ in walk_fstructures(f):
+        actors = [node.feats.get(name) for name in ("SUBJ", "OBJ-AGENT")]
+        count += sum(
+            "SUBORD_TYPE" in clause.feats
+            and clause.feats.get("OBJ-AGENT") in actors
+            and "OBJ-AGENT" in clause.feats
+            for clause in members(node, "ADJUNCT")
+        )
+    return count
 
 
 def _has_no_overt_agent(clause: FStructure) -> bool:

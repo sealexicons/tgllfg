@@ -56,6 +56,18 @@ def _eqs(*extras: str) -> list[str]:
     return [*_VERB_PERCOLATION, *extras]
 
 
+# The actor in a *ng* phrase: that of *kinain*, or of *pinakain*. A clause has
+# only one of them, so a path with both finds it (functional uncertainty). Only
+# on the right of "=" or "=c": the engine ignores such a path in a constraint
+# that something exists or doesn't. Those are in _no_ng_actor.
+_NG_ACTOR = "{OBJ-AGENT | OBJ-CAUSER}"
+
+
+def _no_ng_actor(clause: str) -> tuple[str, str]:
+    """Constraints: `clause` has no actor in a *ng* phrase."""
+    return f"¬ ({clause} OBJ-AGENT)", f"¬ ({clause} OBJ-CAUSER)"
+
+
 def _number_of(daughter: str) -> list[str]:
     """Copy the number of `daughter`: a ``CARDINAL_VALUE``, or the two parts
     of a sum such as *limampu't walo* (#293). Also "more than"

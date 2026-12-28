@@ -33,11 +33,12 @@ recognised by the grammar (lex_entry templates may carry them).
 Module organisation (post-Phase-5f split, see
 ``docs/refactor-grammar-package.md``): ``grammar.py`` defines the
 ``Rule`` dataclass and the ``Grammar`` composer class. The
-individual rule appends live in eleven per-area modules colocated
+individual rule appends live in thirteen per-area modules colocated
 in ``cfg/`` — :mod:`nominal`, :mod:`clause`, :mod:`clitic`,
 :mod:`negation`, :mod:`extraction`, :mod:`control`,
 :mod:`coordination` (Phase 5k), :mod:`subordination` (Phase 5l),
-:mod:`discourse`, :mod:`wanting` (#330), :mod:`time_clauses` (#332).
+:mod:`discourse`, :mod:`wanting` (#330), :mod:`time_clauses` (#332),
+:mod:`shared_subjects` and :mod:`joined_verbs` (#332).
 Each exports a single ``register_rules(rules)`` function;
 ``Grammar.load_default`` calls them in order. Per-area linguistic context (negation
 overlays, the ``S_GAP`` / ``S_XCOMP`` gap-category designs, etc.)
@@ -78,8 +79,10 @@ class Grammar:
             coordination,
             discourse,
             extraction,
+            joined_verbs,
             negation,
             nominal,
+            shared_subjects,
             subordination,
             time_clauses,
             wanting,
@@ -98,5 +101,7 @@ class Grammar:
         discourse.register_rules(rules)
         wanting.register_rules(rules)
         time_clauses.register_rules(rules)
+        shared_subjects.register_rules(rules)
+        joined_verbs.register_rules(rules)
 
         return Grammar(rules)

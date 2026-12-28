@@ -2719,11 +2719,18 @@
 - surface: basta
   pos: PART
   feats: {DISCOURSE: JUST, DISCOURSE_POS: SENTENCE_INITIAL, LEMMA: basta}
-# *Imbis na* "instead of", *muntik na* "almost", *manawari* "may it be
-# that" and the literary negative *dili* have no rules yet.
+# *Imbes na*, *sa halip na* "instead of" (#332)
+- surface: imbes
+  pos: PART
+  feats: {COMP_TYPE: INSTEAD, LEMMA: imbes}
 - surface: imbis
   pos: PART
-  feats: {LEMMA: imbis}
+  feats: {COMP_TYPE: INSTEAD, LEMMA: imbes}
+- surface: halip
+  pos: PART
+  feats: {COMP_TYPE: INSTEAD, LEMMA: halip}
+# *Muntik na* "almost", *manawari* "may it be that" and the literary negative
+# *dili* have no rules yet.
 - surface: muntik
   pos: PART
   feats: {LEMMA: muntik}
@@ -2867,10 +2874,10 @@
 
 - surface: makita
   pos: VERB
-  feats: {VOICE: OV, MOOD: ABIL, ASPECT: CTPL, LEMMA: kita}
+  feats: {VOICE: OV, MOOD: ABIL, ASPECT: CTPL, TR: TR, APPL: NONE, CAUS: NONE, CTRL_CLASS: NONE, LEMMA: kita}
 - surface: nabanggit
   pos: VERB
-  feats: {VOICE: OV, ASPECT: PFV, LEMMA: banggit}
+  feats: {VOICE: OV, MOOD: NVOL, ASPECT: PFV, TR: TR, APPL: NONE, CAUS: NONE, CTRL_CLASS: NONE, LEMMA: banggit}
 
 # === Phase 9.X.post-3: ANG MANOK wave-1 closures ==========================
 #

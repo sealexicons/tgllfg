@@ -180,6 +180,10 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑ SUBJ) = (↑ REL-PRO)",
         ),
     ))
+    # The rules in which the gap is the actor of a verb with another *ang*
+    # phrase have ACTOR_GAP on the left. Clauses of time and purpose need only
+    # those from here (#332, :mod:`tgllfg.cfg.shared_subjects`).
+    #
     # Phase 5c §7.6 follow-on: non-AV embedded clauses, where
     # REL-PRO routes to ``OBJ-AGENT`` (the actor's typed GF in
     # OV / DV / IV). The patient / recipient / theme NOM-pivot
@@ -191,7 +195,7 @@ def register_rules(rules: list[Rule]) -> None:
     # REASON (ika-) — fires; the actor is OBJ-AGENT in all
     # variants.
     rules.append(Rule(
-        "S_XCOMP",
+        "S_XCOMP[ACTOR_GAP=true]",
         ["V[VOICE=OV, CAUS=NONE]", "NP[CASE=NOM]"],
         _eqs(
             "(↑ SUBJ) = ↓2",
@@ -199,7 +203,7 @@ def register_rules(rules: list[Rule]) -> None:
         ),
     ))
     rules.append(Rule(
-        "S_XCOMP",
+        "S_XCOMP[ACTOR_GAP=true]",
         ["V[VOICE=DV]", "NP[CASE=NOM]"],
         _eqs(
             "(↑ SUBJ) = ↓2",
@@ -207,7 +211,7 @@ def register_rules(rules: list[Rule]) -> None:
         ),
     ))
     rules.append(Rule(
-        "S_XCOMP",
+        "S_XCOMP[ACTOR_GAP=true]",
         ["V[VOICE=IV]", "NP[CASE=NOM]"],
         _eqs(
             "(↑ SUBJ) = ↓2",
@@ -221,7 +225,7 @@ def register_rules(rules: list[Rule]) -> None:
         "V[VOICE=OV, CAUS=NONE]", "V[VOICE=DV, CAUS=NONE]", "V[VOICE=IV]"
     ):
         rules.append(Rule(
-            "S_XCOMP",
+            "S_XCOMP[ACTOR_GAP=true]",
             [verb, "NP[CASE=DAT]", "NP[CASE=NOM]"],
             _eqs(
                 "(↑ SUBJ) = ↓3",
@@ -234,7 +238,7 @@ def register_rules(rules: list[Rule]) -> None:
         (["NP[CASE=GEN]", "NP[CASE=NOM]"], 3, 2),
     ):
         rules.append(Rule(
-            "S_XCOMP",
+            "S_XCOMP[ACTOR_GAP=true]",
             ["V[VOICE=DV, CAUS=NONE]", *order],
             _eqs(
                 f"(↑ SUBJ) = ↓{person}",
@@ -254,7 +258,7 @@ def register_rules(rules: list[Rule]) -> None:
     # the existing top-level multi-GEN rules at
     # ``v_iv = "V[VOICE=IV]"`` (no APPL filter) already do.
     rules.append(Rule(
-        "S_XCOMP",
+        "S_XCOMP[ACTOR_GAP=true]",
         ["V[VOICE=IV]", "NP[CASE=NOM]", "NP[CASE=GEN]"],
         _eqs(
             "(↑ SUBJ) = ↓2",
@@ -263,7 +267,7 @@ def register_rules(rules: list[Rule]) -> None:
         ),
     ))
     rules.append(Rule(
-        "S_XCOMP",
+        "S_XCOMP[ACTOR_GAP=true]",
         ["V[VOICE=IV]", "NP[CASE=GEN]", "NP[CASE=NOM]"],
         _eqs(
             "(↑ SUBJ) = ↓3",
@@ -284,7 +288,7 @@ def register_rules(rules: list[Rule]) -> None:
     # absent on the surface (lex entry's a-structure permits
     # this).
     rules.append(Rule(
-        "S_XCOMP",
+        "S_XCOMP[ACTOR_GAP=true]",
         ["V[VOICE=OV, CAUS=DIRECT]", "NP[CASE=NOM]"],
         _eqs(
             "(↑ SUBJ) = ↓2",
@@ -294,7 +298,7 @@ def register_rules(rules: list[Rule]) -> None:
     # Three-argument pa-OV (causee + patient + gap-causer);
     # NP-order is free post-V so both orders.
     rules.append(Rule(
-        "S_XCOMP",
+        "S_XCOMP[ACTOR_GAP=true]",
         [
             "V[VOICE=OV, CAUS=DIRECT]",
             "NP[CASE=NOM]",
@@ -307,7 +311,7 @@ def register_rules(rules: list[Rule]) -> None:
         ),
     ))
     rules.append(Rule(
-        "S_XCOMP",
+        "S_XCOMP[ACTOR_GAP=true]",
         [
             "V[VOICE=OV, CAUS=DIRECT]",
             "NP[CASE=GEN]",
@@ -324,7 +328,7 @@ def register_rules(rules: list[Rule]) -> None:
     # location (ang nanay = "to mom"), causer is gap. The
     # patient is absent from the embedded clause's surface.
     rules.append(Rule(
-        "S_XCOMP",
+        "S_XCOMP[ACTOR_GAP=true]",
         ["V[VOICE=DV, CAUS=DIRECT]", "NP[CASE=NOM]"],
         _eqs(
             "(↑ SUBJ) = ↓2",
@@ -336,7 +340,7 @@ def register_rules(rules: list[Rule]) -> None:
     # with the pa-DV pivot (LOCATION) at NOM and an overt
     # OBJ-PATIENT GEN-NP retained. Both NP orders.
     rules.append(Rule(
-        "S_XCOMP",
+        "S_XCOMP[ACTOR_GAP=true]",
         [
             "V[VOICE=DV, CAUS=DIRECT]",
             "NP[CASE=NOM]",
@@ -349,7 +353,7 @@ def register_rules(rules: list[Rule]) -> None:
         ),
     ))
     rules.append(Rule(
-        "S_XCOMP",
+        "S_XCOMP[ACTOR_GAP=true]",
         [
             "V[VOICE=DV, CAUS=DIRECT]",
             "NP[CASE=GEN]",
@@ -1013,7 +1017,7 @@ def register_rules(rules: list[Rule]) -> None:
         ))
         # The same after another such word: *Dapat kong iwasang kumain*
         rules.append(Rule(
-            "S_XCOMP",
+            "S_XCOMP[ACTOR_GAP=true]",
             [
                 "V[CTRL_CLASS=INTRANS, VOICE=DV]",
                 f"PART[LINK={link}]",

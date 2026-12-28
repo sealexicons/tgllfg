@@ -1314,6 +1314,28 @@ def _adjunct_clause_start(analyses: list[list[MorphAnalysis]]) -> int | None:
     return None
 
 
+def _joined_clause_start(analyses: list[list[MorphAnalysis]]) -> int | None:
+    """Where the second of two clauses begins, with what joins them:
+    ``Mabait si Ana | pero pagod na ako.``, ``Kung gusto mo, | isama mo
+    sila.`` (#332). *At* may also join two phrases, so it counts only after a
+    comma and before a predicate."""
+    # In ``Dahil din sa init, umalis siya.`` the opener has no clause
+    has_opener = any("COMP_TYPE" in ma.feats for ma in analyses[0]) and (
+        not any(ma.pos == "ADP" for cands in analyses[1:3] for ma in cands)
+    )
+    for i in range(1, len(analyses) - 1):
+        is_comma = _is_comma_token(analyses[i])
+        joins = {ma.feats.get("COORD") for ma in analyses[i + is_comma]}
+        if "BUT" in joins or (is_comma and has_opener):
+            return i
+        if is_comma:
+            is_clause = joins & {"AND", "OR", "SO"} and any(
+                _is_predicate(cands) for cands in analyses[i:]
+            )
+            return i if is_clause else None
+    return None
+
+
 def _opens_next_clause(analyses: list[list[MorphAnalysis]], i: int) -> bool:
     """True for the comma or *at* before "then": ``Kumain na ako, | tapos
     umalis siya.``, ``Kumain na ako | at pagkatapos, umalis siya.``"""
@@ -1371,12 +1393,14 @@ def _opens_adjunct_clause(
 
 def _is_na_after_opener(analyses: list[list[MorphAnalysis]], i: int) -> bool:
     """True for the *na* of *kahit na* "even though" (S&O 1972 §6.17),
-    *malamang na* "probably" and *pagkatapos na pagkatapos* "right after",
-    which isn't "already" (#332). *Kahit na sino* "anyone" is another matter."""
+    *imbes na* and *sa halip na* "instead of", *malamang na* "probably" and
+    *pagkatapos na pagkatapos* "right after", which isn't "already" (#332).
+    *Kahit na sino* "anyone" is another matter."""
     return (
         any(ma.lemma == "na" for ma in analyses[i])
         and any(
             ma.lemma in ("kahit", "malamang", "pagkatapos")
+            or ma.feats.get("COMP_TYPE") == "INSTEAD"
             for ma in analyses[i - 1]
         )
         and i + 1 < len(analyses)
@@ -1480,6 +1504,16 @@ def disambiguate_homophone_clitics(
             continue
         if i and _is_na_after_opener(analyses, i):
             out.append([ma for ma in cands if "LINK" in ma.feats])
+            continue
+        if any(ma.lemma == "halip" for ma in cands):
+            # *Sa halip na umalis* is "instead of leaving", and not "in a
+            # substitute that left" (#332). *Sa halip ng pera* has the noun.
+            is_opener = i + 1 < len(analyses) and any(
+                ma.feats.get("LINK") in ("NA", "NG") for ma in analyses[i + 1]
+            )
+            out.append([
+                ma for ma in cands if (ma.pos == "PART") == is_opener
+            ])
             continue
         if _is_before_clock_time(analyses, i):
             # ``Kumain ang bata nang alas otso.``: a clock time is no kind
@@ -2399,7 +2433,8 @@ def reorder_clitics(
     (:func:`_quantity_of_subject`).
 
     A clause that follows the main one, such as ``noong bata ka``, has its
-    own clitics (:func:`_adjunct_clause_start`, #332).
+    own clitics (:func:`_adjunct_clause_start`, #332). So does one after a
+    comma or *pero* (:func:`_joined_clause_start`).
 
     Other tokens that are not clitics keep their relative order. The
     leading host (e.g. the negation particle ``hindi``) keeps its
@@ -2413,6 +2448,8 @@ def reorder_clitics(
     analyses = disambiguate_homophone_clitics(analyses)
     analyses = _read_contracted_ang(analyses)
     start = _adjunct_clause_start(analyses)
+    if start is None:
+        start = _joined_clause_start(analyses)
     if start is None:
         return _reorder_clause(analyses, order)
     return [
