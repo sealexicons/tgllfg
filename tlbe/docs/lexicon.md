@@ -9,7 +9,7 @@ The Phase 3 lexicon is a Postgres 17 database authored from two
 sources:
 
 - **Project-owned YAML** under `data/tgl/`: roots, names, sources, paradigms,
-  particles, pronouns, sandhi rules, affix inventory. Loaded into
+  particles, pronouns, sandhi rules, affix inventory, argument frames. Loaded into
   the DB by `tgllfg lex seed`. The YAML is the source of truth for
   these tables; re-seeding overwrites them, and deletes the lemmas
   that are no longer in the YAML.
@@ -25,7 +25,7 @@ sources:
 <!-- markdownlint-disable MD013 -->
 | Module | Purpose |
 | --------------------------- | ------------------------------------------------------------------ |
-| `alembic/` | Schema migrations. Migration 0001 is the §6.2 baseline; 0002 adds `paradigm_cell` and `lemma.transitivity` / `lemma.affix_class`; 0004 adds `lemma_sense`; 0008 adds the fields that seeding used to drop; 0009 adds `proper_name`; 0010 adds the lookup tables and the synonyms, and keeps the order of features. |
+| `alembic/` | Schema migrations. Migration 0001 is the §6.2 baseline; 0002 adds `paradigm_cell` and `lemma.transitivity` / `lemma.affix_class`; 0004 adds `lemma_sense`; 0008 adds the fields that seeding used to drop; 0009 adds `proper_name`; 0010 adds the lookup tables and the synonyms, and keeps the order of features; 0011 fills in `lex_entry`. |
 | `src/tgllfg/lex/models.py` | SQLAlchemy 2.x ORM mirroring the migrations. |
 | `src/tgllfg/lex/cache.py` | Frozen-dataclass `LexCache` + `build_cache(session)`. Parser-facing, no SQLAlchemy types leak. |
 | `src/tgllfg/lex/repo.py` | `AsyncLexRepository` for ad-hoc reads. |
@@ -103,7 +103,7 @@ The parser picks its lexicon backend from `TGLLFG_LEX_BACKEND`:
 
 | Backend | Source | Default? |
 | ------------------ | ----------------------------------------- | ---------- |
-| `yaml` (default) | `data/tgl/*.yaml` | yes |
+| `yaml` (default) | `data/tgl/**/*.yaml` | yes |
 | `db` | Postgres at `DATABASE_URL` | no |
 
 `Analyzer.from_default()` honors this. The demo and offline contexts
@@ -115,13 +115,13 @@ keep working without any database (`TGLLFG_LEX_BACKEND` unset →
 A freshly seeded database gives the same entries as the YAML, in the
 same order, and so the same words with the same analyses. The keys of
 the features are in the same order too, because the parser builds
-equations in that order. That is why features are stored as `json`, not
-as `jsonb`, which reorders keys. `test_lex_adapter.py` compares the two
+equations in that order. That is why features and argument frames are
+stored as `json`, not as `jsonb`, which reorders keys. `test_lex_adapter.py` compares the two
 in full, and `uv run poe test-gate`, the final gate before a commit,
 always runs it.
 
 A new field on a root, name, cell, particle or pronoun
-(`morph/paradigms.py`) therefore needs a column (`lex/models.py` and a
+(`morph/paradigms.py`), or on an argument frame (`core/common.py`), needs a column (`lex/models.py` and a
 migration), a value in `lex/seed.py`, and a line in `lex/cache.py` and
 `lex/adapter.py`. Once an entry in the YAML uses the field, the
 comparison fails until it has them, even if the analyzer doesn't use it.
@@ -138,6 +138,7 @@ it by ID:
 | `subclass` | `subclass` | `lemma_sense_subclass`, one row for each item, in order |
 | `kind` of a name | `name_kind` | `proper_name.kind_id` |
 | `gender` of a name | `gender` | `proper_name.gender_id` |
+| `intrinsic` of an argument frame | `intrinsic_profile` | `lex_entry.intrinsic_profile_id` |
 
 Those of a root are on `lemma_sense`, not on `lemma`, because a word can have several
 entries in the YAML, each with its own source. `lemma.import_source_id`
@@ -150,6 +151,28 @@ with the same part of speech.
 
 Seeding adds every source in `sources.yaml`, and the values that the YAML
 uses of the other fields.
+
+### Argument frames
+
+`lex_entry` has one row for each frame in `data/tgl/lexicon/`
+([lex-yaml-schema.md](lex-yaml-schema.md)). A row refers to the word that
+the frame is for:
+
+- A frame with a voice is for a verb root, so it refers to a
+  `lemma_sense`. If the root has several, it is the one with the
+  `CTRL_CLASS` of the frame, or else the first.
+- A frame without a voice is for a verb in `particles.yaml`, so it refers
+  to a `particle` that has the features the frame asks for. *Gusto* "want"
+  is one, although there is also a verb root *gusto* "come to like".
+
+Seeding fails if there is no such word. The parser doesn't use the choice
+of sense: it looks frames up by lemma and features.
+
+`morph_constraints` has all the constraints. `extra_constraints` has only
+those that the YAML adds to the automatic ones, or `NULL` if the YAML
+gives them all. `intrinsic_profile` has the values of a profile as well as
+its name. A frame that lists its own values has them in
+`lex_entry.intrinsic_classification`.
 
 ## Data-version compatibility
 

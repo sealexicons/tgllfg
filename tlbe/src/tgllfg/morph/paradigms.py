@@ -17,6 +17,8 @@ cell. Operations are interpreted by the analyzer in a fixed order
 
 from dataclasses import dataclass, field
 
+from ..core.common import Frame
+
 
 @dataclass
 class Root:
@@ -353,6 +355,7 @@ class MorphData:
     pronouns: list[Pronoun] = field(default_factory=list)
     sandhi_rules: list[SandhiRule] = field(default_factory=list)
     mwes: list[MWE] = field(default_factory=list)
+    frames: list[Frame] = field(default_factory=list)
 
 
 __all__ = [

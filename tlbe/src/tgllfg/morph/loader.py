@@ -21,6 +21,7 @@ from typing import Any
 
 import yaml
 
+from ..core.lexicon_loader import load_frames
 from .paradigms import (
     MWE,
     AdjectiveCell,
@@ -95,6 +96,7 @@ def load_morph_data(data_dir: Path | None = None) -> MorphData:
         pronouns=_load_pronouns(base / "pronouns.yaml"),
         sandhi_rules=_load_sandhi_rules(base / "sandhi.yaml"),
         mwes=_load_mwes(base / "mwe.yaml"),
+        frames=load_frames(base / "lexicon"),
     )
 
 

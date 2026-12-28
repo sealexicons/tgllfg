@@ -89,12 +89,18 @@ class LemmaSenseEntry:
 @dataclass(frozen=True)
 class LexEntryRow:
     id: UUID
-    lemma_sense_id: UUID
+    lemma_sense_id: UUID | None
+    particle_id: UUID | None
     pred_template: str
     a_structure: Any
     morph_constraints: Mapping[str, Any]
     intrinsic_classification: Mapping[str, Any]
     default_mapping: Mapping[str, Any] | None = None
+    voice: str | None = None
+    transitive: bool = True
+    extra_constraints: Mapping[str, Any] | None = None
+    intrinsic_profile: str | None = None
+    ordering: int = 0
 
 
 @dataclass(frozen=True)
@@ -327,15 +333,28 @@ async def build_cache(session: AsyncSession) -> LexCache:
         )
         for r in (await session.scalars(select(m.ProperName))).all()
     ]
+    profiles = {r.id: r for r in await session.scalars(select(m.IntrinsicProfile))}
     lex_entries = [
         LexEntryRow(
             id=r.id,
             lemma_sense_id=r.lemma_sense_id,
+            particle_id=r.particle_id,
             pred_template=r.pred_template,
             a_structure=r.a_structure,
             morph_constraints=r.morph_constraints,
-            intrinsic_classification=r.intrinsic_classification,
+            intrinsic_classification=(
+                profiles[r.intrinsic_profile_id].classification
+                if r.intrinsic_profile_id
+                else r.intrinsic_classification or {}
+            ),
             default_mapping=r.default_mapping,
+            voice=r.voice,
+            transitive=r.transitive,
+            extra_constraints=r.extra_constraints,
+            intrinsic_profile=(
+                profiles[r.intrinsic_profile_id].name if r.intrinsic_profile_id else None
+            ),
+            ordering=r.ordering,
         )
         for r in (await session.scalars(select(m.LexEntry))).all()
     ]

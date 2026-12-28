@@ -40,7 +40,7 @@ DATABASE_URL_ENV = "DATABASE_URL"
 # breaking change to the seed shape; the parser will then refuse to
 # start against an older seed instead of producing subtly wrong
 # parses.
-MIN_COMPATIBLE_DATA_VERSION = "0.4.0"
+MIN_COMPATIBLE_DATA_VERSION = "0.5.0"
 
 
 class IncompatibleDataVersionError(RuntimeError):

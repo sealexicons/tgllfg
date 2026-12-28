@@ -68,6 +68,7 @@ async def test_seed_populates_every_table(
     assert report.particles > 0
     assert report.pronouns > 0
     assert report.names > 0
+    assert report.frames > 0
     assert report.voice_aliases > 0
     assert report.metadata_keys >= 1
 
@@ -111,6 +112,7 @@ async def test_seed_is_idempotent(
     assert first.particles == second.particles
     assert first.pronouns == second.pronouns
     assert first.names == second.names
+    assert first.frames == second.frames
     assert first.voice_aliases == second.voice_aliases
     assert first.metadata_keys == second.metadata_keys
 
@@ -344,6 +346,93 @@ async def test_seed_rejects_an_unlisted_source(
         "- {short_name: S, full_citation: C}\n", encoding="utf-8"
     )
     with pytest.raises(ValueError, match="not in sources.yaml: .*audit-corpus"):
+        await seed_database(postgres_container.get_connection_url(), data_dir)
+
+
+async def test_frames_refer_to_the_word_that_they_are_for(
+    postgres_container: PostgresContainer, empty_migrated_engine: AsyncEngine
+) -> None:
+    """*Gusto* "want" is a particle, and the verb root is "come to like".
+    *Pilit* has two verb senses, and the frame is for "force"."""
+    await seed_database(postgres_container.get_connection_url())
+
+    async with empty_migrated_engine.connect() as conn:
+        senses = await conn.execute(
+            text(
+                "SELECT DISTINCT l.citation_form, l.pos, s.gloss FROM lex_entry e "
+                "JOIN lemma_sense s ON s.id = e.lemma_sense_id JOIN lemma l ON l.id = s.lemma_id "
+                "WHERE l.citation_form IN ('kain', 'basa', 'payag', 'pilit', 'gusto')"
+            )
+        )
+        particles = await conn.execute(
+            text(
+                "SELECT DISTINCT p.surface, p.pos FROM lex_entry e "
+                "JOIN particle p ON p.id = e.particle_id"
+            )
+        )
+    assert {tuple(row) for row in senses} == {
+        ("kain", "VERB", "eat"),
+        ("basa", "VERB", "read"),
+        ("payag", "VERB", "agree"),
+        ("pilit", "VERB", "force, compel"),
+    }
+    assert {tuple(row) for row in particles} == {
+        (word, "VERB")
+        for word in (
+            "akala", "alam", "ayaw", "baka", "dapat", "gusto", "isip", "kailangan",
+            "katatapos", "kaya", "maaari", "mukha", "naaalala", "naririnig", "parang",
+            "puwede", "tila",
+        )
+    }
+
+
+async def test_frames_keep_the_name_and_values_of_their_profile(
+    postgres_container: PostgresContainer, empty_migrated_engine: AsyncEngine
+) -> None:
+    await seed_database(postgres_container.get_connection_url())
+
+    async with empty_migrated_engine.connect() as conn:
+        rows = await conn.execute(
+            text(
+                "SELECT i.name, i.classification FROM lex_entry e "
+                "JOIN particle p ON p.id = e.particle_id "
+                "JOIN intrinsic_profile i ON i.id = e.intrinsic_profile_id "
+                "WHERE p.surface = 'gusto' ORDER BY e.ordering"
+            )
+        )
+        inline = await conn.scalar(
+            text(
+                "SELECT count(*) FROM lex_entry "
+                "WHERE intrinsic_profile_id IS NULL AND intrinsic_classification IS NOT NULL"
+            )
+        )
+        both = await conn.scalar(
+            text(
+                "SELECT count(*) FROM lex_entry WHERE intrinsic_profile_id IS NOT NULL "
+                "AND intrinsic_classification IS NOT NULL"
+            )
+        )
+    assert [tuple(row) for row in rows] == [
+        ("PSYCH_CONTROL", {"EXPERIENCER": [False, False], "COMPLEMENT": [None, None]}),
+        ("PSYCH_OBJECT", {"EXPERIENCER": [False, False], "THEME": [False, True]}),
+    ]
+    assert inline > 0
+    assert both == 0
+
+
+async def test_seed_rejects_a_frame_for_an_unknown_word(
+    postgres_container: PostgresContainer,
+    empty_migrated_engine: AsyncEngine,
+    tmp_path: Path,
+) -> None:
+    data_dir = _yaml_with(tmp_path)
+    with (data_dir / "lexicon" / "control.yaml").open("a", encoding="utf-8") as fh:
+        fh.write(
+            "\n- lemma: wala-salita\n  voice: AV\n  pred: 'X <SUBJ>'\n"
+            "  a_structure: [ACTOR]\n  gf_defaults: {ACTOR: SUBJ}\n"
+        )
+
+    with pytest.raises(ValueError, match="wala-salita"):
         await seed_database(postgres_container.get_connection_url(), data_dir)
 
 

@@ -1,30 +1,23 @@
 # Copyright (c) 2025-2026 G & R Associates LLC
 # SPDX-License-Identifier: MIT OR Apache-2.0
 
-"""Load :class:`LexicalEntry` records from the per-voice YAML tree
-under ``data/tgl/lexicon/``.
+"""Load the argument frames of verbs from the YAML files under
+``data/tgl/lexicon/``. ``docs/lex-yaml-schema.md`` describes them.
 
-Phase 5n.C.4 Commit 12: the loader the spec doc
-(``docs/lex-yaml-schema.md``) calls for. C13–C16 progressively
-move entries out of the in-Python ``BASE`` dict in
-:mod:`tgllfg.core.lexicon` into the four YAML files this module
-reads. While the migration is in flight, callers continue to
-consume the ``BASE`` dict directly; the loader's parity-tested
-output rides alongside until C16 swaps the dependency.
-
-Public API:
-
-* :func:`load_lex_entries` — returns ``dict[str, list[LexicalEntry]]``
-  keyed by lemma, with per-lemma entries in source-declaration order.
+* :func:`load_frames` returns every frame, in the order of the files.
+* :func:`entries_by_lemma` groups the entries of frames by lemma, which
+  is what the parser looks them up by.
+* :func:`load_lex_entries` does both.
 """
 
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
 import yaml
 
 from tgllfg.core import lexicon as _lex
-from tgllfg.core.common import FeatureValue, LexicalEntry
+from tgllfg.core.common import FeatureValue, Frame, LexicalEntry
 
 
 # Default location: ``<repo-root>/data/tgl/lexicon`` resolved relative
@@ -57,6 +50,15 @@ _REQUIRED_FIELDS: tuple[str, ...] = (
     "gf_defaults",
 )
 
+_OPTIONAL_FIELDS: tuple[str, ...] = (
+    "voice",
+    "transitive",
+    "intrinsic",
+    "intrinsic_classification",
+    "extra_constraints",
+    "morph_constraints",
+)
+
 
 # Inline-intrinsic value tokens. Maps to the corresponding bool / None.
 _INTRINSIC_TOKENS: dict[str, bool | None] = {
@@ -66,26 +68,28 @@ _INTRINSIC_TOKENS: dict[str, bool | None] = {
 }
 
 
-def load_lex_entries(
-    data_dir: Path | None = None,
-) -> dict[str, list[LexicalEntry]]:
-    """Load every LexicalEntry from ``data_dir`` (default:
+def load_frames(data_dir: Path | None = None) -> list[Frame]:
+    """Load every frame from ``data_dir`` (default:
     ``<repo>/data/tgl/lexicon``). Files are read in the order listed
-    in ``_FILES_IN_ORDER``; entries within a file preserve their
-    declaration order. Missing files are tolerated (returns empty
-    for that file); missing directory returns the empty mapping."""
+    in ``_FILES_IN_ORDER``; frames within a file preserve their
+    declaration order. A missing file or directory has no frames."""
     base = Path(data_dir) if data_dir is not None else _DEFAULT_DATA_DIR
+    return [frame for filename in _FILES_IN_ORDER for frame in _load_file(base / filename)]
+
+
+def entries_by_lemma(frames: Iterable[Frame]) -> dict[str, list[LexicalEntry]]:
     out: dict[str, list[LexicalEntry]] = {}
-    if not base.is_dir():
-        return out
-    for filename in _FILES_IN_ORDER:
-        path = base / filename
-        for entry in _load_file(path):
-            out.setdefault(entry.lemma, []).append(entry)
+    for frame in frames:
+        out.setdefault(frame.entry.lemma, []).append(frame.entry)
     return out
 
 
-def _load_file(path: Path) -> list[LexicalEntry]:
+def load_lex_entries(data_dir: Path | None = None) -> dict[str, list[LexicalEntry]]:
+    """The entries of :func:`load_frames`, by lemma."""
+    return entries_by_lemma(load_frames(data_dir))
+
+
+def _load_file(path: Path) -> list[Frame]:
     if not path.exists():
         return []
     with path.open(encoding="utf-8") as fh:
@@ -96,19 +100,21 @@ def _load_file(path: Path) -> list[LexicalEntry]:
         raise ValueError(
             f"{path}: expected top-level list, got {type(loaded).__name__}"
         )
-    out: list[LexicalEntry] = []
+    out: list[Frame] = []
     for i, rec in enumerate(loaded):
         where = f"{path}[{i}]"
         out.append(_parse_record(rec, where))
     return out
 
 
-def _parse_record(rec: Any, where: str) -> LexicalEntry:
+def _parse_record(rec: Any, where: str) -> Frame:
     if not isinstance(rec, dict):
         raise ValueError(f"{where}: expected mapping, got {type(rec).__name__}")
     for key in _REQUIRED_FIELDS:
         if key not in rec:
             raise ValueError(f"{where}: missing required field {key!r}")
+    if unknown := rec.keys() - {*_REQUIRED_FIELDS, *_OPTIONAL_FIELDS}:
+        raise ValueError(f"{where}: unknown fields {sorted(unknown, key=str)}")
 
     lemma = _require_str(rec, "lemma", where)
     voice: str | None = None
@@ -226,13 +232,19 @@ def _parse_record(rec: Any, where: str) -> LexicalEntry:
             morph_constraints["TR"] = "TR"
         morph_constraints.update(extra_constraints)
 
-    return LexicalEntry(
-        lemma=lemma,
-        pred=pred,
-        a_structure=a_structure,
-        morph_constraints=morph_constraints,
-        gf_defaults=gf_defaults,
-        intrinsic_classification=intrinsic,
+    return Frame(
+        entry=LexicalEntry(
+            lemma=lemma,
+            pred=pred,
+            a_structure=a_structure,
+            morph_constraints=morph_constraints,
+            gf_defaults=gf_defaults,
+            intrinsic_classification=intrinsic,
+        ),
+        voice=voice or "",
+        transitive=transitive,
+        extra_constraints=extra_constraints if explicit_constraints_raw is None else None,
+        intrinsic=rec.get("intrinsic", ""),
     )
 
 
@@ -311,4 +323,4 @@ def _parse_inline_intrinsic(
     return out
 
 
-__all__ = ["load_lex_entries"]
+__all__ = ["entries_by_lemma", "load_frames", "load_lex_entries"]

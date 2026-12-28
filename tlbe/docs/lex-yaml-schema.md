@@ -3,58 +3,35 @@ Copyright (c) 2025-2026 G & R Associates LLC
 SPDX-License-Identifier: MIT OR Apache-2.0
 -->
 
-# LexicalEntry YAML schema (Phase 5n.C.4 Commit 11)
+# Argument frames in YAML
 
-This document specifies the YAML schema for the `data/tgl/lexicon/`
-tree that will replace the in-Python `BASE` dict in
-`src/tgllfg/core/lexicon.py`. The migration unblocks linguists who
-need to add lex entries without editing Python source, and brings
-the verb-frame inventory into agreement with the rest of the lex
-data (verbs, particles, pronouns, paradigms, etc. all live under
-`data/tgl/`).
+The files in `data/tgl/lexicon/` have the hand-written argument frames of
+verbs. This document describes them. A verb without a frame for its voice
+gets one made by `_synthesize_verb_entries` in `src/tgllfg/core/lexicon.py`.
 
-C11 (this commit) is doc-only; C12 lands the loader and unit
-fixtures; C13–C16 migrate the existing 29 `BASE` keys (94 entries)
-out of Python into per-voice YAML files.
+The frames are part of the lexicon, so they come from the same backend as
+the roots. With the `db` backend that is the table `lex_entry`
+([lexicon.md](lexicon.md#argument-frames)). Other docs call them the BASE
+entries, after the Python dictionary that they were in at first.
 
-## Goals
-
-1. **Move authoring out of Python source.** `BASE` currently mixes
-   `_entry()` helper calls and direct `LexicalEntry(...)` calls for
-   bespoke shapes. After the migration, every entry is a YAML record
-   that the loader produces a `LexicalEntry` from.
-2. **Keep the LMT intrinsic-profile constants in Python.** The
-   `_AV_TR_AGENT_PATIENT` / `_OV_TR_AGENT_PATIENT` / `_DV_CAUS_DIRECT_THREE_ARG`
-   etc. tables are *language-universal* Bresnan–Kanerva
-   classifications, not Tagalog-specific lex content. YAML records
-   reference them by symbolic name; the Python module stays the
-   source of truth.
-3. **Preserve every `morph_constraints` invariant** auto-filled by
-   `_entry()`: `CAUS=NONE` by default, `APPL=CONVEY` for IV-bare,
-   `APPL=NONE` otherwise, `TR=TR` for transitive entries.
-4. **Round-trip-compatible:** YAML record → loader → `LexicalEntry`
-   must match the existing `_entry()` / `LexicalEntry(...)` output
-   for every current BASE entry. The migration is checked by a
-   per-commit parity test (Commit 12) that compares loader output
-   against `BASE` row-by-row until the BASE dict is removed.
+The intrinsic profiles stay in Python. They are Bresnan and Kanerva's
+classifications, which aren't specific to Tagalog, and the YAML refers to
+them by name.
 
 ## File layout
 
 ```text
 data/tgl/lexicon/
-  intransitive_av.yaml   — bare-AV intransitive entries (~25)
-  plain_transitive.yaml  — AV / OV transitive entries (~80)
-  applicative.yaml       — DV / IV / BV / LV entries (~50)
-  causative.yaml         — pa- / magpa- causative entries + control
-                           verbs + miscellany (~20)
+  intransitive_av.yaml   AV entries without an object
+  plain_transitive.yaml  AV and OV transitive entries
+  applicative.yaml       DV and IV entries
+  causative.yaml         pa- and magpa- causatives
+  control.yaml           control and raising verbs
 ```
 
-The split is by **voice class**, mirroring the natural clusters in
-the current `BASE` dict. The loader concatenates all four files into
-a single `dict[str, list[LexicalEntry]]`, keyed by lemma, in
-declaration order. (Order within a key matters for the analyzer:
-the first entry whose `morph_constraints` match a MorphAnalysis is
-chosen.)
+The loader reads the files in this order, and the frames of each file in
+the order they are in. All the frames whose `morph_constraints` match an
+analysis are used.
 
 ## Record schema
 
@@ -105,8 +82,7 @@ auto-filled defaults below.
 replaces the auto-fill entirely — the loader emits exactly the
 keys listed here (plus the `VOICE` field when `voice` is
 present, which must agree). Used by BEN / INSTR / REASON
-applicative entries originally authored as bare
-`LexicalEntry(...)` in `BASE` that intentionally under-specify
+applicative entries that intentionally under-specify
 `CAUS` / `TR` for a looser analyzer match, and by pseudo-verb
 control entries (gusto / ayaw / kaya / …) that carry no
 morphological voice. Mutually exclusive with `extra_constraints`.
@@ -120,8 +96,7 @@ morphological voice to declare.
 
 ### Auto-filled `morph_constraints`
 
-The loader emits a `morph_constraints` dict identical to what
-`_entry()` produces today:
+Without a `morph_constraints` field, the constraints are:
 
 * `VOICE` = the `voice` field.
 * `CAUS` = `NONE` by default; overridden by `extra_constraints`.
@@ -130,8 +105,7 @@ The loader emits a `morph_constraints` dict identical to what
 * `TR` = `"TR"` if `transitive` (the default); omitted otherwise.
 * Any keys in `extra_constraints` override or extend the above.
 
-This keeps the YAML records terse — the bookkeeping that every
-`_entry()` call repeats lives in the loader, not the data file.
+This keeps the YAML records terse.
 
 ## Intrinsic profile references
 
@@ -178,7 +152,7 @@ error pointing at the YAML record's file path and index.
 
 ### Simple AV-intransitive + AV-transitive + OV-transitive
 
-The `kain` "eat" lemma currently in `BASE`:
+Three of the frames of `kain` "eat":
 
 ```yaml
 - lemma: kain
@@ -246,9 +220,7 @@ The `kain` "eat" lemma currently in `BASE`:
 
 ### Explicit `morph_constraints` override (looser match)
 
-The BEN / INSTR / REASON applicatives in `BASE` were originally
-authored as bare `LexicalEntry(...)` calls (not via the `_entry()`
-helper) with minimal `morph_constraints = {VOICE: IV, APPL: BEN}`
+The BEN / INSTR / REASON applicatives have minimal `morph_constraints = {VOICE: IV, APPL: BEN}`
 — deliberately under-specified so the analyzer matches any CAUS
 and any TR value:
 
@@ -289,8 +261,7 @@ expectation for psych pseudo-verbs.
 
 ### Inline intrinsic for a one-off shape
 
-When no named profile fits (rare; the inventory above covers
-everything currently in `BASE`):
+When no named profile fits (rare):
 
 ```yaml
 - lemma: someverb
@@ -303,75 +274,20 @@ everything currently in `BASE`):
     EXPERIENCER: ["-", "-"]
 ```
 
-## Loader contract (C12)
+## Loader
 
-* New module: `src/tgllfg/core/lexicon_loader.py`.
-* Public API: `load_lex_entries(data_dir: Path | None = None) -> dict[str, list[LexicalEntry]]`.
-* Reads the four YAML files in deterministic order (intransitive →
-  plain → applicative → causative); within each file, declaration
-  order is preserved.
-* Per-record validation:
-  * All required fields present; missing fields raise `ValueError`
-    with file path + record index.
-  * `voice` is one of the legal enum values.
-  * At most one of `intrinsic` / `intrinsic_classification`.
-  * `intrinsic` (if given) resolves to a known profile constant.
-  * `a_structure` matches `gf_defaults` keys exactly (every theta
-    role gets a default; no orphan defaults).
-* Returns a dict keyed by lemma; each value is a list of
-  `LexicalEntry` records in source order.
+`load_frames` in `src/tgllfg/core/lexicon_loader.py` returns a `Frame` for
+each record: the `LexicalEntry` that the parser uses, and what the YAML
+says to get it. `load_lex_entries` returns only the entries, by lemma.
 
-## Migration parity check (C12)
+A record is rejected, with its file and index, if:
 
-A new postgres-free test asserts:
-
-```python
-from tgllfg.core.lexicon import BASE
-from tgllfg.core.lexicon_loader import load_lex_entries
-
-loaded = load_lex_entries()
-for lemma, base_entries in BASE.items():
-    yaml_entries = loaded.get(lemma, [])
-    assert yaml_entries == base_entries, lemma
-```
-
-The test starts empty (no YAML entries yet); each per-voice
-migration commit (C13–C16) moves entries out of `BASE` and into
-the YAML files, and the parity test grows naturally as the YAML
-covers more lemmas. The test passes when every BASE entry has a
-YAML counterpart and the two outputs match row-by-row.
-
-## Migration scope (C13–C16)
-
-Current `BASE` has 29 lemma keys with 94 entries total
-(`grep -c "_entry(" lexicon.py` = 34 + `grep -c "LexicalEntry("` = 57,
-ignoring the synthesize fallback at the bottom).
-
-| Commit | Voice class | Approximate count |
-| --- | --- | --- |
-| C13 | intransitive AV (`payag`, `pilit`, `lakad`, etc.) | ~25 |
-| C14 | plain transitive AV / OV (`kain`, `bili`, `sulat`, `tapon`, `sigaw`, `tawag`, `gawa`, `basa`, …) | ~40 |
-| C15 | applicative DV / IV / BV / LV (`bigay`, `sulat-DV`, `sulat-IV`, `bili-IV`, …) | ~20 |
-| C16 | causative pa- / magpa- + control + miscellany | ~15 |
-
-Counts are approximate — the migration script in each commit
-emits a per-file count for the commit body.
-
-## Open question: control verbs
-
-The control-verb entries (`gusto`, `ayaw`, `kaya`, `puwede`,
-`maaari`, `kailangan`, `payag`, `pilit`, …) currently live in
-`BASE` even though some are pseudo-verbs with no inflection (seeded
-under `particles.yaml` for the surface-level lookup but with their
-`LexicalEntry` shape pinned in `BASE`). Open question: should the
-psych pseudo-verbs migrate to `lexicon/causative.yaml` alongside
-the morphologically-inflected control verbs, or to a dedicated
-`lexicon/control.yaml`?
-
-**Recommendation:** dedicated `lexicon/control.yaml` — it isolates
-the SUBJ-control / XCOMP shape from the causative inventory, and
-keeps the audit trail intact (the control-verb section in `BASE`
-is already a contiguous block that can move whole-cloth).
+* a required field is missing, or a field is unknown;
+* `voice` isn't one of the values above;
+* it has both `intrinsic` and `intrinsic_classification`, or both
+  `extra_constraints` and `morph_constraints`;
+* `intrinsic` isn't the name of a profile;
+* the keys of `gf_defaults` aren't exactly the roles in `a_structure`.
 
 ## Forward-looking notes
 
@@ -379,13 +295,7 @@ is already a contiguous block that can move whole-cloth).
   `lemma_sense.feats` on the DB side. A future enhancement could
   let YAML records key on `(lemma, sense_index)` so that polysemous
   entries (`kuwarto` ROOM vs. FRACTION) get sense-specific lex
-  entries. Out of scope for C11–C16; in scope for a Phase 6+
-  follow-on.
-* **Loader strictness vs. tolerance.** The loader rejects unknown
-  fields by default. Linguists adding new entries get a clear
-  parser error rather than a silent ignore. This is a deliberate
-  contract — silent ignores have bitten the codebase before
-  (`yes`/`true` collation in YAML 1.1, etc.).
+  entries.
 * **`Particle.affix_class` (Phase 6.I)** — a parallel addition to
   the particle-side YAML schema (`data/tgl/particles.yaml`),
   outside this LexEntry schema's scope but worth recording here

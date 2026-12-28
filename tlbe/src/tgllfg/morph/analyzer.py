@@ -48,6 +48,7 @@ import re
 from dataclasses import dataclass, field, replace
 
 from ..core.common import MorphAnalysis, Token
+from ..core.lexicon_loader import entries_by_lemma
 from .names import find_names
 from .paradigms import (
     MorphData,
@@ -437,6 +438,7 @@ class Analyzer:
 
     def __init__(self, data: MorphData) -> None:
         self._data = data
+        self.entries = entries_by_lemma(data.frames)
         self._index = _Index()
         self._build_index()
 

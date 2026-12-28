@@ -3,89 +3,24 @@
 
 # tgllfg/lexicon.py
 
-"""In-process lexicon — per-voice entries for the Phase 4 anchor verbs.
+"""The :class:`LexicalEntry` of each verb analysis.
 
-The DB-backed lexicon (Phase 3) lives in ``src/tgllfg/lex/``; this
-module is the in-process fallback the parser uses by default. It
-holds ``LexicalEntry`` templates per ``(lemma, voice)`` slot, paired
-with a-structure / GF-mapping data that drives LMT.
-
-For Phase 4 §7.1 (voice and case extensions), six anchor verbs are
-authored across the four-voice system (Kroeger 1993): kain, bili,
-basa, sulat, gawa, tapon. Where a voice slot exists for a verb (per
-its R&B 1986 affix-class membership), an entry is supplied with:
-
-* ``pred`` — a 2-argument PRED template ``"VERB <SUBJ, OBJ>"``. Three-
-  argument predicates (e.g. *bigay* "give" with recipient + theme +
-  agent) are deferred to Phase 5 LMT, where the role-to-GF mapping
-  is computed from a-structure plus voice rather than authored.
-* ``a_structure`` — semantic role names in canonical order. The role
-  name varies by verb (AGENT, ACTOR, RECIPIENT, GOAL, CONVEYED, ...);
-  Phase 5 reduces these to a finite ontology.
-* ``morph_constraints`` — restrictions on the MorphAnalysis the entry
-  matches (``VOICE`` and, where transitivity disambiguates, ``TR``).
-* ``gf_defaults`` — the role-to-GF mapping the entry contributes for
-  this voice. Per the OBJ-uniform analysis (``docs/analysis-choices.md``
-  "ng-non-pivot in transitive non-AV → OBJ"), the *ng*-marked
-  argument is OBJ in OV / DV / IV, regardless of its thematic role.
+Hand-written argument frames are in ``data/tgl/lexicon/`` (the BASE
+entries) and come with the rest of the lexicon, from either backend.
+:func:`lookup_lexicon` pairs them with analyses, and makes an entry for a
+verb that has none. The named intrinsic profiles that the frames refer to
+are here too.
 """
 
 from .common import LexicalEntry, MorphAnalysis
-from .lexicon_loader import load_lex_entries
-
-
-def _entry(
-    lemma: str,
-    voice: str,
-    pred: str,
-    a_structure: list[str],
-    gf_defaults: dict[str, str],
-    *,
-    transitive: bool = True,
-    intrinsic_classification: (
-        dict[str, tuple[bool | None, bool | None]] | None
-    ) = None,
-) -> LexicalEntry:
-    """Build a LexicalEntry. ``transitive`` defaults to True; when
-    False, ``morph_constraints`` omits the TR feature so the entry
-    matches both transitively-marked and bare verb analyses.
-
-    Phase 4 §7.7: bare voice entries also constrain ``CAUS=NONE``
-    so they don't spuriously match causative forms (``nagpakain``
-    has VOICE=AV but CAUS=INDIRECT). For IV entries, the bare
-    conveyed-pivot reading is constrained to ``APPL=CONVEY`` —
-    benefactive / instrumental applicatives need their own entries
-    matching ``APPL=BEN`` / ``APPL=INSTR``.
-
-    Phase 5 §8: ``intrinsic_classification`` is the per-voice
-    ``[±r, ±o]`` profile per role (see ``tgllfg.lmt``). When
-    omitted the entry's intrinsics fall back to per-role
-    Bresnan–Kanerva defaults via :func:`tgllfg.lmt.intrinsics_for`.
-    """
-    constraints: dict[str, object] = {"VOICE": voice, "CAUS": "NONE"}
-    if transitive:
-        constraints["TR"] = "TR"
-    if voice == "IV":
-        constraints["APPL"] = "CONVEY"
-    else:
-        constraints["APPL"] = "NONE"
-    return LexicalEntry(
-        lemma=lemma,
-        pred=pred,
-        a_structure=a_structure,
-        morph_constraints=constraints,
-        gf_defaults=gf_defaults,
-        intrinsic_classification=intrinsic_classification or {},
-    )
 
 
 # === Phase 5 §8 intrinsic profiles =========================================
 #
 # Per-voice ``[±r, ±o]`` intrinsic profiles for the Phase 4 anchor
 # patterns. Keyed by the canonical pattern name; values are the
-# intrinsic-classification dicts ready to pass to ``_entry`` /
-# ``LexicalEntry``. Each profile pins exactly one role at ``[-r, -o]``
-# (the pivot for that voice form); non-pivot ng-NPs are ``[+r, +o]``
+# intrinsic-classification dicts ready to pass to ``LexicalEntry``.
+# Each profile pins exactly one role at ``[-r, -o]`` (the pivot for that voice form); non-pivot ng-NPs are ``[+r, +o]``
 # (typed OBJ-θ via the BK truth table) and non-pivot sa-NPs are
 # ``[+r, -o]`` (typed OBL-θ).
 #
@@ -329,17 +264,6 @@ _AV_DITRANS_AGENT_THEME_RECIP_LOC: dict[
 }
 
 
-# Phase 5n.C.4 Commit 16: BASE is now loaded from the YAML
-# tree under ``data/tgl/lexicon/`` rather than authored
-# inline. Per-entry shape is specified in
-# ``docs/lex-yaml-schema.md``; the loader auto-fills
-# ``morph_constraints`` for ``_entry()``-style records and
-# preserves the looser direct-LexicalEntry shape for the
-# BEN / INSTR / REASON applicatives and the pseudo-verb
-# control entries.
-BASE: dict[str, list[LexicalEntry]] = load_lex_entries()
-
-
 _SYNTH_DV_PROFILE: dict[str, tuple[bool | None, bool | None]] = {
     "AGENT": (True, True),
     "GOAL": (False, False),
@@ -347,7 +271,7 @@ _SYNTH_DV_PROFILE: dict[str, tuple[bool | None, bool | None]] = {
 
 
 def _synthesize_causative_entries(ma: MorphAnalysis) -> list[LexicalEntry]:
-    """Entries for a causative that has none in :data:`BASE` (#318), with
+    """Entries for a causative that has none in BASE (#318), with
     the shapes that ``data/tgl/lexicon/causative.yaml`` gives *kain*.
 
     * *Pinaalis ni Derek si Marvin* (OV, DV): the one made to act, or the
@@ -405,7 +329,7 @@ def _synthesize_causative_entries(ma: MorphAnalysis) -> list[LexicalEntry]:
 
 
 def _synthesize_verb_entries(ma: MorphAnalysis) -> list[LexicalEntry]:
-    """Phase 4 fallback for verbs not in :data:`BASE`. Synthesizes a
+    """Phase 4 fallback for verbs not in BASE. Synthesizes a
     voice-aware ``LexicalEntry`` (or list thereof) from the morph
     analysis so any verb the morph engine recognises produces a
     complete f-structure (PRED, a-structure, GF defaults).
@@ -575,8 +499,11 @@ def lookup_lexicon(
     mlist: list[list[MorphAnalysis]],
 ) -> list[list[tuple[MorphAnalysis, LexicalEntry | None]]]:
     """Pair each MorphAnalysis with the compatible LexicalEntry(s) from
-    ``BASE``, falling back to a synthesized entry for verbs not in
+    BASE, falling back to a synthesized entry for verbs not in
     BASE. Returns one list per token in lattice form.
+
+    BASE is the entries of the default analyzer's lexicon, so they come
+    from the same backend as the analyses.
 
     Compatibility rule for BASE entries: every key in the entry's
     ``morph_constraints`` must equal the corresponding feature on the
@@ -586,13 +513,16 @@ def lookup_lexicon(
     :func:`_synthesize_verb_entry` produces a voice-aware default so
     every recognised verb yields a complete f-structure.
     """
+    from ..morph.analyzer import _get_default
+
+    base = _get_default().entries
     out: list[list[tuple[MorphAnalysis, LexicalEntry | None]]] = []
     for cand_list in mlist:
         pairs: list[tuple[MorphAnalysis, LexicalEntry | None]] = []
         for ma in cand_list:
             if ma.pos == "VERB":
                 entries = [
-                    le for le in BASE.get(ma.lemma, ())
+                    le for le in base.get(ma.lemma, ())
                     if all(
                         ma.feats.get(k) == v
                         for k, v in le.morph_constraints.items()

@@ -130,6 +130,8 @@ async def test_both_backends_give_identical_parses(
         "Kumain ang aso ng isda.",
         "Hindi niya binasa ang libro.",
         "Maganda ang bahay ni Juan.",
+        "Gusto ko ng isda.",
+        "Dapat kumain ang bata.",
     ]
     from_yaml = [_parses_as_text(s) for s in sentences]
     assert all(from_yaml)
@@ -166,10 +168,14 @@ async def test_listed_name_comes_before_an_imported_noun(
 async def test_upgrading_a_seeded_database(
     postgres_container: PostgresContainer, seeded_engine: AsyncEngine
 ) -> None:
-    """A database seeded before revision 0010 must be seeded again
+    """A database seeded before revision 0011 must be seeded again
     before the parser accepts it, and then equals the YAML."""
     url = postgres_container.get_connection_url()
     cfg = build_alembic_config(url)
+
+    await asyncio.to_thread(command.downgrade, cfg, "0010")
+    with pytest.raises(IncompatibleDataVersionError, match="lex migrate"):
+        await aload_morph_data_from_url(url)
 
     await asyncio.to_thread(command.downgrade, cfg, "0009")
     with pytest.raises(IncompatibleDataVersionError, match="lex migrate"):

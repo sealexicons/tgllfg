@@ -22,18 +22,19 @@ from .common import (
     CNode,
     FStructure,
     FeatureValue,
+    Frame,
     LexicalEntry,
     MorphAnalysis,
     Token,
 )
-from .lexicon import BASE, lookup_lexicon
+from .lexicon import lookup_lexicon
 
 __all__ = [
     "AStructure",
-    "BASE",
     "CNode",
     "FStructure",
     "FeatureValue",
+    "Frame",
     "LexicalEntry",
     "MorphAnalysis",
     "Token",

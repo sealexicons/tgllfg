@@ -469,3 +469,20 @@ def test_files_concatenate_in_canonical_order(tmp_path: Path) -> None:
     # alphabetical filesystem order.
     assert entries[0].pred == "EAT <SUBJ>"
     assert entries[1].pred == "FEED <SUBJ, OBJ-CAUSER>"
+
+
+def test_unknown_field_raises(tmp_path: Path) -> None:
+    """A misspelled field would otherwise be ignored (#324)."""
+    _write(
+        tmp_path / "intransitive_av.yaml",
+        [{
+            "lemma": "kain",
+            "voice": "AV",
+            "pred": "EAT <SUBJ>",
+            "a_structure": ["ACTOR"],
+            "gf_defaults": {"ACTOR": "SUBJ"},
+            "transitve": False,
+        }],
+    )
+    with pytest.raises(ValueError, match=r"intransitive_av.yaml\[0\].*transitve"):
+        load_lex_entries(tmp_path)
