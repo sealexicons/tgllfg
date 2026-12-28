@@ -483,7 +483,8 @@ def register_rules(rules: list[Rule]) -> None:
     # and zamar2023 page-184/sent-3's ``... trabaho bilang katulong, ...``
     # (the latter via the existing fronted-comma-Kahit-S structure).
     for prep_type in ("BENEFICIARY", "TOPIC", "GOAL", "REASON", "SOURCE",
-                       "ROLE", "NEAR", "ACCORDING", "AFTER", "BEFORE"):
+                       "ROLE", "NEAR", "ACCORDING", "AFTER", "BEFORE",
+                       "COMPANION"):
         rules.append(Rule(
             "S",
             ["S", f"PP[PREP_TYPE={prep_type}]"],

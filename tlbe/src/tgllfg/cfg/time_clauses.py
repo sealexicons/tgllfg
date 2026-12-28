@@ -184,6 +184,25 @@ def _after_rules() -> list[Rule]:
     return rules
 
 
+def _moment_rules() -> list[Rule]:
+    """``Oras na makita ko siya, aalis ako.``, ``Aalis ako sa sandaling
+    makita ko siya.`` "the moment that" (Schachter & Otanes §6.15; Ramos &
+    Cena 1990, p. 132)."""
+    return [
+        Rule("SubordClause", [*sa, "NOUN", f"PART[LINK={link}]", "S"], [
+            f"(↑) = ↓{len(sa) + 3}",
+            "(↑ SUBORD_TYPE) = 'TEMP_WHEN'",
+            "(↑ SUBORD_VARIANT) = 'IMMEDIATE'",
+            f"(↓{len(sa) + 1} LEMMA) =c '{noun}'",
+        ])
+        for sa, noun, link in (
+            ([], "oras", "NA"),
+            (["ADP[CASE=DAT, MARKER=SA]"], "oras", "NA"),
+            (["ADP[CASE=DAT, MARKER=SA]"], "sandali", "NG"),
+        )
+    ]
+
+
 def _noun_rules() -> list[Rule]:
     """``pagkatapos ng klase``, ``matapos ang klase``, ``bago ang klase``."""
     rules = [
@@ -251,4 +270,5 @@ def register_rules(rules: list[Rule]) -> None:
     rules += _gerund_rules()
     rules += _after_rules()
     rules += _noun_rules()
+    rules += _moment_rules()
     rules += _then_rules()

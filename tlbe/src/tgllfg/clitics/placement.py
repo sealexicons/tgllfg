@@ -179,6 +179,11 @@ def _find_verbless_anchor(
             continue
         if _is_question_word_before_comma(analyses, i):
             continue
+        # *Dahil* before a clause, as in ``dahil kasama mo ako`` (#332)
+        if i == 0 and any("COMP_TYPE" in ma.feats for ma in cands) and not (
+            any(ma.pos == "ADP" for cs in analyses[1:2] for ma in cs)
+        ):
+            continue
         # *Nandito* "is here" and its set are the only PARTs that are
         # predicates by themselves:
         # ``Nandito ba siya?`` (#286).
@@ -1004,6 +1009,9 @@ def _is_pre_ay_pron(
     ``Sila rin ay sasayaw.`` "They too will dance" — ``rin`` is a
     2P-clitic adverb between the topic ``sila`` and the ay-linker;
     ``sila`` should still stay in topic position).
+
+    The same for one that opens the sentence before a comma: ``Kami,
+    magpapahinga.``, ``Ako naman, susulat sa amin.`` (#332).
     """
     if not _is_pron_clitic(analyses[i]):
         return False
@@ -1013,7 +1021,7 @@ def _is_pre_ay_pron(
         if any(
             ma.pos == "PART" and ma.feats.get("LINK") == "AY"
             for ma in next_cands
-        ):
+        ) or i == 0 and _is_comma_token(next_cands):
             return True
         if any(
             ma.feats.get("is_clitic") is True
@@ -1302,6 +1310,9 @@ def _adjunct_clause_start(analyses: list[list[MorphAnalysis]]) -> int | None:
     for i in range(1, len(analyses) - 1):
         if _opens_next_clause(analyses, i):
             return i
+        if _is_moment_that(analyses, i):
+            has_sa = any(ma.pos == "ADP" for ma in analyses[i - 1])
+            return i - has_sa or None
         if any("COMP_TYPE" in ma.feats for ma in analyses[i]):
             if not _opens_adjunct_clause(analyses, i):
                 return None
@@ -1317,8 +1328,9 @@ def _adjunct_clause_start(analyses: list[list[MorphAnalysis]]) -> int | None:
 def _joined_clause_start(analyses: list[list[MorphAnalysis]]) -> int | None:
     """Where the second of two clauses begins, with what joins them:
     ``Mabait si Ana | pero pagod na ako.``, ``Kung gusto mo, | isama mo
-    sila.`` (#332). *At* may also join two phrases, so it counts only after a
-    comma and before a predicate."""
+    sila.``, ``Maaga pa, | madilim na.`` (#332). *At* may also join two
+    phrases, so it counts only after a comma and before a predicate, or
+    between a whole clause and a verb: ``Umalis na si Ana | at umuulan.``"""
     # In ``Dahil din sa init, umalis siya.`` the opener has no clause
     has_opener = any("COMP_TYPE" in ma.feats for ma in analyses[0]) and (
         not any(ma.pos == "ADP" for cands in analyses[1:3] for ma in cands)
@@ -1328,12 +1340,77 @@ def _joined_clause_start(analyses: list[list[MorphAnalysis]]) -> int | None:
         joins = {ma.feats.get("COORD") for ma in analyses[i + is_comma]}
         if "BUT" in joins or (is_comma and has_opener):
             return i
+        if any(ma.feats.get("PUNCT_CLASS") == "COLON" for ma in analyses[i]):
+            return i + 1  # *B: Maganda siya.*
+        if "AND" in joins and _is_remark(analyses[:i]):
+            return i
         if is_comma:
-            is_clause = joins & {"AND", "OR", "SO"} and any(
+            is_clause = any(
                 _is_predicate(cands) for cands in analyses[i:]
+            ) if joins & {"AND", "OR", "SO"} else (
+                _ends_clause(analyses[:i])
+                and _starts_clause(analyses, i + 1)
             )
             return i if is_clause else None
+        if joins & {"AND", "OR", "SO"} and _ends_clause(analyses[:i]) and (
+            _starts_joined_clause(analyses, i + 1)
+            or "SO" in joins and not _is_clitic_token(analyses[i + 1])
+        ):
+            return i
     return None
+
+
+def _is_remark(before: list[list[MorphAnalysis]]) -> bool:
+    """True for *mabuti na lang* in ``Mabuti na lang at maaga ka.``"""
+    return any(
+        "REMARK" in ma.feats or "INTERJ" in ma.feats for ma in before[0]
+    ) and all(_is_adv_clitic(cands) for cands in before[1:])
+
+
+def _ends_clause(before: list[list[MorphAnalysis]]) -> bool:
+    """True for a predicate and its *ang* phrase, and for one word with
+    particles of its own, such as *maaga pa* "it's early" or *sige na* "go
+    ahead"."""
+    words = [cands for cands in before if not _is_adv_clitic(cands)]
+    if len(words) == 1 < len(before):
+        return any(
+            ma.pos in ("ADJ", "VERB")
+            or ma.feats.get("SEM_CLASS") == "TIME"
+            or "ANSWER" in ma.feats
+            or "INTERJ" in ma.feats
+            or ma.feats.get("DISCOURSE") == "GO_AHEAD"
+            for ma in words[0]
+        )
+    has_subject = _has_nominative(words) or any(
+        "KITA" in ma.feats for cands in words for ma in cands
+    )
+    return has_subject and (
+        any(_is_predicate(cands) for cands in words)
+        or any(ma.pos == "NOUN" for ma in words[0])  # *Titser si Ana*
+    )
+
+
+def _starts_joined_clause(analyses: list[list[MorphAnalysis]], i: int) -> bool:
+    """True if a clause starts at `i`, after *at* or *o*, and not another
+    noun or adjective, as in *malaki at masarap na isda* or ``Bago pa at
+    maganda ang damit.``"""
+    if any(ma.pos == "ADJ" for ma in analyses[i]):
+        has_subject = _has_nominative(analyses[i:])
+        return has_subject == _has_nominative(analyses[:i]) and not any(
+            _is_linker(cands) and not _is_adv_clitic(cands)
+            for cands in analyses[i + 1:i + 2]
+        )
+    return _starts_predicate(analyses[i]) or any(
+        "LOC_EXISTENTIAL" in ma.feats for ma in analyses[i]
+    )
+
+
+def _starts_clause(analyses: list[list[MorphAnalysis]], i: int) -> bool:
+    """True if another clause starts at `i`, after a comma, and not another
+    phrase, such as *ang guro ko* in ``Umalis na si Ana, ang guro ko.``"""
+    if _is_nominative_marker(analyses[i]) or _is_nominative_dem(analyses[i]):
+        return _starts_with_subject(analyses, i - 1)
+    return _starts_predicate(analyses[i]) or _has_nominative(analyses[i:])
 
 
 def _opens_next_clause(analyses: list[list[MorphAnalysis]], i: int) -> bool:
@@ -1405,6 +1482,19 @@ def _is_na_after_opener(analyses: list[list[MorphAnalysis]], i: int) -> bool:
         )
         and i + 1 < len(analyses)
         and not any(ma.feats.get("WH") is True for ma in analyses[i + 1])
+    )
+
+
+def _is_moment_that(analyses: list[list[MorphAnalysis]], i: int) -> bool:
+    """True for *oras* in ``Aalis ako oras na makita ko siya.`` and *sandali*
+    in *sa sandaling makita ko siya* (#332), but not in *anim na oras*."""
+    return (
+        i + 2 < len(analyses)
+        and any(ma.lemma in ("oras", "sandali") for ma in analyses[i])
+        and _is_linker(analyses[i + 1])
+        and _is_verb_token(analyses[i + 2])
+        and not _is_linker(analyses[i - 1])
+        and not any(ma.pos in ("DET", "NUM") for ma in analyses[i - 1])
     )
 
 
@@ -1545,6 +1635,7 @@ def disambiguate_homophone_clitics(
         prev_pos = (
             {ma.pos for ma in prev} if prev is not None else set()
         )
+        after = analyses[i + 1] if i + 1 < len(analyses) else []
         if (
             _is_between_time_and_pron(analyses, i)
             or _is_na_after_quantity(analyses, i)
@@ -1552,7 +1643,11 @@ def disambiguate_homophone_clitics(
             or _is_na_before_quantity(analyses, i + 2)
         ):
             out.append([ma for ma in cands if ma.feats.get("is_clitic") is True])
-        elif _is_na_before_quantity(analyses, i):
+        elif (
+            _is_na_before_quantity(analyses, i)
+            or _is_na_before_opener(analyses, i)
+            or _is_na_before_kasama(analyses, i)
+        ):
             out.append([ma for ma in cands if ma.feats.get("is_clitic") is not True])
         elif ("NOUN" in prev_pos or "N" in prev_pos) and "ADJ" not in prev_pos:
             # Phase 9.W: when ``na`` after a NOUN is followed by a
@@ -1572,8 +1667,23 @@ def disambiguate_homophone_clitics(
             # branch was incorrectly stripping the ALREADY reading
             # for ADJ-PRED + ALREADY clauses (``Puno na ang mga
             # bus.``).
-            if _is_na_at_clause_boundary(analyses, i):
+            if _is_na_at_clause_boundary(analyses, i) or any(
+                "COORD" in ma.feats for ma in after  # *Gabi na at umalis siya*
+            ):
                 out.append(cands)
+            elif any("REMARK" in ma.feats for ma in prev or []) and (
+                _is_adv_clitic(after)
+            ):  # *Buti na lang at umalis ka* (#332)
+                out.append([ma for ma in cands if ma.feats.get("is_clitic") is True])
+            elif (
+                i == 1
+                or _is_comma_token(analyses[i - 2])
+                or _is_existential_head(analyses[i - 2])
+            ) and (
+                _is_nominative_marker(after) or _is_pron_clitic(after)
+            ):  # *Titser na si Maria* "Maria is a teacher now", *May sakit na
+                # siya* "he is ill already" (#332)
+                out.append([ma for ma in cands if ma.feats.get("is_clitic") is True])
             else:
                 out.append([ma for ma in cands if ma.feats.get("is_clitic") is not True])
         elif prev is not None and any(
@@ -1937,6 +2047,27 @@ def _is_na_of_reported_clause(
         or _starts_with_subject(analyses, i)
         # ``Isinulat niya nang maganda ang aklat.``
         or not is_nang and _starts_with_verbless_predicate(analyses, i)
+    )
+
+
+def _is_na_before_kasama(analyses: list[list[MorphAnalysis]], i: int) -> bool:
+    """True for ``Umalis ako na kasama si Ana.`` "I left with Ana" (#332).
+    "Already" would come before *ako*, but not before *ka*, *ko* or *mo*
+    (Schachter & Otanes 1972 §6.2)."""
+    return any(
+        ma.feats.get("PREP_TYPE") == "COMPANION"
+        for cands in analyses[i + 1:i + 2] for ma in cands
+    ) and not any(ma.lemma in ("ka", "ko", "mo") for ma in analyses[i - 1])
+
+
+def _is_na_before_opener(analyses: list[list[MorphAnalysis]], i: int) -> bool:
+    """True if what was said starts with another clause (#332): ``Sinabi niya
+    na kung aalis ka, aalis ako.`` In ``Sinabi niya na kung aalis siya.``
+    there is only one, and *na* is "already"."""
+    return (
+        any("COMP_TYPE" in ma.feats for cs in analyses[i + 1:i + 2] for ma in cs)
+        and any(_is_comma_token(cands) for cands in analyses[i + 2:])
+        and _is_after_clause_taker(analyses, i)
     )
 
 
@@ -2445,17 +2576,23 @@ def reorder_clitics(
     if not analyses:
         return analyses
 
-    analyses = disambiguate_homophone_clitics(analyses)
-    analyses = _read_contracted_ang(analyses)
-    start = _adjunct_clause_start(analyses)
-    if start is None:
-        start = _joined_clause_start(analyses)
-    if start is None:
-        return _reorder_clause(analyses, order)
-    return [
-        *_reorder_clause(analyses[:start], order),
-        *_reorder_clause(analyses[start:], order),
-    ]
+    rest = _read_contracted_ang(disambiguate_homophone_clitics(analyses))
+    result = []
+    while rest:
+        joiner = 0
+        while joiner < len(rest) - 1 and (
+            _is_comma_token(rest[joiner])
+            or any("COORD" in ma.feats for ma in rest[joiner])
+        ):
+            joiner += 1
+        words = rest[joiner:]
+        start = _adjunct_clause_start(words)
+        if start is None:
+            start = _joined_clause_start(words)
+        end = joiner + start if start else len(rest)
+        result += _reorder_clause(rest[:end], order)
+        rest = rest[end:]
+    return result
 
 
 def _reorder_clause(
@@ -2499,6 +2636,12 @@ def _reorder_clause(
         and (
             not _is_post_noun_pron(analyses, i)
             or _verb_after_time_pron(analyses, i) is not None
+        )
+        # ``Kasama mo ako.``: *ako* is in place behind *mo* (#332)
+        and not (
+            anchor_idx == i - 2
+            and _is_pron_clitic(analyses[i - 1])
+            and _is_post_noun_pron(analyses, i - 1)
         )
         and not _is_post_ang_quality_pron(analyses, i)
         and not _is_post_doubled_adj_pron(analyses, i)

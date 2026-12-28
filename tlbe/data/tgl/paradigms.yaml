@@ -3983,7 +3983,7 @@
   voice: ''
   aspect: ''
   affix_class: nakaka_adj
-  feats: {PREDICATIVE: true}
+  feats: {PREDICATIVE: true, REMARK: true}
   operations:
     - {op: prefix, value: nakaka}
   notes: nakakahiya, nakakatakot

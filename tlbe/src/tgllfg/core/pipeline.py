@@ -2322,7 +2322,8 @@ def _parse_rank(
     (:func:`_nouns_as_relatives`), who wants what
     (:func:`~tgllfg.lmt.wanting.unlikely_wanting`), people who rain
     (:func:`_raining_people`), who acts in both clauses
-    (:func:`_shared_actors`), and particles in the wrong clause
+    (:func:`_shared_actors`), *mabuti at* "it's good that"
+    (:func:`_remarks`), and particles in the wrong clause
     (:func:`_late_particles`). Worse than such a particle, and counted twice,
     are "and other food" as a clause (:func:`_others_as_clauses`) and "then"
     read as something else (:func:`_misread_then`). Then comes the tree
@@ -2334,7 +2335,8 @@ def _parse_rank(
         + _late_particles(ctree)
         + 2 * (_others_as_clauses(f) + _misread_then(ctree))
         - _reported_clauses(ctree)
-        - _shared_actors(f),
+        - _shared_actors(f)
+        - _remarks(ctree),
         _rank_key(ctree),
         -_ilan_questions(f, lex_items),
         unlikely_owners(f),
@@ -2580,6 +2582,15 @@ def _shared_actors(f: FStructure) -> int:
             for clause in members(node, "ADJUNCT")
         )
     return count
+
+
+def _remarks(ctree: CNode) -> int:
+    """How many clauses start with a remark (#332). ``Mabuti't maaga rin ang
+    uwi.`` is more likely "it's good that it ends early too" than "it ends
+    well and early"."""
+    return any(child.label == "Remark" for child in ctree.children) + sum(
+        map(_remarks, ctree.children)
+    )
 
 
 def _has_no_overt_agent(clause: FStructure) -> bool:

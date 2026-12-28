@@ -53,6 +53,29 @@ class TestSingleRule:
         assert s.children[0].label == "V"
 
 
+class TestRulesWithoutTheirWords:
+    """Rules that need a word which doesn't occur aren't tried (#332)."""
+
+    GRAMMAR = _grammar(
+        *(Rule("S", ["V", f"W{i}"], []) for i in range(50)),
+        Rule("S", ["V", "Z"], []),
+        Rule("S", ["V"], []),
+        Rule("Z", ["X", "V"], []),
+    )
+
+    def test_they_make_no_states(self) -> None:
+        forest = parse_with_annotations(
+            [_tok("V")], self.GRAMMAR, chart_state_cap=5,
+        )
+        assert [_labels(t) for t in forest.trees] == [["S", "V"]]
+
+    def test_the_word_may_come_later(self) -> None:
+        forest = parse_with_annotations(
+            [_tok("V"), _tok("X"), _tok("V")], self.GRAMMAR,
+        )
+        assert [_labels(t) for t in forest.trees] == [["S", "V", "Z", "X", "V"]]
+
+
 class TestMultiTokenChain:
     def test_two_tokens_two_levels(self) -> None:
         g = _grammar(

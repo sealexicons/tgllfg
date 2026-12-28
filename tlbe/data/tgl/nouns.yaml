@@ -1638,7 +1638,7 @@
 - citation: buti
   pos: NOUN
   gloss: goodness
-  feats: {SEM_CLASS: QUALITY}
+  feats: {REMARK: true, SEM_CLASS: QUALITY}
   source: audit-corpus
 
 - citation: butil
@@ -2839,6 +2839,7 @@
 - citation: himala
   pos: NOUN
   gloss: miracle
+  feats: {REMARK: true}
   source: audit-corpus
 
 - citation: hinanakit
@@ -5105,6 +5106,7 @@
 - citation: malas
   pos: NOUN
   gloss: bad luck, misfortune
+  feats: {REMARK: true}
   source: audit-corpus
 
 - citation: maleta
@@ -5411,6 +5413,7 @@
 - citation: milagro
   pos: NOUN
   gloss: miracle
+  feats: {REMARK: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -7509,7 +7512,7 @@
 - citation: salamat
   pos: NOUN
   gloss: thanks, gratitude
-  feats: {FRAGMENT_HOST: true}
+  feats: {REMARK: true, FRAGMENT_HOST: true}
 
 - citation: salamin
   pos: NOUN
@@ -8162,6 +8165,7 @@
 - citation: suwerte
   pos: NOUN
   gloss: luck, fortune
+  feats: {REMARK: true}
   source: audit-corpus
   loan: SPANISH
 

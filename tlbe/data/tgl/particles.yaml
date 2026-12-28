@@ -2716,6 +2716,9 @@
 - surface: basta
   pos: PART
   feats: {COMP_TYPE: COND, LEMMA: basta}
+- surface: bastat  # Zamar 2023, p. 142
+  pos: PART
+  feats: {COMP_TYPE: COND, LEMMA: basta}
 - surface: basta
   pos: PART
   feats: {DISCOURSE: JUST, DISCOURSE_POS: SENTENCE_INITIAL, LEMMA: basta}
@@ -2825,6 +2828,11 @@
 - surface: tulad
   pos: PREP
   feats: {PREP_TYPE: SIMILATIVE, LEMMA: tulad}
+# "Together with", also a noun: *Umalis ako kasama si Ana*, *kasama ng
+# kaibigan ko* (Zamar 2023, p. 30; #332).
+- surface: kasama
+  pos: PREP
+  feats: {PREP_TYPE: COMPANION, LEMMA: kasama}
 
 - surface: muli
   pos: ADV

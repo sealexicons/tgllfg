@@ -40,7 +40,8 @@ class TestForestBudgetOptIn:
         # (bilang N predicative-role complement for PAMILYA/sent-4).
         # NEAR was added by issue #284 (*malapit sa*), and ACCORDING by
         # issue #318 (*ayon sa*). AFTER (*pagkatapos ng*, *matapos ang*) and
-        # BEFORE (*bago ang*) were added by issue #332.
+        # BEFORE (*bago ang*) were added by issue #332, and so was COMPANION
+        # (*kasama si Ana*).
         g = Grammar.load_default()
         ss_pp = [
             r for r in g.rules
@@ -49,7 +50,7 @@ class TestForestBudgetOptIn:
             and r.rhs[0] == "S"
             and r.rhs[1].startswith("PP[")
         ]
-        assert len(ss_pp) == 13
+        assert len(ss_pp) == 14
         assert all(r.budget == 200 for r in ss_pp)
 
 

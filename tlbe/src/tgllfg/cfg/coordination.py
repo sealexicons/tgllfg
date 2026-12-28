@@ -857,6 +857,8 @@ def register_rules(rules: list[Rule]) -> None:
         if coord == "OR":
             no_comma_eqs.append("(↑ Q_TYPE) = 'ALTERNATIVE'")
             comma_eqs.append("(↑ Q_TYPE) = 'ALTERNATIVE'")
+        # ``A at B at C`` is A and "B at C" (#332)
+        flat = ["¬ (↓1 COORD)"] if coord in ("AND", "OR") else []
         # No-comma form (3 daughters). A bare clock time joins only
         # another one (``S_CLOCK``), here and with a comma: in ``Pumapasok
         # ako nang alas otso at umuuwi ako nang alas singko.``, *nang*
@@ -868,7 +870,7 @@ def register_rules(rules: list[Rule]) -> None:
                 f"PART[COORD={coord}]",
                 "S",
             ],
-            [*no_comma_eqs, "¬ (↓1 TIME_VALUE)", "¬ (↓3 TIME_VALUE)"],
+            [*no_comma_eqs, "¬ (↓1 TIME_VALUE)", "¬ (↓3 TIME_VALUE)", *flat],
         ))
         rules.append(Rule(
             "S",
@@ -884,7 +886,7 @@ def register_rules(rules: list[Rule]) -> None:
                 f"PART[COORD={coord}]",
                 "S",
             ],
-            [*comma_eqs, "¬ (↓1 TIME_VALUE)", "¬ (↓4 TIME_VALUE)"],
+            [*comma_eqs, "¬ (↓1 TIME_VALUE)", "¬ (↓4 TIME_VALUE)", *flat],
         ))
 
     # --- Phase 5k Commit 7: `kaya naman` two-word consequence ---

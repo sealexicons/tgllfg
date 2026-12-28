@@ -263,6 +263,8 @@ class CompiledGrammar:
         # expectations are their RHS patterns and the start symbols, so
         # this stays small.
         self._rules_for: dict[CategoryPattern, tuple[CompiledRule, ...]] = {}
+        # Answers of `words_of`, by the id of the rule
+        self._words_of: dict[int, frozenset[CategoryPattern]] = {}
 
     def rules_for(self, expected: CategoryPattern) -> tuple[CompiledRule, ...]:
         """Return the rules whose LHS :func:`matches` the given
@@ -274,6 +276,20 @@ class CompiledGrammar:
             rules = tuple(r for r in bucket if matches(expected, r.lhs))
             self._rules_for[expected] = rules
         return rules
+
+    def words_of(self, rule: CompiledRule) -> frozenset[CategoryPattern]:
+        """The daughters of `rule`, one of `rules`, that only a word can fill,
+        because no rule makes them."""
+        words = self._words_of.get(id(rule))
+        if words is None:
+            words = frozenset(
+                d for d in rule.rhs if not any(
+                    matches(d, r.lhs)
+                    for r in self._by_lhs_cat.get(d.category, ())
+                )
+            )
+            self._words_of[id(rule)] = words
+        return words
 
     def is_nonterminal(self, pattern: CategoryPattern) -> bool:
         """True iff `pattern.category` is the LHS of some rule."""

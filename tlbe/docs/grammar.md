@@ -12,7 +12,7 @@ grouped by base non-terminal. The grammar is V-initial; see
 rationale and [`architecture.md`](architecture.md) for where
 c-structure sits in the pipeline.
 
-**2041 rules across 127 labelled non-terminals (63 base categories).** Equations use `↑` (the mother
+**2078 rules across 131 labelled non-terminals (64 base categories).** Equations use `↑` (the mother
 f-structure) and `↓i` (the *i*-th daughter, 1-based); `=c` is a
 constraining equation, `¬` negation / absence, `∈` set membership.
 A trailing `[budget=N]` is a Phase 10.I per-span CNode-emission cap.
@@ -40,13 +40,14 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `NUM` | 12 |
 | `N_LONG_LIST` | 2 |
 | `N_LONG_LIST_3PLUS` | 2 |
-| `PART` | 26 |
-| `PP` | 61 |
+| `PART` | 28 |
+| `PP` | 63 |
 | `PRED_GAP` | 2 |
 | `PRON` | 14 |
 | `Q` | 2 |
 | `QualityN` | 1 |
-| `S` | 927 |
+| `Remark` | 4 |
+| `S` | 953 |
 | `S_AY_COMMENT` | 2 |
 | `S_CLOCK` | 1 |
 | `S_DECL_COMP` | 1 |
@@ -83,11 +84,11 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `S_XCOMP` | 55 |
 | `S_XCOMP_BARE` | 6 |
 | `S_XCOMP_BARE_COORD` | 4 |
-| `SubordClause` | 65 |
+| `SubordClause` | 68 |
 | `TimeAdv` | 1 |
 | `V` | 1 |
 | `WeatherPred` | 2 |
-| **Total** | **2041** |
+| **Total** | **2078** |
 
 ## ADJ
 
@@ -4002,6 +4003,14 @@ PART[DISCOURSE_POS=SENTENCE_INITIAL] → NUM[ORDINAL=true] ADP[CASE=DAT, MARKER=
     (↑ LEMMA) = 'una_sa_lahat'
     (↓1 ORDINAL_VALUE) =c '1'
     (↓3 LEMMA) =c 'lahat'
+
+PART[INTERJ] → PART[INTERJ] PART[CLITIC_CLASS=2P]
+    (↑) = ↓1
+    ↓2 ∈ (↑ ADJ)
+
+PART[DISCOURSE_POS=SENTENCE_INITIAL, DISCOURSE=GO_AHEAD] → PART[DISCOURSE_POS=SENTENCE_INITIAL, DISCOURSE=GO_AHEAD] PART[CLITIC_CLASS=2P]
+    (↑) = ↓1
+    ↓2 ∈ (↑ ADJ)
 ```
 
 ## PP
@@ -4408,6 +4417,16 @@ PP[PREP_TYPE=AFTER] → PREP[PREP_TYPE=AFTER, LEMMA=pagkatapos] ADV[LEMMA=noon]
     (↑ OBJ PRED) = 'PRO'
     (↑ OBJ CASE) = 'GEN'
     (↑ OBJ DEIXIS) = 'DIST'
+
+PP[PREP_TYPE=COMPANION] → PREP[PREP_TYPE=COMPANION] NP[CASE=NOM]
+    (↑) = ↓1
+    (↑ OBJ) = ↓2
+    ¬ (↓2 ADJUNCT)
+
+PP[PREP_TYPE=COMPANION] → PREP[PREP_TYPE=COMPANION] NP[CASE=GEN]
+    (↑) = ↓1
+    (↑ OBJ) = ↓2
+    ¬ (↓2 ADJUNCT)
 ```
 
 ## PRED_GAP
@@ -4571,6 +4590,25 @@ Q[VAGUE=true, COMP_DEGREE=COMPARATIVE] → PART[COMP_DEGREE=COMPARATIVE] Q[VAGUE
 QualityN → N
     (↑) = ↓1
     (↓1 SEM_CLASS) =c 'QUALITY'
+```
+
+## Remark
+
+```text
+Remark → ADJ[REMARK]
+    (↑) = ↓1
+
+Remark → NOUN[REMARK]
+    (↑) = ↓1
+
+Remark → NOUN[REMARK] NP[CASE=DAT]
+    (↑) = ↓1
+    ↓2 ∈ (↑ ADJUNCT)
+    (↓1 LEMMA) =c 'salamat'
+
+Remark → Remark PART[CLITIC_CLASS=2P]
+    (↑) = ↓1
+    ↓2 ∈ (↑ ADJ)
 ```
 
 ## S
@@ -7169,54 +7207,6 @@ S → NP[CASE=NOM, COORD=BUT_NOT]
     (↑ SUBJ) = ↓1
     (↑ CLAUSE_TYPE) = 'FRAGMENT'
     (↓1 COORD) =c 'BUT_NOT'
-
-S → NP[CASE=NOM] PUNCT[PUNCT_CLASS=COMMA] V[VOICE=AV]
-    (↑ PRED) = ↓3 PRED
-    (↑ VOICE) = ↓3 VOICE
-    (↑ ASPECT) = ↓3 ASPECT
-    (↑ MOOD) = ↓3 MOOD
-    (↑ LEX-ASTRUCT) = ↓3 LEX-ASTRUCT
-    (↑ DISTRIB) = true
-    (↑ SUBJ) = ↓1
-    (↓1 UNIV) =c true
-    (↓2 PUNCT_CLASS) =c 'COMMA'
-
-S → NP[CASE=NOM] PUNCT[PUNCT_CLASS=COMMA] V[VOICE=AV] NP[CASE=DAT]
-    (↑ PRED) = ↓3 PRED
-    (↑ VOICE) = ↓3 VOICE
-    (↑ ASPECT) = ↓3 ASPECT
-    (↑ MOOD) = ↓3 MOOD
-    (↑ LEX-ASTRUCT) = ↓3 LEX-ASTRUCT
-    (↑ DISTRIB) = true
-    (↑ SUBJ) = ↓1
-    ↓4 ∈ (↑ ADJUNCT)
-    (↓1 UNIV) =c true
-    (↓2 PUNCT_CLASS) =c 'COMMA'
-
-S → NP[CASE=NOM] PUNCT[PUNCT_CLASS=COMMA] V[VOICE=AV] NP[CASE=GEN]
-    (↑ PRED) = ↓3 PRED
-    (↑ VOICE) = ↓3 VOICE
-    (↑ ASPECT) = ↓3 ASPECT
-    (↑ MOOD) = ↓3 MOOD
-    (↑ LEX-ASTRUCT) = ↓3 LEX-ASTRUCT
-    (↑ DISTRIB) = true
-    (↑ SUBJ) = ↓1
-    (↑ OBJ) = ↓4
-    (↓1 UNIV) =c true
-    (↓2 PUNCT_CLASS) =c 'COMMA'
-
-S → NP[CASE=NOM] PUNCT[PUNCT_CLASS=COMMA] V[VOICE=AV] NP[CASE=GEN] NP[CASE=DAT]
-    (↑ PRED) = ↓3 PRED
-    (↑ VOICE) = ↓3 VOICE
-    (↑ ASPECT) = ↓3 ASPECT
-    (↑ MOOD) = ↓3 MOOD
-    (↑ LEX-ASTRUCT) = ↓3 LEX-ASTRUCT
-    (↑ DISTRIB) = true
-    (↑ SUBJ) = ↓1
-    (↑ OBJ) = ↓4
-    ↓5 ∈ (↑ ADJUNCT)
-    (↓1 UNIV) =c true
-    (↓2 PUNCT_CLASS) =c 'COMMA'
 
 S → NP PUNCT[PUNCT_CLASS=COMMA] S
     (↑) = ↓3
@@ -10329,6 +10319,7 @@ S → S PART[COORD=AND] S
     (↓2 COORD) =c 'AND'
     ¬ (↓1 TIME_VALUE)
     ¬ (↓3 TIME_VALUE)
+    ¬ (↓1 COORD)
 
 S → S_CLOCK PART[COORD=AND] S_CLOCK
     ↓1 ∈ (↑ CONJUNCTS)
@@ -10343,6 +10334,7 @@ S → S PUNCT[PUNCT_CLASS=COMMA] PART[COORD=AND] S
     (↓3 COORD) =c 'AND'
     ¬ (↓1 TIME_VALUE)
     ¬ (↓4 TIME_VALUE)
+    ¬ (↓1 COORD)
 
 S → S PART[COORD=OR] S
     ↓1 ∈ (↑ CONJUNCTS)
@@ -10352,6 +10344,7 @@ S → S PART[COORD=OR] S
     (↑ Q_TYPE) = 'ALTERNATIVE'
     ¬ (↓1 TIME_VALUE)
     ¬ (↓3 TIME_VALUE)
+    ¬ (↓1 COORD)
 
 S → S_CLOCK PART[COORD=OR] S_CLOCK
     ↓1 ∈ (↑ CONJUNCTS)
@@ -10368,6 +10361,7 @@ S → S PUNCT[PUNCT_CLASS=COMMA] PART[COORD=OR] S
     (↑ Q_TYPE) = 'ALTERNATIVE'
     ¬ (↓1 TIME_VALUE)
     ¬ (↓4 TIME_VALUE)
+    ¬ (↓1 COORD)
 
 S → S PART[COORD=BUT] S
     ↓1 ∈ (↑ CONJUNCTS)
@@ -10711,6 +10705,11 @@ S → S PP[PREP_TYPE=AFTER]
     [budget=200]
 
 S → S PP[PREP_TYPE=BEFORE]
+    (↑) = ↓1
+    ↓2 ∈ (↑ ADJUNCT)
+    [budget=200]
+
+S → S PP[PREP_TYPE=COMPANION]
     (↑) = ↓1
     ↓2 ∈ (↑ ADJUNCT)
     [budget=200]
@@ -14166,6 +14165,291 @@ S → S PUNCT[PUNCT_CLASS=COMMA] PART[COORD=SO] PRED_GAP
     ¬ (↓1 TOPIC)
     (↓1 OBJ-AGENT CASE)
     (↓1 SUBJ SEM_CLASS) =c 'PERSON'
+
+S → S PUNCT[PUNCT_CLASS=COMMA] S
+    ↓1 ∈ (↑ CONJUNCTS)
+    ↓3 ∈ (↑ CONJUNCTS)
+    (↑ COORD) = 'JUXT'
+    ¬ (↓1 COORD)
+    ¬ (↓1 ANSWER)
+    ¬ (↓1 ELLIPSIS)
+    ¬ (↓1 FRAGMENT_HOST)
+    ¬ (↓1 TIME_VALUE)
+    ¬ (↓3 COORD)
+    ¬ (↓3 ANSWER)
+    ¬ (↓3 ELLIPSIS)
+    ¬ (↓3 FRAGMENT_HOST)
+    ¬ (↓3 TIME_VALUE)
+
+S → S PUNCT[PUNCT_CLASS=COMMA] S PUNCT[PUNCT_CLASS=COMMA] S
+    ↓1 ∈ (↑ CONJUNCTS)
+    ↓3 ∈ (↑ CONJUNCTS)
+    ↓5 ∈ (↑ CONJUNCTS)
+    (↑ COORD) = 'JUXT'
+    ¬ (↓1 COORD)
+    ¬ (↓1 ANSWER)
+    ¬ (↓1 ELLIPSIS)
+    ¬ (↓1 FRAGMENT_HOST)
+    ¬ (↓1 TIME_VALUE)
+    ¬ (↓3 COORD)
+    ¬ (↓3 ANSWER)
+    ¬ (↓3 ELLIPSIS)
+    ¬ (↓3 FRAGMENT_HOST)
+    ¬ (↓3 TIME_VALUE)
+    ¬ (↓5 COORD)
+    ¬ (↓5 ANSWER)
+    ¬ (↓5 ELLIPSIS)
+    ¬ (↓5 FRAGMENT_HOST)
+    ¬ (↓5 TIME_VALUE)
+
+S → S PUNCT[PUNCT_CLASS=COMMA] S PART[COORD=AND] S
+    ↓1 ∈ (↑ CONJUNCTS)
+    ↓3 ∈ (↑ CONJUNCTS)
+    ↓5 ∈ (↑ CONJUNCTS)
+    (↑ COORD) = 'AND'
+    ¬ (↓1 COORD)
+    ¬ (↓1 ANSWER)
+    ¬ (↓1 ELLIPSIS)
+    ¬ (↓1 FRAGMENT_HOST)
+    ¬ (↓1 TIME_VALUE)
+    ¬ (↓3 COORD)
+    ¬ (↓3 ANSWER)
+    ¬ (↓3 ELLIPSIS)
+    ¬ (↓3 FRAGMENT_HOST)
+    ¬ (↓3 TIME_VALUE)
+    ¬ (↓5 COORD)
+    ¬ (↓5 ANSWER)
+    ¬ (↓5 ELLIPSIS)
+    ¬ (↓5 FRAGMENT_HOST)
+    ¬ (↓5 TIME_VALUE)
+
+S → S PUNCT[PUNCT_CLASS=COMMA] S PUNCT[PUNCT_CLASS=COMMA] PART[COORD=AND] S
+    ↓1 ∈ (↑ CONJUNCTS)
+    ↓3 ∈ (↑ CONJUNCTS)
+    ↓6 ∈ (↑ CONJUNCTS)
+    (↑ COORD) = 'AND'
+    ¬ (↓1 COORD)
+    ¬ (↓1 ANSWER)
+    ¬ (↓1 ELLIPSIS)
+    ¬ (↓1 FRAGMENT_HOST)
+    ¬ (↓1 TIME_VALUE)
+    ¬ (↓3 COORD)
+    ¬ (↓3 ANSWER)
+    ¬ (↓3 ELLIPSIS)
+    ¬ (↓3 FRAGMENT_HOST)
+    ¬ (↓3 TIME_VALUE)
+    ¬ (↓6 COORD)
+    ¬ (↓6 ANSWER)
+    ¬ (↓6 ELLIPSIS)
+    ¬ (↓6 FRAGMENT_HOST)
+    ¬ (↓6 TIME_VALUE)
+
+S → S PUNCT[PUNCT_CLASS=COMMA] S PART[COORD=OR] S
+    ↓1 ∈ (↑ CONJUNCTS)
+    ↓3 ∈ (↑ CONJUNCTS)
+    ↓5 ∈ (↑ CONJUNCTS)
+    (↑ COORD) = 'OR'
+    (↑ Q_TYPE) = 'ALTERNATIVE'
+    ¬ (↓1 COORD)
+    ¬ (↓1 ANSWER)
+    ¬ (↓1 ELLIPSIS)
+    ¬ (↓1 FRAGMENT_HOST)
+    ¬ (↓1 TIME_VALUE)
+    ¬ (↓3 COORD)
+    ¬ (↓3 ANSWER)
+    ¬ (↓3 ELLIPSIS)
+    ¬ (↓3 FRAGMENT_HOST)
+    ¬ (↓3 TIME_VALUE)
+    ¬ (↓5 COORD)
+    ¬ (↓5 ANSWER)
+    ¬ (↓5 ELLIPSIS)
+    ¬ (↓5 FRAGMENT_HOST)
+    ¬ (↓5 TIME_VALUE)
+
+S → S PUNCT[PUNCT_CLASS=COMMA] S PUNCT[PUNCT_CLASS=COMMA] PART[COORD=OR] S
+    ↓1 ∈ (↑ CONJUNCTS)
+    ↓3 ∈ (↑ CONJUNCTS)
+    ↓6 ∈ (↑ CONJUNCTS)
+    (↑ COORD) = 'OR'
+    (↑ Q_TYPE) = 'ALTERNATIVE'
+    ¬ (↓1 COORD)
+    ¬ (↓1 ANSWER)
+    ¬ (↓1 ELLIPSIS)
+    ¬ (↓1 FRAGMENT_HOST)
+    ¬ (↓1 TIME_VALUE)
+    ¬ (↓3 COORD)
+    ¬ (↓3 ANSWER)
+    ¬ (↓3 ELLIPSIS)
+    ¬ (↓3 FRAGMENT_HOST)
+    ¬ (↓3 TIME_VALUE)
+    ¬ (↓6 COORD)
+    ¬ (↓6 ANSWER)
+    ¬ (↓6 ELLIPSIS)
+    ¬ (↓6 FRAGMENT_HOST)
+    ¬ (↓6 TIME_VALUE)
+
+S → S PUNCT[PUNCT_CLASS=COMMA] S_GAP
+    ↓1 ∈ (↑ CONJUNCTS)
+    ↓3 ∈ (↑ CONJUNCTS)
+    (↑ COORD) = 'JUXT'
+    (↓3 REL-PRO) = (↓1 SUBJ)
+    (↓1 SUBJ CASE)
+    (↑ SUBJ) = (↓1 SUBJ)
+    ¬ (↓1 COORD)
+    ¬ (↓1 TOPIC)
+    ¬ (↓1 OBJ-AGENT)
+    ¬ (↓1 OBJ-CAUSER)
+
+S → S PUNCT[PUNCT_CLASS=COMMA] PRED_GAP
+    ↓1 ∈ (↑ CONJUNCTS)
+    ↓3 ∈ (↑ CONJUNCTS)
+    (↑ COORD) = 'JUXT'
+    (↓3 REL-PRO) = (↓1 SUBJ)
+    (↓1 SUBJ CASE)
+    (↑ SUBJ) = (↓1 SUBJ)
+    ¬ (↓1 COORD)
+    ¬ (↓1 TOPIC)
+    ¬ (↓1 OBJ-AGENT)
+    ¬ (↓1 OBJ-CAUSER)
+
+S → PRED_GAP PART[CLITIC_CLASS=2P] PUNCT[PUNCT_CLASS=COMMA] PRED_GAP PART[CLITIC_CLASS=2P]
+    ↓1 ∈ (↑ CONJUNCTS)
+    ↓4 ∈ (↑ CONJUNCTS)
+    (↑ COORD) = 'JUXT'
+    (↑ SUBJ PRED) = 'PRO'
+    (↓1 REL-PRO) = (↑ SUBJ)
+    (↓4 REL-PRO) = (↑ SUBJ)
+    ↓2 ∈ (↓1 ADJ)
+    ↓5 ∈ (↓4 ADJ)
+    (↓2 ASPECT_PART) =c 'ALREADY'
+    (↓5 ASPECT_PART) =c 'STILL'
+
+S → NP[CASE=NOM] PUNCT[PUNCT_CLASS=COMMA] S_GAP
+    (↑) = ↓3
+    (↑ TOPIC) = ↓1
+    (↓3 REL-PRO) = ↓1
+    ¬ (↓1 WH)
+    (↓3 REL-PRO) =c (↓3 SUBJ)
+    ¬ (↓1 UNIV)
+
+S → NP[CASE=NOM] PUNCT[PUNCT_CLASS=COMMA] S_GAP
+    (↑) = ↓3
+    (↑ TOPIC) = ↓1
+    (↓3 REL-PRO) = ↓1
+    ¬ (↓1 WH)
+    (↓3 REL-PRO) =c (↓3 SUBJ)
+    (↓1 UNIV) =c true
+    (↑ DISTRIB) = true
+
+S → NP[CASE=NOM] PUNCT[PUNCT_CLASS=COMMA] S_GAP_PREDADJ
+    (↑) = ↓3
+    (↑ TOPIC) = ↓1
+    (↓3 REL-PRO) = ↓1
+    ¬ (↓1 WH)
+
+S → NP[CASE=NOM] PUNCT[PUNCT_CLASS=COMMA] S_GAP_WANTED
+    (↑) = ↓3
+    (↑ TOPIC) = ↓1
+    (↓3 REL-PRO) = ↓1
+    ¬ (↓1 WH)
+
+S → NP[CASE=NOM] PUNCT[PUNCT_CLASS=COMMA] S_GAP_WANTER
+    (↑) = ↓3
+    (↑ TOPIC) = ↓1
+    (↓3 REL-PRO) = ↓1
+    ¬ (↓1 WH)
+
+S → NP[CASE=NOM] PUNCT[PUNCT_CLASS=COMMA] N
+    (↑ PRED) = 'BE-N <SUBJ>'
+    (↑ SUBJ) = ↓1
+    (↑ TOPIC) = ↓1
+    (↑ CARDINAL_VALUE) = ↓3 CARDINAL_VALUE
+    (↑ N_LEMMA) = ↓3 LEMMA
+    (↑ PREDICATIVE) = true
+    ¬ (↓1 WH)
+    (↓3 CARDINAL_VALUE)
+
+S[Q_TYPE=TAG] → S PUNCT[PUNCT_CLASS=COMMA] PRON PART[QUESTION, CLITIC_CLASS=2P]
+    (↑) = ↓1
+    ↓4 ∈ (↑ ADJ)
+    (↑ Q_TYPE) = 'TAG'
+    (↓3 ANSWER) =c 'NEG'
+
+S[Q_TYPE=TAG] → PRON PART[QUESTION, CLITIC_CLASS=2P] PUNCT[PUNCT_CLASS=COMMA] S
+    (↑) = ↓4
+    ↓2 ∈ (↑ ADJ)
+    (↑ Q_TYPE) = 'TAG'
+    (↓1 ANSWER) =c 'NEG'
+
+S[Q_TYPE=TAG] → PRON PART[QUESTION, CLITIC_CLASS=2P] PART[COORD=AND, LEMMA=at] S
+    (↑) = ↓4
+    ↓2 ∈ (↑ ADJ)
+    (↑ Q_TYPE) = 'TAG'
+    (↓1 ANSWER) =c 'NEG'
+
+S[Q_TYPE=TAG] → S PUNCT[PUNCT_CLASS=COMMA] PRON
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
+    (↑ Q_TYPE) = 'TAG'
+    (↓3 LEMMA) =c 'ano'
+
+S → PRON PUNCT[PUNCT_CLASS=COMMA] S
+    (↑) = ↓3
+    ↓1 ∈ (↑ ADJUNCT)
+    (↓1 ANSWER) =c 'NEG'
+
+S[Q_TYPE=WH] → PREP[PREP_TYPE=BENEFICIARY] PRON[WH] PART[COORD=AND, LEMMA=at] S
+    (↑) = ↓4
+    ↓1 ∈ (↑ ADJUNCT)
+    (↓1 OBJ) = ↓2
+    (↓2 LEMMA) =c 'ano'
+    (↑ Q_TYPE) = 'WH'
+    (↑ WH_LEMMA) = ↓2 LEMMA
+
+S → Remark PART[COORD=AND, LEMMA=at] S
+    (↑) = ↓3
+    ↓1 ∈ (↑ ADJUNCT)
+
+S → PART[INTERJ] PART[COORD=AND, LEMMA=at] S
+    (↑) = ↓3
+    ↓1 ∈ (↑ ADJUNCT)
+
+S → S PART[LINK=NA] PP[PREP_TYPE=COMPANION]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJUNCT)
+
+S → PP[PREP_TYPE=COMPANION] PUNCT[PUNCT_CLASS=COMMA] S
+    (↑) = ↓3
+    ↓1 ∈ (↑ ADJUNCT)
+
+S → S PP[PREP_TYPE=COMPANION] NP[CASE=DAT]
+    (↑) = ↓1
+    ↓2 ∈ (↑ ADJUNCT)
+    ↓3 ∈ (↑ ADJUNCT)
+
+S → S PP[PREP_TYPE=COMPANION] NP[CASE=DAT] NP[CASE=DAT]
+    (↑) = ↓1
+    ↓2 ∈ (↑ ADJUNCT)
+    ↓3 ∈ (↑ ADJUNCT)
+    ↓4 ∈ (↑ ADJUNCT)
+
+S → N PRON[KITA]
+    (↑ PRED) = 'BE-N <SUBJ>'
+    (↑ N_LEMMA) = ↓1 LEMMA
+    (↑ PREDICATIVE) = true
+    (↓1 KA_PRED) =c true
+    (↓2 KITA) =c true
+    (↑ SUBJ PERS) = '2'
+    (↑ SUBJ NUM) = 'SG'
+    (↑ SUBJ CASE) = 'NOM'
+    (↑ POSS PERS) = '1'
+    (↑ POSS NUM) = 'SG'
+    (↑ POSS CASE) = 'GEN'
+
+S → N PUNCT[PUNCT_CLASS=COLON] S
+    (↑) = ↓3
+    (↑ LABEL) = ↓1
+    ¬ (↓1 WH)
 ```
 
 ## S_AY_COMMENT
@@ -19064,6 +19348,24 @@ SubordClause → PART[COMP_TYPE=TEMP_AFTER, LEMMA=matapos] PRON[CASE=NOM] PART[L
     (↑ REL-PRO) = ↓2
     (↑ SUBORD_TYPE) = 'TEMP_AFTER'
     ¬ (↓4 ASPECT)
+
+SubordClause → NOUN PART[LINK=NA] S
+    (↑) = ↓3
+    (↑ SUBORD_TYPE) = 'TEMP_WHEN'
+    (↑ SUBORD_VARIANT) = 'IMMEDIATE'
+    (↓1 LEMMA) =c 'oras'
+
+SubordClause → ADP[CASE=DAT, MARKER=SA] NOUN PART[LINK=NA] S
+    (↑) = ↓4
+    (↑ SUBORD_TYPE) = 'TEMP_WHEN'
+    (↑ SUBORD_VARIANT) = 'IMMEDIATE'
+    (↓2 LEMMA) =c 'oras'
+
+SubordClause → ADP[CASE=DAT, MARKER=SA] NOUN PART[LINK=NG] S
+    (↑) = ↓4
+    (↑ SUBORD_TYPE) = 'TEMP_WHEN'
+    (↑ SUBORD_VARIANT) = 'IMMEDIATE'
+    (↓2 LEMMA) =c 'sandali'
 
 SubordClause → PART[COMP_TYPE=COND] S_LACKING
     (↑) = ↓2

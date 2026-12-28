@@ -19,6 +19,8 @@ agenda of (column, state) pairs through three operations:
   LHS already lives in the chart starting at this column, advance
   the new state immediately. This keeps the algorithm correct in
   the presence of unary chains and would extend to ε-rules too.
+  Rules that need a word which doesn't occur from this column on, such as
+  *ay* or a comma, are left out (#332): they could never be completed.
 
 * **SCAN** — when the dot is before a terminal/preterminal, look up
   the lexical analyses for the current input position; for every
@@ -337,6 +339,10 @@ class _Earley:
         self._leaves = [
             _leaves_by_category(col, cands) for col, cands in enumerate(tokens)
         ]
+        # Answers of ``_last_start``, by the id of the rule, and of
+        # ``_last_column``.
+        self._last_starts: dict[int, int] = {}
+        self._last_columns: dict[CategoryPattern, int] = {}
 
     def run(self) -> PackedForest:
         # Seed: every rule with an LHS compatible with the start symbol.
@@ -405,10 +411,36 @@ class _Earley:
             return
         self._predicted[col].add(expected)
         for r in self.grammar.rules_for(expected):
+            last_start = self._last_starts.get(id(r))
+            if last_start is None:
+                last_start = self._last_starts[id(r)] = self._last_start(r)
+            if col > last_start:
+                continue
             self._add(
                 col,
                 StateInfo(rule=r, dot=0, start=col, end=col, advances=[]),
             )
+
+    def _last_start(self, rule: CompiledRule) -> int:
+        """The last column from which on there are still all the words that
+        `rule` needs. -1 if there is none."""
+        return min(
+            map(self._last_column, self.grammar.words_of(rule)),
+            default=len(self.tokens),
+        )
+
+    def _last_column(self, word: CategoryPattern) -> int:
+        """The last column with a word that fits. -1 if there is none."""
+        column = self._last_columns.get(word)
+        if column is None:
+            column = self._last_columns[word] = next((
+                col for col in range(len(self.tokens) - 1, -1, -1)
+                if any(
+                    matches(word, leaf.category)
+                    for leaf in self._leaves[col].get(word.category, ())
+                )
+            ), -1)
+        return column
 
     def _scan(
         self,

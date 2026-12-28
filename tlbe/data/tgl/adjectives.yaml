@@ -405,6 +405,7 @@
   pos: ADJ
   gloss: goodness, virtue (also NOUN-sense; the ADJ reading underlies the equative `magkakasingbuti` "equally good in grade")
   affix_class: [ma_adj, adj_redup]
+  feats: {REMARK: true}
 
 - citation: dahandahan
   pos: ADJ
@@ -545,6 +546,7 @@
   pos: ADJ
   gloss: skilled, good at; excellent
   affix_class: [ma_adj]
+  feats: {REMARK: true}
   source: audit-corpus
 
 - citation: galit
@@ -810,6 +812,7 @@
   pos: ADJ
   gloss: nice, good
   affix_class: [ma_adj]
+  feats: {REMARK: true}
   source: audit-corpus
 
 - citation: ingat

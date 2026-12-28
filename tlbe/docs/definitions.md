@@ -49,6 +49,7 @@ group.
 | S_GAP_LIST, S_GAP_NA_LIST | Joined verbs before a comma | Non-terminals for *kumanta, sumayaw,* in *Kumanta, sumayaw, at tumawa ang mga bata*. See `cfg/joined_verbs.py` (#332). |
 | S_NG_ACTOR | Actor-voice clause with a *ng* subject | Non-terminal for *kumain ni Ana* after *pagkatapos*: `Umalis siya pagkatapos kumain ni Ana.` (#332). |
 | S_THEN | Clause that starts with "then" | Non-terminal for *pagkatapos, aalis kami* and *tapos aalis kami* after another clause. The two are joined with `COORD=AND` (#332). |
+| Remark | What the speaker thinks of a fact | Non-terminal for *mabuti na lang* and *salamat sa Diyos* before *at*: `Mabuti na lang at umalis si Ben.` "It's a good thing that Ben left." The clause after *at* is the main one, and the remark joins its `ADJUNCT`. See `cfg/side_by_side.py` (#332). |
 | NP_LONG_LIST_NOM | Left-recursive coord NP | Non-terminal for Phase 5n.A 4+-conjunct flat NOM coordination. Combined with the 4+-wrap rule produces flat `CONJUNCTS` sets of arbitrary arity; Phase 6.C strict matcher unblocks 5+-conjunct; Phase 6.H stress-tests through 10 conjuncts. |
 | AVM | Attribute-Value Matrix | The shape of an f-structure. |
 | a-structure | Argument structure | The thematic-role list a verb projects (e.g. `[AGENT, PATIENT]`). |
@@ -216,8 +217,9 @@ links back here for glosses. Type column: `Binary` (`true` / absent),
 | CARDINAL_VALUE | Numeric-string | The cardinal's numeric payload (e.g. `'2'` for `dalawa`). Lifts to matrix NP via Phase 5f cardinal-NP rule, and to the clause when a number phrase is the predicate (`Limang taon na ang bata.`, #293). With *daan*, *libo* and *milyon* it says how many of them: *dalawang daan* has `2` beside the lemma `daan`. |
 | COMP_DEGREE | Enum | `COMPARATIVE`, `SUPERLATIVE`, `EQUATIVE`, `INTENSIVE`, `INTENSIFIER`, `CONTRASTIVE`. Phase 5h comparison morphology. |
 | COMP_TYPE | Enum | `INTERROG`, `YES_NO_INTERROG`, `DECL`. Phase 5i / 5n.B sentential-complement type. |
+| COORD | Enum | What joins the members of `CONJUNCTS`: `AND` (*at*), `OR` (*o*), `BUT` (*pero*), `BUT_NOT` (*hindi*, *kundi*), `SO` (*kaya*), or, for clauses with only a comma between them, `JUXT` (`Kumain ako, wala siya.`, `Maaga pa, madilim na.`; #332). With *at* before the last of three clauses it is `AND`. |
 | SUBORD_TYPE | Enum | How a clause in ADJUNCT is related to the main one: `COND` (*kung*, *kapag*, *sakaling*), `CONC` (*kahit*, *gayong*), `REAS` (*dahil*, *kasi*, *palibhasa'y*), `CAUSE` (*sapagkat*), `PURP` (*para*, *nang sa gayon ay*), `TEMP_WHEN` (*nang*, *noong*, *pagdating niya*), `TEMP_EVERY` (*tuwing*, #332), `TEMP_BEFORE`, `TEMP_AFTER` (*pagkatapos*, *matapos*, *pagkagising ko*), `TEMP_WHILE`, `TEMP_UNTIL`, `TEMP_SINCE`, `INSTEAD` (*imbes na*, *sa halip na*, #332). The opening word has the same value as COMP_TYPE. A gerund has it itself. |
-| SUBORD_VARIANT | Enum | A shade of SUBORD_TYPE: `PAST` for *noong*, `IMMEDIATE` for *pagdating na pagdating* "as soon as" (#332). |
+| SUBORD_VARIANT | Enum | A shade of SUBORD_TYPE: `PAST` for *noong*, `IMMEDIATE` for *pagdating na pagdating* "as soon as" and *oras na*, *sa sandaling* "the moment that" (#332). |
 | COUNTERFACTUAL | Binary | Phase 5l `sana` counterfactual lift. |
 | DEPICTIVE | Binary | Phase 5n.A depictive-secondary-predicate marker. |
 | DISTRIB | Binary | Distributive marker (e.g. `tig-isa` "one each"); lifts via Phase 5n.C.3 / Phase 6.G. |
@@ -228,6 +230,7 @@ links back here for glosses. Type column: `Binary` (`true` / absent),
 | FREE_REL | Binary | Phase 6.E free-relative DP marker (kung-S as NP argument). |
 | FREQ_VALUE | Enum | `HIGH`, `HABITUAL`, `SOMETIMES`, `OCCASIONAL`. Phase 5m / 6.I frequency-adverb value. |
 | KITA | Binary | Phase 5e Commit 20 fused 1SG.GEN+2SG.NOM portmanteau clitic; gates the kita-fusion rule family. |
+| LABEL | F-structure | What stands before a sentence and a colon, mostly who says it: `B: Umalis siya.`, `Nanay: Kumain ka na.`, but also `Halimbawa: Umalis siya.` (#332). |
 | MAGISA | Binary | Phase 5n.A `mag-isa` "alone" manner-adverb marker. |
 | MEASURE | Binary | Measure-NP marker (e.g. `kilo`); reserved feat, no current corpus surfaces. |
 | MINUTE_VALUE, MINUTE_FRACTION, MINUTE_OP | String | The minutes of a clock time, beside its `TIME_VALUE`: a number (`alas otso y singko`, `alas otso kinse`) or a fraction (`alas otso y medya`), after (`Y`) or before (`MENOS`) the hour. Also on the `BE-TIME` clause after *nang* (#319). |
@@ -246,13 +249,15 @@ links back here for glosses. Type column: `Binary` (`true` / absent),
 | PFX | Enum | `TAGA` on the prefix *taga-*, which `split_taga_prefix` separates from the place (#286). |
 | PLURAL_MARKER | Binary | Phase 5f `mga` PART marker; gates time-NP / cardinal-NP approximation rules. |
 | PREDICATIVE | Binary | Phase 5g / 5n.B predicative ADJ / Q clause marker (e.g. `Marami ang aklat`). |
+| PREP_TYPE | Enum | What a preposition means, on it and on its `PP`: `BENEFICIARY` (*para sa*), `REASON` (*dahil sa*), `SOURCE` (*mula sa*), `GOAL` (*papunta sa*), `AFTER` (*pagkatapos ng*), `BEFORE` (*bago ang*), `COMPANION` (*kasama si Ana*, *kasama ng kaibigan ko* "together with"; #332) and others. |
 | Q_LEMMA | String | Phase 5n.B predicative-Q lemma lifted from the Q daughter (parallel to ADJ_LEMMA). |
-| Q_TYPE | Enum | `WH`, `YES_NO`, `TAG`. Phase 5i clausal-question-type marker. |
+| Q_TYPE | Enum | `WH`, `YES_NO`, `ALTERNATIVE` (*Kakain ka ba o matutulog?*), `TAG` (*di ba?*, *hindi ba?*, and *ano?* at the end). Phase 5i clausal-question-type marker. |
 | QUESTION | Binary | Phase 5i question-marker on `ba`; lifts to matrix `Q_TYPE=YES_NO`, except in a clause that is already `Q_TYPE=WH` (`Sino ba siya?`), where `ba` only adds emphasis (#302). |
 | RECP | Binary | Reciprocal-construction marker. |
 | REGISTER | Enum | `POLITE`, `COLLOQUIAL_POLITE`, `LITERARY` (Phase 5m politeness register), `COLLOQUIAL` (Phase 7a.E §3.6 no-linker modal + Phase 7a.F kahit-X no-ay — colloquial-register matrix marker that downstream consumers can filter on). |
 | REDUP | Enum | `FULL` (whole-base reduplication; Phase 10.A–10.E). Marks the output of full-redup paradigm cells (`adj_redup`, `card_redup`, etc.); cross-cuts with `REDUP_SEM` for productive-vs-lexicalized analysis. |
 | REDUP_SEM | Enum | `DISTR` (10.B place-redup), `FREQ` (10.A time-redup), `QUANT` (10.D card-redup), `ITER` (10.E.3 v-stem productive iter), `ATTEN` (10.E.4 atten-form), `INTENS` (10.E.1 ang-exclamative), `CASUAL` (10.E.3.post-1). Lifts to matrix f-structure via the redup cell's POS-flip path; disambiguates surface-collision cases (e.g. ADJ `mura-mura` "rather cheap" REDUP_SEM=None vs. VERB-iter `mura-mura` "cursing" REDUP_SEM=ITER post-11.Y). |
+| REMARK | Binary | A word that can say what the speaker thinks of the fact after *at*: *mabuti*, *magaling*, *malas*, *milagro*, *salamat*, *nakakatuwa* (`Mabuti at umalis siya.`; Schachter & Otanes 1972 §7.20). *Sayang* and *teka* are `INTERJ` (#332). |
 | RESULTATIVE | Binary | Phase 5n.A `naka-` resultative stative-locative marker. |
 | SEM_CLASS | Enum | `REFLEXIVE` (`sarili`), `SEASON` (`tag-`-prefixed), `TIME` (clock), `PERSON` (`asawa`, `kaibigan`, `guro`; #288. Also tells who can want something: #330), `PERIOD` (`oras`, `araw`, `buwan`, `taon`; #291), `AMBIENT` (adjectives that can describe the surroundings without a subject: `mainit`, `madilim`; #292), `STATE` (states that are usually nouns after *ang* and make no exclamation there: `gutom`, `handa`; #292), etc. Lifts to NP via Phase 6.G SHARE+SHARE. |
 | ACTOR_GAP | Binary | Category marker on the `S_XCOMP` rules in which the gap is the actor of a verb with another *ang* phrase: *basahin ang sulat* "to read the letter". A clause of time or purpose without its actor needs only these (`cfg/shared_subjects.py`, #332). |

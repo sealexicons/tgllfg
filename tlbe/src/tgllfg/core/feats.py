@@ -93,6 +93,7 @@ BINARY_FEATS: frozenset[str] = frozenset(
         "QUESTION",
         "QUOTED",
         "RECP",
+        "REMARK",
         "RESULTATIVE",
         "SAY_CLASS",
         "SEQUENCE",

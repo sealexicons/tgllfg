@@ -2619,6 +2619,15 @@
   sandhi_flags: [no_h_epenthesis]
   source: audit-corpus
 
+# *Nanghihinayang* "feels sorry about what was missed", *nakakahinayang*
+# "a pity" (Ramos & Cena 1990, pp. 113-115; #332)
+- citation: hinayang
+  pos: VERB
+  gloss: feel regret about a missed chance or a waste
+  transitivity: INTR
+  affix_class: [mang_retain, mang_retain_inf, nakaka_adj]
+  source: R&C-1990
+
 - citation: hiyaw
   pos: VERB
   gloss: shout, yell
