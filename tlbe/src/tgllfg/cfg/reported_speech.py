@@ -92,9 +92,12 @@ def _verb_rules() -> list[Rule]:
         frames, clauses
     ):
         head = f"V[{verb}, {verb_class}]"
+        # The subject of *sabihan* is who is told (see _told_rules)
+        nobody_told = ["(↓1 CTRL_CLASS) ≠ 'TRANS'"] if "DV" in verb else []
         for people in ([actor], [actor, told], [told, actor]):
             rhs = [head, *people, clause]
             rules.append(Rule("S", rhs, _eqs(
+                *nobody_told,
                 f"(↑ {actor_gf}) = ↓{rhs.index(actor) + 1}",
                 f"(↑ {clause_gf}) = ↓{len(rhs)}",
                 *(
@@ -108,7 +111,7 @@ def _verb_rules() -> list[Rule]:
             if actor_gf == "OBJ-AGENT":
                 # ``Sinabi na umalis si Ana.`` "It was said that Ana left."
                 rules.append(Rule("S", rhs, _eqs(
-                    "(↑ OBJ-AGENT PRED) = 'PRO'",
+                    *nobody_told, "(↑ OBJ-AGENT PRED) = 'PRO'",
                     f"(↑ {clause_gf}) = ↓{len(rhs)}", *to,
                 )))
             elif actor == ang_actor:

@@ -237,12 +237,13 @@ class TestWithASecondVerb:
             assert "ADJ" in sub(f, "SUBJ").feats
         assert readings("Pumayag ang batang nagbabasa ng libro.")
 
-    @pytest.mark.parametrize("text", [
-        "Pinilit akong kumain ni Maria.", "Inutusan siyang bumili ni Juan.",
+    @pytest.mark.parametrize(("text", "who"), [
+        ("Pinilit akong kumain ni Maria.", "maria"),
+        ("Inutusan siyang bumili ni Juan.", "juan"),
     ])
-    def test_nobody_eats_maria(self, text: str) -> None:
-        # Maria gives the order, but that needs a rule (K 6:62b)
-        assert readings(text) == []
+    def test_nobody_eats_maria(self, text: str, who: str) -> None:
+        # Maria gives the order (K 6:62b)
+        assert [word_at(f, "OBJ-AGENT") for f in readings(text)] == [who]
 
     @pytest.mark.parametrize(("text", "pred", "who"), [
         ("Sino ang inutusan mong bumili ng tinapay?", "ORDER", "GEN"),
@@ -273,8 +274,9 @@ class TestWithASecondVerb:
         assert readings(text)
 
     def test_the_one_who_ordered_is_not_described(self) -> None:
-        # "There is somebody whom I ordered to buy bread" needs a rule
-        assert readings("May inutusan akong bumili ng tinapay.") == []
+        # "There is somebody whom I ordered to buy bread"
+        for f in readings("May inutusan akong bumili ng tinapay."):
+            assert "ADJ" not in sub(f, "SUBJ", "POSSESSOR").feats
 
     @pytest.mark.parametrize("text", [
         "Walang pumayag na umalis.", "May pumayag na umalis.",

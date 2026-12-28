@@ -37,7 +37,7 @@ parsed f-structure, and surfaces typed diagnostics.
 | `tgllfg/lmt/principles.py` | The seven BK 1989 principles as named pure functions, plus the orchestrator `compute_mapping` and the `ROLE_HIERARCHY` ordering. |
 | `tgllfg/lmt/oblique_classifier.py` | Post-solve mutation that reclassifies `ADJUNCT` members with `CASE=DAT` into typed `OBL-θ` slots based on the engine's mapping. |
 | `tgllfg/lmt/unclaimed_object.py` | Rejects a parse that hides a verb's object as the owner of a pronoun or a person, or a place that is left as the owner of the one who leaves it. Gives the ranker two tie-breaks: unlikely owners, and two verbs that could take the object. |
-| `tgllfg/lmt/wanting.py` | Rejects a parse that confuses who wants what (*gusto*, *ayaw*, *kailangan*), or who does what somebody tries, plans or orders (*subukan*, *balakin*, *utusan*). |
+| `tgllfg/lmt/wanting.py` | Rejects a parse that confuses who wants what (*gusto*, *ayaw*, *kailangan*), or who does what somebody tries, plans, orders, allows or expects (*subukan*, *balakin*, *utusan*, *payagan*, *asahan*). |
 | `tgllfg/lmt/commands.py` | Rejects a *huwag* command that joins a bare and a future verb form. |
 | `tgllfg/lmt/check.py` | Pipeline-facing `lmt_check` / `apply_lmt_with_check`. Locates the matrix lex entry, runs engine + classifier, surfaces diagnostics. |
 | `tgllfg/lmt/legacy.py` | Phase 4 voice-aware heuristic. Used only when `find_matrix_lex_entry` returns `None` (defensive fallback). |

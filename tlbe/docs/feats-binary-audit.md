@@ -43,8 +43,8 @@ Subsequent phases extended the inventory: 9.O.3 (+1), 9.O.4 (+1),
 9.X.post-2 (+1), 10.E.1 (+1), 10.G (+1), 10.J.post-8.5.2 (+1),
 10.J.post-8.5.5 (+1), 10.J.post-12.2 (+2), 10.K.2 (+1),
 10.J.post-12.6 (+2), 11.B.1 (+1), #283 (+1), #284 (+1), #288
-(+1), #318 (+1), #319 (+1), #332 (+4)
-→ 84 total. Each extension is documented inline below.
+(+1), #318 (+1), #319 (+1), #332 (+5)
+→ 85 total. Each extension is documented inline below.
 
 Every entry below is migrated from string-sentinel `YES`/`NO` to
 Python `True`/`False`. Grammar rule patterns use the `[X]` shorthand
@@ -127,6 +127,7 @@ negative.
 | `PREDICATIVE` | ADJ is in predicative position |
 | `QUESTION` | particle is a question marker (`ba`) |
 | `QUOTED` | element surfaces inside balanced quote brackets (single or double, ASCII or curly) — orthographic; pairs with `MENTION` for semantic mention-vs-use (Phase 10.J.post-12.6) |
+| `RAISES` | verb of expecting or saying something of somebody, the *ang* phrase of its clause (*Inasahan ko siyang umalis*) (#332) |
 | `RECP` | verb is true reciprocal `mag-...-an` voice ("do X to each other"; *distinct* from `INTERACTION` `makipag-` "engage in / interact with") |
 | `REMARK` | word comments on the fact after *at* (*mabuti at umalis siya*) (#332) |
 | `CONTENT` | noun that a clause can spell out (*ang balita na umalis siya*) (#332) |

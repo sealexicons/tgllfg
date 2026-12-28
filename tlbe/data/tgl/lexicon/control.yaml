@@ -25,8 +25,9 @@
 #                (no thematic role) with structure-sharing onto
 #                XCOMP.SUBJ via the grammar's raising binding.
 #
-# Other verbs of INTRANS, such as *subok*, *balak* and *takot* (#332), have
-# no entry here: core/lexicon.py makes theirs from the same feature.
+# Other verbs of INTRANS, such as *subok*, *balak* and *takot*, and of TRANS,
+# such as *haya*, *tulong* and *sabi* "tell" (#332), have no entry here:
+# core/lexicon.py makes theirs from the same feature.
 #
 # The verbs of INTRANS and TRANS also have a frame without a clause
 # (#330): *Pumayag si Ed*, *Inutusan ko siya*, *Umiwas siya*.

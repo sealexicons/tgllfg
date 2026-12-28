@@ -94,11 +94,12 @@ def test_binary_feats_count_matches_audit() -> None:
     #319 adds ``SPANISH`` → 80 (*kinse*).
     #332 adds ``ACTOR_GAP`` → 81 (``S_XCOMP`` without its actor)
     and ``REMARK`` → 82 (*mabuti at* ...) and ``CONTENT`` → 83 (nouns
-    that a clause can spell out) and ``OTHER_ACTOR`` → 84 (*pumayag*).
+    that a clause can spell out) and ``OTHER_ACTOR`` → 84 (*pumayag*)
+    and ``RAISES`` → 85 (*asahan*).
     Drift means update both the doc and this assertion together."""
-    assert len(BINARY_FEATS) == 84, (
+    assert len(BINARY_FEATS) == 85, (
         f"BINARY_FEATS has {len(BINARY_FEATS)} entries; "
-        f"docs/feats-binary-audit.md says 84. "
+        f"docs/feats-binary-audit.md says 85. "
         f"Update both together if the audit changes."
     )
 

@@ -980,7 +980,8 @@ def register_rules(rules: list[Rule]) -> None:
             ),
         ))
 
-    # **Transitive control** (pilit OV, utos DV): NOM-marked
+    # **Transitive control** (pilit OV, utos DV, haya DV and others;
+    # the person after both verbs is in cfg/other_actor.py): NOM-marked
     # pivot is matrix SUBJ (forcee / orderee); GEN-marked agent
     # is matrix OBJ-AGENT (typed under the Phase 5b
     # OBJ-θ-in-grammar alignment). The pivot controls XCOMP.

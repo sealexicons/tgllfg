@@ -134,6 +134,8 @@ class TestWhoTriesIsTheSubject:
         ("Natutuwa akong makilala ka.",  # T
          "TUWA", "NOM", "KILALA", "OBJ-AGENT"),
         ("Natatakot akong umalis.", "TAKOT", "NOM", "ALIS", "SUBJ"),
+        ("Nangingimi silang hingan ng tulong si G. Perez.",  # S&O 392
+         "KIMI", "NOM", "HINGI", "OBJ-AGENT"),
         ("Nahihiya siyang magsalita.", "HIYA", "NOM", "SALITA", "SUBJ"),
         ("Natukso si Mariang bilhin ang libro.",  # S&O 391
          "TUKSO", "maria", "BUY", "OBJ-AGENT"),

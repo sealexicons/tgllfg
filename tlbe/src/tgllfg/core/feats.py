@@ -94,6 +94,7 @@ BINARY_FEATS: frozenset[str] = frozenset(
         "PREDICATIVE",
         "QUESTION",
         "QUOTED",
+        "RAISES",
         "RECP",
         "REMARK",
         "RESULTATIVE",

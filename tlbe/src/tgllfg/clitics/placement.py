@@ -2003,6 +2003,7 @@ def disambiguate_homophone_clitics(
                 is_ctrl_verb
                 or is_ctrl_pron_seq
                 or _is_na_of_reported_clause(analyses, i)
+                or _is_na_after_who_is_told(analyses, i)
                 or is_post_noun_pron_with_v_following
                 or is_non_av_v_lk_n_participial
             ):
@@ -2053,6 +2054,38 @@ def _is_after_clause_taker(
             for ma in cands
         ):
             return False
+    return False
+
+
+def _is_na_after_who_is_told(
+    analyses: list[list[MorphAnalysis]], i: int
+) -> bool:
+    """True if ``analyses[i]`` comes between who is told, let or forced and a
+    second verb (#332)::
+
+        Inutusan ko siya na kumain.
+        Pinilit niya ang batang nag-aaral na matulog.
+
+    In ``Pinilit na niya ang bata`` it is "already"."""
+    if not _next_content_is_verb(analyses, i):
+        return False
+    person = False
+    for cands in reversed(analyses[:i]):
+        if _is_punct_token(cands) or any(
+            not ma.feats.keys().isdisjoint(("COMP_TYPE", "COORD"))
+            for ma in cands
+        ):
+            return False
+        if _is_verb_token(cands) and any(
+            ma.feats.get("CTRL_CLASS") == "TRANS"
+            or ma.feats.get("RAISES") is True
+            for ma in cands
+        ):
+            return person
+        person = person or any(
+            ma.pos in ("DET", "PRON") and ma.feats.get("CASE") == "NOM"
+            for ma in cands
+        )
     return False
 
 

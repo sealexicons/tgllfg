@@ -7890,6 +7890,12 @@
   pos: NOUN
   gloss: fried rice (Philippine)
 
+- citation: sindikato
+  pos: NOUN
+  gloss: crime syndicate
+  source: ref-grammar
+  loan: SPANISH
+
 - citation: sine
   pos: NOUN
   gloss: cinema, movie
