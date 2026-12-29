@@ -161,6 +161,7 @@ DiagKind = Literal[
     "time-read-as-clause",
     # #334: *hindi* before a time or place, read as denying the clause, a topic
     # behind the focus, and *akin* without *sa* read as a place. All blocking.
+    "denied-adverb-read-as-clause",
     "denied-phrase-read-as-clause",
     "topic-behind-focus",
     "pronoun-read-as-place",

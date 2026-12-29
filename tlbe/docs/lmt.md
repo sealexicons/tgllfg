@@ -41,7 +41,7 @@ parsed f-structure, and surfaces typed diagnostics.
 | `tgllfg/lmt/commands.py` | Rejects a *huwag* command that joins a bare and a future verb form, and a command read as a noun (*Uwi na tayo* as "we are a homecoming"). |
 | `tgllfg/lmt/surroundings.py` | Rejects an adjective read as "it is ..." when something else in the sentence could be what it describes. |
 | `tgllfg/lmt/time_names.py` | Rejects the name of a time after *noong* or *tuwing* read as a clause. |
-| `tgllfg/lmt/first_phrases.py` | Checks the time or place before a clause: that *hindi* in front of it denies it and not the clause, that no topic comes behind it, and that *akin* without *sa* isn't taken for one. |
+| `tgllfg/lmt/first_phrases.py` | Checks the time, place or adverb before a clause: that *hindi* in front of it denies it and not the clause, that no topic comes behind it, and that *akin* without *sa* isn't taken for one. |
 | `tgllfg/lmt/trips.py` | For the ranking: a trip read without the phrase behind it that says where it goes, and *galing* "from" read as "skill". |
 | `tgllfg/lmt/place_predicates.py` | Checks a place or another phrase as the predicate: that a time after *wala* isn't taken for the place, or the place for something else, and that no unknown word is skipped between *ang* or *ay* and the phrase. |
 | `tgllfg/lmt/shared_subjects.py` | Rejects a clause that takes the wrong person or thing from another one (*Nagluto si Ana ng isda at kinain ni Ben*: he didn't eat Ana). Also rejects *Ang relos, nakita mo?* with *mo* as what was seen. Gives the ranker a tie-break: clauses that go with another one than the nearest, one weather verb without the other as the reason, and an adjective that isn't said to be about anybody. |
@@ -341,6 +341,7 @@ surface as `lmt-mismatch` diagnostics.
 | An adjective is read as "it is ..." although it describes something that is mentioned elsewhere, a person, or how something is done (*Masarap ang kape at mainit pa*, *Mainit kay Maria*, *Kumain siya nang tahimik sa bahay*; `surroundings.py`). A person isn't dark or rainy: *Umuwi siya noong madilim na* is fine | `adjective-read-as-it-is` | **Blocking** |
 | A time after *noong* or *tuwing* is read as a clause (*Hindi tuwing Hunyo ang piyesta* as "No, every time that the feast is June"; `time_names.py`, #334) | `time-read-as-clause` | **Blocking** |
 | *Hindi* before a time or place is read as denying the clause (*Hindi kahapon bumili si David* as "yesterday David didn't buy"; `first_phrases.py`, #334) | `denied-phrase-read-as-clause` | **Blocking** |
+| *Hindi* before *palagi* or its like is read as denying the clause (*Hindi palaging nagluluto si Juan* as "Juan always doesn't cook"; `first_phrases.py`, #334) | `denied-adverb-read-as-clause` | **Blocking** |
 | A topic is read behind the focus (*Bukas ng gabi, aalis siya* as "tomorrow [at night, he will leave]"; `first_phrases.py`, #334) | `topic-behind-focus` | **Blocking** |
 | A pronoun without *sa* is read as a place (*Doon ka sa amin maghapunan* as "there with those who have supper at ours"; `first_phrases.py`, #334) | `pronoun-read-as-place` | **Blocking** |
 | After *wala*, a time is read as the place where somebody isn't (*Wala siya sa isang Sabado* as "she isn't at a Saturday"), or the place as part of another phrase; `place_predicates.py`, #334 | `time-and-place-confused` | **Blocking** |

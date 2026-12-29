@@ -12,7 +12,7 @@ grouped by base non-terminal. The grammar is V-initial; see
 rationale and [`architecture.md`](architecture.md) for where
 c-structure sits in the pipeline.
 
-**2525 rules across 183 labelled non-terminals (112 base categories).** Equations use `↑` (the mother
+**2589 rules across 187 labelled non-terminals (116 base categories).** Equations use `↑` (the mother
 f-structure) and `↓i` (the *i*-th daughter, 1-based); `=c` is a
 constraining equation, `¬` negation / absence, `∈` set membership.
 A trailing `[budget=N]` is a Phase 10.I per-span CNode-emission cap.
@@ -39,13 +39,16 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `ContentN` | 3 |
 | `ContentPhrase` | 2 |
 | `DayP` | 7 |
-| `FirstPhrase` | 15 |
+| `FirstPhrase` | 23 |
 | `GERUND` | 4 |
 | `Judgement` | 4 |
+| `LaterAdv` | 3 |
+| `LaterLinkedAdv` | 6 |
 | `LaterTime` | 2 |
+| `LinkedAdv` | 7 |
 | `MarkedSa` | 6 |
 | `MarkedSaGap` | 2 |
-| `MidTime` | 5 |
+| `MidTime` | 6 |
 | `N` | 99 |
 | `NP` | 234 |
 | `NP_LONG_LIST_DAT` | 2 |
@@ -54,6 +57,7 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `NUM` | 12 |
 | `N_LONG_LIST` | 2 |
 | `N_LONG_LIST_3PLUS` | 2 |
+| `NangAdv` | 7 |
 | `NangTime` | 2 |
 | `NearPlace` | 1 |
 | `NgAfterTime` | 2 |
@@ -69,18 +73,18 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `QualityN` | 1 |
 | `RaisedPred` | 4 |
 | `Remark` | 4 |
-| `S` | 1087 |
+| `S` | 1102 |
 | `S_AY_COMMENT` | 2 |
 | `S_CLOCK` | 1 |
 | `S_COND_COMP` | 1 |
 | `S_DECL_COMP` | 1 |
-| `S_GAP` | 97 |
+| `S_GAP` | 100 |
 | `S_GAP_CAUSER` | 9 |
 | `S_GAP_EXIST_NEG` | 1 |
 | `S_GAP_LIST` | 2 |
 | `S_GAP_MAY_LIKED` | 5 |
 | `S_GAP_MAY_WANTED` | 24 |
-| `S_GAP_NA` | 10 |
+| `S_GAP_NA` | 11 |
 | `S_GAP_NA_CAUSER` | 7 |
 | `S_GAP_NA_LIKED` | 1 |
 | `S_GAP_NA_LIST` | 2 |
@@ -92,7 +96,7 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `S_GAP_OBJ_CAUSER` | 9 |
 | `S_GAP_OBJ_PATIENT` | 7 |
 | `S_GAP_OBL` | 10 |
-| `S_GAP_PREDADJ` | 7 |
+| `S_GAP_PREDADJ` | 11 |
 | `S_GAP_WANTED` | 70 |
 | `S_GAP_WANTER` | 18 |
 | `S_GERUND` | 17 |
@@ -101,12 +105,12 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `S_MID` | 33 |
 | `S_NG_ACTOR` | 45 |
 | `S_THEN` | 3 |
-| `S_TIMED` | 12 |
+| `S_TIMED` | 13 |
 | `S_WANTED_BY_AGENT` | 26 |
 | `S_WANTED_BY_CAUSER` | 30 |
 | `S_WANTED_BY_SUBJ` | 6 |
 | `S_WEATHER` | 6 |
-| `S_XCOMP` | 63 |
+| `S_XCOMP` | 71 |
 | `S_XCOMP_BARE` | 6 |
 | `S_XCOMP_BARE_COORD` | 4 |
 | `SaGap` | 3 |
@@ -136,7 +140,7 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `Wala` | 1 |
 | `WalaSubject` | 3 |
 | `WeatherPred` | 2 |
-| **Total** | **2525** |
+| **Total** | **2589** |
 
 ## ADJ
 
@@ -170,14 +174,6 @@ ADJ[PREDICATIVE] → PART PART[LINK=NG] ADJ[PREDICATIVE]
     (↑) = ↓3
     ↓1 ∈ (↑ ADJUNCT)
     (↓1 LEMMA) =c 'gayon'
-
-ADJ[PREDICATIVE] → ADV[ADV_TYPE=FREQUENCY] PART[LINK=NA] ADJ[PREDICATIVE]
-    (↑) = ↓3
-    ↓1 ∈ (↑ ADJUNCT)
-
-ADJ[PREDICATIVE] → ADV[ADV_TYPE=FREQUENCY] PART[LINK=NG] ADJ[PREDICATIVE]
-    (↑) = ↓3
-    ↓1 ∈ (↑ ADJUNCT)
 
 ADJ[PREDICATIVE=true, COMP_DEGREE=COMPARATIVE] → PART[COMP_DEGREE=COMPARATIVE] ADJ
     (↑) = ↓2
@@ -295,6 +291,14 @@ ADJ[PREDICATIVE=true, COORD=OR] → ADJ[PREDICATIVE] PART[COORD=OR] ADJ[PREDICAT
     (↓1 PREDICATIVE) =c true
     (↓3 PREDICATIVE) =c true
     (↓2 COORD) =c 'OR'
+
+ADJ → LinkedAdv PART[LINK=NA] ADJ[PREDICATIVE]
+    (↑) = ↓3
+    ↓1 ∈ (↑ ADJUNCT)
+
+ADJ → LinkedAdv PART[LINK=NG] ADJ[PREDICATIVE]
+    (↑) = ↓3
+    ↓1 ∈ (↑ ADJUNCT)
 ```
 
 ## ADV
@@ -1332,6 +1336,30 @@ FirstPhrase → ADP[CASE=DAT, MARKER=SA, DEM=false] ADV[ADV_TYPE=TIME, DEIXIS_TI
 
 FirstPhrase → ADV[ADV_TYPE=FREQUENCY, FREQ_VALUE=DISTRIBUTIVE]
     (↑) = ↓1
+
+FirstPhrase → ADV[ADV_TYPE=FREQUENCY, FREQ_VALUE=HIGH]
+    (↑) = ↓1
+
+FirstPhrase → ADV[ADV_TYPE=FREQUENCY, FREQ_VALUE=SOMETIMES]
+    (↑) = ↓1
+
+FirstPhrase → ADV[ADV_TYPE=FREQUENCY, FREQ_VALUE=OCCASIONAL]
+    (↑) = ↓1
+
+FirstPhrase → ADV[ADV_TYPE=FREQUENCY, FREQ_VALUE=LOW]
+    (↑) = ↓1
+
+FirstPhrase → ADV[LEMMA=agad]
+    (↑) = ↓1
+
+FirstPhrase → ADV[LEMMA=kaagad]
+    (↑) = ↓1
+
+FirstPhrase → ADV[LEMMA=magdamag]
+    (↑) = ↓1
+
+FirstPhrase → ADV[LEMMA=maghapon]
+    (↑) = ↓1
 ```
 
 ## GERUND
@@ -1390,6 +1418,41 @@ Judgement → Judgement PART[CLITIC_CLASS=2P]
     ↓2 ∈ (↑ ADJ)
 ```
 
+## LaterAdv
+
+```text
+LaterAdv → PART[LINK=NA] LaterLinkedAdv
+    (↑) = ↓2
+
+LaterAdv → PART[LINK=NG] LaterLinkedAdv
+    (↑) = ↓2
+
+LaterAdv → PART[LINK=NA, LEMMA=nang] NangAdv
+    (↑) = ↓2
+```
+
+## LaterLinkedAdv
+
+```text
+LaterLinkedAdv → ADV[LEMMA=bigla]
+    (↑) = ↓1
+
+LaterLinkedAdv → ADV[ADV_TYPE=FREQUENCY, FREQ_VALUE=HABITUAL]
+    (↑) = ↓1
+
+LaterLinkedAdv → ADV[ADV_TYPE=FREQUENCY, FREQ_VALUE=HIGH]
+    (↑) = ↓1
+
+LaterLinkedAdv → ADV[ADV_TYPE=FREQUENCY, FREQ_VALUE=SOMETIMES]
+    (↑) = ↓1
+
+LaterLinkedAdv → ADV[ADV_TYPE=FREQUENCY, FREQ_VALUE=OCCASIONAL]
+    (↑) = ↓1
+
+LaterLinkedAdv → ADV[ADV_TYPE=FREQUENCY, FREQ_VALUE=LOW]
+    (↑) = ↓1
+```
+
 ## LaterTime
 
 ```text
@@ -1397,6 +1460,31 @@ LaterTime → NangTime
     (↑) = ↓1
 
 LaterTime → ClockTime
+    (↑) = ↓1
+```
+
+## LinkedAdv
+
+```text
+LinkedAdv → ADV[ADV_TYPE=FREQUENCY]
+    (↑) = ↓1
+
+LinkedAdv → ADV[LEMMA=bigla]
+    (↑) = ↓1
+
+LinkedAdv → ADV[LEMMA=agad]
+    (↑) = ↓1
+
+LinkedAdv → ADV[LEMMA=kaagad]
+    (↑) = ↓1
+
+LinkedAdv → ADV[LEMMA=magdamag]
+    (↑) = ↓1
+
+LinkedAdv → ADV[LEMMA=maghapon]
+    (↑) = ↓1
+
+LinkedAdv → ADV[LEMMA=mag-isa]
     (↑) = ↓1
 ```
 
@@ -1494,6 +1582,9 @@ MidTime → PP[TIME_FRAME=PAST]
     (↑) = ↓1
 
 MidTime → NangTime
+    (↑) = ↓1
+
+MidTime → LaterAdv
     (↑) = ↓1
 ```
 
@@ -4650,6 +4741,31 @@ N_LONG_LIST_3PLUS → N_LONG_LIST_3PLUS PUNCT[PUNCT_CLASS=COMMA] N
     ¬ (↓3 COORD)
 ```
 
+## NangAdv
+
+```text
+NangAdv → ADV[LEMMA=bigla]
+    (↑) = ↓1
+
+NangAdv → ADV[LEMMA=magdamag]
+    (↑) = ↓1
+
+NangAdv → ADV[LEMMA=maghapon]
+    (↑) = ↓1
+
+NangAdv → ADV[ADV_TYPE=FREQUENCY, FREQ_VALUE=HIGH]
+    (↑) = ↓1
+
+NangAdv → ADV[ADV_TYPE=FREQUENCY, FREQ_VALUE=SOMETIMES]
+    (↑) = ↓1
+
+NangAdv → ADV[ADV_TYPE=FREQUENCY, FREQ_VALUE=OCCASIONAL]
+    (↑) = ↓1
+
+NangAdv → ADV[ADV_TYPE=FREQUENCY, FREQ_VALUE=LOW]
+    (↑) = ↓1
+```
+
 ## NangTime
 
 ```text
@@ -6096,6 +6212,136 @@ S → ADJ[PREDICATIVE] V[VOICE=AV] NP[CASE=DAT] NP[CASE=NOM]
     (↑ PREDICATIVE) = true
     (↓1 PREDICATIVE) =c true
 
+S → ADJ[PREDICATIVE] V[VOICE=OV, MOOD=SOC] NP[CASE=NOM]
+    (↑ PRED) = 'ADJ <SUBJ, XCOMP>'
+    (↑ SUBJ) = ↓3
+    (↑ XCOMP) = ↓2
+    (↑ XCOMP SUBJ) = (↑ SUBJ)
+    (↑ XCOMP OBJ-AGENT PRED) = 'PRO'
+    (↑ ADJ_LEMMA) = ↓1 LEMMA
+    (↑ PREDICATIVE) = true
+    (↓1 PREDICATIVE) =c true
+    ¬ (↓1 STATIVE_PRED)
+    (↓1 LEMMA) ≠ 'tapos'
+
+S → ADJ[PREDICATIVE] V[VOICE=OV, MOOD=SOC] NP[CASE=GEN] NP[CASE=NOM]
+    (↑ PRED) = 'ADJ <SUBJ, XCOMP>'
+    (↑ SUBJ) = ↓4
+    (↑ XCOMP) = ↓2
+    (↑ XCOMP SUBJ) = (↑ SUBJ)
+    (↑ XCOMP OBJ-AGENT) = ↓3
+    (↑ ADJ_LEMMA) = ↓1 LEMMA
+    (↑ PREDICATIVE) = true
+    (↓1 PREDICATIVE) =c true
+    ¬ (↓1 STATIVE_PRED)
+    (↓1 LEMMA) ≠ 'tapos'
+
+S → ADJ[PREDICATIVE] V[VOICE=DV, MOOD=SOC] NP[CASE=NOM] NP[CASE=GEN]
+    (↑ PRED) = 'ADJ <SUBJ, XCOMP>'
+    (↑ SUBJ) = ↓3
+    (↑ XCOMP) = ↓2
+    (↑ XCOMP SUBJ) = (↑ SUBJ)
+    (↑ XCOMP OBJ-AGENT PRED) = 'PRO'
+    (↑ XCOMP OBJ-PATIENT) = ↓4
+    (↓4 MARKER) =c 'NG'
+    (↑ ADJ_LEMMA) = ↓1 LEMMA
+    (↑ PREDICATIVE) = true
+    (↓1 PREDICATIVE) =c true
+    ¬ (↓1 STATIVE_PRED)
+    (↓1 LEMMA) ≠ 'tapos'
+
+S → ADJ[PREDICATIVE] V[VOICE=DV, MOOD=SOC] NP[CASE=GEN] NP[CASE=NOM]
+    (↑ PRED) = 'ADJ <SUBJ, XCOMP>'
+    (↑ SUBJ) = ↓4
+    (↑ XCOMP) = ↓2
+    (↑ XCOMP SUBJ) = (↑ SUBJ)
+    (↑ XCOMP OBJ-AGENT PRED) = 'PRO'
+    (↑ XCOMP OBJ-PATIENT) = ↓3
+    (↓3 MARKER) =c 'NG'
+    ¬ (↓3 SEM_CLASS)
+    (↑ ADJ_LEMMA) = ↓1 LEMMA
+    (↑ PREDICATIVE) = true
+    (↓1 PREDICATIVE) =c true
+    ¬ (↓1 STATIVE_PRED)
+    (↓1 LEMMA) ≠ 'tapos'
+
+S → ADJ[PREDICATIVE] V[VOICE=DV, MOOD=SOC] NP[CASE=NOM]
+    (↑ PRED) = 'ADJ <SUBJ, XCOMP>'
+    (↑ SUBJ) = ↓3
+    (↑ XCOMP) = ↓2
+    (↑ XCOMP SUBJ) = (↑ SUBJ)
+    (↑ XCOMP OBJ-AGENT PRED) = 'PRO'
+    (↑ ADJ_LEMMA) = ↓1 LEMMA
+    (↑ PREDICATIVE) = true
+    (↓1 PREDICATIVE) =c true
+    ¬ (↓1 STATIVE_PRED)
+    (↓1 LEMMA) ≠ 'tapos'
+
+S → ADJ[PREDICATIVE] V[VOICE=DV, MOOD=SOC] NP[CASE=GEN] NP[CASE=NOM]
+    (↑ PRED) = 'ADJ <SUBJ, XCOMP>'
+    (↑ SUBJ) = ↓4
+    (↑ XCOMP) = ↓2
+    (↑ XCOMP SUBJ) = (↑ SUBJ)
+    (↑ XCOMP OBJ-AGENT) = ↓3
+    (↑ ADJ_LEMMA) = ↓1 LEMMA
+    (↑ PREDICATIVE) = true
+    (↓1 PREDICATIVE) =c true
+    ¬ (↓1 STATIVE_PRED)
+    (↓1 LEMMA) ≠ 'tapos'
+
+S → ADJ[PREDICATIVE] V[VOICE=IV, MOOD=SOC] NP[CASE=NOM] NP[CASE=GEN]
+    (↑ PRED) = 'ADJ <SUBJ, XCOMP>'
+    (↑ SUBJ) = ↓3
+    (↑ XCOMP) = ↓2
+    (↑ XCOMP SUBJ) = (↑ SUBJ)
+    (↑ XCOMP OBJ-AGENT PRED) = 'PRO'
+    (↑ XCOMP OBJ-PATIENT) = ↓4
+    (↓4 MARKER) =c 'NG'
+    (↑ ADJ_LEMMA) = ↓1 LEMMA
+    (↑ PREDICATIVE) = true
+    (↓1 PREDICATIVE) =c true
+    ¬ (↓1 STATIVE_PRED)
+    (↓1 LEMMA) ≠ 'tapos'
+
+S → ADJ[PREDICATIVE] V[VOICE=IV, MOOD=SOC] NP[CASE=GEN] NP[CASE=NOM]
+    (↑ PRED) = 'ADJ <SUBJ, XCOMP>'
+    (↑ SUBJ) = ↓4
+    (↑ XCOMP) = ↓2
+    (↑ XCOMP SUBJ) = (↑ SUBJ)
+    (↑ XCOMP OBJ-AGENT PRED) = 'PRO'
+    (↑ XCOMP OBJ-PATIENT) = ↓3
+    (↓3 MARKER) =c 'NG'
+    ¬ (↓3 SEM_CLASS)
+    (↑ ADJ_LEMMA) = ↓1 LEMMA
+    (↑ PREDICATIVE) = true
+    (↓1 PREDICATIVE) =c true
+    ¬ (↓1 STATIVE_PRED)
+    (↓1 LEMMA) ≠ 'tapos'
+
+S → ADJ[PREDICATIVE] V[VOICE=IV, MOOD=SOC] NP[CASE=NOM]
+    (↑ PRED) = 'ADJ <SUBJ, XCOMP>'
+    (↑ SUBJ) = ↓3
+    (↑ XCOMP) = ↓2
+    (↑ XCOMP SUBJ) = (↑ SUBJ)
+    (↑ XCOMP OBJ-AGENT PRED) = 'PRO'
+    (↑ ADJ_LEMMA) = ↓1 LEMMA
+    (↑ PREDICATIVE) = true
+    (↓1 PREDICATIVE) =c true
+    ¬ (↓1 STATIVE_PRED)
+    (↓1 LEMMA) ≠ 'tapos'
+
+S → ADJ[PREDICATIVE] V[VOICE=IV, MOOD=SOC] NP[CASE=GEN] NP[CASE=NOM]
+    (↑ PRED) = 'ADJ <SUBJ, XCOMP>'
+    (↑ SUBJ) = ↓4
+    (↑ XCOMP) = ↓2
+    (↑ XCOMP SUBJ) = (↑ SUBJ)
+    (↑ XCOMP OBJ-AGENT) = ↓3
+    (↑ ADJ_LEMMA) = ↓1 LEMMA
+    (↑ PREDICATIVE) = true
+    (↓1 PREDICATIVE) =c true
+    ¬ (↓1 STATIVE_PRED)
+    (↓1 LEMMA) ≠ 'tapos'
+
 S → ADV NP[CASE=NOM]
     (↑ PRED) = 'ADV <SUBJ>'
     (↑ SUBJ) = ↓2
@@ -6749,11 +6995,13 @@ S → V[VOICE=AV, MOOD=NVOL] PART[LINK=NA] S
     (↑) = ↓3
     ↓1 ∈ (↑ ADJ)
     (↓1 SUBJ) = (↓3 SUBJ)
+    ¬ (↓3 ADV_LEMMA)
 
 S → V[VOICE=AV, MOOD=NVOL] PART[LINK=NG] S
     (↑) = ↓3
     ↓1 ∈ (↑ ADJ)
     (↓1 SUBJ) = (↓3 SUBJ)
+    ¬ (↓3 ADV_LEMMA)
 
 S → V[VOICE=AV, MOOD=NVOL] V[VOICE=AV, ASPECT=CTPL]
     (↑) = ↓2
@@ -7298,16 +7546,6 @@ S → PART[LOC_EXISTENTIAL] PART[LINK=NG] S
     ↓1 ∈ (↑ ADJ)
     (↓1 LOC_EXISTENTIAL) =c true
     (↓1 DEIXIS)
-
-S → ADV PART[LINK=NA] S
-    (↑) = ↓3
-    ↓1 ∈ (↑ ADJ)
-    (↓1 ADV_TYPE) =c 'FREQUENCY'
-
-S → ADV PART[LINK=NG] S
-    (↑) = ↓3
-    ↓1 ∈ (↑ ADJ)
-    (↓1 ADV_TYPE) =c 'FREQUENCY'
 
 S → PART[INTENSIFIER] PART[LINK=NA] S
     (↑) = ↓3
@@ -8079,27 +8317,6 @@ S → N NP[CASE=GEN] PUNCT[PUNCT_CLASS=COMMA] S
     ↓1 ∈ (↑ ADJUNCT)
     (↑ TOPIC POSS) = ↓2
     (↓1 SEM_CLASS) =c 'TIME'
-
-S → ADV[ADV_TYPE=FREQUENCY] NP[CASE=NOM] PART[LINK=NG] V[VOICE=AV]
-    (↑ PRED) = ↓4 PRED
-    (↑ VOICE) = ↓4 VOICE
-    (↑ ASPECT) = ↓4 ASPECT
-    (↑ MOOD) = ↓4 MOOD
-    (↑ LEX-ASTRUCT) = ↓4 LEX-ASTRUCT
-    (↑ SUBJ) = ↓2
-    ↓1 ∈ (↑ ADJUNCT)
-    (↓3 LINK) =c 'NG'
-
-S → ADV[ADV_TYPE=FREQUENCY] NP[CASE=NOM] PART[LINK=NG] V[VOICE=AV] NP[CASE=GEN]
-    (↑ PRED) = ↓4 PRED
-    (↑ VOICE) = ↓4 VOICE
-    (↑ ASPECT) = ↓4 ASPECT
-    (↑ MOOD) = ↓4 MOOD
-    (↑ LEX-ASTRUCT) = ↓4 LEX-ASTRUCT
-    (↑ SUBJ) = ↓2
-    (↑ OBJ) = ↓5
-    ↓1 ∈ (↑ ADJUNCT)
-    (↓3 LINK) =c 'NG'
 
 S → AdvP PUNCT[PUNCT_CLASS=COMMA] S
     (↑) = ↓3
@@ -15878,6 +16095,81 @@ S → S_MID NP[CASE=DAT]
     (↑) = ↓1
     ↓2 ∈ (↑ ADJUNCT)
 
+S → LinkedAdv PART[LINK=NA] S
+    (↑) = ↓3
+    ↓1 ∈ (↑ ADJ)
+
+S → PART[POLARITY=NEG] LinkedAdv PART[LINK=NA] S
+    (↑) = ↓4
+    ↓2 ∈ (↑ ADJ)
+    (↓2 POLARITY) = 'NEG'
+    ¬ (↓1 MOOD)
+    ¬ (↓1 EXISTENTIAL)
+
+S → LinkedAdv PART[LINK=NG] S
+    (↑) = ↓3
+    ↓1 ∈ (↑ ADJ)
+
+S → PART[POLARITY=NEG] LinkedAdv PART[LINK=NG] S
+    (↑) = ↓4
+    ↓2 ∈ (↑ ADJ)
+    (↓2 POLARITY) = 'NEG'
+    ¬ (↓1 MOOD)
+    ¬ (↓1 EXISTENTIAL)
+
+S → V[CTRL_CLASS=MODAL] LinkedAdv NP[CASE=NOM] PART[LINK=NA] S_XCOMP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↓1 MODAL) =c true
+    (↑ SUBJ) = ↓3
+    (↑ XCOMP) = ↓5
+    (↑ SUBJ) = (↑ XCOMP REL-PRO)
+    ↓2 ∈ (↑ XCOMP ADJ)
+
+S → V[CTRL_CLASS=MODAL] LinkedAdv NP[CASE=NOM] PART[LINK=NG] S_XCOMP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↓1 MODAL) =c true
+    (↑ SUBJ) = ↓3
+    (↑ XCOMP) = ↓5
+    (↑ SUBJ) = (↑ XCOMP REL-PRO)
+    ↓2 ∈ (↑ XCOMP ADJ)
+
+S → V[CTRL_CLASS=MODAL] LinkedAdv NP[CASE=GEN] PART[LINK=NA] S_XCOMP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↓1 MODAL) =c true
+    (↑ SUBJ) = ↓3
+    (↑ XCOMP) = ↓5
+    (↑ SUBJ) = (↑ XCOMP REL-PRO)
+    ↓2 ∈ (↑ XCOMP ADJ)
+
+S → V[CTRL_CLASS=MODAL] LinkedAdv NP[CASE=GEN] PART[LINK=NG] S_XCOMP
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↓1 MODAL) =c true
+    (↑ SUBJ) = ↓3
+    (↑ XCOMP) = ↓5
+    (↑ SUBJ) = (↑ XCOMP REL-PRO)
+    ↓2 ∈ (↑ XCOMP ADJ)
+
+S → S LaterAdv
+    (↑) = ↓1
+    ↓2 ∈ (↑ ADJUNCT)
+    (↓1 VOICE)
+
 S → PREP[PREP_TYPE=SOURCE] NP[CASE=NOM] NP[CASE=DAT]
     (↑ PRED) = 'BE-PP <SUBJ>'
     (↑ PREDICATIVE) = true
@@ -16749,16 +17041,6 @@ S_GAP → PART[LOC_EXISTENTIAL] PART[LINK=NG] S_GAP
     (↓1 LOC_EXISTENTIAL) =c true
     (↓1 DEIXIS)
 
-S_GAP → ADV PART[LINK=NA] S_GAP
-    (↑) = ↓3
-    ↓1 ∈ (↑ ADJ)
-    (↓1 ADV_TYPE) =c 'FREQUENCY'
-
-S_GAP → ADV PART[LINK=NG] S_GAP
-    (↑) = ↓3
-    ↓1 ∈ (↑ ADJ)
-    (↓1 ADV_TYPE) =c 'FREQUENCY'
-
 S_GAP → PART[LOC_EXISTENTIAL] N
     (↑ PRED) = 'LOC <SUBJ>'
     (↑ SUBJ) = (↑ REL-PRO)
@@ -16783,6 +17065,17 @@ S_GAP → PART[LOC_EXISTENTIAL]
     (↓1 DEIXIS)
 
 S_GAP → V[VOICE=DV, CAUS=NONE] NP[CASE=GEN] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↑ OBJ-AGENT) = ↓2
+    (↑ OBJ-PATIENT) = ↓3
+    (↓3 MARKER) =c 'NG'
+
+S_GAP → V[VOICE=IV] NP[CASE=GEN] NP[CASE=GEN]
     (↑ PRED) = ↓1 PRED
     (↑ VOICE) = ↓1 VOICE
     (↑ ASPECT) = ↓1 ASPECT
@@ -17113,6 +17406,28 @@ S_GAP → V_MID NP[CASE=DAT]
     (↑) = ↓1
     (↑ SUBJ) = (↑ REL-PRO)
     ↓2 ∈ (↑ ADJUNCT)
+
+S_GAP → LinkedAdv PART[LINK=NA] S_GAP
+    (↑) = ↓3
+    ↓1 ∈ (↑ ADJ)
+
+S_GAP → PART[POLARITY=NEG] LinkedAdv PART[LINK=NA] S_GAP
+    (↑) = ↓4
+    ↓2 ∈ (↑ ADJ)
+    (↓2 POLARITY) = 'NEG'
+    ¬ (↓1 MOOD)
+    ¬ (↓1 EXISTENTIAL)
+
+S_GAP → LinkedAdv PART[LINK=NG] S_GAP
+    (↑) = ↓3
+    ↓1 ∈ (↑ ADJ)
+
+S_GAP → PART[POLARITY=NEG] LinkedAdv PART[LINK=NG] S_GAP
+    (↑) = ↓4
+    ↓2 ∈ (↑ ADJ)
+    (↓2 POLARITY) = 'NEG'
+    ¬ (↓1 MOOD)
+    ¬ (↓1 EXISTENTIAL)
 
 S_GAP → PART[LOC_EXISTENTIAL] NearPlace
     (↑ PRED) = 'LOC <SUBJ>'
@@ -17678,6 +17993,16 @@ S_GAP_NA → V[VOICE=IV] NP[CASE=DAT]
     ↓2 ∈ (↑ ADJUNCT)
 
 S_GAP_NA → V[VOICE=DV, CAUS=NONE] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↑ OBJ-PATIENT) = ↓2
+    (↓2 MARKER) =c 'NG'
+
+S_GAP_NA → V[VOICE=IV] NP[CASE=GEN]
     (↑ PRED) = ↓1 PRED
     (↑ VOICE) = ↓1 VOICE
     (↑ ASPECT) = ↓1 ASPECT
@@ -18450,6 +18775,28 @@ S_GAP_PREDADJ → S_GAP_PREDADJ PART[COORD=OR] S_GAP_PREDADJ
     (↑ SUBJ) = ↓3 SUBJ
     (↑ REL-PRO) = ↓1 REL-PRO
     (↑ REL-PRO) = ↓3 REL-PRO
+
+S_GAP_PREDADJ → LinkedAdv PART[LINK=NA] S_GAP_PREDADJ
+    (↑) = ↓3
+    ↓1 ∈ (↑ ADJ)
+
+S_GAP_PREDADJ → PART[POLARITY=NEG] LinkedAdv PART[LINK=NA] S_GAP_PREDADJ
+    (↑) = ↓4
+    ↓2 ∈ (↑ ADJ)
+    (↓2 POLARITY) = 'NEG'
+    ¬ (↓1 MOOD)
+    ¬ (↓1 EXISTENTIAL)
+
+S_GAP_PREDADJ → LinkedAdv PART[LINK=NG] S_GAP_PREDADJ
+    (↑) = ↓3
+    ↓1 ∈ (↑ ADJ)
+
+S_GAP_PREDADJ → PART[POLARITY=NEG] LinkedAdv PART[LINK=NG] S_GAP_PREDADJ
+    (↑) = ↓4
+    ↓2 ∈ (↑ ADJ)
+    (↓2 POLARITY) = 'NEG'
+    ¬ (↓1 MOOD)
+    ¬ (↓1 EXISTENTIAL)
 ```
 
 ## S_GAP_WANTED
@@ -20616,6 +20963,11 @@ S_TIMED → S NangTime
     (↓1 PREDICATIVE) =c true
     ¬ (↓1 VOICE)
     ¬ (↓1 XCOMP)
+
+S_TIMED → S LaterAdv
+    (↑) = ↓1
+    ↓2 ∈ (↑ ADJUNCT)
+    (↓1 VOICE)
 ```
 
 ## S_WANTED_BY_AGENT
@@ -21896,6 +22248,50 @@ S_XCOMP[SUBJ_GAP=true] → V_MID NP[CASE=DAT]
     (↑) = ↓1
     (↑ SUBJ) = (↑ REL-PRO)
     ↓2 ∈ (↑ ADJUNCT)
+
+S_XCOMP[SUBJ_GAP=true] → LinkedAdv PART[LINK=NA] S_XCOMP[SUBJ_GAP=true]
+    (↑) = ↓3
+    ↓1 ∈ (↑ ADJ)
+
+S_XCOMP[SUBJ_GAP=true] → PART[POLARITY=NEG] LinkedAdv PART[LINK=NA] S_XCOMP[SUBJ_GAP=true]
+    (↑) = ↓4
+    ↓2 ∈ (↑ ADJ)
+    (↓2 POLARITY) = 'NEG'
+    ¬ (↓1 MOOD)
+    ¬ (↓1 EXISTENTIAL)
+
+S_XCOMP[SUBJ_GAP=true] → LinkedAdv PART[LINK=NG] S_XCOMP[SUBJ_GAP=true]
+    (↑) = ↓3
+    ↓1 ∈ (↑ ADJ)
+
+S_XCOMP[SUBJ_GAP=true] → PART[POLARITY=NEG] LinkedAdv PART[LINK=NG] S_XCOMP[SUBJ_GAP=true]
+    (↑) = ↓4
+    ↓2 ∈ (↑ ADJ)
+    (↓2 POLARITY) = 'NEG'
+    ¬ (↓1 MOOD)
+    ¬ (↓1 EXISTENTIAL)
+
+S_XCOMP[ACTOR_GAP=true] → LinkedAdv PART[LINK=NA] S_XCOMP[ACTOR_GAP=true]
+    (↑) = ↓3
+    ↓1 ∈ (↑ ADJ)
+
+S_XCOMP[ACTOR_GAP=true] → PART[POLARITY=NEG] LinkedAdv PART[LINK=NA] S_XCOMP[ACTOR_GAP=true]
+    (↑) = ↓4
+    ↓2 ∈ (↑ ADJ)
+    (↓2 POLARITY) = 'NEG'
+    ¬ (↓1 MOOD)
+    ¬ (↓1 EXISTENTIAL)
+
+S_XCOMP[ACTOR_GAP=true] → LinkedAdv PART[LINK=NG] S_XCOMP[ACTOR_GAP=true]
+    (↑) = ↓3
+    ↓1 ∈ (↑ ADJ)
+
+S_XCOMP[ACTOR_GAP=true] → PART[POLARITY=NEG] LinkedAdv PART[LINK=NG] S_XCOMP[ACTOR_GAP=true]
+    (↑) = ↓4
+    ↓2 ∈ (↑ ADJ)
+    (↓2 POLARITY) = 'NEG'
+    ¬ (↓1 MOOD)
+    ¬ (↓1 EXISTENTIAL)
 ```
 
 ## S_XCOMP_BARE

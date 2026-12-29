@@ -29,7 +29,9 @@ topic are in the right place is for :mod:`tgllfg.lmt.first_phrases` to say.
 
 from itertools import product
 
-from ..core.feats import PARTS_OF_DAY, TIME_CLASSES
+from ..core.feats import (
+    PARTS_OF_DAY, TIME_CLASSES, UNLINKED_ADVERBS, UNLINKED_FREQUENCIES,
+)
 from ._helpers import _COMMA, _NOT_A_PRONOUN
 from .grammar import Rule
 
@@ -86,11 +88,16 @@ def _phrase_rules() -> list[Rule]:
         "FirstPhrase", [_SA_MARKER, "ADV[ADV_TYPE=TIME, DEIXIS_TIME=PRES]"],
         ["(↑) = ↓2", "(↑ CASE) = 'DAT'", "(↑ MARKER) = ↓1 MARKER"],
     ))
-    # *taun-taon* "every year", but not *lagi* or *madalas*, which take a linker
-    rules.append(Rule(
-        "FirstPhrase", ["ADV[ADV_TYPE=FREQUENCY, FREQ_VALUE=DISTRIBUTIVE]"],
-        [_HEAD],
-    ))
+    # *taun-taon* "every year", *madalas* and *magdamag*, but not *lagi* or
+    # *bigla*, which need a linker (cfg/linked_adverbs.py)
+    rules += [
+        Rule("FirstPhrase", [adverb], [_HEAD])
+        for adverb in (
+            *(f"ADV[ADV_TYPE=FREQUENCY, FREQ_VALUE={value}]"
+              for value in UNLINKED_FREQUENCIES),
+            *(f"ADV[LEMMA={lemma}]" for lemma in UNLINKED_ADVERBS),
+        )
+    ]
     # ``Umaga siya kumain.`` The *nang* of *Kumain siya nang umaga* is gone
     # (Schachter & Otanes 1972 §7.2). Only before a verb: *Magandang hapon,
     # kumusta ka?* is a greeting.

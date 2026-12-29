@@ -139,4 +139,28 @@ PARTS_OF_DAY: tuple[str, ...] = (
 )
 
 
-__all__ = ["BINARY_FEATS", "NOT_A_PLACE", "PARTS_OF_DAY", "TIME_CLASSES"]
+# Adverbs with a linker before the clause: ``Biglang umalis ang bisita.`` Those
+# with ``ADV_TYPE=FREQUENCY``, such as *palagi*, take one as well (#334).
+LINKED_ADVERBS: tuple[str, ...] = (
+    "bigla", "agad", "kaagad", "magdamag", "maghapon", "mag-isa",
+)
+
+# How often, of the adverbs that take the linker behind a verb too: ``Kumakain
+# siyang palagi.`` *Uli* "again" is not one of them.
+FREQUENCIES_WITH_LINKER: tuple[str, ...] = (
+    "HABITUAL", "HIGH", "SOMETIMES", "OCCASIONAL", "LOW",
+)
+
+# Those that can come first without a linker: ``Madalas magsimba si Lolita.``,
+# ``Magdamag kumanta ang mga bata.`` (Schachter & Otanes 1972 §6.8, Ramos & Cena
+# 1990 p. 71), but not *palagi* or *bigla*.
+UNLINKED_FREQUENCIES: tuple[str, ...] = (
+    "DISTRIBUTIVE", "HIGH", "SOMETIMES", "OCCASIONAL", "LOW",
+)
+UNLINKED_ADVERBS: tuple[str, ...] = ("agad", "kaagad", "magdamag", "maghapon")
+
+
+__all__ = [
+    "BINARY_FEATS", "FREQUENCIES_WITH_LINKER", "LINKED_ADVERBS", "NOT_A_PLACE",
+    "PARTS_OF_DAY", "TIME_CLASSES", "UNLINKED_ADVERBS", "UNLINKED_FREQUENCIES",
+]

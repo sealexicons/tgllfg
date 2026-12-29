@@ -43,6 +43,8 @@ fifth, after np / clause / clitic / negation, and before control /
 discourse — see the plan's "Migration strategy" §H.
 """
 
+from itertools import product
+
 from ..core.feats import TIME_CLASSES
 from ._helpers import _NOT_A_PRONOUN, _eqs, _object_after_dat
 from .grammar import Rule
@@ -447,7 +449,7 @@ def register_rules(rules: list[Rule]) -> None:
     # PART[LINK] S`` rule. When an ay-fronted topic-NP has a deictic-
     # existential pre-V modifier inside its inner comment clause,
     # that inner clause is SUBJ-gapped (S_GAP) and the modifier
-    # wrap must match at the S_GAP level. Mirrors c39's S_GAP variant.
+    # wrap must match at the S_GAP level.
     for link in ("NA", "NG"):
         rules.append(Rule(
             "S_GAP",
@@ -457,30 +459,6 @@ def register_rules(rules: list[Rule]) -> None:
                 "↓1 ∈ (↑ ADJ)",
                 "(↓1 LOC_EXISTENTIAL) =c true",
                 "(↓1 DEIXIS)",
-            ],
-        ))
-
-    # --- Phase 9.X.c39: FREQUENCY-ADV pre-V modifier in S_GAP -----
-    #
-    # ``Ang silangang Pilipinas ay laging dinadalaw ng mga bagyo.``
-    #     (PANAHON sent-35)
-    #
-    # S_GAP-internal variant of the cfg/clause.py ``S → ADV
-    # PART[LINK] S`` rule. When a FREQUENCY-ADV pre-V modifier
-    # appears inside an ay-fronted topic-comment structure, the
-    # inner clause is SUBJ-gapped (S_GAP) and the ADV-wrap must
-    # match at the S_GAP level. The recursion mirrors the regular
-    # S-headed rule with ``S_GAP`` substituted; the matrix S_GAP
-    # inherits the inner S_GAP's f-structure (preserving REL-PRO
-    # binding) and the ADV joins ADJ.
-    for link in ("NA", "NG"):
-        rules.append(Rule(
-            "S_GAP",
-            ["ADV", f"PART[LINK={link}]", "S_GAP"],
-            [
-                "(↑) = ↓3",
-                "↓1 ∈ (↑ ADJ)",
-                "(↓1 ADV_TYPE) =c 'FREQUENCY'",
             ],
         ))
 
@@ -1536,12 +1514,16 @@ def register_rules(rules: list[Rule]) -> None:
         ))
     # With what is given (#330): ``Gusto ko siyang bigyan ng pera.``, and
     # with the giver too: ``ang batang binigyan ni Linda ng pera``. Only a
-    # verb with a frame for it, such as *bigyan*, can have an OBJ-PATIENT.
-    for gap, agent in (("S_GAP_NA", []), ("S_GAP", ["NP[CASE=GEN]"])):
+    # verb with a frame for it, such as *bigyan* or *ibili*, can have an
+    # OBJ-PATIENT: ``Sino ang ibinili mo ng laruan?`` (#334)
+    for (gap, agent), verb in product(
+        (("S_GAP_NA", []), ("S_GAP", ["NP[CASE=GEN]"])),
+        ("V[VOICE=DV, CAUS=NONE]", "V[VOICE=IV]"),
+    ):
         given = 2 + len(agent)
         rules.append(Rule(
             gap,
-            ["V[VOICE=DV, CAUS=NONE]", *agent, "NP[CASE=GEN]"],
+            [verb, *agent, "NP[CASE=GEN]"],
             _eqs(
                 "(↑ SUBJ) = (↑ REL-PRO)",
                 *(["(↑ OBJ-AGENT) = ↓2"] if agent else []),

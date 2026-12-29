@@ -64,6 +64,31 @@
     APPL: BEN
   intrinsic: IV_BEN_AGENT_PATIENT_BENEFICIARY
 
+# *Ibili* is "buy for" as well (S&O 1972 §5.7), though other verbs with a plain
+# *i-* have the thing as subject: *ibigay* (#334).
+- lemma: bili
+  voice: IV
+  pred: "BUY-FOR <SUBJ, OBJ-AGENT>"
+  a_structure: [AGENT, BENEFICIARY]
+  gf_defaults:
+    BENEFICIARY: SUBJ
+    AGENT: OBJ-AGENT
+  morph_constraints:
+    APPL: CONVEY
+  intrinsic: IV_BEN_AGENT_BENEFICIARY
+
+- lemma: bili
+  voice: IV
+  pred: "BUY-FOR <SUBJ, OBJ-AGENT, OBJ-PATIENT>"
+  a_structure: [AGENT, PATIENT, BENEFICIARY]
+  gf_defaults:
+    BENEFICIARY: SUBJ
+    AGENT: OBJ-AGENT
+    PATIENT: OBJ-PATIENT
+  morph_constraints:
+    APPL: CONVEY
+  intrinsic: IV_BEN_AGENT_PATIENT_BENEFICIARY
+
 - lemma: bili
   voice: IV
   pred: "BUY-WITH <SUBJ, OBJ-AGENT>"

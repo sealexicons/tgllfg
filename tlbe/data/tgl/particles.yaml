@@ -2272,6 +2272,9 @@
 - surface: lagi
   pos: ADV
   feats: {ADV_TYPE: FREQUENCY, FREQ_VALUE: HABITUAL, LEMMA: lagi}
+- surface: parati
+  pos: ADV
+  feats: {ADV_TYPE: FREQUENCY, FREQ_VALUE: HABITUAL, LEMMA: parati}
 - surface: minsan
   pos: ADV
   affix_class: [adv_redup]
@@ -2679,6 +2682,9 @@
 - surface: magdamag
   pos: ADV
   feats: {ADV_TYPE: TIME, LEMMA: magdamag}
+- surface: maghapon
+  pos: ADV
+  feats: {ADV_TYPE: TIME, LEMMA: maghapon}
 # *Eh* ends a sentence that gives a reason: ``Masakit ang ulo ko, eh.``
 # It isn't an interjection here, because *eh, di* means "so then": as one
 # it would leave *di* as the negative in ``Eh, di huli na tayo.``
@@ -2801,7 +2807,10 @@
 
 - surface: bihira
   pos: ADV
-  feats: {ADV_TYPE: FREQUENCY, LEMMA: bihira}
+  feats: {ADV_TYPE: FREQUENCY, FREQ_VALUE: LOW, LEMMA: bihira}
+- surface: madalang
+  pos: ADV
+  feats: {ADV_TYPE: FREQUENCY, FREQ_VALUE: LOW, LEMMA: madalang}
 
 # X-Y reduplication fixed forms — these are hyphenated in canonical
 # Tagalog orthography (``manaka-naka``); the tokenizer's

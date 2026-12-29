@@ -5122,12 +5122,6 @@
   source: audit-corpus
   loan: SPANISH
 
-- citation: maghapon
-  pos: NOUN
-  gloss: the whole afternoon
-  feats: {SEM_CLASS: TIME}
-  source: audit-corpus
-
 - citation: magkaibigan
   pos: NOUN
   gloss: mutual friends; pair or group of friends

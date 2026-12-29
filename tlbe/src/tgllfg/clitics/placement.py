@@ -41,6 +41,10 @@ follows. A pronoun inside the phrase stays there, and the sentence is rejected
 (``*Bukas siya ng gabi aalis.``, ``*Sa bahay siya ni Ana kumain.``, #334). *Ko*
 and its kind may be who acts or whose place it is (:func:`_is_owner_of_place`).
 
+*Palagi*, *bigla* and their kind have the pronouns between them and the linker
+(``Palagi kang nasa bahay.``, #334). They go to the predicate as well
+(:func:`_predicate_after_linked_adverb`).
+
 Other tokens that are not clitics keep their original relative order.
 Words preceding the anchor (e.g. the negation particle ``hindi``)
 are unaffected — they remain ahead of the anchor. Any non-possessor
@@ -66,7 +70,10 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 
 from tgllfg.core.common import MorphAnalysis, Token
-from tgllfg.core.feats import PARTS_OF_DAY, TIME_CLASSES
+from tgllfg.core.feats import (
+    FREQUENCIES_WITH_LINKER, LINKED_ADVERBS, PARTS_OF_DAY, TIME_CLASSES,
+    UNLINKED_ADVERBS, UNLINKED_FREQUENCIES,
+)
 
 DEFAULT_PRIORITY: int = 999
 
@@ -196,6 +203,12 @@ def _find_verbless_anchor(
             any(ma.pos == "ADP" for cs in analyses[1:2] for ma in cs)
         ):
             continue
+        # ``Hindi siya laging nasa bahay.``: the predicate is behind the
+        # linker (#334)
+        if _is_linked_adverb(cands) and _is_linker(
+            [ma for word in analyses[i + 1:i + 2] for ma in word]
+        ):
+            return _predicate_end_after(analyses, i + 1)
         # *Nandito* "is here" and its set are the only PARTs that are
         # predicates by themselves:
         # ``Nandito ba siya?`` (#286).
@@ -558,6 +571,9 @@ def _predicate_after_first_pron(
     """
     if not _is_pron_clitic(analyses[i]):
         return None
+    predicate = _predicate_after_linked_adverb(analyses, i)
+    if predicate is not None:
+        return predicate
     is_subject = any(ma.feats.get("CASE") == "NOM" for ma in analyses[i])
     if is_subject:
         phrase = _phrase_behind_hindi_end(analyses, i)
@@ -574,6 +590,117 @@ def _predicate_after_first_pron(
     ):
         return None
     return end
+
+
+def _is_linked_adverb(cands: list[MorphAnalysis]) -> bool:
+    """*Palagi*, *madalas*, *bigla*, *agad* and the like (#334)."""
+    return any(
+        ma.pos == "ADV" and (
+            ma.feats.get("ADV_TYPE") == "FREQUENCY"
+            or ma.feats.get("LEMMA") in LINKED_ADVERBS
+        )
+        for ma in cands
+    )
+
+
+def _needs_linker(cands: list[MorphAnalysis]) -> bool:
+    """*Palagi*, *lagi* and *bigla*."""
+    return _is_linked_adverb(cands) and any(
+        ma.feats.get("FREQ_VALUE") == "HABITUAL"
+        or ma.feats.get("LEMMA") == "bigla"
+        for ma in cands
+    )
+
+
+def _pronouns_end(analyses: list[list[MorphAnalysis]], i: int) -> int:
+    """Where the pronouns and particles end that start at `i`, with *ito*."""
+    while i < len(analyses) and (
+        _is_clitic_token(analyses[i]) or _is_nominative_dem(analyses[i])
+    ):
+        i += 1
+    return i
+
+
+def _predicate_after_linked_adverb(
+    analyses: list[list[MorphAnalysis]], i: int
+) -> int | None:
+    """If ``analyses[i]`` is a pronoun or *ito* between *palagi* or its like and
+    the linker, the last word of the predicate that it belongs to (#334)::
+
+        palagi ka -ng nasa bahay            palagi -ng nasa bahay ka
+        bigla niya -ng binuksan ang pinto   bigla -ng binuksan niya ang pinto
+        palagi ko siya -ng kasama           palagi -ng kasama ko siya
+    """
+    adverb = i - 1
+    while adverb > 0 and (
+        _is_clitic_token(analyses[adverb])
+        or _is_nominative_dem(analyses[adverb])
+    ):
+        adverb -= 1
+    if adverb < 0 or not _is_linked_adverb(analyses[adverb]):
+        return None
+    link = _pronouns_end(analyses, i)
+    if link == len(analyses) or not _is_linker(analyses[link]):
+        return None
+    end = _predicate_end_after(analyses, link)
+    if _may_start_first_phrase(analyses, adverb):
+        return end
+    # ``Dapat palagi kang nasa bahay.`` ``Dapat lagi kang mag-aral.`` has a rule
+    # with the pronoun in its place.
+    is_after_modal = any(
+        ma.feats.get("CTRL_CLASS") == "MODAL" for ma in analyses[adverb - 1]
+    )
+    return end if (
+        is_after_modal and end is not None and not _is_verb_token(analyses[end])
+    ) else None
+
+
+def _add_linker_after_adverb(
+    analyses: list[list[MorphAnalysis]],
+) -> list[list[MorphAnalysis]]:
+    """Add the linker of *palagi* and *bigla* that isn't written after pronouns
+    and particles: ``Bigla na lang tumawag si Ana.``, ``Palagi ka na lang
+    nagtatrabaho.`` (#334). Right after the adverb it has to be there."""
+    result = list(analyses)
+    for i in reversed(range(len(analyses))):
+        if not _needs_linker(analyses[i]) or not _may_start_first_phrase(
+            analyses, i
+        ):
+            continue
+        end = _pronouns_end(analyses, i + 1)
+        if end in (i + 1, len(analyses)) or _is_linker(analyses[end]):
+            continue
+        if _predicate_end_after(analyses, end - 1) is not None or any(
+            # ``Lagi na lang ikaw ang nagbabayad.``
+            ma.pos == "PRON" and ma.feats.get("CASE") == "NOM"
+            for ma in analyses[end]
+        ):
+            result.insert(end, _word("-ng"))
+    return result
+
+
+def _is_na_beside_adverb(
+    analyses: list[list[MorphAnalysis]], i: int
+) -> bool:
+    """True if *na* at `i` links an adverb to the clause, and isn't "already":
+    ``Madalas na kumakain si Ben.``, ``Umalis na bigla ang bisita.`` (#334). After
+    a vowel the linker would be *-ng*."""
+    if i == 0 or i + 1 >= len(analyses):
+        return False
+    before, after = analyses[i - 1], analyses[i + 1]
+    if _is_linked_adverb(before):
+        return (
+            all(ma.lemma[-1] not in "aeiou" for ma in before)
+            and _pronouns_end(analyses, i + 1) == i + 1
+            and _predicate_end_after(analyses, i) is not None
+        )
+    return _is_verb_token(before) and any(
+        ma.pos == "ADV" and (
+            ma.feats.get("LEMMA") == "bigla"
+            or ma.feats.get("FREQ_VALUE") in FREQUENCIES_WITH_LINKER
+        )
+        for ma in after
+    )
 
 
 def _is_plain_hindi(cands: list[MorphAnalysis]) -> bool:
@@ -881,9 +1008,16 @@ def _is_clock_marker(cands: list[MorphAnalysis]) -> bool:
     )
 
 
-def _is_every(cands: list[MorphAnalysis]) -> bool:
-    """*Taun-taon* "every year" and *araw-araw* "every day"."""
-    return any(ma.feats.get("FREQ_VALUE") == "DISTRIBUTIVE" for ma in cands)
+def _is_first_adverb(cands: list[MorphAnalysis]) -> bool:
+    """*Taun-taon* "every year", *madalas*, *magdamag* and others that can be
+    the first phrase without a linker."""
+    return any(
+        ma.pos == "ADV" and (
+            ma.feats.get("FREQ_VALUE") in UNLINKED_FREQUENCIES
+            or ma.feats.get("LEMMA") in UNLINKED_ADVERBS
+        )
+        for ma in cands
+    )
 
 
 def _is_time_phrase(words: list[list[MorphAnalysis]]) -> bool:
@@ -898,7 +1032,7 @@ def _is_time_phrase(words: list[list[MorphAnalysis]]) -> bool:
         for cands in words
         for ma in cands
     ) or bool(words) and any(
-        _is_every(words[0])
+        _is_first_adverb(words[0])
         or ma.pos == "ADP" and ma.feats.get("CASE") == "DAT"
         or len(words) == 1 and ma.lemma in PARTS_OF_DAY
         for ma in words[0]
@@ -986,14 +1120,16 @@ def _place_dem_after_predicate(
         # not *sa panahong ito*
         if not _is_nominative_dem(analyses[i]) or _is_linker(analyses[i - 1]):
             continue
+        end = _predicate_after_linked_adverb(analyses, i)
         before = i - 1
         while before and _is_clitic_token(analyses[before]):
             before -= 1
-        if not _is_plain_hindi(analyses[before]) and (
+        if end is None and not _is_plain_hindi(analyses[before]) and (
             _first_phrase_start(analyses, i) is None
         ):
             continue
-        end = _phrase_behind_hindi_end(analyses, i)
+        if end is None:
+            end = _phrase_behind_hindi_end(analyses, i)
         if end is None:
             end = _predicate_end_after(analyses, i)
         if end is None:
@@ -1088,7 +1224,7 @@ def _is_in_time_phrase(
     *tuwing Hunyo hanggang Agosto*, *ni Ana* in *noong kaarawan ni Ana*, and
     *taun-taon* (#334)."""
     word = analyses[i]
-    if _may_be_in_time_phrase(word) or _is_every(word):
+    if _may_be_in_time_phrase(word) or _is_first_adverb(word):
         return True
     after = analyses[i + 1] if i + 1 < len(analyses) else []
     if any(ma.pos == "ADP" and ma.feats.get("MARKER") == "SA" for ma in word):
@@ -1417,6 +1553,8 @@ def _is_pre_linker_pron(
     if i + 1 >= len(analyses):
         return False
     if not _is_ng_linker(analyses[i + 1]):
+        return False
+    if _predicate_after_linked_adverb(analyses, i) is not None:
         return False
     # Phase 10.J.post-7.1: exclude the *ADJ-preceded* case — that's
     # the clitic-absorbed-linker pattern (``ADJ + PRON + -ng + V``)
@@ -2332,6 +2470,7 @@ def disambiguate_homophone_clitics(
             out.append([ma for ma in cands if ma.feats.get("is_clitic") is True])
         elif (
             _is_na_before_quantity(analyses, i)
+            or _is_na_beside_adverb(analyses, i)
             or _is_na_before_opener(analyses, i)
             or _is_na_before_kasama(analyses, i)
             or _is_na_before_noun(analyses, i)
@@ -3161,9 +3300,9 @@ def _read_contracted_ang(
             continue
         any_one = _follows_kahit(before)  # *kahit sino* "anyone"
         if not _starts_like_noun(after[0]):
-            out[i] = [*cands, *_ang()] if any_one else _ang()
+            out[i] = [*cands, *_word("ang")] if any_one else _word("ang")
         elif _is_verb_token(after[0]):
-            out[i] = [*cands, *_ang()]
+            out[i] = [*cands, *_word("ang")]
         elif not (
             any_one or _has_nominative(after) or _is_exclamation(before, after)
         ):
@@ -3171,7 +3310,7 @@ def _read_contracted_ang(
             joined = any(
                 "COORD" in ma.feats for ma in _before_question_word(before)
             )
-            out[i] = _ang() if joined else [*cands, *_ang()]
+            out[i] = _word("ang") if joined else [*cands, *_word("ang")]
     return out
 
 
@@ -3245,10 +3384,11 @@ def _is_exclamation(
     )
 
 
-def _ang() -> list[MorphAnalysis]:
+def _word(surface: str) -> list[MorphAnalysis]:
+    """The analyses of a word that the sentence doesn't show."""
     from ..morph.analyzer import _get_default
 
-    return _get_default().analyze_one(Token("ang", "ang", 0, 0))
+    return _get_default().analyze_one(Token(surface, surface, 0, 0))
 
 
 def _is_nominative_dem(cands: list[MorphAnalysis]) -> bool:
@@ -3424,7 +3564,7 @@ def _reorder_clause(
 ) -> list[list[MorphAnalysis]]:
     """:func:`reorder_clitics` for a sentence without a later adjunct clause,
     or for one of the two parts."""
-    analyses = _place_na_after_quantity(analyses)
+    analyses = _place_na_after_quantity(_add_linker_after_adverb(analyses))
     analyses, with_set_word = _set_word_clitics(analyses)
     in_place = {id(cands) for cands in with_set_word}
     analyses, after_huwag = _place_after_huwag(

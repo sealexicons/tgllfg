@@ -1687,6 +1687,57 @@ def register_rules(rules: list[Rule]) -> None:
     ))
 
 
+    # --- #334: the same with another voice ---------------------------
+    #
+    # ``Mabilis puntahan ni Ben ang opisina.`` "Ben goes to the office
+    # quickly." (Schachter & Otanes 1972 §4.17 (4))
+    # ``Matagal ibili si Mario ng sapatos.`` "It takes long to buy Mario
+    # shoes." (Ramos & Cena 1990 p. 71)
+    #
+    # Only the basic form comes without a linker (Kroeger 1991 ch. 5
+    # (64)-(67)), hence ``MOOD=SOC``. *Ayaw* has rules of its own, and *tapos*
+    # is "then" here: ``Tapos ihalo mo ang baboy.``
+    for voice, takes_patient in (("OV", False), ("DV", True), ("IV", True)):
+        nobody = "(↑ XCOMP OBJ-AGENT PRED) = 'PRO'"
+        what_follows = [
+            (["NP[CASE=NOM]"], 3, [nobody]),
+            (["NP[CASE=GEN]", "NP[CASE=NOM]"], 4,
+             ["(↑ XCOMP OBJ-AGENT) = ↓3"]),
+        ]
+        if takes_patient:
+            # ``Magugol ibili ng bigas ang pamilya.`` "It's expensive to buy
+            # rice for the family." (S&O 1972 §3.25). This comes first,
+            # because rice doesn't buy.
+            what_follows[:0] = [
+                (phrases, subject, [
+                    nobody, f"(↑ XCOMP OBJ-PATIENT) = ↓{thing}",
+                    f"(↓{thing} MARKER) =c 'NG'", *is_thing,
+                ])
+                for phrases, subject, thing, is_thing in (
+                    (["NP[CASE=NOM]", "NP[CASE=GEN]"], 3, 4, []),
+                    (["NP[CASE=GEN]", "NP[CASE=NOM]"], 4, 3,
+                     ["¬ (↓3 SEM_CLASS)"]),
+                )
+            ]
+        for phrases, subject, others in what_follows:
+            rules.append(Rule(
+                "S",
+                ["ADJ[PREDICATIVE]", f"V[VOICE={voice}, MOOD=SOC]", *phrases],
+                [
+                    "(↑ PRED) = 'ADJ <SUBJ, XCOMP>'",
+                    f"(↑ SUBJ) = ↓{subject}",
+                    "(↑ XCOMP) = ↓2",
+                    "(↑ XCOMP SUBJ) = (↑ SUBJ)",
+                    *others,
+                    "(↑ ADJ_LEMMA) = ↓1 LEMMA",
+                    "(↑ PREDICATIVE) = true",
+                    "(↓1 PREDICATIVE) =c true",
+                    "¬ (↓1 STATIVE_PRED)",
+                    "(↓1 LEMMA) ≠ 'tapos'",
+                ],
+            ))
+
+
     # --- Phase 9.X.c7: predicative-ADV clause ------------------------
     #
     # ``Bigla ang pagdating ng tag-ulan.`` "The arrival of the rainy
@@ -3570,6 +3621,8 @@ def register_rules(rules: list[Rule]) -> None:
                 "(↑) = ↓3",
                 "↓1 ∈ (↑ ADJ)",
                 "(↓1 SUBJ) = (↓3 SUBJ)",
+                # ``Inantok na bigla si Ester.``: *bigla* describes the verb
+                "¬ (↓3 ADV_LEMMA)",
             ],
         ))
 
@@ -3811,7 +3864,7 @@ def register_rules(rules: list[Rule]) -> None:
     # "be-there V-ing" pattern that English uses with
     # "there + V-ing".
     #
-    # Parallel to the c39 FREQ-ADV pre-V rule: matrix S inherits
+    # Like *palagi* in cfg/linked_adverbs.py: matrix S inherits
     # the inner clause's f-structure (PRED, SUBJ, ASPECT) via
     # ``(↑) = ↓3``, and the LOC_EXISTENTIAL PART joins ADJ as a
     # locative modifier. The DEIXIS check narrows this to the
@@ -3829,43 +3882,6 @@ def register_rules(rules: list[Rule]) -> None:
         ))
 
 
-    # --- Phase 9.X.c39: FREQUENCY-ADV pre-V modifier --------------
-    #
-    # ``Ang silangang Pilipinas ay laging dinadalaw ng mga bagyo.``
-    #     "The eastern Philippines is often visited by storms."
-    #                                              (PANAHON sent-35)
-    #
-    # Parallel to the Phase 5g manner-ADJ rule above, but with a
-    # FREQUENCY-class ADV (``lagi`` / ``palagi`` / ``madalas`` etc.)
-    # in modifier position. The clause-final FREQUENCY AdvP rule
-    # (Phase 5f Commit 5) covers post-V placement; this rule covers
-    # pre-V (clause-medial-with-linker) placement.
-    #
-    # ``ADV`` is the analyzer's category for FREQUENCY-class roots
-    # like ``lagi`` and ``madalas`` (despite their YAML ``pos: PART``,
-    # the analyzer reclassifies them as ADV via the ADV_TYPE feat;
-    # see ``morph/analyzer.py``). The corresponding ADJ-headed
-    # adverbial use (``karaniwang masarap ...``) already composes
-    # via the line-2240 ADJ + linker + S rule because ``karaniwan``
-    # is lexed as ADJ.
-    #
-    # The ADV joins the matrix S's ADJ set; the matrix inherits the
-    # inner S's f-structure (PRED, SUBJ, ASPECT, etc.) via
-    # ``(↑) = ↓3``. ``(↓1 ADV_TYPE) =c 'FREQUENCY'`` keeps non-
-    # frequency ADVs (TIME, MANNER, LOCATION — handled by other
-    # clause-final rules) out of this slot.
-    for link in ("NA", "NG"):
-        rules.append(Rule(
-            "S",
-            ["ADV", f"PART[LINK={link}]", "S"],
-            [
-                "(↑) = ↓3",
-                "↓1 ∈ (↑ ADJ)",
-                "(↓1 ADV_TYPE) =c 'FREQUENCY'",
-            ],
-        ))
-
-
     # --- Phase 9.X.c48: INTENSIFIER PART pre-V modifier --------------
     #
     # ``Talagang kumain ang bata.``    "The child really ate."
@@ -3874,7 +3890,7 @@ def register_rules(rules: list[Rule]) -> None:
     #     "It's really hard to move when the sun is at its zenith."
     #     (PANAHON sent-18 substring)
     #
-    # Parallel to the c39 FREQUENCY-ADV pre-V rule above and the
+    # Like *palagi* in cfg/linked_adverbs.py, and parallel to the
     # Phase 5h PART[INTENSIFIER] + linker + ADJ rule in
     # cfg/nominal.py:2243. PART[INTENSIFIER] (``talaga`` / ``sobra``
     # / ``masyado`` / ``medyo`` / ``lubos``) wraps a verbal S as a
@@ -6091,79 +6107,6 @@ def register_rules(rules: list[Rule]) -> None:
     #
     # The remaining two pins (ADV-fronted, PART-fronted) ARE
     # structural gaps and need new rules.
-
-    # --- Phase 9.V.3: sentence-initial FREQUENCY AdvP + clitic SUBJ ---
-    #
-    # ``Palagi akong nagdadala ng regalo.``
-    #     "I always bring a gift."
-    #     (R&C 1990 Ch5 sent-767 matrix — 9.U Cluster B audit hit)
-    # ``Palagi akong umaalis.``       "I always leave."
-    # ``Madalas akong kumain.``       "I often eat."
-    # ``Lagi akong nagdadala ...``    same shape as palagi.
-    #
-    # Mirrors the Phase 5j Commit 7 modal-control wrap shape:
-    #
-    #   S → V[CTRL_CLASS=MODAL] NP[CASE=NOM] PART[LINK=NG] S_XCOMP
-    #
-    # with FREQUENCY AdvP at the matrix head instead of a modal V.
-    # The clitic NOM-PRON SUBJ sits in Wackernagel 2P after the
-    # AdvP, with the ``-ng`` ligature from ``akong`` / ``kong``
-    # stripped to a standalone PART[LINK=NG] daughter (Phase 5k C1
-    # split_linker_ng pre-pass).
-    #
-    # The matrix S inherits PRED / VOICE / ASPECT / MOOD / LEX-
-    # ASTRUCT from the V daughter (↓4); the AdvP joins ADJUNCT;
-    # the SUBJ binds to the clitic NOM-PRON at ↓2. Unlike the
-    # modal-control wrap there is no XCOMP — the FREQ-ADV is a
-    # simple sentential adjunct.
-    #
-    # Two arities: V[AV] alone (intransitive) or V[AV] + NP[GEN]
-    # (transitive with GEN-OBJ). Both gated by ``(↓3 LINK) =c 'NG'``
-    # to match only the ligature variant and not random PART
-    # daughters. The FREQUENCY gate on ↓1 keeps the rule narrowly
-    # applied to the palagi / madalas / lagi family — other ADV
-    # types (TIME / MANNER / etc.) have separate placement rules.
-    rules.append(Rule(
-        "S",
-        [
-            "ADV[ADV_TYPE=FREQUENCY]",
-            "NP[CASE=NOM]",
-            "PART[LINK=NG]",
-            "V[VOICE=AV]",
-        ],
-        [
-            "(↑ PRED) = ↓4 PRED",
-            "(↑ VOICE) = ↓4 VOICE",
-            "(↑ ASPECT) = ↓4 ASPECT",
-            "(↑ MOOD) = ↓4 MOOD",
-            "(↑ LEX-ASTRUCT) = ↓4 LEX-ASTRUCT",
-            "(↑ SUBJ) = ↓2",
-            "↓1 ∈ (↑ ADJUNCT)",
-            "(↓3 LINK) =c 'NG'",
-        ],
-    ))
-    rules.append(Rule(
-        "S",
-        [
-            "ADV[ADV_TYPE=FREQUENCY]",
-            "NP[CASE=NOM]",
-            "PART[LINK=NG]",
-            "V[VOICE=AV]",
-            "NP[CASE=GEN]",
-        ],
-        [
-            "(↑ PRED) = ↓4 PRED",
-            "(↑ VOICE) = ↓4 VOICE",
-            "(↑ ASPECT) = ↓4 ASPECT",
-            "(↑ MOOD) = ↓4 MOOD",
-            "(↑ LEX-ASTRUCT) = ↓4 LEX-ASTRUCT",
-            "(↑ SUBJ) = ↓2",
-            "(↑ OBJ) = ↓5",
-            "↓1 ∈ (↑ ADJUNCT)",
-            "(↓3 LINK) =c 'NG'",
-        ],
-    ))
-
 
     # --- 8.D2 ADV-variant: ``S → AdvP PUNCT[COMMA] S`` ----------------
     #
