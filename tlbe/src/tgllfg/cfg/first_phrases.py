@@ -3,107 +3,92 @@
 
 # tgllfg/cfg/first_phrases.py
 
-"""A time before the clause (#334).
+"""A time, place or other phrase before the clause (#334).
 
 * Without a comma or *ay*, it is the ``FOCUS`` of the clause: ``Kahapon siya
-  kumain.`` "It was yesterday that she ate". Schachter & Otanes 1972 §7.2 call
-  this "emphatic inversion" and Kroeger 1991 §4.3.1 "Adjunct Fronting", in
-  which "the fronted element bears the Focus function". *Hindi* and the time
-  are one phrase (Kroeger 1991 ch. 5 (39c)), so *hindi* denies the time and not
-  the clause: ``Hindi kahapon bumili si David.``
+  kumain.`` "It was yesterday that she ate", ``Dito siya kumain.``, ``Kay Maria
+  siya sumulat.``, ``Dahil sa iyo ako nahuli.`` Schachter & Otanes 1972 §7.2
+  call this "emphatic inversion" and Kroeger 1991 ch. 5 §4.3.1 "Adjunct
+  Fronting", in which "the fronted element bears the Focus function". An *ang*
+  or *ng* phrase of the verb can't come first like that (Kroeger 1991 ch. 2
+  §4.1.3), nor can one with *tungkol* and its kind (Schachter & Otanes 1972
+  §7.2).
+* *Hindi* and the phrase are one (Kroeger 1991 ch. 5 (39c)), so *hindi* denies
+  the phrase and not the clause: ``Hindi kahapon bumili si David.``, ``Hindi
+  dito umuulan.``
 * With a comma or *ay*, it is the ``TOPIC``. The rules are in
   :mod:`tgllfg.cfg.clause` and :mod:`tgllfg.cfg.extraction`; here are those for
-  a clause that has a topic of its own: ``Bukas, ang bata ay tatakbo.``,
-  ``Kahapon, alas otso, kumain ako.`` The time is then only an adjunct.
+  a clause that has a topic of its own (``Bukas, ang bata ay tatakbo.``,
+  ``Kahapon, alas otso, kumain ako.``), where a time is only an adjunct, and
+  for an adjective without a subject (``Dito ay mainit.``).
 
-``FirstTime`` is a time that can be the focus. A pronoun follows all of it, and
-not its first word (:mod:`tgllfg.clitics.placement`).
+``FirstPhrase`` is a phrase that can be the focus. A pronoun follows all of it,
+and not its first word (:mod:`tgllfg.clitics.placement`). Whether *hindi* and a
+topic are in the right place is for :mod:`tgllfg.lmt.first_phrases` to say.
 """
 
 from itertools import product
 
 from ..core.feats import PARTS_OF_DAY, TIME_CLASSES
-from ._helpers import _COMMA, _LINKERS, _NOT_A_PRONOUN
+from ._helpers import _COMMA, _NOT_A_PRONOUN
 from .grammar import Rule
 
 _HEAD = "(↑) = ↓1"
-_ANG, _NG, _SA = "NP[CASE=NOM]", "NP[CASE=GEN]", "NP[CASE=DAT]"
+_ANG, _SA = "NP[CASE=NOM]", "NP[CASE=DAT]"
 _AY = "PART[LINK=AY]"
 _AY_CLAUSE = "S[FRONT=ANG]"
 _SA_MARKER = "ADP[CASE=DAT, MARKER=SA, DEM=false]"
 
-# The clause after a time: with a verb, or any other with a subject. A time as
-# the predicate is left out: ``Alas otso bukas ang miting.``
+# The clause after the phrase. A time as the predicate is left out: ``Alas otso
+# bukas ang miting.``
+_ANY = ["(↓{0} SUBJ)", "¬ (↓{0} ADV_LEMMA)", "¬ (↓{0} PRED-PP)"]
 _VERB = ["(↓{0} VOICE)"]
-_NO_VERB = [
-    "(↓{0} SUBJ)", "¬ (↓{0} VOICE)", "¬ (↓{0} ADV_LEMMA)", "¬ (↓{0} PRED-PP)",
-]
+# *hindi*, and not *huwag* or *wala*
+_NOT_WALA = ["¬ (↓1 MOOD)", "¬ (↓1 EXISTENTIAL)"]
+_PREPOSITIONS = (
+    "BENEFICIARY", "SOURCE", "REASON", "GOAL", "NEAR", "ACCORDING", "AFTER",
+    "BEFORE",
+)
 
 
-def _noun_rules() -> list[Rule]:
-    """``TimeNoun``: the noun after *sa* and what belongs to it. With ``N`` or
-    ``NP`` and an equation for each ``SEM_CLASS``, every *sa* phrase would
-    have six times as many trees."""
-    kinds = (*(f"SEM_CLASS={c}" for c in TIME_CLASSES), "EVENT")
+def _numbered_time_rules() -> list[Rule]:
+    """For ``Isang araw, ang bata ay tumakbo.`` With ``N`` and an equation for
+    each ``SEM_CLASS``, every number would have six times as many trees."""
     return [
-        *(
-            Rule("TimeNoun", [f"NOUN[{kind}]"], [
-                _HEAD, "(↑ PRED) = 'NOUN(↑ FORM)'",
-            ])
-            for kind in kinds
-        ),
-        # *sa katapusan ng buwan*, and *sa Lunes ng umaga* like *bukas ng umaga*
-        Rule("TimeNoun", ["TimeNoun", _NG], [
-            _HEAD, "(↑ POSS) = ↓2", "¬ (↓1 DAY_VALUE)",
-        ]),
-        Rule("TimeNoun", ["TimeNoun", _NG], [
-            _HEAD, "(↑ TIME_N) = ↓2", "(↓1 DAY_VALUE)",
-            "(↓2 SEM_CLASS) =c 'TIME'",
-        ]),
-        # *sa araw na ito*
-        *(
-            Rule("TimeNoun", ["TimeNoun", linker, "DET[CASE=NOM, DEM]"], [
-                _HEAD, "(↑ DEIXIS) = ↓3 DEIXIS",
-            ])
-            for linker in _LINKERS
-        ),
-        # *sa unang araw*, *sa isang buwan*
-        Rule("TimeNoun", ["NUM[ORDINAL]", "PART[LINK=NG]", "TimeNoun"], [
-            "(↑) = ↓3", "(↑ ORDINAL_VALUE) = ↓1 ORDINAL_VALUE",
-        ]),
-        Rule("NumberedTime", ["NUM[CARDINAL]", "PART[LINK=NG]", "TimeNoun"], [
-            "(↑) = ↓3", "(↑ CARDINAL_VALUE) = ↓1 CARDINAL_VALUE",
-        ]),
+        Rule("NumberedTime", ["NUM[CARDINAL]", "PART[LINK=NG]", f"NOUN[{kind}]"], [
+            "(↑) = ↓3", "(↑ PRED) = 'NOUN(↑ FORM)'",
+            "(↑ CARDINAL_VALUE) = ↓1 CARDINAL_VALUE",
+        ])
+        for kind in (*(f"SEM_CLASS={c}" for c in TIME_CLASSES), "EVENT")
     ]
 
 
-def _time_rules() -> list[Rule]:
+def _phrase_rules() -> list[Rule]:
+    # Two phrases would become one, if the clause has a focus too: ``Noong
+    # Lunes [alas otso siya kumain].``, ``Kahapon [dito siya kumain].``
     rules = [
-        Rule("FirstTime", [phrase], [_HEAD]) for phrase in ("DayP", "ClockTime")
+        Rule("FirstPhrase", [phrase], [_HEAD, _NOT_A_PRONOUN])
+        for phrase in ("DayP", "ClockTime")
     ]
-    # Two times would become one: ``Noong Lunes [alas otso siya kumain].``
     rules += [
-        Rule("FirstTime", [f"PP[TIME_FRAME={frame}]"], [
-            _HEAD, "¬ (↓1 SEM_CLASS)", "¬ (↓1 ADV_TYPE)",
+        Rule("FirstPhrase", [f"PP[{kind}]"], [
+            _HEAD, "¬ (↓1 SEM_CLASS)", "¬ (↓1 ADV_TYPE)", _NOT_A_PRONOUN,
+            "¬ (↓1 OBJ WH)",
         ])
-        for frame in ("PERIODIC", "PAST")
+        for kind in (
+            "TIME_FRAME=PERIODIC", "TIME_FRAME=PAST",
+            *(f"PREP_TYPE={kind}" for kind in _PREPOSITIONS),
+        )
     ]
-    # ``Sa Sabado siya kakain.``, ``Sa Pasko ako aalis.``, ``Sa isang buwan
-    # siya aalis.``
-    rules += [
-        Rule("FirstTime", [_SA_MARKER, time], [
-            "(↑) = ↓2", "(↑ CASE) = 'DAT'", "(↑ MARKER) = ↓1 MARKER",
-        ])
-        for time in ("TimeNoun", "NumberedTime")
-    ]
+    rules.append(Rule("FirstPhrase", [_SA], [_HEAD, "¬ (↓1 WH)"]))
     # ``Sa ngayon wala akong oras.`` "for now"
     rules.append(Rule(
-        "FirstTime", [_SA_MARKER, "ADV[ADV_TYPE=TIME, DEIXIS_TIME=PRES]"],
+        "FirstPhrase", [_SA_MARKER, "ADV[ADV_TYPE=TIME, DEIXIS_TIME=PRES]"],
         ["(↑) = ↓2", "(↑ CASE) = 'DAT'", "(↑ MARKER) = ↓1 MARKER"],
     ))
     # *taun-taon* "every year", but not *lagi* or *madalas*, which take a linker
     rules.append(Rule(
-        "FirstTime", ["ADV[ADV_TYPE=FREQUENCY, FREQ_VALUE=DISTRIBUTIVE]"],
+        "FirstPhrase", ["ADV[ADV_TYPE=FREQUENCY, FREQ_VALUE=DISTRIBUTIVE]"],
         [_HEAD],
     ))
     # ``Umaga siya kumain.`` The *nang* of *Kumain siya nang umaga* is gone
@@ -124,29 +109,86 @@ def _time_rules() -> list[Rule]:
 
 
 def _focus_rules() -> list[Rule]:
+    """The phrase is an adjunct too. It becomes an oblique if the verb asks for
+    one, like any *sa* phrase."""
     rules = []
-    for hindi, later, (time, clause) in product(
+    for hindi, later, (phrase, clause) in product(
         ([], ["PART[POLARITY=NEG]"]), ([], ["LaterTime"]),
-        (("FirstTime", _VERB), ("FirstTime", _NO_VERB), ("PartOfDay", _VERB)),
+        (("FirstPhrase", _ANY), ("PartOfDay", _VERB)),
     ):
         first = len(hindi) + 1
         last = first + len(later) + 1
         rules.append(Rule(
-            "S", [*hindi, time, *later, "S"],
+            "S", [*hindi, phrase, *later, "S"],
             [
                 f"(↑) = ↓{last}",
                 f"(↑ FOCUS) = ↓{first}",
                 *(f"↓{i} ∈ (↑ ADJUNCT)" for i in range(first, last)),
-                # not ``Bukas [ng gabi, kumain siya].``
-                f"¬ (↓{last} TOPIC)",
                 *([
-                    f"(↓{first} POLARITY) = 'NEG'",
-                    "¬ (↓1 MOOD)", "¬ (↓1 EXISTENTIAL)",
+                    f"(↓{first} POLARITY) = 'NEG'", *_NOT_WALA,
                 ] if hindi else []),
                 *(e.format(last) for e in clause),
             ],
         ))
     return rules
+
+
+def _gap_rules() -> list[Rule]:
+    """The same in a clause without its subject: ``Kami'y dito kakain.``
+    (Schachter & Otanes 1972 §7.2), ``Sino ang dito nakatira?``"""
+    return [
+        Rule("S_GAP", [*hindi, "FirstPhrase", "S_GAP"], [
+            f"(↑) = ↓{len(hindi) + 2}",
+            f"(↑ FOCUS) = ↓{len(hindi) + 1}",
+            f"↓{len(hindi) + 1} ∈ (↑ ADJUNCT)",
+            *(["(↓2 POLARITY) = 'NEG'", *_NOT_WALA] if hindi else []),
+        ])
+        for hindi in ([], ["PART[POLARITY=NEG]"])
+    ]
+
+
+def _question_rules() -> list[Rule]:
+    """``Sa ano mo ibabalot ang regalo?``, ``Para kanino mo binili ito?``"""
+    return [
+        Rule("S[Q_TYPE=WH]", [phrase, "S"], [
+            "(↑) = ↓2", "(↑ Q_TYPE) = 'WH'", f"(↑ WH_LEMMA) = {word}",
+            "↓1 ∈ (↑ ADJUNCT)", *has_word, *(e.format(2) for e in _VERB),
+        ])
+        for phrase, word, has_word in (
+            ("NP[CASE=DAT, WH=true]", "↓1 WH_LEMMA", []),
+            *(
+                (f"PP[PREP_TYPE={kind}]", "↓1 OBJ LEMMA",
+                 ["(↓1 OBJ WH) =c true"])
+                for kind in _PREPOSITIONS if kind != "ACCORDING"
+            ),
+        )
+    ]
+
+
+def _weather_rules() -> list[Rule]:
+    """An adjective without a subject: ``Dito mainit.``, ``Sa Maynila ay hindi
+    mainit.`` A weather verb is an ``S``."""
+    return [
+        Rule("SurroundingsClause", ["WeatherPred"], [
+            _HEAD, "(↓1 ADJ_LEMMA)",
+        ]),
+        Rule("SurroundingsClause", ["PART[POLARITY=NEG]", "WeatherPred"], [
+            "(↑) = ↓2", "(↓2 ADJ_LEMMA)", "(↑ POLARITY) = 'NEG'", *_NOT_WALA,
+        ]),
+        Rule("S", ["FirstPhrase", "SurroundingsClause"], [
+            "(↑) = ↓2", "(↑ FOCUS) = ↓1", "↓1 ∈ (↑ ADJUNCT)",
+        ]),
+        Rule("S", ["PART[POLARITY=NEG]", "FirstPhrase", "SurroundingsClause"], [
+            "(↑) = ↓3", "(↑ FOCUS) = ↓2", "↓2 ∈ (↑ ADJUNCT)",
+            "(↓2 POLARITY) = 'NEG'", *_NOT_WALA,
+        ]),
+        *(
+            Rule("S", ["FirstPhrase", mark, "SurroundingsClause"], [
+                "(↑) = ↓3", "(↑ TOPIC) = ↓1", "↓1 ∈ (↑ ADJUNCT)",
+            ])
+            for mark in (_COMMA, _AY)
+        ),
+    ]
 
 
 def _outer_time_rules() -> list[Rule]:
@@ -162,7 +204,7 @@ def _outer_time_rules() -> list[Rule]:
         )
     ]
     # ``Kahapon, alas otso, kumain ako.``
-    rules.append(Rule("S", ["FirstTime", _COMMA, "ClockTime", _COMMA, "S"], [
+    rules.append(Rule("S", ["FirstPhrase", _COMMA, "ClockTime", _COMMA, "S"], [
         "(↑) = ↓5", "(↑ TOPIC) = ↓1", _NOT_A_PRONOUN,
         "↓1 ∈ (↑ ADJUNCT)", "↓3 ∈ (↑ ADJUNCT)",
     ]))
@@ -179,10 +221,13 @@ def _mark_ay_clauses(rules: list[Rule]) -> None:
 
 
 def register_rules(rules: list[Rule]) -> None:
-    """Append the rules for a time before the clause. This comes last, because
+    """Append the rules for a phrase before the clause. This comes last, because
     it also marks the clauses with *ay* among `rules`."""
     _mark_ay_clauses(rules)
-    rules += _noun_rules()
-    rules += _time_rules()
+    rules += _numbered_time_rules()
+    rules += _phrase_rules()
     rules += _focus_rules()
+    rules += _gap_rules()
+    rules += _question_rules()
+    rules += _weather_rules()
     rules += _outer_time_rules()

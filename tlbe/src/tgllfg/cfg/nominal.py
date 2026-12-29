@@ -423,6 +423,13 @@ def register_rules(rules: list[Rule]) -> None:
         ],
     ))
 
+    # ``Sa aling bahay ka pupunta?``, ``Sa anong paraan?`` (#334)
+    rules.append(Rule(
+        "NP[CASE=DAT, WH=true]",
+        ["ADP[CASE=DAT, DEM=false]", "N[WH=true]"],
+        ["(↑) = ↓1", "(↑) = ↓2"],
+    ))
+
     # --- Phase 5n.B Commit 14: sa + non-wh DAT-PRON shell ---
     #
     # ``sa kanya`` "to/for him/her" — explicit DAT-marker over a
@@ -1642,6 +1649,8 @@ def register_rules(rules: list[Rule]) -> None:
                     "(↑ VAGUE) = true",
                     "¬ (↓4 VAGUE)",
                     "(↓2 VAGUE) =c true",
+                    # *sa aling bahay* is a question (#334)
+                    *(["¬ (↓2 WH)"] if case == "DAT" else []),
                 ],
             ))
 

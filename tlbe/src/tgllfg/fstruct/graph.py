@@ -159,8 +159,11 @@ DiagKind = Literal[
     # #334: "when it was Monday" for *noong Lunes*, or only the first of
     # several days. Blocking.
     "time-read-as-clause",
-    # #334: *hindi* before a time, read as denying the clause. Blocking.
-    "denied-time-read-as-clause",
+    # #334: *hindi* before a time or place, read as denying the clause, a topic
+    # behind the focus, and *akin* without *sa* read as a place. All blocking.
+    "denied-phrase-read-as-clause",
+    "topic-behind-focus",
+    "pronoun-read-as-place",
     # #332: the wrong person or thing in a clause without its own, clauses
     # that something else than a comma joins, and a clause that isn't what a
     # noun is about. All blocking.

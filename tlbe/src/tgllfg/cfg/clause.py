@@ -454,21 +454,6 @@ def register_rules(rules: list[Rule]) -> None:
         ))
 
     rules.append(Rule("S_WEATHER", ["WeatherPred"], ["(↑) = ↓1"]))
-    # ``Hindi dito umuulan tuwing Marso.``  "It doesn't rain here in
-    # March." *Dito* and the like may come right after *hindi*.
-    for clause in ("S", "S_WEATHER"):
-        rules.append(Rule(
-            clause,
-            ["PART[POLARITY=NEG]", "NP[CASE=DAT]", "WeatherPred"],
-            [
-                "(↑) = ↓3",
-                "↓2 ∈ (↑ ADJUNCT)",
-                "(↓2 DEM) =c true",
-                "(↑ POLARITY) = 'NEG'",
-                "¬ (↓1 MOOD)",
-                "¬ (↓1 EXISTENTIAL)",
-            ],
-        ))
     rules.append(Rule(
         "S_WEATHER",
         ["S_WEATHER", "PART[LINK=NA, LEMMA=nang]", "ADJ[PREDICATIVE]"],

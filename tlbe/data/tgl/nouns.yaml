@@ -8751,8 +8751,8 @@
 
 - citation: tingin
   pos: NOUN
-  gloss: look, gaze
-  feats: {CMD_ROOT: true}
+  gloss: look, gaze; opinion
+  feats: {CMD_ROOT: true, CONTENT: true}  # sa tingin ko
   source: audit-corpus
 
 - citation: tinik
