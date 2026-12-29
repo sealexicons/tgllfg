@@ -2714,7 +2714,7 @@ def register_rules(rules: list[Rule]) -> None:
     # --- #291: ``ClockTime`` ----------------------------------------
     #
     # The clock times among the ``N[SEM_CLASS=TIME]``, for the rules in
-    # cfg/discourse.py that put one before a clause. *Umaga* or
+    # cfg/first_phrases.py that put one before a clause. *Umaga* or
     # *pagkaani* must not start such a rule: only the equations could
     # reject it, after the trees of a long sentence have been built twice.
     # So each rule above that starts from ``alas``, or from another
@@ -2777,7 +2777,7 @@ def register_rules(rules: list[Rule]) -> None:
     # digit. Composed via this N-internal rule; the resulting N
     # projects ``SEM_CLASS=MONTH`` from the head so the existing
     # temporal-frame PP rule (``PP → PART N`` with
-    # ``(↓2 SEM_CLASS) =c 'MONTH'`` from ``cfg/discourse.py``)
+    # ``(↓2 SEM_CLASS) =c 'MONTH'`` from ``cfg/time_phrases.py``)
     # admits ``tuwing Mayo 5`` "every May 5" and
     # ``noong Mayo 5`` "on May 5" unchanged.
     #
@@ -2789,7 +2789,7 @@ def register_rules(rules: list[Rule]) -> None:
     # written register for dates.
     #
     # Companion to the year-expression PP rule in
-    # ``cfg/discourse.py`` (Phase 5f closing deferral). The
+    # ``cfg/time_phrases.py`` (Phase 5f closing deferral). The
     # combined ``noong Mayo 5, 1990`` "on May 5, 1990" is
     # deferred — comma tokenization not yet supported.
     rules.append(Rule(

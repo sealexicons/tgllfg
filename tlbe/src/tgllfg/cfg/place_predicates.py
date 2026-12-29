@@ -49,11 +49,11 @@ could be "a house for me", and *walang bisikleta* an absent bicycle.
 
 from itertools import product
 
+from ._helpers import _SA_MARKER
 from .grammar import Rule
 
 _ANG, _NG, _SA = "NP[CASE=NOM]", "NP[CASE=GEN]", "NP[CASE=DAT]"
 _AY = "PART[LINK=AY]"
-_SA_MARKER = "ADP[CASE=DAT, MARKER=SA, DEM=false]"
 _HINDI = "PART[POLARITY=NEG]"
 _WALA = "PART[EXISTENTIAL, POLARITY=NEG]"
 _IS_WALA = ["(↓1 EXISTENTIAL) =c true", "(↓1 POLARITY) =c 'NEG'"]

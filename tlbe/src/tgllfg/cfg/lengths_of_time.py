@@ -32,14 +32,12 @@ References: Schachter & Otanes 1972 §6.8 (1.a), §6.11 (3) and §7.2 (4); Zamar
 from itertools import product
 
 from ..core.feats import PARTS_OF_DAY
-from ._helpers import _COMMA, _LINKERS, _number_of
+from ._helpers import _COMMA, _LINKERS, _NOT_WALA, _number_of
 from .grammar import Rule
 
 _HEAD = "(↑) = ↓1"
 _AY = "PART[LINK=AY]"
 _HINDI = "PART[POLARITY=NEG]"
-# *hindi*, and not *huwag* or *wala*
-_NOT_WALA = ["¬ (↓1 MOOD)", "¬ (↓1 EXISTENTIAL)"]
 _NANG = "PART[COMP_TYPE=TEMP_WHEN, LEMMA=nang]"
 _ANG, _SA = "NP[CASE=NOM]", "NP[CASE=DAT]"
 _NA = "PART[CLITIC_CLASS=2P, ASPECT_PART=ALREADY]"

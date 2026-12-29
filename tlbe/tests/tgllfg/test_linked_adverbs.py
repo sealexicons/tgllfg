@@ -17,16 +17,9 @@ import pytest
 from tgllfg.core.common import FStructure
 from tgllfg.core.pipeline import parse_text
 
-from .fstructures import best, readings, sub
+from .fstructures import best, members, readings, sub
 
 _KUMAIN, _UMALIS = "EAT <SUBJ>", "ALIS <SUBJ>"
-
-
-def _members(f: FStructure, name: str) -> list[FStructure]:
-    """The members of a set such as ``ADJ``."""
-    members = f.feats.get(name, frozenset())
-    assert isinstance(members, frozenset)
-    return [m for m in members if isinstance(m, FStructure)]
 
 
 def _adverbs(clause: FStructure, *names: str) -> dict[str, FStructure]:
@@ -34,7 +27,7 @@ def _adverbs(clause: FStructure, *names: str) -> dict[str, FStructure]:
     return {
         str(member.feats["LEMMA"]): member
         for name in names or ("ADJ", "ADJUNCT")
-        for member in _members(clause, name) if "LEMMA" in member.feats
+        for member in members(clause, name) if "LEMMA" in member.feats
     }
 
 
@@ -286,7 +279,7 @@ def test_ibili_is_to_buy_for_somebody() -> None:
 
 def test_who_something_is_bought_for() -> None:
     clause = best("Sino ang ibinili mo ng laruan?")
-    [action] = _members(sub(clause, "SUBJ"), "ADJ")
+    [action] = members(sub(clause, "SUBJ"), "ADJ")
     assert sub(action, "OBJ-PATIENT").feats["LEMMA"] == "laruan"
 
 

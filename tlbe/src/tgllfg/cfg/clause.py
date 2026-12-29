@@ -39,7 +39,7 @@ from itertools import product
 
 from ..core.feats import NOT_A_PLACE
 from ._helpers import (
-    _NOT_A_PRONOUN, _NOT_BAGO, _cannot_be_owned, _eqs, _number_of,
+    _NOT_A_PRONOUN, _cannot_be_owned, _eqs, _number_of,
 )
 from .grammar import Rule
 
@@ -1558,7 +1558,6 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑ PREDICATIVE) = true",
             "(↓1 PREDICATIVE) =c true",
             "(↓2 SUBJ PRED) = 'PRO'",
-            _NOT_BAGO,
         ],
     ))
     rules.append(Rule(
@@ -1572,7 +1571,6 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑ PREDICATIVE) = true",
             "(↓1 PREDICATIVE) =c true",
             "(↓2 SUBJ PRED) = 'PRO'",
-            _NOT_BAGO,
         ],
     ))
     rules.append(Rule(
@@ -1586,7 +1584,6 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑ PREDICATIVE) = true",
             "(↓1 PREDICATIVE) =c true",
             "(↓2 SUBJ PRED) = 'PRO'",
-            _NOT_BAGO,
         ],
     ))
     # Variant with INTENSIFIER before V (``Mahirap talagang kumilos``):
@@ -1660,7 +1657,6 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑ ADJ_LEMMA) = ↓1 LEMMA",
             "(↑ PREDICATIVE) = true",
             "(↓1 PREDICATIVE) =c true",
-            _NOT_BAGO,
         ],
     ))
     rules.append(Rule(
@@ -1675,7 +1671,6 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑ ADJ_LEMMA) = ↓1 LEMMA",
             "(↑ PREDICATIVE) = true",
             "(↓1 PREDICATIVE) =c true",
-            _NOT_BAGO,
         ],
     ))
     rules.append(Rule(
@@ -1690,7 +1685,6 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑ ADJ_LEMMA) = ↓1 LEMMA",
             "(↑ PREDICATIVE) = true",
             "(↓1 PREDICATIVE) =c true",
-            _NOT_BAGO,
         ],
     ))
 
@@ -1703,8 +1697,7 @@ def register_rules(rules: list[Rule]) -> None:
     # shoes." (Ramos & Cena 1990 p. 71)
     #
     # Only the basic form comes without a linker (Kroeger 1991 ch. 5
-    # (64)-(67)), hence ``MOOD=SOC``. *Ayaw* has rules of its own, and *tapos*
-    # is "then" here: ``Tapos ihalo mo ang baboy.``
+    # (64)-(67)), hence ``MOOD=SOC``. *Ayaw* has rules of its own.
     for voice, takes_patient in (("OV", False), ("DV", True), ("IV", True)):
         nobody = "(↑ XCOMP OBJ-AGENT PRED) = 'PRO'"
         what_follows = [
@@ -1741,7 +1734,6 @@ def register_rules(rules: list[Rule]) -> None:
                     "(↑ PREDICATIVE) = true",
                     "(↓1 PREDICATIVE) =c true",
                     "¬ (↓1 STATIVE_PRED)",
-                    "(↓1 LEMMA) ≠ 'tapos'",
                 ],
             ))
 
@@ -2956,7 +2948,7 @@ def register_rules(rules: list[Rule]) -> None:
     #
     # **Why a sentence-level 5-daughter rule rather than an NP-DAT
     # wrap**: the kundi-correction is gated on a NEG matrix
-    # (per S&O 1972 §7.20 — ``kundi`` requires a negative
+    # (per S&O 1972 §7.19 — ``kundi`` requires a negative
     # antecedent). Gating an NP-level wrap on parent-S polarity
     # isn't expressible in LFG-equation form, so an explicit rule
     # at the S level keeps the gate local to ↓1's POLARITY=NEG.

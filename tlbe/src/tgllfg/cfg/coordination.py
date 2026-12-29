@@ -1601,7 +1601,7 @@ def register_rules(rules: list[Rule]) -> None:
     # ``Wala siyang pera kundi sasampung sentimo.``
     #     "She has no money but ten centavos."
     #
-    # Cited per S&O 1972 §7.20 (``kundi`` "but, except"). Distinct
+    # Cited per S&O 1972 §7.19 (``kundi`` "but, except"). Distinct
     # from the Phase 5l Commit 14 correlative-clausal-coord
     # ``hindi lang … kundi pati S`` (which coordinates two clauses);
     # this is phrasal correction — ``kundi`` introduces an NP/PP
@@ -1626,51 +1626,42 @@ def register_rules(rules: list[Rule]) -> None:
     # matrix S + ``kundi NP`` is blocked (kundi requires a negated
     # antecedent to correct).
     #
-    # Two parallel rules — NP and PP correction:
+    # Parallel rules — NP, PP and time correction:
     #
-    #   S → S[POLARITY=NEG]  PART[COORD=BUT_NOT]  NP   (NP correction)
-    #   S → S[POLARITY=NEG]  PART[COORD=BUT_NOT]  PP   (PP correction)
+    #   S → S[POLARITY=NEG]  PART[COORD=BUT_NOT]  NP
+    #   S → S[POLARITY=NEG]  PART[COORD=BUT_NOT]  PP
+    #   S → S[POLARITY=NEG]  PART[COORD=BUT_NOT]  AdvP
+    #   the same three with FOCUS POLARITY=NEG
     #
     # Sentence-medial PP-correction (audit hit sent-1289:
     # ``Hindi dito kundi sa bayan ang pulong.``) needs a locative-
     # cleft analysis that 8.T doesn't land — pinned for a future
     # PP-cleft sub-PR. The right-edge PP-correction
     # (``Wala siyang pera kundi sa bayan.``) is covered by the
-    # second rule below.
+    # PP rule below.
 
-    # Rule (a): kundi-NP correction
-    rules.append(Rule(
-        "S",
-        [
-            "S",
-            "PART[COORD=BUT_NOT]",
-            "NP",
-        ],
-        [
+    # #334: what is denied can also be the time or place before the clause, and
+    # then a time or place is right: ``Hindi kahapon bumili si David kundi
+    # ngayon.``
+    clause = "(↓1 POLARITY) =c 'NEG'"
+    first_phrase = "(↓1 FOCUS POLARITY) =c 'NEG'"
+    is_time = "(↓3 ADV_TYPE) =c 'TIME'"
+    for denied, phrase, restriction in (
+        (clause, "NP", []),
+        (clause, "PP", []),
+        (clause, "AdvP", ["(↓1 VOICE)", is_time]),
+        (first_phrase, "NP", ["(↓3 CASE) =c 'DAT'"]),
+        (first_phrase, "PP", []),
+        (first_phrase, "AdvP", [is_time]),
+    ):
+        rules.append(Rule("S", ["S", "PART[COORD=BUT_NOT]", phrase], [
             "(↑) = ↓1",
-            "(↓1 POLARITY) =c 'NEG'",
+            denied,
             "(↓2 COORD) =c 'BUT_NOT'",
             "(↓3 ROLE) = 'CORRECTION'",
             "↓3 ∈ (↑ ADJUNCT)",
-        ],
-    ))
-
-    # Rule (b): kundi-PP correction
-    rules.append(Rule(
-        "S",
-        [
-            "S",
-            "PART[COORD=BUT_NOT]",
-            "PP",
-        ],
-        [
-            "(↑) = ↓1",
-            "(↓1 POLARITY) =c 'NEG'",
-            "(↓2 COORD) =c 'BUT_NOT'",
-            "(↓3 ROLE) = 'CORRECTION'",
-            "↓3 ∈ (↑ ADJUNCT)",
-        ],
-    ))
+            *restriction,
+        ]))
 
     # === Phase 5n.A Commit 16: multi-word coord particles (§18 L76 + L82) ====
     #

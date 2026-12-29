@@ -5054,8 +5054,8 @@ Three of them are not right yet:
 - `May nobya ba si Rico noong nakaraang taon?` and `Alas nuwebe kinse natulog si Ben.` parse
   without *nakaraang* and *kinse*, which are not in the lexicon.
 
-In `Hindi kahapon bumili si David ng motorsiklo.` the negation covers the whole clause, and
-the f-structure doesn't say that *kahapon* is what is denied.
+In `Hindi kahapon bumili si David ng motorsiklo.` the negation covered the whole clause. Now
+the f-structure says that *kahapon* is what is denied (#334).
 
 No sentence was lost. Thirteen have a new top parse, all better:
 
@@ -5095,7 +5095,7 @@ before a clause, and rejects each of those analyses.
   hot", and not that the fish was. The same goes for `Masarap ang kape at mainit pa.`, `Kumain
   siya nang tahimik sa bahay.` and `Mainit kay Maria.`
 - *Dito* can come right after *hindi* with a weather predicate: `Hindi dito umuulan tuwing
-  Marso.`
+  Marso.` Since #334 *hindi* denies *dito* there, and not the rain.
 - *Na* after an adjective is "already" before a time or *dito*: `Mainit na ngayon.`
 - *Dito ngayon* is a place and a time. It was read as one phrase.
 - *Gutom*, *handa*, *busog* and *uhaw* are adjectives as they stand: `Gutom na ako.`, `Handa na
@@ -5674,6 +5674,241 @@ Known wrong parses:
 - A particle in a reported or relative clause is read with the main verb: `Sinabi ni Ana na kumain na si Ben.`
 - `Umuwi si Ana at niluto ang isda.` doesn't say that Ana cooked, only that somebody did.
 - `Bago ang kotse, luma ang bahay.` is read as "before the car".
+
+## Places and times before the verb, and place words (#334)
+
+Times and places before the clause, between the verb and its phrases, and as the predicate. Place words, words such
+as *palagi* and *bigla*, clock times, and lengths of time. They follow Schachter & Otanes 1972 §2.15, §4.17, §6.8 to
+§6.10, §7.2 and §7.19, Kroeger 1991 ch. 5, and Zamar 2023.
+
+| Source | Before | After |
+| ------ | ------ | ----- |
+| Wave 1 | 151 / 211 (71.6%) | 154 / 211 (73.0%) |
+| Ramos 1971 | 194 / 206 (94.2%) | 194 / 206 (94.2%) |
+| Ramos & Cena 1990 | 809 / 981 (82.5%) | 838 / 981 (85.4%) |
+| Ramos & Goulet, *Intermediate* | 1,287 / 1,902 (67.7%) | 1,315 / 1,902 (69.1%) |
+| Ramos & Goulet, *Conversational* | 545 / 648 (84.1%) | 559 / 648 (86.3%) |
+| Schachter & Otanes 1972 | 675 / 902 (74.8%) | 714 / 902 (79.2%) |
+| Kroeger 1991 | 163 / 215 (75.8%) | 192 / 215 (89.3%) |
+| Zamar 2023 | 441 / 500 (88.2%) | 453 / 500 (90.6%) |
+| Domigpe & Domingo 2012 | 1,172 / 1,484 (79.0%) | 1,196 / 1,484 (80.6%) |
+| Unattributed | 168 / 168 | 168 / 168 |
+| All | 5,605 / 7,217 (77.7%) | 5,783 / 7,217 (80.1%) |
+
+- **Between the verb and its phrases:** `Kumain kahapon ang bata.` had lost its verb. `Ibinigay niya sa bata ang
+  pera.`, `Binigyan ako kahapon ni Ana ng pera.`, `Ano ang binili mo kahapon sa palengke?`
+- **Before the clause:** the time, place, person or reason is the `FOCUS`, or the `TOPIC` with *ay* or a comma. The
+  pronouns follow the whole phrase: `Bukas ng gabi nang alas otso siya aalis.`, but not `Bukas siya ng gabi aalis.`
+- ***Hindi* before such a phrase** denies the phrase: `Hindi kahapon umalis si Ana kundi noong Lunes.`
+- **As the predicate:** `Tuwing Hunyo ang piyesta.`, `Alas dos na.`, `Ang bata ay wala sa bahay.`, `Galing siya sa
+  Maynila.`, `Hindi raw siya para kay Gomez.`
+- **Place words:** *nasa may*, *kabila*, *taga-* with a common noun, and *papunta sa* after a trip.
+- **How often, how suddenly, how long:** `Biglang umalis ang bisita.`, `Magdamag kumanta ang mga bata.`, `Tatlong
+  oras nang kumakain si Ana.`, `Umalis siya tatlong araw pagkatapos ng klase.`
+
+Counting each text once, 170 more parse, none is lost, 74 have the same first parse but others below it, and 940 have a
+new first parse:
+
+- **820** only have a new feature on a noun (`PLACE`, `EVENT`, `TRIP`), or an adverb in `ADJ` instead of `ADJUNCT`.
+- **4** had no verb in the f-structure: `Nagdadasal ngayon ang buong baryo.`
+- **22** say what comes first (`FOCUS`), and in six of these *hindi* denies only that.
+- **39** have a phrase with the word next to it: the owner in `Marami ang regalo sa ilalim ng krismas tri.`, the time in
+  `Ano ang ginawa mo kahapon?`
+- **14** have a *sa* phrase with the verb instead of the one who acts: `Ibinigay ng titser sa istudyante ang premyo.`
+- **12** no longer say that somebody is a length of time, or "is long": `Matagal na akong nakikinig sa programang ito.`
+- **8** have *ibili* "buy for somebody", with what is bought. **5** have *galing* "from" instead of "skill". The other
+  **16** are single cases. In `Ito bang ganitong pag-uusap ay …` the parse no longer leaves out *ganito*.
+
+Four of these are still wrong: `Hindi Amerikano ang binilhan ni David ng motorsiklo.` and two like it have David, and no
+longer the American, as the motorcycle's owner, because *bilhan* lacks what is bought. In `Umiyak siya para ibili siya ng
+laruan.` the one who cries buys the toy.
+
+41 of the 1,461 pinned parses changed. 18 only have a new feature, and 23 have the same f-structure from another tree.
+
+These examples from the issue have no parse on purpose:
+
+- `Bukas siya ng gabi aalis.` and `Bukas siya ng gabi nang alas otso aalis.` have a pronoun inside the time (Kroeger 1991
+  ch. 5 (22b)).
+- `Alas otso at umalis siya.` A bare clock time isn't a clause. With *na* or *pa* it is: `Alas otso na at umalis siya.`
+  (Schachter & Otanes 1972 §7.21).
+
+350 sentences take 3.7 s instead of 4.5 s, and the median is 3 ms instead of 6. 25 sentences reach the limit of 5,000
+trees, one more than before: `Pagkanood namin ng sine kahapon, bigla na lang tumawag sa amin ang kaibigan namin na si
+Maricel at nagpasundo siya sa amin sa bahay nila.` It had 36 trees and no parse, because no rule took *bigla* before a
+verb. Now each of its clauses has several readings, and they multiply. It still has no parse.
+
+These 170 sentences now parse:
+
+- `(Inaaya sa iskarsyon ang isang Amerikano.)`
+- `(Tinatanong ang kaibigan tungkol sa umiiyak na bata.)`
+- `Aawitin nila sa inyo ang kundiman.`
+- `Aba, dito ka pa sa amin dumayo.`
+- `Ala una na ba?`
+- `Alas dose na ba?`
+- `Alas dose y medya na ba?`
+- `Alas kuwatro na ba?`
+- `Alas sais na ba?`
+- `Alas singko na ba?`
+- `Alas-singko na ngayon sa L.A.`
+- `Alas-tres na pala.`
+- `Ang naroon ang para sa iyo.`
+- `Ano ang binanggit sa kanya ng kaklase niya?`
+- `Ano ang nangyayari tuwing kabilugan ng buwan?`
+- `Anong panahon ang wala sa Pilipinas?`
+- `Bakit madalas na may kasama ang mga Pilipino?`
+- `Bakit raw malungkot ang madalas maglipat?`
+- `Bakit sa Pilipinas nag-aaral si Steve?`
+- `Bakit sa Pilipinas nanggaling ang mga damit ni B?`
+- `Balikan mo sa opisina ang sulat.`
+- `Bigla nilang pinasok ang silid.`
+- `Bigla niyang binuksan ang pintuan.`
+- `Biglang binuksan ni Fred ang pintuan.`
+- `Biglang pinasok nila ang silid.`
+- `Biglang tinamaan si Daniel sa dibdib at napaupo siya.`
+- `Biglang umalis ang bisita.`
+- `Binisita sa palasyo ni Juan ang hari.`
+- `Binuksan ni Fred ang pintuan nang bigla.`
+- `Bisi kami ngayon sa trabaho.`
+- `Biyernes ngayon: ngumiti ka naman.`
+- `Buhat sa Maynila siya maglalakad.`
+- `Buhat siya sa Maynila.`
+- `Bukas ng gabi nang alas otso siya aalis.`
+- `Dahil sa iyo ako nahuli.`
+- `Dinala sa ospital ang taong nasagasaan.`
+- `Disyembre na, pero maulan pa rin.`
+- `Dito ka na matulog.`
+- `Dito kakain ang kuya mo.`
+- `Dito magtatayo ng bahay si Juan.`
+- `Dito pa ako dumayong kumain.`
+- `Dito sa hardin ni Lola nakakakita ako ng kapayapaan ng isipan.`
+- `Dito siya magtatayo ng bahay.`
+- `Doon, kumuha ng mga x-rays ang mga doktor at sinabi na kailangan niyang magsuot ng cast nang isang buwan.`
+- `Dumalaw siya sa kanila nang paminsan-minsan.`
+- `Gabi na naman.`
+- `Galing dati si Ben sa Maynila.`
+- `Galing sa Amerika ang pakete.`
+- `Galing sa Estados Unidos ito, hindi ba?`
+- `Galing sa Maynila si Ben dati.`
+- `Galing sa Maynila siya.`
+- `Galing siya sa Maynila.`
+- `Galing yata siya sa tambakan.`
+- `Galit kahapon si Nenette kay Lito.`
+- `Galit kay Lito si Nenette kahapon.`
+- `Guro ako ngayon sa elementarya.`
+- `Gusto kong manood ng sine sa susunod na Linggo.`
+- `Halika, doon ka na sa amin maghapunan.`
+- `Hatinggabi na pala.`
+- `Hindi ko alam kung umiinom ka ngayon ng gamot pero bumili ako kagabi ng gamot para sa iyo.`
+- `Hindi para kay Nora bumili si David ng motorsiklo.`
+- `Hindi raw siya para kay Gomez.`
+- `Hindi sa Ala Moana bumili si David ng motorsiklo.`
+- `Hinintay nila siya nang tatlong oras kagabi.`
+- `Hiniram niya kay Myrna ang mga libro kahapon.`
+- `Huwag kang tumawid sa kabila.`
+- `Iabot mo naman kay Lisa ang adobo.`
+- `Ibaon sa limot ang pait ng kahapon.`
+- `Ibigay mo sa kaniya ang kape.`
+- `Ibinigay niya sa akin ang lapis.`
+- `Ibinigay sa pangulo ni Juan ang liham.`
+- `Ilang oras na silang natutulog nang kumatok ang mga pulis.`
+- `Ilang oras pa kailangang maghintay ang mama?`
+- `Ilang taon na akong nagbabasa ng diyaryong iyan.`
+- `Inantok na bigla si Ester, pagkatapos niyang uminom ng gatas.`
+- `Iniabot niya sa bata ang kaniyang sariling larawan.`
+- `Itinuturo niya sa akin ang Tagalog tuwing Sabado at Linggo.`
+- `Kaha-kahapon lang ay nandito siya.`
+- `Kani-kanina lamang, masaya siya.`
+- `Kasinglaki noon ang kotse niya.`
+- `Kay Maria siya sumulat.`
+- `Kinukunsulta akong lagi ni Fred sa negosyo niya.`
+- `Kumain ba siya noong makalawa?`
+- `Kumain ba siya sa kapeterya noong makalawa?`
+- `Kung makikita ko siya, sasabihin ko sa kanya ang nangyari.`
+- `Lagi ka raw napapanaginipan.`
+- `Lagi na lang ikaw ang nagbabayad.`
+- `Lumalakas ang ekonomiya datapwat hindi natin ito direktang nakikita.`
+- `Madalas kong naririnig iyon.`
+- `Madalas na naririnig ko iyon.`
+- `Madali daw basagin ang porselana.`
+- `Magastos ibili ng bigas sa groseri ang pamilya.`
+- `Magdamag ka na namang nanood ng TV.`
+- `Magdamag kumanta ang mga bata, kaya minamalat sila.`
+- `Maghapon sa trabaho si Amado, kaya pagod siya.`
+- `Maghapon sa trabaho si Amado, kaya pagod.`
+- `Maghapon sa trabaho si Mando, kaya pagod siya.`
+- `Magkakatrabaho na ang kuya ko sa susunod na buwan.`
+- `Magsu-swimming ako nang isang oras.`
+- `Magugol ibili ng bigas sa groseri ang pamilya.`
+- `Malimit bumili ng sili si Igmidio sa palengke.`
+- `Malimit linisin ang bahay ni Martha.`
+- `Matagal ibili si Mario ng sapatos.`
+- `Matagal na nga akong nakakulong sa bahay.`
+- `May parke sa kabila ng kalye.`
+- `Medyo mahal ngayon ang mga karne eh.`
+- `Na-approve ang tungkol sa strike.`
+- `Nabasag ang kay John.`
+- `Nag-hiking sina Kris at Justin sa Olongapo noong nakaraang dalawang taon.`
+- `Naghintay kami nang dalawang oras.`
+- `Nagtatrabaho ako sa Maynila noong panahon ng World War II.`
+- `Naku, sa Pilipinas pa galing ang mga damit ko.`
+- `Nalusaw ang para kay Madonna.`
+- `Narinig ko ang sabi-sabi na mag-aasawa uli si Gilda.`
+- `Narinig ko na mag-aasawa uli si Gilda.`
+- `Nasa kabila ng lawa ang bayan ng aking lolo.`
+- `Nasa may Baguio ang gusali.`
+- `Nasa may gitna ng silid ang mesa.`
+- `Nasa may simbahan ang babae.`
+- `Natapos niya agad ang eksamen dahil hindi ito mahirap.`
+- `Natawa siya nang sabihin ko sa kaniya ang nangyari.`
+- `Noong isang taon, pumunta sina Tim at ang nobya niya sa Boracay.`
+- `Noong Lunes ako nasa Maynila.`
+- `Noong minsan, huli ka rin.`
+- `Noong Sabado o noong Linggo namin nakita si Rosa.`
+- `Noong unang panahon, mayroong isang diwata na naninirahan sa tuktok ng bundok.`
+- `Oo nga, alas singko pa lang madilim na.`
+- `Pagkatapos ng parada, dinadala ang mga lechon sa mga bahay ng may-ari at dito nagkakaroon ng mas marami pang selebrasyon.`
+- `Para kangino bumili si David ng motorsiklo?`
+- `Para kanino mo binili ang laruan?`
+- `Pinabuksan ko kay Pedro ang kahon.`
+- `Pinag-awayan nila ang tungkol sa pera.`
+- `Pinag-usapan nina Rudy ang tungkol sa giyera.`
+- `Pinag-usapan sa klase ang bintang na espiya siya.`
+- `Pinapaglanguyan nila sa bisita ang bagong languyan.`
+- `Sa akin nila ibinigay ang premyo.`
+- `Sa aling parti ka ba pupunta?`
+- `Sa ano iniuugnay ni A ang pagtaba ni B?`
+- `Sa ano mo ibabalot ang regalo?`
+- `Sa anong mga paraan pinuri ni A ang kotse ni B?`
+- `Sa babae nagbigay ng libro ang lalaki.`
+- `Sa dulo ng hakbang, hindi ka nag-iisa.`
+- `Sa dulo ng hakbang, ikaw ay tatanglaw.`
+- `Sa gitna mismo ng siyudad siya nakatira.`
+- `Sa harap ba nino nakaupo si Rudy?`
+- `Sa ibabaw ng kama mo ilagay ang mga damit.`
+- `Sa Ingles nga raw magaling ka.`
+- `Sa kantong ito umaalis ang bus.`
+- `Sa Leon Guinto at sa Pedro Gil bababa si Celina.`
+- `Sa maliit na bahay sa probinsya siya pupunta.`
+- `Sa opisina mo huwag basahin ang diyario.`
+- `Sa opisina siya amo, pero sa bahay siya alipin.`
+- `Sa palagay ba ninyo nagbati si Amy at si B?`
+- `Sa pamamagitan ng sandok siya kumuha ng sabaw.`
+- `Sa Sabado nag-iimbita si Myrna kay Celina.`
+- `Sagutin sa Tagalog ang mga papuri sa itaas.`
+- `Sinalubong ni George ang nakailag na sundalong maliksi.`
+- `Sumulat kahapon ng liham kay Maria si Juan.`
+- `Sumulat ng liham kahapon kay Maria si Juan.`
+- `Sumulat ng liham kay Maria kahapon si Juan.`
+- `Tanghali na kasi siya nagising.`
+- `Tatlong taon na siyang nagsusulat para sa publikasyong iyon.`
+- `Taun-taon nagbabakasyon kami sa probinsiya ng lola ko sa Bataan sa Pilipinas.`
+- `Tuwing alas diyes ng umaga, nagkakape ako sa kapeterya.`
+- `Tuwing ikadalawampu't lima ng Disyembre ang araw ng Pasko.`
+- `Tuwing ikalabindalawa ng Hunyo ang Araw ng Kalayaan sa Pilipinas.`
+- `Tuwing Lunes ng umaga, pumapasok ako sa eskwelahan hanggang hapon.`
+- `Umalis na bigla ang bisita.`
+- `Uminom pa uli siya ng alak, sa halip na mag-almusal.`
+- `Umuulan sa Pilipinas tuwing Hunyo hanggang Setyembre.`
 
 ## How to regenerate
 

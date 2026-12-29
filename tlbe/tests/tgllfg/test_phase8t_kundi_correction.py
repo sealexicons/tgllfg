@@ -3,7 +3,7 @@
 
 """Phase 8.T: kundi-introduced phrasal correction.
 
-Audit-named construction (Wave 3, S&O 1972 §7.20 page 656):
+Audit-named construction (Wave 3, S&O 1972 §7.19 (5)):
 ``Hindi si Juan ang darating kundi si Pedro.`` — "It's not Juan who's
 coming but (rather) Pedro." A NEG-marked matrix clause (hindi-cleft
 or wala-existential) admits a corrective NP/PP introduced by

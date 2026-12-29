@@ -85,8 +85,6 @@ negative.
 | `EMPHATIC` | clause carries emphasis |
 | `EQUATIVE` | ADJ is equative (`kasingganda`) |
 | `EVENT` | noun for a feast, a disaster, a meeting or another event (*Pasko*, *bagyo*, *klase*), or for its beginning or end (*simula*, *katapusan*): it can say when, as in *noong eleksyon* (#334) |
-| `PLACE` | noun for a place or a part of one (*bukid*, *bahay*, *harap*): it can follow *taga-* and *sa may* (#334) |
-| `TRIP` | noun for a trip or what one needs for it (*biyahe*, *tiket*): a *papunta sa* phrase behind it belongs to it (#334) |
 | `EXCLAM` | `ang`-exclamative predication (`Ang ganda-ganda mo!`) — Phase 10.E.1 |
 | `EXISTENTIAL` | clause is existential (`may`, `mayroon`) |
 | `EXIST_NEG_PREMOD` | matrix marker on the post-12.2 negative-existential pre-N modifier rule (Phase 10.J.post-12.2) |
@@ -126,6 +124,7 @@ negative.
 | `ORDINAL` | NUM is ordinal (`pang-`) |
 | `ORTHOGRAPHIC_TERMINATOR` | sentence-final punctuation |
 | `PANG_DERIVED` | NOUN is `pang-` derived |
+| `PLACE` | noun for a place or a part of one (*bukid*, *bahay*, *harap*): it can follow *taga-* and *sa may* (#334) |
 | `PLURAL_MARKER` | particle is plural marker (`mga`) |
 | `POLITE_MARKER` | clause-level marker on the polite-register lift (Phase 9.O.5) |
 | `PREDICATIVE` | ADJ is in predicative position |
@@ -141,6 +140,7 @@ negative.
 | `FEELING` | adjective for what only a person or an animal feels (*gutom*, *pagod*), or verb of feeling (*matakot*) (#332) |
 | `PERSON_OBJ` | verb for what is done to people (*hulihin*, *tawagin*) (#332) |
 | `THING_OBJ` | verb for what isn't done to people (*kumain*, *magluto*) (#332) |
+| `TRIP` | noun for a trip or what one needs for it (*biyahe*, *tiket*): a *papunta sa* phrase behind it belongs to it (#334) |
 | `SAY_CLASS` | verb of saying, thinking or perceiving: takes a clause |
 | `SEQUENCE` | clause is in a temporal sequence |
 | `SPANISH` | NUM is a Spanish number (`singko`), which can be minutes (#319) |

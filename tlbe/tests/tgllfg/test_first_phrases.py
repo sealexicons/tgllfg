@@ -12,7 +12,7 @@ import pytest
 
 from tgllfg.core.common import FStructure
 
-from .fstructures import best, readings, sub, word_at
+from .fstructures import best, members, readings, sub, word_at
 
 
 def _name(time: FStructure) -> str:
@@ -152,6 +152,10 @@ def test_two_times_with_commas(text: str) -> None:
     "Kahapon siya ng umaga umalis.",
     "Bukas ako nang alas otso aalis.",
     "Noong siya Lunes umalis.",
+    "Kagabi siya ng alas otso umalis.",
+    "Sinabi ni Ana na kagabi siya ng alas otso umalis.",
+    "Alas siya otso umalis.",
+    "Alas ako otso ng umaga kakain.",
 ])
 def test_no_pronoun_inside_a_time(text: str) -> None:
     assert readings(text) == []
@@ -281,6 +285,38 @@ def test_hindi_denies_the_time(text: str, time: str) -> None:
         assert sub(clause, "FOCUS").feats["POLARITY"] == "NEG"
         assert "POLARITY" not in clause.feats
     assert readings(text)
+
+
+@pytest.mark.parametrize(("text", "denied", "right"), [
+    ("Hindi kahapon bumili si David kundi ngayon.", "kahapon", "ngayon"),
+    ("Hindi bukas aalis si Ana kundi sa Lunes.", "bukas", "lunes"),
+    ("Hindi kahapon umalis si Ana kundi noong Lunes.", "kahapon", "lunes"),
+    ("Hindi sa Maynila pupunta si Ana kundi sa Cebu.", "maynila", "cebu"),
+])
+def test_what_is_right_instead_of_the_time(
+    text: str, denied: str, right: str
+) -> None:
+    """Schachter & Otanes 1972 §7.19 (5): *kundi* follows what is denied."""
+    clause = best(text)
+    assert word_at(clause, "FOCUS") == denied
+    assert "POLARITY" not in clause.feats
+    [correction] = [
+        m for m in members(clause, "ADJUNCT")
+        if m.feats.get("ROLE") == "CORRECTION"
+    ]
+    if "TIME_FRAME" in correction.feats:
+        correction = sub(correction, "OBJ")
+    assert correction.feats["LEMMA"] == right
+
+
+@pytest.mark.parametrize("text", [
+    "Kahapon bumili si David kundi ngayon.",  # nothing is denied
+    "Hindi kahapon umalis si Ana kundi si Pedro.",
+    "Hindi maganda ang bahay kundi bukas.",
+    "Hindi si Ana ang aalis kundi bukas.",
+])
+def test_kundi_corrects_what_is_denied(text: str) -> None:
+    assert readings(text) == []
 
 
 @pytest.mark.parametrize("text", [

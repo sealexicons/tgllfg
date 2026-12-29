@@ -183,6 +183,17 @@ def _clause_rules() -> list[Rule]:
                 "S_MID", [f"V_NG_MID{kind}", "NgAfterTime", _ANG],
                 [_HEAD, *given, "(↑ SUBJ) = ↓3"],
             ))
+            # ``Binigyan kahapon ni Ana ng libro ang bata.``, ``Binigyan ako
+            # kahapon ni Ana ng libro.``
+            thing = ["(↑ OBJ-PATIENT) = ↓3", "(↓3 MARKER) =c 'NG'"]
+            rules += [
+                Rule("S_MID", [f"V_MID{kind}", "NgAfterTime", _NG, _ANG], [
+                    _HEAD, f"(↑ {function}) = ↓2", *thing, "(↑ SUBJ) = ↓4",
+                ]),
+                Rule("S_MID", [f"V_ANG_MID{kind}", "NgAfterTime", _NG], [
+                    _HEAD, f"(↑ {function}) = ↓2", *thing,
+                ]),
+            ]
     # ``Binigyan ko si Ana kahapon ng libro.``
     rules.append(Rule("S_MID", ["V_BOTH_MID", "NgAfterTime"], [_HEAD, *given]))
     return rules
@@ -192,8 +203,18 @@ def _place_before_actor_rules(
     clause: str, verb: str, function: str
 ) -> list[Rule]:
     """``Binisita sa palasyo ni Juan ang hari.``, ``Ibinigay sa akin ng bata
-    ang pera.`` But in ``Inilagay sa ilalim ng mesa ang libro.`` the *ng*
-    phrase belongs to the place."""
+    ang pera.``, and in a relative clause ``Ano ang ibinigay sa iyo ng bata?``
+    But in ``Inilagay sa ilalim ng mesa ang libro.`` the *ng* phrase belongs to
+    the place."""
+    if clause == "S_GAP":
+        # *ang isdang niluto sa bahay ni Ana*: a name can be the owner too
+        return [
+            Rule(clause, [verb, _SA, _NG], _eqs(
+                _ADJUNCT.format(2), f"(↑ {function}) = ↓3",
+                f"(↑ SUBJ) = {_GAP}", *place,
+            ))
+            for place in _cannot_be_owned("↓2")
+        ]
     is_name = ["(↓3 HUMAN) =c true"]
     return [
         Rule(clause, [verb, _SA, _NG, _ANG], _eqs(
@@ -212,6 +233,37 @@ def _gap_rules() -> list[Rule]:
     isda.``"""
     subject = f"(↑ SUBJ) = {_GAP}"
     rules = []
+    for kind, function in _ACTOR:
+        verb = f"V_OTHER{kind}"
+        rules += _place_before_actor_rules("S_GAP", verb, function)
+        # The time behind the one who acts, whom only these verbs mention in a
+        # relative clause: ``Ano ang binili mo kahapon sa palengke?``, ``ang
+        # batang binigyan ko kahapon ng pera``. In ``Umalis ang batang kumain
+        # kahapon.`` the time stays with *umalis*.
+        rules += [
+            Rule("S_GAP", [verb, _NG, *phrases], _eqs(
+                subject, f"(↑ {function}) = ↓2", *equations,
+            ))
+            for phrases, equations in (
+                # cfg/extraction.py has *noong* and *tuwing* at the end
+                (["AdvP"], [_ADJUNCT.format(3), "(↓3 ADV_TYPE) =c 'TIME'"]),
+                (["AdvP"], [
+                    _ADJUNCT.format(3), "(↓3 ADV_TYPE) =c 'FREQUENCY'",
+                ]),
+                (["NangTime"], [_ADJUNCT.format(3)]),
+                (["MidTime", _SA], [_ADJUNCT.format(3), _ADJUNCT.format(4)]),
+                (["MidTime", "NgAfterTime"], [
+                    _ADJUNCT.format(3), "(↑ OBJ-PATIENT) = ↓4",
+                    "(↓4 MARKER) =c 'NG'",
+                ]),
+            )
+        ]
+    for kind, function in _ACTOR:
+        # ``Si Pedro ay binigyan kahapon ni Ana ng pera.``
+        rules.append(Rule("S_GAP", [f"V_MID{kind}", "NgAfterTime", _NG], [
+            _HEAD, subject, f"(↑ {function}) = ↓2", "(↑ OBJ-PATIENT) = ↓3",
+            "(↓3 MARKER) =c 'NG'",
+        ]))
     for place in ([], [_SA]):
         for kind, _, function in _VOICES:
             rules.append(Rule(

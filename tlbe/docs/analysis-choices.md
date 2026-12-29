@@ -415,7 +415,32 @@ Plan §7.3 specifies a pre-parse reordering pass that "exposes the
 cluster as a constituent" so the parser sees a normalized order.
 The Phase 4 implementation lives in `src/tgllfg/clitics/`, called
 between morph analysis and lexicon lookup in
-`src/tgllfg/pipeline.py:parse_text`.
+`src/tgllfg/core/pipeline.py:parse_text`.
+
+### The c-structure is no evidence for surface constituents
+
+The parser sees the words **after** this pass, and the c-structure
+shows them in that order. It isn't the tree of the sentence as it was
+said or written:
+
+| Sentence | Order that is parsed |
+| --- | --- |
+| *Bukas ng gabi siya aalis.* | *bukas ng gabi · aalis · siya* |
+| *Hindi ka na ba kumakain ng isda?* | *hindi · kumakain · ka · ng isda · na · ba* |
+
+So a c-structure can't be cited for or against a claim about surface
+constituents: whether a clitic forms a phrase with its host, whether
+the verb and what follows it are a constituent, or where a clitic
+cluster attaches. Kroeger 1991, ch. 5 uses the position of clitics as
+a test for constituents, and that test has to be made on the sentence
+itself. What the pass takes from it is where a clitic may stand:
+*\*Bukas siya ng gabi aalis* is rejected because the pronoun is inside
+the time phrase. That is decided in `clitics/placement.py`, before
+there is a tree.
+
+The f-structure doesn't have this limit. The functions and features in
+it don't depend on where the clitics stood
+([ADR-0010](../../docs/adr/0010-reorder-clitics-before-parsing.md)).
 
 ### Two cluster destinations
 
@@ -17577,7 +17602,7 @@ new tests).
 
 ## Phase 8.T: `kundi`-introduced phrasal correction
 
-Audit-named construction (S&O 1972 §7.20 page 656). A NEG-marked
+Audit-named construction (S&O 1972 §7.19 (5)). A NEG-marked
 matrix clause (hindi-cleft or wala-existential) admits a corrective
 NP/PP introduced by `kundi` "but, except":
 
@@ -17606,6 +17631,13 @@ matrices. Both `hindi`-cleft and `wala`-existential clauses carry
 the same gate covers both audit-attested shapes. Affirmative
 matrix + `kundi NP` is blocked — `kundi` requires a negated
 antecedent to correct.
+
+**Update (#334):** `hindi` before a time or place denies only that
+phrase, so the clause has no `POLARITY`. Three more rules have the
+gate `(↓1 FOCUS POLARITY) =c 'NEG'`, for a *sa* phrase, a PP or a
+time adverb: *Hindi kahapon umalis si Ana kundi noong Lunes.* A time
+adverb can also correct a denied clause with a verb: *Hindi umalis si
+Ana kahapon kundi ngayon.*
 
 ### Distinct from Phase 5l C14 correlative-clausal kundi
 

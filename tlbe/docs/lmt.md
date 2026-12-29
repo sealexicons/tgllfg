@@ -5,17 +5,39 @@ SPDX-License-Identifier: MIT OR Apache-2.0
 
 # Lexical Mapping Theory (Phase 5)
 
-The `tgllfg.lmt` package implements a Bresnan–Kanerva 1989 LMT
-engine that derives the role-to-grammatical-function mapping for a
-verb from its intrinsic `[±r, ±o]` profile plus voice morphology.
-It replaces the Phase 4 voice-aware heuristic in
-`src/tgllfg/lmt/legacy.py` (still kept for the no-lex-entry edge
-case) with a principled per-step computation:
+The `tgllfg.lmt` package uses the Lexical Mapping Theory of Bresnan
+& Kanerva 1989 to **check** a parse and to name its obliques. It
+doesn't decide which phrase is the subject or the object
+([ADR-0014](../../docs/adr/0014-mapping-theory-checks-the-grammar.md)):
 
-1. The lex entry supplies intrinsic classifications per role.
-2. Voice morphology supplies additional `[±r, ±o]` constraints.
-3. Default classifications fill unspecified features.
-4. Subject Mapping picks the SUBJ role.
+- **The grammar rules** give each phrase its function, by its case
+  and the voice of the verb (`(↑ SUBJ) = ↓3`, `(↑ OBJ-AGENT) = ↓2`).
+- **The lexicon** already says which role is the subject. The
+  argument frame of a verb has one profile for each voice, and in
+  each profile one role is `[-r, -o]`, which can only be `SUBJ`. (A
+  raising verb has none: its subject is that of the other verb.) The
+  engine doesn't work out from the voice which role it is.
+- **The engine** takes that profile and computes the functions that
+  the theory allows for it. They are then compared with the functions
+  in the f-structure.
+
+So when the two agree, the lexicon and the grammar are consistent. It
+isn't evidence that the theory predicts the subject of a Tagalog verb.
+The result has two effects: a parse without the subject that the
+profile calls for is rejected, as is one whose profile contradicts
+itself, and a *sa* phrase becomes a typed oblique (`OBL-GOAL`,
+`OBL-LOC`). Any other difference is only reported.
+
+The computation has seven steps:
+
+1. The lex entry supplies the `[±r, ±o]` features of each role. As
+   it has one profile for each voice, they include what the voice
+   adds.
+2. Voice morphology could supply more `[±r, ±o]` constraints. At
+   present it supplies none.
+3. Default classifications fill unspecified features. A complete
+   profile has none.
+4. Subject Mapping picks the SUBJ role, which is the `[-r, -o]` one.
 5. Remaining arguments map by feature compatibility.
 6. Subject Condition: every PRED-bearing f-structure has a SUBJ.
 7. Biuniqueness: each role maps to one GF; each GF receives at
@@ -25,8 +47,13 @@ Each step is one named function in `tgllfg.lmt.principles`; the
 orchestrator `compute_mapping` chains them. The pipeline-facing
 wrapper `apply_lmt_with_check` locates the matrix lex entry by
 PRED + percolated features, runs the engine, runs the post-solve
-oblique classifier, compares the predicted GF set against the
-parsed f-structure, and surfaces typed diagnostics.
+oblique classifier, compares the expected GF set against the
+parsed f-structure, and surfaces typed diagnostics. The heuristic in
+`src/tgllfg/lmt/legacy.py` is used only when there is no lex entry.
+
+The other modules of the package have nothing to do with the theory.
+They reject readings that the grammar rules can't tell from the right
+one, such as a time that is read as a place, or give them a lower rank.
 
 ## Components
 
@@ -40,7 +67,8 @@ parsed f-structure, and surfaces typed diagnostics.
 | `tgllfg/lmt/wanting.py` | Rejects a parse that confuses who wants what (*gusto*, *ayaw*, *kailangan*), or who does what somebody tries, plans, orders, allows or expects (*subukan*, *balakin*, *utusan*, *payagan*, *asahan*). |
 | `tgllfg/lmt/commands.py` | Rejects a *huwag* command that joins a bare and a future verb form, and a command read as a noun (*Uwi na tayo* as "we are a homecoming"). |
 | `tgllfg/lmt/surroundings.py` | Rejects an adjective read as "it is ..." when something else in the sentence could be what it describes. |
-| `tgllfg/lmt/time_names.py` | Rejects the name of a time after *noong* or *tuwing* read as a clause. |
+| `tgllfg/lmt/time_names.py` | Rejects the name of a time after *noong* or *tuwing* read as a clause, and a clock time read as the object. For the ranking: a time or place read apart from what happens then or there (*Ano ang binili mo kahapon?*), and *noong araw* without its *ng* phrase. |
+| `tgllfg/lmt/lengths_of_time.py` | Rejects a length of time (*dalawang taon na akong*, *tatlong oras nang*) read as an age, a subject or a clause. |
 | `tgllfg/lmt/first_phrases.py` | Checks the time, place or adverb before a clause: that *hindi* in front of it denies it and not the clause, that no topic comes behind it, and that *akin* without *sa* isn't taken for one. |
 | `tgllfg/lmt/trips.py` | For the ranking: a trip read without the phrase behind it that says where it goes, and *galing* "from" read as "skill". |
 | `tgllfg/lmt/place_predicates.py` | Checks a place or another phrase as the predicate: that a time after *wala* isn't taken for the place, or the place for something else, and that no unknown word is skipped between *ang* or *ay* and the phrase. |
@@ -107,7 +135,7 @@ The output of `compute_mapping`: `mapping: dict[Role, str]` plus
 Happens at the call site. The lexicon (the argument frames in
 `data/tgl/lexicon/`, and `_synthesize_verb_entry` in
 `src/tgllfg/core/lexicon.py`) attaches a per-voice profile
-to each entry. Each profile pins exactly one role at `[-r, -o]`
+to each entry. Each profile pins one role at `[-r, -o]`
 (the pivot for that voice form); non-pivot ng-NPs are `[+r, +o]`
 (typed `OBJ-θ`) and non-pivot sa-NPs are `[+r, -o]` (typed
 `OBL-θ`).
@@ -175,7 +203,7 @@ profile: AGENT (-r, -o), PATIENT (-r, +o)
 mapping: AGENT → SUBJ, PATIENT → OBJ
 ```
 
-Bare `OBJ` from the truth table. Engine and Phase 4 grammar agree
+Bare `OBJ` from the truth table. Engine and grammar agree
 on both slots; no diagnostic fires.
 
 ### OV transitive (`kinain ng aso ang isda`)
@@ -185,9 +213,8 @@ profile: AGENT (+r, +o), PATIENT (-r, -o)
 mapping: AGENT → OBJ-AGENT, PATIENT → SUBJ
 ```
 
-The engine produces typed `OBJ-AGENT` per the upgrade decision.
-Phase 4 grammar still emits bare `OBJ`; the disagreement surfaces
-as informational `lmt-mismatch`.
+The engine produces typed `OBJ-AGENT` per the upgrade decision. So
+does the grammar since Phase 5b, and no diagnostic fires.
 
 ### DV transitive (`sinulatan ng bata ang ina`)
 
@@ -335,7 +362,7 @@ surface as `lmt-mismatch` diagnostics.
 | A *ng* phrase owns a phrase that can't have an owner, and the verb lacks its object (`unclaimed_object.py`) | `object-read-as-owner` | **Blocking** |
 | The same with *gusto*, *ayaw* or *kailangan*: the *ng* object owns the person (*Gusto ko ng isda ng bata*; `wanting.py`) | `object-read-as-owner` | **Blocking** |
 | With *umalis* or *lumabas*, the *ng* phrase owns the one who leaves (*Lumabas ka ng bahay*; `unclaimed_object.py`) | `object-read-as-owner` | **Blocking** |
-| A *ng* phrase owns a *sa* pronoun (*Ipinalilinis niya sa akin ng bakuran ang walis* as "my yard's me"; `unclaimed_object.py`, #334) | `object-read-as-owner` | **Blocking** |
+| A *ng* phrase owns a *sa* pronoun (*Ipinalilinis niya sa akin ng bakuran ang walis* as "my yard's me"), or the pronoun that a time is about (*Kagabi siya ng alas otso umalis* as "the one who left at eight's her"); `unclaimed_object.py`, #334 | `object-read-as-owner` | **Blocking** |
 | *Huwag* with a bare and a future verb form (*Huwag kayong kumain ng kendi at matatamis* as "don't eat candy and will be sweet"; `commands.py`) | `mixed-command` | **Blocking** |
 | A person who is an action, from a command that is only a root (*Uwi na tayo* as "we are a homecoming"; `commands.py`, #332) | `person-as-action` | **Blocking** |
 | An adjective is read as "it is ..." although it describes something that is mentioned elsewhere, a person, or how something is done (*Masarap ang kape at mainit pa*, *Mainit kay Maria*, *Kumain siya nang tahimik sa bahay*; `surroundings.py`). A person isn't dark or rainy: *Umuwi siya noong madilim na* is fine | `adjective-read-as-it-is` | **Blocking** |
@@ -359,7 +386,7 @@ surface as `lmt-mismatch` diagnostics.
 | The parser skipped an unknown verb (*Gusto kong ibalik sa kanya ang libro* as "I want the book to be his"), or took the number from its noun (*Gusto ng dalawang bata ang libro* as "the two want the book to be a child"). Or the clause doesn't say who acts, though someone else should (*Gusto kong tawagin si Maria* as "I want somebody to call Maria"), or a pronoun comes after the action (*Gustong kumain siya*) | `wanted-clause-misread` | **Blocking** |
 | With *gusto* and its kind, the *ng* phrase owns the pronoun that is liked (*Gusto ako ni Manuel* as "Manuel's me"; `wanting.py`). The same goes for a pronoun in what is wanted (*Gusto kong tulungan ako ni Maria* as "help Maria's me"), for the one who wants (*Gustong bigyan ni Maria ng pera ang bata* as "Maria of the money"), and for the one who is forced or ordered (*Inutusan ako ng doktor*) | `object-read-as-owner` | **Blocking** |
 | The person who is liked is read as a place (*May gusto si Juan kay Maria* as "there is something at Maria's that Juan likes") | `person-as-place` | **Blocking** |
-| GF-set differences (OBJ ⇄ OBJ-θ, OBL classification leftovers) | `lmt-mismatch` | Informational (in `NON_BLOCKING_KINDS`) |
+| Other differences between the two sets of GFs, such as OBL classification leftovers | `lmt-mismatch` | Informational (in `NON_BLOCKING_KINDS`) |
 <!-- markdownlint-enable MD013 -->
 
 `lmt-mismatch` carries `detail = {"expected": [...], "actual":

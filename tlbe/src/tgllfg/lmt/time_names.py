@@ -27,6 +27,8 @@ Three more wrong readings end the time too early:
   child ate the morning or nine o'clock" is rejected.
 """
 
+from collections.abc import Iterator
+
 from ..core.common import FStructure
 from ..core.feats import TIME_CLASSES
 from ..fstruct import Diagnostic
@@ -134,4 +136,61 @@ def split_times(f: FStructure, lex_items: LexItems) -> int:
     )
 
 
-__all__ = ["check_time_names", "split_times"]
+def _is_time(phrase: FStructure) -> bool:
+    return phrase.feats.get("ADV_TYPE") in ("TIME", "FREQUENCY") or not (
+        phrase.feats.keys().isdisjoint({"TIME_FRAME", "TIME_VALUE"})
+    )
+
+
+def _about_events(
+    f: FStructure,
+) -> Iterator[tuple[FStructure, FStructure, list[FStructure]]]:
+    """Clauses whose predicate is no verb, with their subject and what happens
+    to it: *ang binili mo*, *ang librong binili mo*."""
+    for clause, _ in walk_fstructures(f):
+        subject = clause.feats.get("SUBJ")
+        if "VOICE" in clause.feats or not isinstance(subject, FStructure):
+            continue
+        events = [m for m in members(subject, "ADJ") if "VOICE" in m.feats]
+        if events:
+            yield clause, subject, events
+
+
+def _later_adjuncts(clause: FStructure) -> list[FStructure]:
+    """Those behind the predicate: ``Kahapon, sino ang umalis?`` is fine."""
+    first = clause.feats.get("FOCUS"), clause.feats.get("TOPIC")
+    return [
+        m for m in members(clause, "ADJUNCT")
+        if not any(m is phrase for phrase in first) and "WH" not in m.feats
+    ]
+
+
+def times_outside(f: FStructure) -> int:
+    """How many times are read with a predicate that is no verb, although the
+    subject is somebody who does something, or what is done. In ``Ano ang
+    binili mo kahapon?`` it was bought yesterday. With a noun (``Maganda ang
+    librong binili ko kahapon.``) nothing is counted."""
+    return sum(
+        _is_time(m)
+        for clause, subject, _ in _about_events(f)
+        if subject.feats.get("PRED") == "PRO"
+        for m in _later_adjuncts(clause)
+    )
+
+
+def places_split_from_times(f: FStructure) -> int:
+    """How many places are read with such a predicate, although the time before
+    them belongs to the subject: ``Maganda ang binili ko kahapon sa tindahan.``
+    as "What I bought yesterday is beautiful in the store"."""
+    return sum(
+        m.feats.get("CASE") == "DAT" and not _is_time(m)
+        for clause, _, events in _about_events(f)
+        if any(_is_time(t) for event in events for t in members(event, "ADJUNCT"))
+        for m in _later_adjuncts(clause)
+    )
+
+
+__all__ = [
+    "check_time_names", "places_split_from_times", "split_times",
+    "times_outside",
+]

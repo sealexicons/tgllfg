@@ -4,7 +4,7 @@
 # tgllfg/cfg/discourse.py
 
 """Discourse-level adjuncts: clause-final ADJUNCT (PP, AdvP, etc.), and
-times before the verb.
+a time followed by a place.
 
 Holds the rules that admit clause-final discourse-level adjuncts —
 phrases that attach to a fully formed S as members of its
@@ -18,14 +18,9 @@ frame. After the post-Phase-5f grammar split (see
 * Phase 5f Commit 5 clause-final FREQUENCY AdvP — adverbial
   phrases of frequency (``palagi``, ``minsan``, ``madalas``)
   attached as a clause-final ADJUNCT.
-* A time before the verb (``Alas otso siya kumain.``) or before the place
-  (``Kumain ako kahapon sa bahay.``) (#291).
-
-The composer in :mod:`tgllfg.cfg.grammar` calls this registrar
-last, after np / clause / clitic / negation / extraction / control
-— see the plan's "Migration strategy" §H. The discourse module is
-the natural home for future clause-final ADJUNCT constructions
-(modal particles, vocatives, etc.).
+* A time or *uli* before the place (``Kumain ako kahapon sa bahay.``), and
+  *anong oras* before the clause (``Anong oras siya umuuwi?``) (#291). Other
+  times before the clause are in :mod:`tgllfg.cfg.first_phrases`.
 """
 
 from itertools import product
@@ -1038,6 +1033,12 @@ def register_rules(rules: list[Rule]) -> None:
             ["S", time],
             ["(↑) = ↓1", "↓2 ∈ (↑ ADJUNCT)", *verb, *equations],
         ))
+    # ``Pumunta uli siya sa Maynila.``, ``Kumakain siya palagi sa bahay.``
+    rules.append(Rule(
+        "S_TIMED",
+        ["S", "ADV[ADV_TYPE=FREQUENCY]"],
+        ["(↑) = ↓1", "↓2 ∈ (↑ ADJUNCT)", "(↓1 VOICE)"],
+    ))
     rules.append(Rule(
         "S",
         ["S_TIMED", "NP[CASE=DAT]"],

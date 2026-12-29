@@ -32,9 +32,7 @@ Diagnostic policy:
   :func:`tgllfg.lmt.side_by_side.check_side_by_side` and
   :func:`tgllfg.lmt.reported_speech.check_reported_speech`.
 
-* **Informational** — non-SUBJ GF set differences (e.g., the
-  Phase 4 grammar emits bare ``OBJ`` while the engine predicts
-  ``OBJ-θ`` for non-AV ng-non-pivots). These surface as
+* **Informational** — non-SUBJ GF set differences. These surface as
   ``lmt-mismatch``, kept in ``NON_BLOCKING_KINDS`` so the parse
   survives.
 
@@ -212,11 +210,9 @@ def lmt_check(
             },
         ))
 
-    # Non-SUBJ GF set differences stay informational — primarily
-    # the Phase 4 grammar's bare ``OBJ`` vs the engine's typed
-    # ``OBJ-θ`` for non-AV ng-non-pivots. The parse survives so
-    # downstream callers see both the grammar's bindings and the
-    # engine's typed prediction.
+    # Non-SUBJ GF set differences stay informational. The parse
+    # survives so downstream callers see both the grammar's bindings
+    # and the engine's typed prediction.
     if expected_gfs != actual_gfs:
         diagnostics.append(Diagnostic(
             kind="lmt-mismatch",
@@ -313,7 +309,8 @@ def apply_lmt_with_check(
     Either way, :func:`check_unclaimed_object` rejects a parse that
     hides a verb's object as the owner of a pronoun or a person,
     :func:`check_unclaimed_place` does the same for a place that is
-    left and :func:`check_owned_pronoun` for a *sa* pronoun,
+    left and :func:`check_owned_pronoun` for a *sa* pronoun and one that a
+    time says something about,
     :func:`check_wanting` rejects one that confuses who wants
     what, :func:`check_commands` one that joins unlike commands or takes
     one for a noun,

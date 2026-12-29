@@ -42,11 +42,12 @@ in ``cfg/`` — :mod:`nominal`, :mod:`clause`, :mod:`clitic`,
 :mod:`reported_speech`, :mod:`same_actor`, :mod:`other_actor` and
 :mod:`set_words` (#332), :mod:`time_phrases`,
 :mod:`first_phrases`, :mod:`between_phrases`, :mod:`linked_adverbs`,
-:mod:`place_words` and :mod:`place_predicates` (#334).
+:mod:`place_words`, :mod:`place_predicates`, :mod:`lengths_of_time` and
+:mod:`time_predicates` (#334).
 Each exports a single ``register_rules(rules)`` function;
-``Grammar.load_default`` calls them in order. Per-area linguistic context (negation
-overlays, the ``S_GAP`` / ``S_XCOMP`` gap-category designs, etc.)
-lives in the respective module's docstring.
+``Grammar.load_default`` calls them in order. Per-area linguistic
+context (negation overlays, the ``S_GAP`` / ``S_XCOMP`` gap-category
+designs, etc.) lives in the respective module's docstring.
 """
 
 from collections.abc import Sequence

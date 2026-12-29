@@ -27,15 +27,12 @@
 from itertools import product
 
 from ..core.feats import FREQUENCIES_WITH_LINKER, LINKED_ADVERBS
-from ._helpers import _eqs
+from ._helpers import _LINKERS, _NOT_WALA, _eqs
 from .grammar import Rule
 
 _HEAD = "(↑) = ↓1"
-_LINKERS = ("PART[LINK=NA]", "PART[LINK=NG]")
 _NANG = "PART[LINK=NA, LEMMA=nang]"
 _HINDI = "PART[POLARITY=NEG]"
-# *hindi*, and not *huwag* or *wala*
-_NOT_WALA = ["¬ (↓1 MOOD)", "¬ (↓1 EXISTENTIAL)"]
 _BIGLA = "ADV[LEMMA=bigla]"
 
 

@@ -5,8 +5,9 @@
 
 """Phase 5 §8 Lexical Mapping Theory.
 
-A Bresnan–Kanerva ``[±r, ±o]`` engine that replaces the Phase 4
-voice-aware heuristic. The package layers, in dependency order:
+A Bresnan–Kanerva ``[±r, ±o]`` engine that checks the functions the
+grammar rules assign (ADR-0014). It replaces the Phase 4 voice-aware
+heuristic. The package layers, in dependency order:
 
 * :mod:`.common` — data types (:class:`Role`,
   :class:`IntrinsicFeatures`, :class:`IntrinsicClassification`,
@@ -28,6 +29,10 @@ voice-aware heuristic. The package layers, in dependency order:
   and :mod:`.commands` — reject a parse in which a clause takes the wrong
   phrase from another one, clauses are joined that don't belong together,
   or a noun is said to be something it can't be.
+* :mod:`.time_names`, :mod:`.lengths_of_time`, :mod:`.first_phrases` and
+  :mod:`.place_predicates` — reject a parse that takes a time or place for
+  something else, or that denies the clause instead of the phrase that
+  *hindi* stands before. :mod:`.trips` ranks readings of *biyahe papunta sa*.
 * :mod:`.check` — the pipeline-facing :func:`lmt_check` /
   :func:`apply_lmt_with_check` that locate the matrix lex entry,
   run the engine + classifier, and surface diagnostics.
@@ -59,7 +64,7 @@ from .legacy import apply_lmt
 from .oblique_classifier import classify_oblique_slots
 from .shared_subjects import SAME_ACTOR_CLAUSES, unlikely_sharing
 from .surroundings import check_surroundings
-from .time_names import split_times
+from .time_names import places_split_from_times, split_times, times_outside
 from .trips import people_as_skills, trips_to_nowhere
 from .unclaimed_object import (
     PERSON_MARKERS,
@@ -96,9 +101,11 @@ __all__ = [
     "check_surroundings",
     "members",
     "people_as_skills",
+    "places_split_from_times",
     "preds_where",
     "relatives_without_object",
     "split_times",
+    "times_outside",
     "trips_to_nowhere",
     "unlikely_owners",
     "unlikely_sharing",

@@ -35,7 +35,7 @@ from .unclaimed_object import LexItems, members
 _PHRASE_PREDS = ("BE-LOC <SUBJ>", "BE-DAT <SUBJ>", "BE-PP <SUBJ>")
 
 
-def _names_of_times(lex_items: LexItems) -> set[object]:
+def _names_without_events(lex_items: LexItems) -> set[object]:
     return {
         name
         for word in lex_items for ma, _ in word
@@ -167,7 +167,7 @@ def check_place_predicates(
     )
     if not (has_wala or after_ang or after_ay):
         return []
-    times = _names_of_times(lex_items)
+    times = _names_without_events(lex_items)
     found = []
     for node, path in walk_fstructures(f):
         if (

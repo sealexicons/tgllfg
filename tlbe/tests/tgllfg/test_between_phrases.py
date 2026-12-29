@@ -10,7 +10,7 @@ from tgllfg.cfg.compile import compile_grammar, matches, parse_pattern
 from tgllfg.cfg.grammar import Grammar, Rule
 from tgllfg.core.common import FStructure
 
-from .fstructures import best, only, readings, sub, word_at
+from .fstructures import best, members, nodes, only, readings, sub, word_at
 
 
 def _all_readings(text: str) -> list[FStructure]:
@@ -125,6 +125,139 @@ def test_time_and_what_is_given(text: str) -> None:
     assert word_at(clause, "OBJ-AGENT") == "GEN"
     assert word_at(clause, "OBJ-PATIENT") == "libro"
     assert _adjuncts(clause) == {"kahapon"}
+
+
+@pytest.mark.parametrize(("text", "actor", "thing"), [
+    ("Binigyan ako kahapon ni Ana ng pera.", "ana", "pera"),
+    ("Binigyan kahapon ni Ana ng pera ang bata.", "ana", "pera"),
+    ("Binigyan siya kagabi ng nanay ng pera.", "nanay", "pera"),
+    ("Binigyan ang bata kahapon ni Ana ng pera.", "ana", "pera"),
+])
+def test_what_is_given_after_a_time_and_who_gives_it(
+    text: str, actor: str, thing: str
+) -> None:
+    """*Ni Ana ng pera* isn't "of Ana of the money"."""
+    clause = best(text)
+    assert clause.feats["PRED"] == "GIVE-TO <SUBJ, OBJ-AGENT, OBJ-PATIENT>"
+    assert word_at(clause, "OBJ-AGENT") == actor
+    assert word_at(clause, "OBJ-PATIENT") == thing
+    assert "POSS" not in sub(clause, "OBJ-AGENT").feats
+
+
+@pytest.mark.parametrize(("text", "adjuncts"), [
+    ("Pumunta uli siya sa Maynila.", {"uli", "maynila"}),
+    ("Pumunta ako uli sa Maynila.", {"uli", "maynila"}),
+    ("Kumakain siya palagi sa bahay.", {"palagi", "bahay"}),
+    ("Pumunta ako minsan sa Maynila.", {"minsan", "maynila"}),
+    ("Pumupunta siya araw-araw sa simbahan.", {"araw-araw", "simbahan"}),
+])
+def test_how_often_before_a_place(text: str, adjuncts: set[str]) -> None:
+    clause = best(text)
+    assert "ASPECT" in clause.feats
+    assert word_at(clause, "SUBJ") == "NOM"
+    assert _adjuncts(clause) == adjuncts
+
+
+@pytest.mark.parametrize(("text", "adjuncts"), [
+    ("Ano ang binili mo kahapon?", {"kahapon"}),
+    ("Ano ang binili mo kahapon sa palengke?", {"kahapon", "palengke"}),
+    ("Sino ang tinulungan mo kahapon sa palengke?", {"kahapon", "palengke"}),
+    ("Ano ang ibinigay mo kahapon kay Ana?", {"kahapon", "ana"}),
+    # A place before the one who acts
+    ("Ano ang ibinigay sa kanila ng titser?", {"DAT"}),
+    ("Ano ang ibinigay kay Ana ng titser?", {"ana"}),
+])
+def test_time_and_place_in_a_question(text: str, adjuncts: set[str]) -> None:
+    """They belong to what was bought or given, as who did it does."""
+    done = only(sub(best(text), "SUBJ"), "ADJ")
+    assert sub(done, "OBJ-AGENT").feats.get("CASE") == "GEN"
+    assert _adjuncts(done) == adjuncts
+
+
+@pytest.mark.parametrize("text", [
+    "Masarap ang niluto ng nanay kahapon sa bahay.",
+    "Maganda ang binili ko kahapon sa tindahan.",
+    "Nasaan ang librong binili mo kahapon sa Maynila?",
+])
+def test_time_and_place_stay_together(text: str) -> None:
+    """Both say when and where it was bought, or both belong to the clause."""
+    clause = best(text)
+    done = only(sub(clause, "SUBJ"), "ADJ")
+    assert sorted(
+        len(_adjuncts(f)) for f in (clause, done)
+    ) == [0, 2], clause.feats
+
+
+@pytest.mark.parametrize("text", [
+    "Sino ang binigyan mo kahapon ng pera?",
+    "Ang batang binigyan ko kahapon ng pera ay umalis.",
+])
+def test_what_was_given_in_a_relative_clause(text: str) -> None:
+    given = only(sub(best(text), "SUBJ"), "ADJ")
+    assert given.feats["PRED"] == "GIVE-TO <SUBJ, OBJ-AGENT, OBJ-PATIENT>"
+    assert word_at(given, "OBJ-PATIENT") == "pera"
+    assert _adjuncts(given) == {"kahapon"}
+
+
+@pytest.mark.parametrize(("text", "place"), [
+    ("Masarap ang isdang niluto sa bahay ni Ana.", "bahay"),
+    ("Ano ang ibinigay sa anak ni Ana?", "anak"),
+    ("Ano ang ibinigay sa anak ng guro?", "anak"),
+])
+def test_owner_of_the_place_in_a_relative_clause(text: str, place: str) -> None:
+    """It was cooked at Ana's house, and not by Ana."""
+    for clause in readings(text):
+        for f in nodes(clause):
+            assert "OBJ-AGENT" not in f.feats or word_at(f, "OBJ-AGENT") == "PRO"
+    [owner] = {
+        word_at(f, "POSS") for f in nodes(best(text))
+        if f.feats.get("LEMMA") == place
+    }
+    assert owner in ("ana", "guro")
+
+
+@pytest.mark.parametrize("text", [
+    "Ito ang librong binasa ko sa bahay ni Ana.",
+    "Ito ang librong binasa ko kahapon sa bahay ni Ana.",
+    "Gusto ko ang isdang kinain ko kahapon sa bahay ni Ana.",
+])
+def test_owner_of_the_nearer_noun(text: str) -> None:
+    clause = best(text)
+    assert "POSS" not in sub(clause, "SUBJ").feats
+    [place] = [
+        m for m in members(only(sub(clause, "SUBJ"), "ADJ"), "ADJUNCT")
+        if m.feats.get("LEMMA") == "bahay"
+    ]
+    assert word_at(place, "POSS") == "ana"
+
+
+@pytest.mark.parametrize("text", [
+    "Ano ang sinabi ng babaeng umalis?",
+    "Ano ang sinabi sa iyo ng babaeng umalis?",
+])
+def test_the_nearer_noun_left(text: str) -> None:
+    said = only(sub(best(text), "SUBJ"), "ADJ")
+    assert only(sub(said, "OBJ-AGENT"), "ADJ").feats["PRED"] == "ALIS <SUBJ>"
+
+
+def test_what_was_given_after_ay() -> None:
+    clause = best("Si Pedro ay binigyan kahapon ni Ana ng pera.")
+    assert word_at(clause, "OBJ-AGENT") == "ana"
+    assert word_at(clause, "OBJ-PATIENT") == "pera"
+
+
+def test_time_before_what_else_the_child_did() -> None:
+    """The child ate, and drank water."""
+    clause = best("Kumain ang batang umalis kahapon at uminom ng tubig.")
+    assert "OBJ" not in clause.feats or word_at(clause, "OBJ") != "tubig"
+
+
+def test_time_behind_the_actor_in_a_relative_clause() -> None:
+    clause = best("Ang librong binili ko kahapon ay maganda.")
+    assert clause.feats["ADJ_LEMMA"] == "ganda"
+    bought = only(sub(clause, "SUBJ"), "ADJ")
+    assert word_at(bought, "OBJ-AGENT") == "GEN"
+    assert _adjuncts(bought) == {"kahapon"}
 
 
 def test_time_in_a_relative_clause() -> None:

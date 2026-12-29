@@ -37,6 +37,7 @@
 * ``Sa aling bahay ang miting?`` is ``Sa bahay ang miting.`` as a question.
 """
 
+from ._helpers import _SA_MARKER
 from .grammar import Rule
 
 _ANG, _SA = "NP[CASE=NOM]", "NP[CASE=DAT]"
@@ -101,7 +102,7 @@ def _near_rules(rules: list[Rule]) -> list[Rule]:
                  list(rule.equations))
             for rule in rules if rule.rhs[:2] == [_NASA, "N"]
         ),
-        Rule(_SA, ["ADP[CASE=DAT, MARKER=SA, DEM=false]", "NearPlace"], [
+        Rule(_SA, [_SA_MARKER, "NearPlace"], [
             "(↑) = ↓1", "(↑) = ↓2", "(↓2 PLACE) =c true",
         ]),
     ]

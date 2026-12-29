@@ -2255,9 +2255,10 @@
 # (clitic-host variant)", ``minsan`` "sometimes / once". All carry
 # ADV_TYPE=FREQUENCY which routes through the existing Phase 5f
 # Commit 5 rule ``S → S AdvP[FREQ]`` in cfg/discourse.py. The new
-# FREQ_VALUE feat (HIGH / HABITUAL / SOMETIMES / OCCASIONAL) is
-# diagnostic only — it doesn't gate any grammar rule. Reference:
-# S&O 1972 §3.5.
+# FREQ_VALUE feat (HIGH / HABITUAL / SOMETIMES / OCCASIONAL / LOW)
+# says which of them take a linker, *nang* or neither beside the
+# verb (cfg/linked_adverbs.py, cfg/first_phrases.py, #334).
+# Reference: S&O 1972 §3.5, §6.8.
 #
 # Phase 6.I Commit 3 (§18.1.2 L105 close): ``paminsan-minsan``
 # "occasionally" is now produced **productively** by the Phase 6.I

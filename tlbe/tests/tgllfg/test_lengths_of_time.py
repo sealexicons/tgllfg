@@ -18,16 +18,12 @@ import pytest
 
 from tgllfg.core.common import FStructure
 
-from .fstructures import best, readings, sub, subordinate_clause
+from .fstructures import (
+    aspect_particles, best, joined_clauses, members, readings, sub,
+    subordinate_clause,
+)
 
 _KUMAIN, _TULOG = "EAT <SUBJ>", "TULOG <SUBJ>"
-
-
-def _members(f: FStructure, name: str) -> list[FStructure]:
-    """The members of a set such as ``ADJUNCT``."""
-    members = f.feats.get(name, frozenset())
-    assert isinstance(members, frozenset)
-    return [m for m in members if isinstance(m, FStructure)]
 
 
 def _length(phrase: FStructure) -> tuple[str, str | None]:
@@ -39,16 +35,9 @@ def _length(phrase: FStructure) -> tuple[str, str | None]:
 def _lengths(clause: FStructure) -> list[tuple[str, str | None]]:
     """The lengths of time that say how long `clause` goes on."""
     return [
-        _length(m) for m in _members(clause, "ADJUNCT")
+        _length(m) for m in members(clause, "ADJUNCT")
         if m.feats.get("LENGTH") is True
     ]
-
-
-def _particles(clause: FStructure) -> set[object]:
-    return {
-        m.feats["ASPECT_PART"] for m in _members(clause, "ADJ")
-        if "ASPECT_PART" in m.feats
-    }
 
 
 def _name(phrase: FStructure) -> str:
@@ -110,7 +99,7 @@ def test_with_a_linker(
 ])
 def test_na_is_already(text: str) -> None:
     """*Nang* is *na* and the linker (Ramos & Cena 1990)."""
-    assert _particles(best(text)) == {"ALREADY"}
+    assert aspect_particles(best(text)) == {"ALREADY"}
 
 
 @pytest.mark.parametrize(("text", "length", "pred", "subject"), [
@@ -133,15 +122,15 @@ def test_without_a_linker_it_is_the_focus(
 
 def test_two_parts() -> None:
     f = best("Isang oras at labinlimang minuto siyang natulog.")
-    [length] = [m for m in _members(f, "ADJUNCT") if "LENGTH" in m.feats]
-    assert {_length(m) for m in _members(length, "CONJUNCTS")} == {
+    [length] = [m for m in members(f, "ADJUNCT") if "LENGTH" in m.feats]
+    assert {_length(m) for m in members(length, "CONJUNCTS")} == {
         ("oras", "1"), ("minuto", "15"),
     }
 
 
 def test_in_a_relative_clause() -> None:
     f = best("Ang batang tatlong oras nang natutulog ay si Ana.")
-    [clause] = _members(sub(f, "SUBJ"), "ADJ")
+    [clause] = members(sub(f, "SUBJ"), "ADJ")
     assert _lengths(clause) == [("oras", "3")]
 
 
@@ -178,7 +167,7 @@ def test_hindi_denies_what_follows(
     text: str, denied: str | None, clause: str | None
 ) -> None:
     f = best(text)
-    [length] = [m for m in _members(f, "ADJUNCT") if "LENGTH" in m.feats]
+    [length] = [m for m in members(f, "ADJUNCT") if "LENGTH" in m.feats]
     assert length.feats.get("POLARITY") == denied
     assert f.feats.get("POLARITY") == clause
 
@@ -206,8 +195,8 @@ def test_matagal() -> None:
     (Zamar 2023 §5.2.2)."""
     f = best("Matagal na akong nakikinig.")
     assert f.feats["PRED"] == "KINIG <SUBJ>"
-    assert _particles(f) == {"ALREADY"}
-    assert "tagal" in {m.feats.get("LEMMA") for m in _members(f, "ADJ")}
+    assert aspect_particles(f) == {"ALREADY"}
+    assert "tagal" in {m.feats.get("LEMMA") for m in members(f, "ADJ")}
 
 
 # === Behind the verb =======================================================
@@ -240,7 +229,7 @@ def test_not_the_age_of_a_place() -> None:
     """Not "Dubai, which is nine years"."""
     f = best("Nagtrabaho si Raffy sa Dubai nang siyam na taon.")
     assert _lengths(f) == [("taon", "9")]
-    assert not any("N-MOD" in m.feats for m in _members(f, "ADJUNCT"))
+    assert not any("N-MOD" in m.feats for m in members(f, "ADJUNCT"))
 
 
 @pytest.mark.parametrize(("text", "length"), [
@@ -271,7 +260,7 @@ def test_how_long_somebody_is_somewhere(text: str, subject: str) -> None:
     assert f.feats["PRED"] == "BE-N <SUBJ>"
     assert _name(sub(f, "SUBJ")) == subject
     assert "ADJUNCT" not in sub(f, "SUBJ").feats
-    [place] = _members(f, "ADJUNCT")
+    [place] = members(f, "ADJUNCT")
     assert place.feats["CASE"] == "DAT"
 
 
@@ -299,7 +288,7 @@ def test_age_when_something_happened(text: str) -> None:
     """Before a clause with its own subject, *nang* is "when"."""
     f = best(text)
     assert (f.feats["PRED"], f.feats["N_LEMMA"]) == ("BE-N <SUBJ>", "taon")
-    [when] = _members(f, "ADJUNCT")
+    [when] = members(f, "ADJUNCT")
     assert when.feats["SUBORD_TYPE"] == "TEMP_WHEN"
     assert sub(when, "SUBJ").feats["LEMMA"] == "ana"
 
@@ -335,7 +324,7 @@ def test_before_or_after_an_event(
     f = best(text)
     assert f.feats["PRED"] == "ALIS <SUBJ>"
     [when] = [
-        m for name in ("ADJUNCT", "ADJ") for m in _members(f, name)
+        m for name in ("ADJUNCT", "ADJ") for m in members(f, name)
         if "OFFSET" in m.feats
     ]
     assert _length(sub(when, "OFFSET")) == length
@@ -352,7 +341,7 @@ def test_before_or_after_an_event(
 def test_before_or_after_a_clause(text: str, kind: str, pred: str) -> None:
     f = best(text)
     assert f.feats["PRED"] == "ALIS <SUBJ>"
-    [when] = [m for m in _members(f, "ADJUNCT") if "SUBORD_TYPE" in m.feats]
+    [when] = [m for m in members(f, "ADJUNCT") if "SUBORD_TYPE" in m.feats]
     assert (when.feats["SUBORD_TYPE"], when.feats["PRED"]) == (kind, pred)
     assert sub(when, "OFFSET").feats["LEMMA"] == "oras"
     # She didn't eat for an hour
@@ -388,3 +377,24 @@ def test_bago_is_before(text: str) -> None:
     """Not "new to getting well"."""
     for f in readings(text):
         assert subordinate_clause(f).feats["SUBORD_TYPE"] == "TEMP_BEFORE"
+
+
+@pytest.mark.parametrize("text", [
+    "Bago linisin ang bahay.", "Bago puntahan ni Ben ang opisina.",
+    "Bago ibili si Mario ng sapatos.",
+])
+def test_bago_before_a_verb_is_not_new(text: str) -> None:
+    """Only a part of a sentence: "before ..."."""
+    assert readings(text) == []
+
+
+def test_tapos_is_then() -> None:
+    """*Tapos* "finished" took so many trees that the right one was beyond the
+    limit: *sibuyas* belongs to what is sautéed."""
+    f = best(
+        "Pagkatapos, kailangan mong igisa ang bawang at sibuyas, tapos ihalo "
+        "mo na ang baboy at kaunting sili."
+    )
+    sauteed = joined_clauses(f)["KAILANGAN"]
+    things = members(sub(sauteed, "XCOMP", "SUBJ"), "CONJUNCTS")
+    assert {t.feats["LEMMA"] for t in things} == {"bawang", "sibuyas"}

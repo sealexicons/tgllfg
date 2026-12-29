@@ -33,7 +33,7 @@ is a *ng* phrase and acts in the other one too, and there that clause has an
 
 from itertools import product
 
-from ._helpers import _COMMA, _NG_ACTOR, _eqs
+from ._helpers import _COMMA, _NG_ACTOR, _NOT_WALA, _eqs
 from .grammar import Rule
 
 _MAIN = "((ADJUNCT ↑) {})"
@@ -102,7 +102,7 @@ def _adjective_rules() -> list[Rule]:
         ]),
         Rule("PRED_GAP", ["PART[POLARITY=NEG]", "PRED_GAP"], [
             "(↑) = ↓2", "(↑ POLARITY) = 'NEG'",
-            "¬ (↓1 MOOD)", "¬ (↓1 EXISTENTIAL)",
+            *_NOT_WALA,
         ]),
     ]
 

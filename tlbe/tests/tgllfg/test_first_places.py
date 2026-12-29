@@ -12,7 +12,9 @@ import pytest
 
 from tgllfg.core.common import FStructure
 
-from .fstructures import best, only, readings, sub, word_at
+from .fstructures import (
+    best, only, readings, sub, subordinate_clause, word_at,
+)
 
 _KUMAIN, _BUMILI = "EAT <SUBJ>", "BUY <SUBJ>"
 _PUMUNTA, _NAKATIRA = "PUNTA <SUBJ>", "TIRA <SUBJ>"
@@ -353,6 +355,35 @@ def test_pronoun_without_sa_is_no_place(text: str) -> None:
         assert "MARKER" in sub(clause, "FOCUS").feats or (
             "DEIXIS" in sub(clause, "FOCUS").feats
         )
+
+
+@pytest.mark.parametrize("text", [
+    "Dahil siya sa ulan umalis.", "Para ko sa iyo binili ito.",
+    "Mula ako sa Maynila umuwi.",
+])
+def test_no_pronoun_behind_a_preposition(text: str) -> None:
+    assert readings(text) == []
+
+
+@pytest.mark.parametrize(("text", "kind"), [
+    ("Umalis ako dahil siya sa Maynila nakatira.", "REAS"),
+    ("Bago siya sa Maynila pumunta, kumain siya.", "TEMP_BEFORE"),
+])
+def test_pronoun_behind_a_word_that_opens_a_clause(text: str, kind: str) -> None:
+    """*Dahil* and *bago* are also conjunctions."""
+    clause = subordinate_clause(best(text))
+    assert clause.feats["SUBORD_TYPE"] == kind
+    assert word_at(clause, "FOCUS") == "maynila"
+
+
+@pytest.mark.parametrize("text", [
+    "Mula siya sa Maynila.", "Galing siya sa Maynila kahapon.",
+    "Mula ba siya sa Maynila?",
+])
+def test_pronoun_behind_a_preposition_that_is_the_predicate(text: str) -> None:
+    clause = best(text)
+    assert clause.feats["PRED"] == "BE-PP <SUBJ>"
+    assert word_at(clause, "SUBJ") == "NOM"
 
 
 @pytest.mark.parametrize("text", [

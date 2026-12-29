@@ -32,21 +32,18 @@ from itertools import product
 from ..core.feats import (
     PARTS_OF_DAY, TIME_CLASSES, UNLINKED_ADVERBS, UNLINKED_FREQUENCIES,
 )
-from ._helpers import _COMMA, _NOT_A_PRONOUN
+from ._helpers import _COMMA, _NOT_A_PRONOUN, _NOT_WALA, _SA_MARKER
 from .grammar import Rule
 
 _HEAD = "(↑) = ↓1"
 _ANG, _SA = "NP[CASE=NOM]", "NP[CASE=DAT]"
 _AY = "PART[LINK=AY]"
 _AY_CLAUSE = "S[FRONT=ANG]"
-_SA_MARKER = "ADP[CASE=DAT, MARKER=SA, DEM=false]"
 
 # The clause after the phrase. A time as the predicate is left out: ``Alas otso
 # bukas ang miting.``
 _ANY = ["(↓{0} SUBJ)", "¬ (↓{0} ADV_LEMMA)", "¬ (↓{0} PRED-PP)"]
 _VERB = ["(↓{0} VOICE)"]
-# *hindi*, and not *huwag* or *wala*
-_NOT_WALA = ["¬ (↓1 MOOD)", "¬ (↓1 EXISTENTIAL)"]
 _PREPOSITIONS = (
     "BENEFICIARY", "SOURCE", "REASON", "GOAL", "NEAR", "ACCORDING", "AFTER",
     "BEFORE",

@@ -13,22 +13,10 @@ singko na* (Schachter & Otanes 1972 §6.15 (4.a) and §7.21).
 
 import pytest
 
-from tgllfg.core.common import FStructure
 
-from .fstructures import best, joined_clauses, readings, sub, subordinate_clause
-
-
-def _members(f: FStructure, name: str) -> list[FStructure]:
-    members = f.feats.get(name, frozenset())
-    assert isinstance(members, frozenset)
-    return [m for m in members if isinstance(m, FStructure)]
-
-
-def _particles(clause: FStructure) -> set[object]:
-    return {
-        m.feats["ASPECT_PART"] for m in _members(clause, "ADJ")
-        if "ASPECT_PART" in m.feats
-    }
+from .fstructures import (
+    aspect_particles, best, joined_clauses, members, readings, sub, subordinate_clause,
+)
 
 
 @pytest.mark.parametrize(("text", "hour", "particle"), [
@@ -47,7 +35,7 @@ def _particles(clause: FStructure) -> set[object]:
 def test_clock_time(text: str, hour: str, particle: str) -> None:
     f = best(text)
     assert (f.feats["PRED"], f.feats["TIME_VALUE"]) == ("BE-TIME", hour)
-    assert _particles(f) == {particle}
+    assert aspect_particles(f) == {particle}
     assert "SUBJ" not in f.feats
 
 
@@ -59,7 +47,7 @@ def test_clock_time(text: str, hour: str, particle: str) -> None:
 def test_day(text: str, name: str) -> None:
     f = best(text)
     assert (f.feats["PRED"], f.feats["LEMMA"]) == ("BE-TIME", name)
-    [when] = _members(f, "ADJUNCT")
+    [when] = members(f, "ADJUNCT")
     assert when.feats["LEMMA"] in ("ngayon", "bukas")
     assert "SUBJ" not in f.feats
 
@@ -68,7 +56,7 @@ def test_day(text: str, name: str) -> None:
 def test_day_with_na(text: str) -> None:
     f = best(text)
     assert f.feats["PRED"] == "BE-TIME"
-    assert _particles(f) == {"ALREADY"}
+    assert aspect_particles(f) == {"ALREADY"}
 
 
 @pytest.mark.parametrize(("text", "verb"), [
@@ -79,8 +67,8 @@ def test_day_with_na(text: str) -> None:
 def test_joined_to_a_clause(text: str, verb: str) -> None:
     clauses = joined_clauses(best(text))
     assert clauses.keys() == {"BE-TIME", verb}
-    assert _particles(clauses["BE-TIME"]) == {"ALREADY"}
-    assert "ALREADY" not in _particles(clauses[verb])
+    assert aspect_particles(clauses["BE-TIME"]) == {"ALREADY"}
+    assert "ALREADY" not in aspect_particles(clauses[verb])
 
 
 def test_beside_another_clause() -> None:
@@ -88,8 +76,8 @@ def test_beside_another_clause() -> None:
     f = best("Alas singko pa lang, madilim na.")
     clauses = joined_clauses(f)
     assert f.feats["COORD"] == "JUXT"
-    assert _particles(clauses["BE-TIME"]) == {"STILL"}
-    assert _particles(clauses["dilim"]) == {"ALREADY"}
+    assert aspect_particles(clauses["BE-TIME"]) == {"STILL"}
+    assert aspect_particles(clauses["dilim"]) == {"ALREADY"}
 
 
 def test_joined_without_na() -> None:
@@ -104,9 +92,9 @@ def test_joined_without_na() -> None:
 ])
 def test_when_it_happened_is_no_joined_clause(text: str) -> None:
     for f in readings(text):
-        for clause in _members(f, "CONJUNCTS") or [f]:
+        for clause in members(f, "CONJUNCTS") or [f]:
             assert clause.feats["PRED"] != "BE-TIME"
-            for when in _members(clause, "ADJUNCT"):
+            for when in members(clause, "ADJUNCT"):
                 assert "CONJUNCTS" not in when.feats
 
 
@@ -149,7 +137,7 @@ def test_soon(text: str, hour: str) -> None:
         f.feats["PRED"], f.feats["TIME_VALUE"], f.feats["ASPECT"],
         f.feats["MOOD"],
     ) == ("BE-TIME", hour, "CTPL", "IND")
-    assert _particles(f) == {"ALREADY"}
+    assert aspect_particles(f) == {"ALREADY"}
 
 
 def test_a_time_before_the_verb_is_still_the_focus() -> None:

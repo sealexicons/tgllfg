@@ -52,7 +52,8 @@ clitic appearing before the anchor is hoisted out and lands in the
 post-anchor cluster, which is the desired Wackernagel surface form.
 
 The ``-ng`` of *sinong* and *anong* is the linker or *ang*
-(``Sinong kumain?``, #290). That is decided first, from the words around it.
+(``Sinong kumain?``, #290). That is decided first, from the words around it, and
+so are a few other words with two readings, such as *dahil* and *bago*.
 
 A pronoun that is the subject of *wala* "not at" stays behind it
 (``Wala siya sa bahay.``, #289).
@@ -998,10 +999,13 @@ def _is_inside_first_phrase(analyses: list[list[MorphAnalysis]], i: int) -> bool
     after = i + 1
     while after < len(analyses) and _is_clitic_token(analyses[after]):
         after += 1
-    if any(  # *Tatlong siya oras kumain*
-        (_length_end([*analyses[:i], *analyses[after:]], start) or 0) > i
-        for start in range(i)
+    joined = [*analyses[:i], *analyses[after:]]
+    if any(  # *Tatlong siya oras kumain*, *Alas siya otso umalis*
+        (end_of(joined, start) or 0) > i
+        for end_of in (_length_end, _clock_time_end) for start in range(i)
     ):
+        return True
+    if _splits_preposition(analyses, i):
         return True
     if after < len(analyses) and any(
         ma.feats.get("MARKER") == "NG" or ma.lemma in ("nang", "-ng")
@@ -1013,6 +1017,47 @@ def _is_inside_first_phrase(analyses: list[list[MorphAnalysis]], i: int) -> bool
         and (_is_time_name(analyses[after]) or _is_clock_marker(analyses[after]))
         and _first_phrase_start(analyses, i) is not None
     )
+
+
+def _splits_preposition(
+    analyses: list[list[MorphAnalysis]], i: int
+) -> bool:
+    """True for *siya* in ``*Mula siya sa Maynila umuwi.`` In ``Mula siya sa
+    Maynila.`` the phrase is the predicate, and *siya* its subject."""
+    start = i
+    while start and _is_clitic_token(analyses[start - 1]):
+        start -= 1
+    if not start or not any(ma.pos == "PREP" for ma in analyses[start - 1]):
+        return False
+    after = i + 1
+    while after < len(analyses) and _is_clitic_token(analyses[after]):
+        after += 1
+    joined = [*analyses[:start], *analyses[after:]]
+    end = _place_end(joined, start - 1)
+    return end is not None and end > start and (
+        _predicate_end_after(joined, end - 1) is not None
+    )
+
+
+def _read_as_conjunction(
+    analyses: list[list[MorphAnalysis]],
+) -> list[list[MorphAnalysis]]:
+    """*Dahil*, *bago* and *para* without their reading as a preposition, if a
+    pronoun behind them shows that a clause follows (#334)::
+
+        Umalis ako dahil siya sa Maynila nakatira.  "because it's in Manila
+                                                    that he lives"
+        *Dahil siya sa ulan umalis.                 not "because of the rain"
+    """
+    return [
+        [ma for ma in cands if ma.pos != "PREP"]
+        if i + 1 < len(analyses)
+        and _is_pron_clitic(analyses[i + 1])
+        and any("COMP_TYPE" in ma.feats for ma in cands)
+        and _splits_preposition(analyses, i + 1)
+        else cands
+        for i, cands in enumerate(analyses)
+    ]
 
 
 def _is_time_name(cands: list[MorphAnalysis]) -> bool:
@@ -1465,18 +1510,18 @@ def _is_in_time_phrase(
     if any(ma.feats.get("COMP_TYPE") == "TEMP_UNTIL" for ma in word):
         return _is_time_name(before) and _is_time_name(after)
     if any(ma.feats.get("MARKER") == "NI" for ma in word):
-        return _has_owner(before)
+        return _can_have_owner(before)
     if not any(ma.pos in ("NOUN", "_UNK") for ma in word):
         return False
     marker = i - 1
     if any("PLURAL_MARKER" in ma.feats for ma in before):
         marker -= 1
-    return marker > 0 and _has_owner(analyses[marker - 1]) and any(
+    return marker > 0 and _can_have_owner(analyses[marker - 1]) and any(
         ma.feats.get("MARKER") in ("NG", "NI") for ma in analyses[marker]
     )
 
 
-def _has_owner(cands: list[MorphAnalysis]) -> bool:
+def _can_have_owner(cands: list[MorphAnalysis]) -> bool:
     """True for a time that can belong to somebody or something: *kaarawan ni
     Ana*, *araw ng mga Ina*."""
     return any(
@@ -3737,7 +3782,10 @@ def reorder_clitics(
     (priority = ``DEFAULT_PRIORITY``).
 
     Before the move, the ``-ng`` of *sinong* and *anong* is read as the
-    linker or as *ang* (:func:`_read_contracted_ang`).
+    linker or as *ang* (:func:`_read_contracted_ang`), and *dahil siya* as the
+    start of a clause (:func:`_read_as_conjunction`). After it, *bago* and
+    *tapos* lose the readings that can't stand before a verb
+    (:func:`_drop_adjectives_before_verb`).
 
     After *huwag*, the pronouns go behind the predicate instead, with
     *ito* or *iyan* (:func:`_place_after_huwag`). After *wala* "not at",
@@ -3761,7 +3809,7 @@ def reorder_clitics(
     if not analyses:
         return analyses
 
-    analyses = _split_nang_after_length(analyses)
+    analyses = _read_as_conjunction(_split_nang_after_length(analyses))
     analyses = [
         # ``Kaya hindi na ako umalis.``: "so", and not "be able" (#332)
         [ma for ma in cands if ma.pos == "PART"]
@@ -3794,7 +3842,32 @@ def reorder_clitics(
         end = joiner + start if start else len(rest)
         result += _reorder_clause(rest[:end], order)
         rest = rest[end:]
-    return result
+    return _drop_adjectives_before_verb(result)
+
+
+def _drop_adjectives_before_verb(
+    analyses: list[list[MorphAnalysis]],
+) -> list[list[MorphAnalysis]]:
+    """Without the adjective readings that aren't possible before a verb::
+
+        Bago linisin ang bahay.     "before", not "new"
+        Tapos ihalo mo ang baboy.   "then", not "finished"
+        Tapos kumain si Ana.        both
+
+    A rule can only exclude a word after all trees are built, and those with
+    *tapos* took up most of the limit (#334)."""
+    def is_possible(word: MorphAnalysis, after: list[MorphAnalysis]) -> bool:
+        verbs = [ma for ma in after if ma.pos == "VERB"]
+        if word.pos != "ADJ" or not verbs:
+            return True
+        if word.lemma == "tapos":
+            return any(ma.feats.get("VOICE") == "AV" for ma in verbs)
+        return word.lemma != "bago"
+
+    return [
+        [ma for ma in cands if is_possible(ma, after)] or cands
+        for cands, after in zip(analyses, [*analyses[1:], []], strict=True)
+    ]
 
 
 def _reorder_clause(
