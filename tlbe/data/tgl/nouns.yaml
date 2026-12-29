@@ -246,6 +246,7 @@
 - citation: aksidente
   pos: NOUN
   gloss: accident
+  feats: {EVENT: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -450,6 +451,7 @@
 - citation: almusal
   pos: NOUN
   gloss: breakfast
+  feats: {EVENT: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -773,11 +775,13 @@
 - citation: bagyo
   pos: NOUN
   gloss: storm, typhoon
+  feats: {EVENT: true}
   source: audit-corpus
 
 - citation: baha
   pos: NOUN
   gloss: flood
+  feats: {EVENT: true}
   source: audit-corpus
 
 - citation: bahagi
@@ -820,6 +824,7 @@
 - citation: bakasyon
   pos: NOUN
   gloss: vacation
+  feats: {EVENT: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -1168,7 +1173,7 @@
 - citation: bertdey
   pos: NOUN
   gloss: birthday
-  feats: {LEMMA: birthday}
+  feats: {EVENT: true, LEMMA: birthday}
   source: audit-corpus
   loan: ENGLISH
 
@@ -1342,6 +1347,7 @@
 - citation: binyag
   pos: NOUN
   gloss: baptism
+  feats: {EVENT: true}
   source: audit-corpus
 
 - citation: bir
@@ -1358,6 +1364,7 @@
 - citation: birthday
   pos: NOUN
   gloss: birthday
+  feats: {EVENT: true}
   source: audit-corpus
   loan: ENGLISH
 
@@ -1404,6 +1411,7 @@
 - citation: biyahe
   pos: NOUN
   gloss: trip, journey
+  feats: {EVENT: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -1738,7 +1746,7 @@
 - citation: concerto
   pos: NOUN
   gloss: concert
-  feats: {LEMMA: konsiyerto}
+  feats: {EVENT: true, LEMMA: konsiyerto}
   source: audit-corpus
   loan: ENGLISH
 
@@ -2170,6 +2178,7 @@
 - citation: eksamen
   pos: NOUN
   gloss: examination
+  feats: {EVENT: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -2194,13 +2203,14 @@
 - citation: eleksiyon
   pos: NOUN
   gloss: election
+  feats: {EVENT: true}
   source: audit-corpus
   loan: SPANISH
 
 - citation: eleksyon
   pos: NOUN
   gloss: election
-  feats: {LEMMA: eleksiyon}
+  feats: {EVENT: true, LEMMA: eleksiyon}
   source: audit-corpus
   loan: SPANISH
 
@@ -2474,6 +2484,7 @@
 - citation: giyera
   pos: NOUN
   gloss: war
+  feats: {EVENT: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -2690,6 +2701,7 @@
 - citation: handaan
   pos: NOUN
   gloss: party, feast
+  feats: {EVENT: true}
   source: audit-corpus
 
 - citation: hanga
@@ -2749,6 +2761,7 @@
 - citation: hapunan
   pos: NOUN
   gloss: dinner, supper
+  feats: {EVENT: true}
 
 - citation: harana
   pos: NOUN
@@ -2968,13 +2981,14 @@
 - citation: iksamen
   pos: NOUN
   gloss: examination, test
+  feats: {EVENT: true}
   source: audit-corpus
   loan: SPANISH
 
 - citation: iksamin
   pos: NOUN
   gloss: examination
-  feats: {LEMMA: eksamen}
+  feats: {EVENT: true, LEMMA: eksamen}
   source: audit-corpus
   loan: SPANISH
 
@@ -3056,6 +3070,7 @@
 - citation: interbyu
   pos: NOUN
   gloss: interview
+  feats: {EVENT: true}
   source: audit-corpus
   loan: ENGLISH
 
@@ -3068,6 +3083,7 @@
 - citation: interview
   pos: NOUN
   gloss: interview
+  feats: {EVENT: true}
   source: audit-corpus
   loan: ENGLISH
 
@@ -3197,6 +3213,7 @@
 - citation: kaarawan
   pos: NOUN
   gloss: birthday
+  feats: {EVENT: true}
   source: audit-corpus
 
 - citation: kaaway
@@ -3224,6 +3241,7 @@
 - citation: kabilugan
   pos: NOUN
   gloss: roundness; fullness (of the moon)
+  feats: {EVENT: true}
   source: audit-corpus
 
 - citation: kabinet
@@ -3680,6 +3698,7 @@
 - citation: kapistahan
   pos: NOUN
   gloss: feast, festival (event)
+  feats: {EVENT: true}
   source: audit-corpus
 
 - citation: kapit
@@ -3813,12 +3832,14 @@
 - citation: kasal
   pos: NOUN
   gloss: wedding
+  feats: {EVENT: true}
   source: audit-corpus
   loan: SPANISH
 
 - citation: kasalan
   pos: NOUN
   gloss: wedding
+  feats: {EVENT: true}
   source: audit-corpus
 
 - citation: kasalanan
@@ -3920,6 +3941,7 @@
 - citation: katapusan
   pos: NOUN
   gloss: end, ending; conclusion
+  feats: {EVENT: true}
   source: audit-corpus
 
 - citation: katas
@@ -4057,6 +4079,7 @@
 - citation: klase
   pos: NOUN
   gloss: class; classroom
+  feats: {EVENT: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -4143,6 +4166,7 @@
 - citation: konsiyerto
   pos: NOUN
   gloss: concert
+  feats: {EVENT: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -4155,7 +4179,7 @@
 - citation: konsyerto
   pos: NOUN
   gloss: concert
-  feats: {LEMMA: konsiyerto}
+  feats: {EVENT: true, LEMMA: konsiyerto}
   source: audit-corpus
   loan: SPANISH
 
@@ -4168,6 +4192,7 @@
 - citation: kontest
   pos: NOUN
   gloss: contest
+  feats: {EVENT: true}
   source: audit-corpus
   loan: ENGLISH
 
@@ -4432,6 +4457,7 @@
 - citation: laban
   pos: NOUN
   gloss: fight, opposition; (sense ``against'' as prep)
+  feats: {EVENT: true}
   source: audit-corpus
 
 - citation: labandera
@@ -4782,6 +4808,7 @@
 - citation: lindol
   pos: NOUN
   gloss: earthquake
+  feats: {EVENT: true}
   source: audit-corpus
 
 - citation: linggo
@@ -5493,6 +5520,7 @@
 - citation: misa
   pos: NOUN
   gloss: Mass (Catholic religious service)
+  feats: {EVENT: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -5513,6 +5541,7 @@
 - citation: miting
   pos: NOUN
   gloss: meeting
+  feats: {EVENT: true}
   loan: ENGLISH
 
 - citation: miyembro
@@ -5796,6 +5825,7 @@
 - citation: okasyon
   pos: NOUN
   gloss: occasion
+  feats: {EVENT: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -6155,6 +6185,7 @@
 - citation: palaro
   pos: NOUN
   gloss: games, sports event; contest
+  feats: {EVENT: true}
   source: audit-corpus
 
 - citation: palasyo
@@ -6189,6 +6220,7 @@
 - citation: paligsahan
   pos: NOUN
   gloss: contest, competition
+  feats: {EVENT: true}
   source: audit-corpus
 
 - citation: paliwanag
@@ -6531,6 +6563,7 @@
 - citation: parada
   pos: NOUN
   gloss: parade
+  feats: {EVENT: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -6575,13 +6608,14 @@
 - citation: parti
   pos: NOUN
   gloss: party
-  feats: {LEMMA: party}
+  feats: {EVENT: true, LEMMA: party}
   source: audit-corpus
   loan: ENGLISH
 
 - citation: party
   pos: NOUN
   gloss: party
+  feats: {EVENT: true}
   loan: ENGLISH
 
 - citation: parusa
@@ -6649,6 +6683,7 @@
 - citation: pasko
   pos: NOUN
   gloss: Christmas
+  feats: {EVENT: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -6794,6 +6829,7 @@
 - citation: piknik
   pos: NOUN
   gloss: picnic
+  feats: {EVENT: true}
   source: audit-corpus
   loan: ENGLISH
 
@@ -6929,7 +6965,7 @@
 - citation: pista
   pos: NOUN
   gloss: feast, festival
-  feats: {LEMMA: piyesta}
+  feats: {EVENT: true, LEMMA: piyesta}
   source: audit-corpus
   loan: SPANISH
 
@@ -6960,6 +6996,7 @@
 - citation: piyesta
   pos: NOUN
   gloss: festival, fiesta
+  feats: {EVENT: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -7210,6 +7247,7 @@
 - citation: pulong
   pos: NOUN
   gloss: meeting
+  feats: {EVENT: true}
   source: audit-corpus
 
 - citation: pulseras
@@ -7321,6 +7359,7 @@
 - citation: rebolusyon
   pos: NOUN
   gloss: revolution
+  feats: {EVENT: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -7632,6 +7671,7 @@
 - citation: salu-salo
   pos: NOUN
   gloss: get-together, small party
+  feats: {EVENT: true}
   source: audit-corpus
 
 - citation: sampal
@@ -7758,6 +7798,7 @@
 - citation: sayawan
   pos: NOUN
   gloss: dance event; dance party
+  feats: {EVENT: true}
   source: audit-corpus
 
 - citation: segundo
@@ -7782,6 +7823,7 @@
 - citation: selebrasyon
   pos: NOUN
   gloss: celebration
+  feats: {EVENT: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -7903,7 +7945,7 @@
 - citation: simula
   pos: NOUN
   gloss: beginning, start
-  feats: {CMD_ROOT: true}
+  feats: {CMD_ROOT: true, EVENT: true}
 
 - citation: sinangag
   pos: NOUN
@@ -8099,6 +8141,7 @@
 - citation: strike
   pos: NOUN
   gloss: strike (by workers)
+  feats: {EVENT: true}
   source: audit-corpus
   loan: ENGLISH
 
@@ -8196,6 +8239,7 @@
 - citation: sunog
   pos: NOUN
   gloss: fire (conflagration)
+  feats: {EVENT: true}
   source: audit-corpus
 
 - citation: suot
@@ -8472,6 +8516,7 @@
 - citation: tanghalian
   pos: NOUN
   gloss: lunch
+  feats: {EVENT: true}
   source: audit-corpus
 
 - citation: tanglaw
@@ -9125,6 +9170,7 @@
 - citation: umpisa
   pos: NOUN
   gloss: beginning
+  feats: {EVENT: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -9204,6 +9250,7 @@
 - citation: wakas
   pos: NOUN
   gloss: end, finish
+  feats: {EVENT: true}
   source: audit-corpus
 
 - citation: walanghiya

@@ -43,8 +43,8 @@ Subsequent phases extended the inventory: 9.O.3 (+1), 9.O.4 (+1),
 9.X.post-2 (+1), 10.E.1 (+1), 10.G (+1), 10.J.post-8.5.2 (+1),
 10.J.post-8.5.5 (+1), 10.J.post-12.2 (+2), 10.K.2 (+1),
 10.J.post-12.6 (+2), 11.B.1 (+1), #283 (+1), #284 (+1), #288
-(+1), #318 (+1), #319 (+1), #332 (+9)
-→ 89 total. Each extension is documented inline below.
+(+1), #318 (+1), #319 (+1), #332 (+9), #334 (+1)
+→ 90 total. Each extension is documented inline below.
 
 Every entry below is migrated from string-sentinel `YES`/`NO` to
 Python `True`/`False`. Grammar rule patterns use the `[X]` shorthand
@@ -84,6 +84,7 @@ negative.
 | `ELLIPSIS` | clause has elided / contextually-recoverable subject (`Wala pa.`; 9.X.c22 bare wala) |
 | `EMPHATIC` | clause carries emphasis |
 | `EQUATIVE` | ADJ is equative (`kasingganda`) |
+| `EVENT` | noun for a feast, a disaster, a meeting or another event (*Pasko*, *bagyo*, *klase*), or for its beginning or end (*simula*, *katapusan*): it can say when, as in *noong eleksyon* (#334) |
 | `EXCLAM` | `ang`-exclamative predication (`Ang ganda-ganda mo!`) — Phase 10.E.1 |
 | `EXISTENTIAL` | clause is existential (`may`, `mayroon`) |
 | `EXIST_NEG_PREMOD` | matrix marker on the post-12.2 negative-existential pre-N modifier rule (Phase 10.J.post-12.2) |

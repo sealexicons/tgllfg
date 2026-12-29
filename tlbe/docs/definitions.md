@@ -39,6 +39,7 @@ group.
 | S_INTERROG_COMP | Indirect-Q complement | Non-terminal for Phase 5i / 5n.B `kung`-headed wh / yes-no indirect-question complement. Phase 6.E reuses it as the daughter of NP wrap rules to produce free relatives. |
 | S_TIMED | Clause that ends with a time | Non-terminal that lets a place follow a time: `Kumain ako kahapon sa bahay.` It exists so that a *sa* phrase is not tried after every clause, as with `S_WEATHER` (#291). |
 | MidTime | Time in the middle of a clause | Non-terminal for *kahapon*, *uli*, *noong Lunes*, *tuwing Sabado* and *nang alas otso* between a predicate and its phrases: `Kinain ko kahapon ang isda.`, `Malaki ngayon ang bata.` See `cfg/between_phrases.py` (#334). |
+| TimeNames | Names of times | Non-terminal for what follows *noong* and *tuwing*: one `TimeName` (*Lunes*, *araw ng Pasko*, *unang panahon*) or several (*Lunes, Miyerkules at Biyernes*; a `TimeList` is all but the last). A `PeriodName` (*araw*, *buwan*, *taon*, *oras*) stands alone only after *noong*. See `cfg/time_phrases.py` (#334). |
 | NangTime | *Nang* and a time of the day | Non-terminal for *nang alas otso* and *nang umaga*. It keeps other *nang* clauses from being tried as a time (#334). |
 | S_MID | Clause with a time or place in the middle | Non-terminal for `Sumulat ng liham kahapon kay Maria si Juan.` and `Ibinigay niya sa bata ang pera.` It is made from `V_MID`, `V_NG_MID`, `V_ANG_MID` and `V_BOTH_MID`: a verb and what follows it up to the last time or place, without another phrase or with its *ng* phrase, its *ang* phrase or both. At the end of these names, `_AGENT` and `_CAUSER` say what the *ng* phrase is in voices other than the actor voice, and `V_OTHER_AGENT` and `V_OTHER_CAUSER` are the verbs. They save a rule for each order of the phrases, so the ranker doesn't count them (#334). |
 | NgAfterTime | *Ng* phrase after a time | Non-terminal for a *ng* phrase that isn't part of the time before it: *ng isda*, but not *ng umaga* in `Kumain kahapon ng umaga ang bata.` (#334) |
@@ -304,6 +305,7 @@ links back here for glosses. Type column: `Binary` (`true` / absent),
 | DISTRIB_POSS | Binary | Distributive possessive (`kanya-kanya`). |
 | ELLIPSIS | Binary | Clause has an elided / contextually-recoverable subject (`Wala pa.`; Phase 9.X.c22). |
 | EMPHATIC | Binary | Clause carries emphasis. |
+| EVENT | Binary | Noun for a feast, a disaster, a meeting or another event (`Pasko`, `bagyo`, `klase`), or for its beginning or end (`simula`, `katapusan`). After `noong` and `tuwing` it says when: `noong eleksyon`, `tuwing katapusan ng buwan` (S&O 1972 §6.8; #334). |
 | EXCLAM | Binary | `ang`-exclamative predication (`Ang ganda-ganda mo!`) — Phase 10.E.1. |
 | EXISTENTIAL | Binary | Clause is existential (`may`, `mayroon`). |
 | EXIST_NEG_PREMOD | Binary | Matrix marker on the negative-existential pre-N modifier rule (Phase 10.J.post-12.2). |

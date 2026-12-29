@@ -51,6 +51,7 @@ BINARY_FEATS: frozenset[str] = frozenset(
         "ELLIPSIS",
         "EMPHATIC",
         "EQUATIVE",
+        "EVENT",
         "EXCLAM",
         "EXISTENTIAL",
         "EXTRACTED",

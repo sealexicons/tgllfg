@@ -553,7 +553,11 @@ def _verb_after_time_pron(
     while end and _is_clitic_token(analyses[end - 1]):
         end -= 1
     start = end
-    while start and _may_be_in_time_phrase(analyses[start - 1]):
+    while start and (
+        _may_be_in_time_phrase(analyses[start - 1])
+        # tuwing Lunes, Martes at Biyernes
+        or start > 1 and _is_comma_token(analyses[start - 1])
+    ):
         start -= 1
         if (
             (start == 0 or _opens_clause(analyses[start - 1]))
@@ -616,11 +620,16 @@ def _is_before_clock_time(
 
 def _may_be_in_time_phrase(cands: list[MorphAnalysis]) -> bool:
     """True for each word of ``bukas ng gabi``, ``tuwing Sabado at
-    Linggo``, ``mga alas otso y medya``, ``noong isang taon`` and ``anong
-    oras``. Many of them, such as *ng* and *isa*, are also used elsewhere:
-    see :func:`_is_time_phrase`."""
+    Linggo``, ``mga alas otso y medya``, ``noong isang taon``, ``tuwing araw
+    ng Pasko``, ``noong nakaraang dalawang taon`` and ``anong oras``. Many of
+    them, such as *ng* and *isa*, are also used elsewhere: see
+    :func:`_is_time_phrase`."""
     return any(
-        (ma.pos == "NOUN" and ma.feats.get("SEM_CLASS") in _TIME_NOUN_CLASSES)
+        (ma.pos == "NOUN" and (
+            ma.feats.get("SEM_CLASS") in _TIME_NOUN_CLASSES
+            or ma.feats.get("EVENT") is True
+        ))
+        or ma.feats.get("LEMMA") == "nakaraan"
         or (ma.pos == "ADV" and "DEIXIS_TIME" in ma.feats)
         or ma.pos == "NUM"
         or (ma.pos == "ADP" and ma.feats.get("MARKER") == "NG")
@@ -1377,7 +1386,10 @@ def _joined_clause_start(analyses: list[list[MorphAnalysis]]) -> int | None:
     for i in range(1, len(analyses) - 1):
         is_comma = _is_comma_token(analyses[i])
         joins = {ma.feats.get("COORD") for ma in analyses[i + is_comma]}
-        if "BUT" in joins or (is_comma and has_opener):
+        if "BUT" in joins or (
+            # not the comma of ``Tuwing Lunes, Martes at Biyernes``
+            is_comma and has_opener and not _is_comma_in_list(analyses, i)
+        ):
             return i
         if any(ma.feats.get("PUNCT_CLASS") == "COLON" for ma in analyses[i]):
             return i + 1  # *B: Maganda siya.*

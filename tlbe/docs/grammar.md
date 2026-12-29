@@ -12,7 +12,7 @@ grouped by base non-terminal. The grammar is V-initial; see
 rationale and [`architecture.md`](architecture.md) for where
 c-structure sits in the pipeline.
 
-**2401 rules across 162 labelled non-terminals (92 base categories).** Equations use `↑` (the mother
+**2437 rules across 166 labelled non-terminals (96 base categories).** Equations use `↑` (the mother
 f-structure) and `↓i` (the *i*-th daughter, 1-based); `=c` is a
 constraining equation, `¬` negation / absence, `∈` set membership.
 A trailing `[budget=N]` is a Phase 10.I per-span CNode-emission cap.
@@ -50,14 +50,15 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `NangTime` | 2 |
 | `NgAfterTime` | 2 |
 | `PART` | 35 |
-| `PP` | 63 |
+| `PP` | 44 |
 | `PRED_GAP` | 2 |
 | `PRON` | 14 |
+| `PeriodName` | 1 |
 | `Q` | 2 |
 | `QualityN` | 1 |
 | `RaisedPred` | 4 |
 | `Remark` | 4 |
-| `S` | 1072 |
+| `S` | 1088 |
 | `S_AY_COMMENT` | 2 |
 | `S_CLOCK` | 1 |
 | `S_COND_COMP` | 1 |
@@ -102,21 +103,24 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `SpeechTag` | 2 |
 | `SubordClause` | 68 |
 | `TimeAdv` | 1 |
+| `TimeList` | 2 |
+| `TimeName` | 18 |
+| `TimeNames` | 9 |
 | `V` | 1 |
 | `V_ANG_MID` | 1 |
 | `V_ANG_MID_AGENT` | 1 |
 | `V_ANG_MID_CAUSER` | 1 |
 | `V_BOTH_MID` | 2 |
-| `V_MID` | 2 |
-| `V_MID_AGENT` | 2 |
-| `V_MID_CAUSER` | 2 |
-| `V_NG_MID` | 2 |
-| `V_NG_MID_AGENT` | 7 |
-| `V_NG_MID_CAUSER` | 7 |
+| `V_MID` | 4 |
+| `V_MID_AGENT` | 4 |
+| `V_MID_CAUSER` | 4 |
+| `V_NG_MID` | 3 |
+| `V_NG_MID_AGENT` | 8 |
+| `V_NG_MID_CAUSER` | 8 |
 | `V_OTHER_AGENT` | 3 |
 | `V_OTHER_CAUSER` | 2 |
 | `WeatherPred` | 2 |
-| **Total** | **2401** |
+| **Total** | **2437** |
 
 ## ADJ
 
@@ -4404,257 +4408,87 @@ PP[PREP_TYPE=ROLE] → PREP[PREP_TYPE=ROLE] N NP[CASE=GEN]
     (↑ OBJ) = ↓2
     (↓2 POSS) = ↓3
 
-PP[TIME_FRAME=PERIODIC] → PART[TIME_FRAME=PERIODIC] N
+PP[TIME_FRAME=PERIODIC] → PART[TIME_FRAME=PERIODIC] TimeNames
     (↑) = ↓1
     (↑ OBJ) = ↓2
-    (↓2 SEM_CLASS) =c 'DAY'
-
-PP[TIME_FRAME=PERIODIC] → PART[TIME_FRAME=PERIODIC] N
-    (↑) = ↓1
-    (↑ OBJ) = ↓2
-    (↓2 SEM_CLASS) =c 'TIME'
-
-PP[TIME_FRAME=PERIODIC] → PART[TIME_FRAME=PERIODIC] N
-    (↑) = ↓1
-    (↑ OBJ) = ↓2
-    (↓2 SEM_CLASS) =c 'MONTH'
-
-PP[TIME_FRAME=PERIODIC] → PART[TIME_FRAME=PERIODIC] N
-    (↑) = ↓1
-    (↑ OBJ) = ↓2
-    (↓2 SEM_CLASS) =c 'SEASON'
-
-PP[TIME_FRAME=PAST] → PART[TIME_FRAME=PAST] N
-    (↑) = ↓1
-    (↑ OBJ) = ↓2
-    (↓2 SEM_CLASS) =c 'DAY'
-
-PP[TIME_FRAME=PAST] → PART[TIME_FRAME=PAST] N
-    (↑) = ↓1
-    (↑ OBJ) = ↓2
-    (↓2 SEM_CLASS) =c 'TIME'
-
-PP[TIME_FRAME=PAST] → PART[TIME_FRAME=PAST] N
-    (↑) = ↓1
-    (↑ OBJ) = ↓2
-    (↓2 SEM_CLASS) =c 'MONTH'
-
-PP[TIME_FRAME=PAST] → PART[TIME_FRAME=PAST] N
-    (↑) = ↓1
-    (↑ OBJ) = ↓2
-    (↓2 SEM_CLASS) =c 'SEASON'
-
-PP[TIME_FRAME=PAST] → PART[TIME_FRAME=PAST] N
-    (↑) = ↓1
-    (↑ OBJ) = ↓2
-    (↓2 SEM_CLASS) =c 'PERIOD'
-
-PP[TIME_FRAME=PAST] → PART[TIME_FRAME=PAST] NUM[CARDINAL] PART[LINK=NG] N
-    (↑) = ↓1
-    (↑ OBJ) = ↓4
-    (↑ OBJ CARDINAL_VALUE) = ↓2 CARDINAL_VALUE
-    (↓2 CARDINAL_VALUE) =c '1'
-    (↓4 SEM_CLASS) =c 'DAY'
-
-PP[TIME_FRAME=PAST] → PART[TIME_FRAME=PAST] NUM[CARDINAL] PART[LINK=NG] N
-    (↑) = ↓1
-    (↑ OBJ) = ↓4
-    (↑ OBJ CARDINAL_VALUE) = ↓2 CARDINAL_VALUE
-    (↓2 CARDINAL_VALUE) =c '1'
-    (↓4 SEM_CLASS) =c 'TIME'
-
-PP[TIME_FRAME=PAST] → PART[TIME_FRAME=PAST] NUM[CARDINAL] PART[LINK=NG] N
-    (↑) = ↓1
-    (↑ OBJ) = ↓4
-    (↑ OBJ CARDINAL_VALUE) = ↓2 CARDINAL_VALUE
-    (↓2 CARDINAL_VALUE) =c '1'
-    (↓4 SEM_CLASS) =c 'MONTH'
-
-PP[TIME_FRAME=PAST] → PART[TIME_FRAME=PAST] NUM[CARDINAL] PART[LINK=NG] N
-    (↑) = ↓1
-    (↑ OBJ) = ↓4
-    (↑ OBJ CARDINAL_VALUE) = ↓2 CARDINAL_VALUE
-    (↓2 CARDINAL_VALUE) =c '1'
-    (↓4 SEM_CLASS) =c 'SEASON'
-
-PP[TIME_FRAME=PAST] → PART[TIME_FRAME=PAST] NUM[CARDINAL] PART[LINK=NG] N
-    (↑) = ↓1
-    (↑ OBJ) = ↓4
-    (↑ OBJ CARDINAL_VALUE) = ↓2 CARDINAL_VALUE
-    (↓2 CARDINAL_VALUE) =c '1'
-    (↓4 SEM_CLASS) =c 'PERIOD'
-
-PP[TIME_FRAME=PERIODIC] → PART[TIME_FRAME=PERIODIC] N PART[COORD=AND] N
-    (↑) = ↓1
-    ↓2 ∈ (↑ OBJ CONJUNCTS)
-    ↓4 ∈ (↑ OBJ CONJUNCTS)
-    (↑ OBJ COORD) = 'AND'
-    (↓2 SEM_CLASS) =c 'DAY'
-    (↓3 COORD) =c 'AND'
-    (↓4 SEM_CLASS) =c 'DAY'
-
-PP[TIME_FRAME=PERIODIC] → PART[TIME_FRAME=PERIODIC] N PART[COORD=OR] N
-    (↑) = ↓1
-    ↓2 ∈ (↑ OBJ CONJUNCTS)
-    ↓4 ∈ (↑ OBJ CONJUNCTS)
-    (↑ OBJ COORD) = 'OR'
-    (↓2 SEM_CLASS) =c 'DAY'
-    (↓3 COORD) =c 'OR'
-    (↓4 SEM_CLASS) =c 'DAY'
-
-PP[TIME_FRAME=PERIODIC] → PART[TIME_FRAME=PERIODIC] N PART[COORD=AND] N
-    (↑) = ↓1
-    ↓2 ∈ (↑ OBJ CONJUNCTS)
-    ↓4 ∈ (↑ OBJ CONJUNCTS)
-    (↑ OBJ COORD) = 'AND'
-    (↓2 SEM_CLASS) =c 'TIME'
-    (↓3 COORD) =c 'AND'
-    (↓4 SEM_CLASS) =c 'TIME'
-
-PP[TIME_FRAME=PERIODIC] → PART[TIME_FRAME=PERIODIC] N PART[COORD=OR] N
-    (↑) = ↓1
-    ↓2 ∈ (↑ OBJ CONJUNCTS)
-    ↓4 ∈ (↑ OBJ CONJUNCTS)
-    (↑ OBJ COORD) = 'OR'
-    (↓2 SEM_CLASS) =c 'TIME'
-    (↓3 COORD) =c 'OR'
-    (↓4 SEM_CLASS) =c 'TIME'
-
-PP[TIME_FRAME=PERIODIC] → PART[TIME_FRAME=PERIODIC] N PART[COORD=AND] N
-    (↑) = ↓1
-    ↓2 ∈ (↑ OBJ CONJUNCTS)
-    ↓4 ∈ (↑ OBJ CONJUNCTS)
-    (↑ OBJ COORD) = 'AND'
-    (↓2 SEM_CLASS) =c 'MONTH'
-    (↓3 COORD) =c 'AND'
-    (↓4 SEM_CLASS) =c 'MONTH'
-
-PP[TIME_FRAME=PERIODIC] → PART[TIME_FRAME=PERIODIC] N PART[COORD=OR] N
-    (↑) = ↓1
-    ↓2 ∈ (↑ OBJ CONJUNCTS)
-    ↓4 ∈ (↑ OBJ CONJUNCTS)
-    (↑ OBJ COORD) = 'OR'
-    (↓2 SEM_CLASS) =c 'MONTH'
-    (↓3 COORD) =c 'OR'
-    (↓4 SEM_CLASS) =c 'MONTH'
-
-PP[TIME_FRAME=PERIODIC] → PART[TIME_FRAME=PERIODIC] N PART[COORD=AND] N
-    (↑) = ↓1
-    ↓2 ∈ (↑ OBJ CONJUNCTS)
-    ↓4 ∈ (↑ OBJ CONJUNCTS)
-    (↑ OBJ COORD) = 'AND'
-    (↓2 SEM_CLASS) =c 'SEASON'
-    (↓3 COORD) =c 'AND'
-    (↓4 SEM_CLASS) =c 'SEASON'
-
-PP[TIME_FRAME=PERIODIC] → PART[TIME_FRAME=PERIODIC] N PART[COORD=OR] N
-    (↑) = ↓1
-    ↓2 ∈ (↑ OBJ CONJUNCTS)
-    ↓4 ∈ (↑ OBJ CONJUNCTS)
-    (↑ OBJ COORD) = 'OR'
-    (↓2 SEM_CLASS) =c 'SEASON'
-    (↓3 COORD) =c 'OR'
-    (↓4 SEM_CLASS) =c 'SEASON'
-
-PP[TIME_FRAME=PAST] → PART[TIME_FRAME=PAST] N PART[COORD=AND] N
-    (↑) = ↓1
-    ↓2 ∈ (↑ OBJ CONJUNCTS)
-    ↓4 ∈ (↑ OBJ CONJUNCTS)
-    (↑ OBJ COORD) = 'AND'
-    (↓2 SEM_CLASS) =c 'DAY'
-    (↓3 COORD) =c 'AND'
-    (↓4 SEM_CLASS) =c 'DAY'
-
-PP[TIME_FRAME=PAST] → PART[TIME_FRAME=PAST] N PART[COORD=OR] N
-    (↑) = ↓1
-    ↓2 ∈ (↑ OBJ CONJUNCTS)
-    ↓4 ∈ (↑ OBJ CONJUNCTS)
-    (↑ OBJ COORD) = 'OR'
-    (↓2 SEM_CLASS) =c 'DAY'
-    (↓3 COORD) =c 'OR'
-    (↓4 SEM_CLASS) =c 'DAY'
-
-PP[TIME_FRAME=PAST] → PART[TIME_FRAME=PAST] N PART[COORD=AND] N
-    (↑) = ↓1
-    ↓2 ∈ (↑ OBJ CONJUNCTS)
-    ↓4 ∈ (↑ OBJ CONJUNCTS)
-    (↑ OBJ COORD) = 'AND'
-    (↓2 SEM_CLASS) =c 'TIME'
-    (↓3 COORD) =c 'AND'
-    (↓4 SEM_CLASS) =c 'TIME'
-
-PP[TIME_FRAME=PAST] → PART[TIME_FRAME=PAST] N PART[COORD=OR] N
-    (↑) = ↓1
-    ↓2 ∈ (↑ OBJ CONJUNCTS)
-    ↓4 ∈ (↑ OBJ CONJUNCTS)
-    (↑ OBJ COORD) = 'OR'
-    (↓2 SEM_CLASS) =c 'TIME'
-    (↓3 COORD) =c 'OR'
-    (↓4 SEM_CLASS) =c 'TIME'
-
-PP[TIME_FRAME=PAST] → PART[TIME_FRAME=PAST] N PART[COORD=AND] N
-    (↑) = ↓1
-    ↓2 ∈ (↑ OBJ CONJUNCTS)
-    ↓4 ∈ (↑ OBJ CONJUNCTS)
-    (↑ OBJ COORD) = 'AND'
-    (↓2 SEM_CLASS) =c 'MONTH'
-    (↓3 COORD) =c 'AND'
-    (↓4 SEM_CLASS) =c 'MONTH'
-
-PP[TIME_FRAME=PAST] → PART[TIME_FRAME=PAST] N PART[COORD=OR] N
-    (↑) = ↓1
-    ↓2 ∈ (↑ OBJ CONJUNCTS)
-    ↓4 ∈ (↑ OBJ CONJUNCTS)
-    (↑ OBJ COORD) = 'OR'
-    (↓2 SEM_CLASS) =c 'MONTH'
-    (↓3 COORD) =c 'OR'
-    (↓4 SEM_CLASS) =c 'MONTH'
-
-PP[TIME_FRAME=PAST] → PART[TIME_FRAME=PAST] N PART[COORD=AND] N
-    (↑) = ↓1
-    ↓2 ∈ (↑ OBJ CONJUNCTS)
-    ↓4 ∈ (↑ OBJ CONJUNCTS)
-    (↑ OBJ COORD) = 'AND'
-    (↓2 SEM_CLASS) =c 'SEASON'
-    (↓3 COORD) =c 'AND'
-    (↓4 SEM_CLASS) =c 'SEASON'
-
-PP[TIME_FRAME=PAST] → PART[TIME_FRAME=PAST] N PART[COORD=OR] N
-    (↑) = ↓1
-    ↓2 ∈ (↑ OBJ CONJUNCTS)
-    ↓4 ∈ (↑ OBJ CONJUNCTS)
-    (↑ OBJ COORD) = 'OR'
-    (↓2 SEM_CLASS) =c 'SEASON'
-    (↓3 COORD) =c 'OR'
-    (↓4 SEM_CLASS) =c 'SEASON'
-
-PP[TIME_FRAME=PAST] → PART[TIME_FRAME=PAST] N PART[COORD=AND] N
-    (↑) = ↓1
-    ↓2 ∈ (↑ OBJ CONJUNCTS)
-    ↓4 ∈ (↑ OBJ CONJUNCTS)
-    (↑ OBJ COORD) = 'AND'
-    (↓2 SEM_CLASS) =c 'PERIOD'
-    (↓3 COORD) =c 'AND'
-    (↓4 SEM_CLASS) =c 'PERIOD'
-
-PP[TIME_FRAME=PAST] → PART[TIME_FRAME=PAST] N PART[COORD=OR] N
-    (↑) = ↓1
-    ↓2 ∈ (↑ OBJ CONJUNCTS)
-    ↓4 ∈ (↑ OBJ CONJUNCTS)
-    (↑ OBJ COORD) = 'OR'
-    (↓2 SEM_CLASS) =c 'PERIOD'
-    (↓3 COORD) =c 'OR'
-    (↓4 SEM_CLASS) =c 'PERIOD'
 
 PP[TIME_FRAME=PERIODIC] → PART[TIME_FRAME=PERIODIC] NUM[CARDINAL]
     (↑) = ↓1
     (↑ YEAR) = ↓2 CARDINAL_VALUE
     (↓2 DIGIT_FORM) =c true
 
+PP[TIME_FRAME=PERIODIC] → PART[TIME_FRAME=PERIODIC] TimeName PART[COORD=AND] PART[TIME_FRAME=PERIODIC] TimeName
+    (↑) = ↓1
+    ↓2 ∈ (↑ OBJ CONJUNCTS)
+    ↓5 ∈ (↑ OBJ CONJUNCTS)
+    (↑ OBJ COORD) = 'AND'
+
+PP[TIME_FRAME=PERIODIC] → PART[TIME_FRAME=PERIODIC] TimeName PART[COORD=OR] PART[TIME_FRAME=PERIODIC] TimeName
+    (↑) = ↓1
+    ↓2 ∈ (↑ OBJ CONJUNCTS)
+    ↓5 ∈ (↑ OBJ CONJUNCTS)
+    (↑ OBJ COORD) = 'OR'
+
+PP[TIME_FRAME=PAST] → PART[TIME_FRAME=PAST] TimeNames
+    (↑) = ↓1
+    (↑ OBJ) = ↓2
+
 PP[TIME_FRAME=PAST] → PART[TIME_FRAME=PAST] NUM[CARDINAL]
     (↑) = ↓1
     (↑ YEAR) = ↓2 CARDINAL_VALUE
     (↓2 DIGIT_FORM) =c true
+
+PP[TIME_FRAME=PAST] → PART[TIME_FRAME=PAST] TimeName PART[COORD=AND] PART[TIME_FRAME=PAST] TimeName
+    (↑) = ↓1
+    ↓2 ∈ (↑ OBJ CONJUNCTS)
+    ↓5 ∈ (↑ OBJ CONJUNCTS)
+    (↑ OBJ COORD) = 'AND'
+
+PP[TIME_FRAME=PAST] → PART[TIME_FRAME=PAST] TimeName PART[COORD=OR] PART[TIME_FRAME=PAST] TimeName
+    (↑) = ↓1
+    ↓2 ∈ (↑ OBJ CONJUNCTS)
+    ↓5 ∈ (↑ OBJ CONJUNCTS)
+    (↑ OBJ COORD) = 'OR'
+
+PP[TIME_FRAME=PAST] → PART[TIME_FRAME=PAST] PeriodName
+    (↑) = ↓1
+    (↑ OBJ) = ↓2
+
+PP[TIME_FRAME=PAST] → PART[TIME_FRAME=PAST] ADV[ADV_TYPE=FREQUENCY]
+    (↑) = ↓1
+    (↑ OBJ) = ↓2
+    (↓2 LEMMA) =c 'minsan'
+
+PP[TIME_FRAME=PAST] → PART[TIME_FRAME=PAST] ADJ
+    (↑) = ↓1
+    (↑ OBJ) = ↓2
+    (↓2 LEMMA) =c 'nakaraan'
+
+PP[TIME_FRAME=PAST] → PART[TIME_FRAME=PAST] NUM[CARDINAL] PART[LINK=NG] TimeName
+    (↑) = ↓1
+    (↑ OBJ) = ↓4
+    (↑ OBJ CARDINAL_VALUE) = ↓2 CARDINAL_VALUE
+    (↓2 CARDINAL_VALUE) =c '1'
+
+PP[TIME_FRAME=PAST] → PART[TIME_FRAME=PAST] ADJ PART[LINK=NG] NUM[CARDINAL] PART[LINK=NG] TimeName
+    (↑) = ↓1
+    (↑ OBJ) = ↓6
+    (↑ OBJ CARDINAL_VALUE) = ↓4 CARDINAL_VALUE
+    ↓2 ∈ (↑ OBJ ADJ-MOD)
+    (↓2 LEMMA) =c 'nakaraan'
+
+PP[TIME_FRAME=PAST] → PART[TIME_FRAME=PAST] NUM[CARDINAL] PART[LINK=NG] PeriodName
+    (↑) = ↓1
+    (↑ OBJ) = ↓4
+    (↑ OBJ CARDINAL_VALUE) = ↓2 CARDINAL_VALUE
+    (↓2 CARDINAL_VALUE) =c '1'
+
+PP[TIME_FRAME=PAST] → PART[TIME_FRAME=PAST] ADJ PART[LINK=NG] NUM[CARDINAL] PART[LINK=NG] PeriodName
+    (↑) = ↓1
+    (↑ OBJ) = ↓6
+    (↑ OBJ CARDINAL_VALUE) = ↓4 CARDINAL_VALUE
+    ↓2 ∈ (↑ OBJ ADJ-MOD)
+    (↓2 LEMMA) =c 'nakaraan'
 
 PP[PREP_TYPE=AFTER] → PREP[PREP_TYPE=AFTER, LEMMA=pagkatapos] NP[CASE=GEN]
     (↑) = ↓1
@@ -4849,6 +4683,14 @@ PRON[INDEF=NEG_INDEF] → PRON[INDEF=NEG_INDEF] PART[LINK=NG] S_GAP
     (↓3 REL-PRO PRED) = (↓1 PRED)
     (↓3 REL-PRO CASE) = (↓1 CASE)
     (↓3 REL-PRO) =c (↓3 SUBJ)
+```
+
+## PeriodName
+
+```text
+PeriodName → N
+    (↑) = ↓1
+    (↓1 SEM_CLASS) =c 'PERIOD'
 ```
 
 ## Q
@@ -5522,6 +5364,24 @@ S → PART[LEMMA=kay] QualityN NP[CASE=GEN]
     (↑ EXCLAM) = true
 
 S → AmbientAdj ADV[ADV_TYPE=TIME]
+    (↑ PRED) = 'ADJ <SUBJ>'
+    (↑ ADJ_LEMMA) = ↓1 LEMMA
+    (↑ PREDICATIVE) = true
+    (↑ IMPERSONAL) = true
+    (↑ COMP_DEGREE) = ↓1 COMP_DEGREE
+    (↑ SUBJ PRED) = 'PRO'
+    ↓2 ∈ (↑ ADJUNCT)
+
+S → AmbientAdj PP[TIME_FRAME=PERIODIC]
+    (↑ PRED) = 'ADJ <SUBJ>'
+    (↑ ADJ_LEMMA) = ↓1 LEMMA
+    (↑ PREDICATIVE) = true
+    (↑ IMPERSONAL) = true
+    (↑ COMP_DEGREE) = ↓1 COMP_DEGREE
+    (↑ SUBJ PRED) = 'PRO'
+    ↓2 ∈ (↑ ADJUNCT)
+
+S → AmbientAdj PP[TIME_FRAME=PAST]
     (↑ PRED) = 'ADJ <SUBJ>'
     (↑ ADJ_LEMMA) = ↓1 LEMMA
     (↑ PREDICATIVE) = true
@@ -7676,6 +7536,39 @@ S → V[VOICE=AV, LEAVE_CLASS] NP[CASE=GEN] NP[CASE=NOM]
     ¬ (↓2 COORD)
     ¬ (↓2 QUANT)
 
+S → V[VOICE=AV, LEAVE_CLASS] NP[CASE=NOM] MidTime NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    ↓3 ∈ (↑ ADJUNCT)
+    ↓4 ∈ (↑ ADJUNCT)
+    (↓4 MARKER) =c 'NG'
+    ¬ (↓4 SEM_CLASS)
+    ¬ (↓4 CARDINAL_VALUE)
+    ¬ (↓4 COORD)
+    ¬ (↓4 QUANT)
+    ¬ (↓4 EVENT)
+    ¬ (↓2 ADJ)
+
+S → V[VOICE=AV, LEAVE_CLASS] MidTime NP[CASE=GEN] NP[CASE=NOM]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    ↓2 ∈ (↑ ADJUNCT)
+    ↓3 ∈ (↑ ADJUNCT)
+    (↓3 MARKER) =c 'NG'
+    ¬ (↓3 SEM_CLASS)
+    ¬ (↓3 CARDINAL_VALUE)
+    ¬ (↓3 COORD)
+    ¬ (↓3 QUANT)
+    (↑ SUBJ) = ↓4
+    ¬ (↓3 EVENT)
+
 S → PART[MOOD=IMP, POLARITY=NEG] V[VOICE=AV, LEAVE_CLASS] NP[CASE=GEN]
     (↑) = ↓2
     (↑ POLARITY) = 'NEG'
@@ -7755,6 +7648,41 @@ S → V[VOICE=AV, LEAVE_CLASS] NP[CASE=GEN] NP[CASE=NOM] NP[CASE=DAT]
     ¬ (↓2 COORD)
     ¬ (↓2 QUANT)
     ↓4 ∈ (↑ ADJUNCT)
+
+S → V[VOICE=AV, LEAVE_CLASS] NP[CASE=NOM] MidTime NP[CASE=GEN] NP[CASE=DAT]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    ↓3 ∈ (↑ ADJUNCT)
+    ↓4 ∈ (↑ ADJUNCT)
+    (↓4 MARKER) =c 'NG'
+    ¬ (↓4 SEM_CLASS)
+    ¬ (↓4 CARDINAL_VALUE)
+    ¬ (↓4 COORD)
+    ¬ (↓4 QUANT)
+    ¬ (↓4 EVENT)
+    ¬ (↓2 ADJ)
+    ↓5 ∈ (↑ ADJUNCT)
+
+S → V[VOICE=AV, LEAVE_CLASS] MidTime NP[CASE=GEN] NP[CASE=NOM] NP[CASE=DAT]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    ↓2 ∈ (↑ ADJUNCT)
+    ↓3 ∈ (↑ ADJUNCT)
+    (↓3 MARKER) =c 'NG'
+    ¬ (↓3 SEM_CLASS)
+    ¬ (↓3 CARDINAL_VALUE)
+    ¬ (↓3 COORD)
+    ¬ (↓3 QUANT)
+    (↑ SUBJ) = ↓4
+    ¬ (↓3 EVENT)
+    ↓5 ∈ (↑ ADJUNCT)
 
 S → PART[MOOD=IMP, POLARITY=NEG] V[VOICE=AV, LEAVE_CLASS] NP[CASE=GEN] NP[CASE=DAT]
     (↑) = ↓2
@@ -10199,6 +10127,84 @@ S → SubordClause PART[LINK=AY] PART[POLARITY=NEG] ADJ[PREDICATIVE]
     (↓4 PREDICATIVE) =c true
     (↑ TOPIC) = ↓1
     ↓1 ∈ (↑ ADJUNCT)
+
+S → PP[TIME_FRAME=PERIODIC] PUNCT[PUNCT_CLASS=COMMA] S
+    (↑) = ↓3
+    (↑ TOPIC) = ↓1
+    ↓1 ∈ (↑ ADJUNCT)
+    ¬ (↓1 CONJUNCTS)
+    ¬ (↓1 SEM_CLASS)
+
+S → PP[TIME_FRAME=PERIODIC] NP[CASE=NOM]
+    (↑ PRED) = 'BE-PP <SUBJ>'
+    (↑ SUBJ) = ↓2
+    (↑ PRED-PP) = ↓1
+    (↑ PREDICATIVE) = true
+    (↓2 PRED)
+    ¬ (↓2 HUMAN)
+
+S → PP[TIME_FRAME=PERIODIC] NP[CASE=NOM]
+    (↑ PRED) = 'BE-PP <SUBJ>'
+    (↑ SUBJ) = ↓2
+    (↑ PRED-PP) = ↓1
+    (↑ PREDICATIVE) = true
+    (↓2 COORD)
+
+S → NP[CASE=NOM] PART[LINK=AY] PP[TIME_FRAME=PERIODIC]
+    (↑ PRED) = 'BE-PP <SUBJ>'
+    (↑ SUBJ) = ↓1
+    (↑ PRED-PP) = ↓3
+    (↑ PREDICATIVE) = true
+    (↑ TOPIC) = ↓1
+    (↓1 PRED)
+    ¬ (↓1 HUMAN)
+
+S → NP[CASE=NOM] PART[LINK=AY] PP[TIME_FRAME=PERIODIC]
+    (↑ PRED) = 'BE-PP <SUBJ>'
+    (↑ SUBJ) = ↓1
+    (↑ PRED-PP) = ↓3
+    (↑ PREDICATIVE) = true
+    (↑ TOPIC) = ↓1
+    (↓1 COORD)
+
+S → PP[TIME_FRAME=PAST] PUNCT[PUNCT_CLASS=COMMA] S
+    (↑) = ↓3
+    (↑ TOPIC) = ↓1
+    ↓1 ∈ (↑ ADJUNCT)
+    ¬ (↓1 CONJUNCTS)
+    ¬ (↓1 SEM_CLASS)
+
+S → PP[TIME_FRAME=PAST] NP[CASE=NOM]
+    (↑ PRED) = 'BE-PP <SUBJ>'
+    (↑ SUBJ) = ↓2
+    (↑ PRED-PP) = ↓1
+    (↑ PREDICATIVE) = true
+    (↓2 PRED)
+    ¬ (↓2 HUMAN)
+
+S → PP[TIME_FRAME=PAST] NP[CASE=NOM]
+    (↑ PRED) = 'BE-PP <SUBJ>'
+    (↑ SUBJ) = ↓2
+    (↑ PRED-PP) = ↓1
+    (↑ PREDICATIVE) = true
+    (↓2 COORD)
+
+S → NP[CASE=NOM] PART[LINK=AY] PP[TIME_FRAME=PAST]
+    (↑ PRED) = 'BE-PP <SUBJ>'
+    (↑ SUBJ) = ↓1
+    (↑ PRED-PP) = ↓3
+    (↑ PREDICATIVE) = true
+    (↑ TOPIC) = ↓1
+    (↓1 PRED)
+    ¬ (↓1 HUMAN)
+
+S → NP[CASE=NOM] PART[LINK=AY] PP[TIME_FRAME=PAST]
+    (↑ PRED) = 'BE-PP <SUBJ>'
+    (↑ SUBJ) = ↓1
+    (↑ PRED-PP) = ↓3
+    (↑ PREDICATIVE) = true
+    (↑ TOPIC) = ↓1
+    (↓1 COORD)
 
 S → S PP[TIME_FRAME=PERIODIC]
     (↑) = ↓1
@@ -22231,6 +22237,158 @@ TimeAdv → N
     (↓1 SEM_CLASS) =c 'TIME'
 ```
 
+## TimeList
+
+```text
+TimeList → TimeName PUNCT[PUNCT_CLASS=COMMA] TimeName
+    ↓1 ∈ (↑ CONJUNCTS)
+    ↓3 ∈ (↑ CONJUNCTS)
+
+TimeList → TimeList PUNCT[PUNCT_CLASS=COMMA] TimeName
+    (↑ CONJUNCTS) = (↓1 CONJUNCTS)
+    ↓3 ∈ (↑ CONJUNCTS)
+```
+
+## TimeName
+
+```text
+TimeName → N
+    (↑) = ↓1
+    (↓1 SEM_CLASS) =c 'DAY'
+
+TimeName → N
+    (↑) = ↓1
+    (↓1 SEM_CLASS) =c 'TIME'
+
+TimeName → N
+    (↑) = ↓1
+    (↓1 SEM_CLASS) =c 'MONTH'
+
+TimeName → N
+    (↑) = ↓1
+    (↓1 SEM_CLASS) =c 'SEASON'
+
+TimeName → N
+    (↑) = ↓1
+    (↓1 EVENT) =c true
+
+TimeName → N NP[CASE=GEN]
+    (↑) = ↓1
+    (↓1 SEM_CLASS) =c 'PERIOD'
+    (↑ POSS) = ↓2
+
+TimeName → N NP[CASE=GEN]
+    (↑) = ↓1
+    (↓1 EVENT) =c true
+    (↑ POSS) = ↓2
+
+TimeName → N NP[CASE=GEN]
+    (↑) = ↓1
+    (↓1 LEMMA) =c 'panahon'
+    (↑ POSS) = ↓2
+
+TimeName → N NP[CASE=GEN]
+    (↑) = ↓1
+    (↓1 SEM_CLASS) =c 'TIME'
+    (↑ POSS) = ↓2
+    (↓2 EVENT) =c true
+    (↓1 LEMMA) ≠ 'panahon'
+
+TimeName → N NP[CASE=GEN]
+    (↑) = ↓1
+    (↓1 SEM_CLASS) =c 'TIME'
+    (↑ POSS) = ↓2
+    (↓2 SEM_CLASS) =c 'DAY'
+    (↓1 LEMMA) ≠ 'panahon'
+
+TimeName → N NP[CASE=GEN]
+    (↑) = ↓1
+    (↓1 SEM_CLASS) =c 'DAY'
+    (↑ POSS) = ↓2
+    (↓2 SEM_CLASS) =c 'MONTH'
+
+TimeName → N NP[CASE=GEN]
+    (↑) = ↓1
+    (↓1 SEM_CLASS) =c 'DAY'
+    (↑ POSS) = ↓2
+    (↓2 SEM_CLASS) =c 'PERIOD'
+
+TimeName → N NP[CASE=GEN]
+    (↑) = ↓1
+    (↓1 SEM_CLASS) =c 'DAY'
+    (↑ TIME_N) = ↓2
+    (↓2 SEM_CLASS) =c 'TIME'
+
+TimeName → NUM[ORDINAL] PART[LINK=NA] TimeName
+    (↑) = ↓3
+    (↑ ORDINAL_VALUE) = ↓1 ORDINAL_VALUE
+
+TimeName → NUM[ORDINAL] PART[LINK=NA] PeriodName
+    (↑) = ↓3
+    (↑ ORDINAL_VALUE) = ↓1 ORDINAL_VALUE
+
+TimeName → NUM[ORDINAL] PART[LINK=NG] TimeName
+    (↑) = ↓3
+    (↑ ORDINAL_VALUE) = ↓1 ORDINAL_VALUE
+
+TimeName → NUM[ORDINAL] PART[LINK=NG] PeriodName
+    (↑) = ↓3
+    (↑ ORDINAL_VALUE) = ↓1 ORDINAL_VALUE
+
+TimeName → ADV[ADV_TYPE=FREQUENCY]
+    (↑) = ↓1
+    (↓1 LEMMA) =c 'makalawa'
+```
+
+## TimeNames
+
+```text
+TimeNames → TimeName
+    (↑) = ↓1
+
+TimeNames → TimeName PART[COORD=AND] TimeName
+    ↓1 ∈ (↑ CONJUNCTS)
+    ↓3 ∈ (↑ CONJUNCTS)
+    (↑ COORD) = 'AND'
+
+TimeNames → TimeList PART[COORD=AND] TimeName
+    (↑ CONJUNCTS) = (↓1 CONJUNCTS)
+    ↓3 ∈ (↑ CONJUNCTS)
+    (↑ COORD) = 'AND'
+
+TimeNames → TimeList PUNCT[PUNCT_CLASS=COMMA] PART[COORD=AND] TimeName
+    (↑ CONJUNCTS) = (↓1 CONJUNCTS)
+    ↓4 ∈ (↑ CONJUNCTS)
+    (↑ COORD) = 'AND'
+
+TimeNames → TimeName PART[COORD=OR] TimeName
+    ↓1 ∈ (↑ CONJUNCTS)
+    ↓3 ∈ (↑ CONJUNCTS)
+    (↑ COORD) = 'OR'
+
+TimeNames → TimeList PART[COORD=OR] TimeName
+    (↑ CONJUNCTS) = (↓1 CONJUNCTS)
+    ↓3 ∈ (↑ CONJUNCTS)
+    (↑ COORD) = 'OR'
+
+TimeNames → TimeList PUNCT[PUNCT_CLASS=COMMA] PART[COORD=OR] TimeName
+    (↑ CONJUNCTS) = (↓1 CONJUNCTS)
+    ↓4 ∈ (↑ CONJUNCTS)
+    (↑ COORD) = 'OR'
+
+TimeNames → TimeName PART[LEMMA=hanggang] TimeName
+    (↑ RANGE_LO) = ↓1
+    (↑ RANGE_HI) = ↓3
+    (↓1 SEM_CLASS) =c 'DAY'
+    (↓3 SEM_CLASS) =c 'DAY'
+
+TimeNames → TimeName PART[LEMMA=hanggang] TimeName
+    (↑ RANGE_LO) = ↓1
+    (↑ RANGE_HI) = ↓3
+    (↓1 SEM_CLASS) =c 'MONTH'
+    (↓3 SEM_CLASS) =c 'MONTH'
+```
+
 ## V
 
 ```text
@@ -22321,6 +22479,19 @@ V_MID → V[VOICE=AV] NP[CASE=DAT] MidTime
     (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
     ↓2 ∈ (↑ ADJUNCT)
     ↓3 ∈ (↑ ADJUNCT)
+
+V_MID → V[VOICE=AV] PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] MidTime
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    ↓3 ∈ (↑ ADJ)
+    ↓4 ∈ (↑ ADJUNCT)
+
+V_MID → V_MID PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
 ```
 
 ## V_MID_AGENT
@@ -22342,6 +22513,19 @@ V_MID_AGENT → V_OTHER_AGENT NP[CASE=DAT] MidTime
     (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
     ↓2 ∈ (↑ ADJUNCT)
     ↓3 ∈ (↑ ADJUNCT)
+
+V_MID_AGENT → V_OTHER_AGENT PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] MidTime
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    ↓3 ∈ (↑ ADJ)
+    ↓4 ∈ (↑ ADJUNCT)
+
+V_MID_AGENT → V_MID_AGENT PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
 ```
 
 ## V_MID_CAUSER
@@ -22363,6 +22547,19 @@ V_MID_CAUSER → V_OTHER_CAUSER NP[CASE=DAT] MidTime
     (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
     ↓2 ∈ (↑ ADJUNCT)
     ↓3 ∈ (↑ ADJUNCT)
+
+V_MID_CAUSER → V_OTHER_CAUSER PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE] MidTime
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    ↓3 ∈ (↑ ADJ)
+    ↓4 ∈ (↑ ADJUNCT)
+
+V_MID_CAUSER → V_MID_CAUSER PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
 ```
 
 ## V_NG_MID
@@ -22386,6 +22583,10 @@ V_NG_MID → V[VOICE=AV] NP[CASE=GEN] NP[CASE=DAT] MidTime
     (↑ OBJ) = ↓2
     ↓3 ∈ (↑ ADJUNCT)
     ↓4 ∈ (↑ ADJUNCT)
+
+V_NG_MID → V_NG_MID PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
 ```
 
 ## V_NG_MID_AGENT
@@ -22409,6 +22610,10 @@ V_NG_MID_AGENT → V_OTHER_AGENT NP[CASE=GEN] NP[CASE=DAT] MidTime
     (↑ OBJ-AGENT) = ↓2
     ↓3 ∈ (↑ ADJUNCT)
     ↓4 ∈ (↑ ADJUNCT)
+
+V_NG_MID_AGENT → V_NG_MID_AGENT PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
 
 V_NG_MID_AGENT → V_OTHER_AGENT NP[CASE=GEN] NP[CASE=DAT]
     (↑ PRED) = ↓1 PRED
@@ -22493,6 +22698,10 @@ V_NG_MID_CAUSER → V_OTHER_CAUSER NP[CASE=GEN] NP[CASE=DAT] MidTime
     (↑ OBJ-CAUSER) = ↓2
     ↓3 ∈ (↑ ADJUNCT)
     ↓4 ∈ (↑ ADJUNCT)
+
+V_NG_MID_CAUSER → V_NG_MID_CAUSER PART[LINK=NA, LEMMA=nang] ADJ[PREDICATIVE]
+    (↑) = ↓1
+    ↓3 ∈ (↑ ADJ)
 
 V_NG_MID_CAUSER → V_OTHER_CAUSER NP[CASE=GEN] NP[CASE=DAT]
     (↑ PRED) = ↓1 PRED

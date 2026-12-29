@@ -47,6 +47,7 @@ from ..lmt import (
     members,
     preds_where,
     relatives_without_object,
+    split_times,
     unlikely_owners,
     unlikely_sharing,
     unlikely_wanting,
@@ -2338,7 +2339,8 @@ def _parse_rank(
     nearer one, and adjectives about nobody
     (:func:`~tgllfg.lmt.shared_subjects.unlikely_sharing`), people who rain
     (:func:`_raining_people`), states read as abilities
-    (:func:`_states_as_abilities`), who acts in both clauses
+    (:func:`_states_as_abilities`), "in the old days" for *noong araw ng Pasko*
+    (:func:`~tgllfg.lmt.time_names.split_times`), who acts in both clauses
     (:func:`_shared_actors`, :func:`_same_actors`), *hindi* before joined verbs
     (:func:`_shared_negations`), *mabuti at* "it's good that"
     (:func:`_remarks`), and particles in the wrong clause
@@ -2353,6 +2355,7 @@ def _parse_rank(
         + _raining_people(f, lex_items)
         + _states_as_abilities(f, lex_items)
         + _late_particles(ctree)
+        + split_times(f, lex_items)
         + 2 * (_others_as_clauses(f) + _misread_then(ctree))
         - _reported_clauses(ctree)
         - _shared_actors(f)

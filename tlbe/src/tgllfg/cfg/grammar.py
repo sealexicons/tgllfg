@@ -93,6 +93,7 @@ class Grammar:
             side_by_side,
             subordination,
             time_clauses,
+            time_phrases,
             wanting,
         )
 
@@ -106,6 +107,7 @@ class Grammar:
         control.register_rules(rules)
         coordination.register_rules(rules)
         subordination.register_rules(rules)
+        time_phrases.register_rules(rules)
         discourse.register_rules(rules)
         wanting.register_rules(rules)
         time_clauses.register_rules(rules)

@@ -1521,11 +1521,18 @@ def register_rules(rules: list[Rule]) -> None:
     # Only for adjectives of the surroundings or the time, like the
     # place phrases above (#292): *mabait ngayon* "kind now" is about
     # someone who was mentioned before.
-    rules.append(Rule(
-        "S",
-        ["AmbientAdj", "ADV[ADV_TYPE=TIME]"],
-        [*ambient_eqs, "↓2 ∈ (↑ ADJUNCT)"],
-    ))
+    #
+    # ``Mainit tuwing Abril.``  "It's hot every April." (#334)
+    for time in (
+        "ADV[ADV_TYPE=TIME]",
+        "PP[TIME_FRAME=PERIODIC]",
+        "PP[TIME_FRAME=PAST]",
+    ):
+        rules.append(Rule(
+            "S",
+            ["AmbientAdj", time],
+            [*ambient_eqs, "↓2 ∈ (↑ ADJUNCT)"],
+        ))
 
 
     # --- Phase 9.X.c48: ADJ + V-XCOMP tough construction --------------
@@ -6282,6 +6289,28 @@ def register_rules(rules: list[Rule]) -> None:
             "S",
             [leave, "NP[CASE=GEN]", "NP[CASE=NOM]", *tail],
             _eqs("(↑ SUBJ) = ↓3", *place_left("↓2"), *also(4)),
+        ))
+        # ``Umalis siya kahapon ng bahay.``: any *ang* phrase, because the
+        # time separates it from its owner. In *noong umaga ng piyesta* the
+        # *ng* phrase belongs to the time. ``MidTime`` is in
+        # cfg/between_phrases.py.
+        rules.append(Rule(
+            "S",
+            [leave, "NP[CASE=NOM]", "MidTime", "NP[CASE=GEN]", *tail],
+            _eqs(
+                "(↑ SUBJ) = ↓2", "↓3 ∈ (↑ ADJUNCT)", *place_left("↓4"),
+                "¬ (↓4 EVENT)",
+                # not ``Umalis ang batang kumain kahapon ng isda.``
+                "¬ (↓2 ADJ)", *also(5),
+            ),
+        ))
+        rules.append(Rule(
+            "S",
+            [leave, "MidTime", "NP[CASE=GEN]", "NP[CASE=NOM]", *tail],
+            _eqs(
+                "↓2 ∈ (↑ ADJUNCT)", *place_left("↓3"), "(↑ SUBJ) = ↓4",
+                "¬ (↓3 EVENT)", *also(5),
+            ),
         ))
         # ``Gusto kong umalis ng bahay.``, ``ang batang umalis ng bahay``
         for clause in ("S_XCOMP[SUBJ_GAP=true]", "S_GAP"):

@@ -156,6 +156,9 @@ DiagKind = Literal[
     # #292: "it is hot" for an adjective that describes something else in
     # the sentence. Blocking.
     "adjective-read-as-it-is",
+    # #334: "when it was Monday" for *noong Lunes*, or only the first of
+    # several days. Blocking.
+    "time-read-as-clause",
     # #332: the wrong person or thing in a clause without its own, clauses
     # that something else than a comma joins, and a clause that isn't what a
     # noun is about. All blocking.

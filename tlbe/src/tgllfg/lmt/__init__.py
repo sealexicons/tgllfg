@@ -59,6 +59,7 @@ from .legacy import apply_lmt
 from .oblique_classifier import classify_oblique_slots
 from .shared_subjects import SAME_ACTOR_CLAUSES, unlikely_sharing
 from .surroundings import check_surroundings
+from .time_names import split_times
 from .unclaimed_object import (
     PERSON_MARKERS,
     LexItems,
@@ -95,6 +96,7 @@ __all__ = [
     "members",
     "preds_where",
     "relatives_without_object",
+    "split_times",
     "unlikely_owners",
     "unlikely_sharing",
     "unlikely_wanting",

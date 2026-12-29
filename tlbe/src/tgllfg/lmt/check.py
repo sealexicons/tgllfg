@@ -24,6 +24,7 @@ Diagnostic policy:
   :func:`tgllfg.lmt.wanting.check_wanting`,
   :func:`tgllfg.lmt.commands.check_commands`,
   :func:`tgllfg.lmt.surroundings.check_surroundings`,
+  :func:`tgllfg.lmt.time_names.check_time_names`,
   :func:`tgllfg.lmt.shared_subjects.check_shared_subjects`,
   :func:`tgllfg.lmt.side_by_side.check_side_by_side` and
   :func:`tgllfg.lmt.reported_speech.check_reported_speech`.
@@ -60,6 +61,7 @@ from .reported_speech import check_reported_speech
 from .shared_subjects import check_shared_subjects
 from .side_by_side import check_side_by_side
 from .surroundings import check_surroundings
+from .time_names import check_time_names
 from .unclaimed_object import (
     check_owned_pronoun, check_unclaimed_object, check_unclaimed_place,
 )
@@ -310,7 +312,8 @@ def apply_lmt_with_check(
     what, :func:`check_commands` one that joins unlike commands or takes
     one for a noun,
     :func:`check_surroundings` one that wrongly reads an adjective as
-    "it is ...", :func:`check_shared_subjects` one in which the wrong
+    "it is ...", :func:`check_time_names` one that takes a time after *noong*
+    for a clause, :func:`check_shared_subjects` one in which the wrong
     person acts in a clause that doesn't say who does,
     :func:`check_side_by_side` one that takes a comma for what joins two
     clauses, and :func:`check_reported_speech` one that takes *ang balita na
@@ -323,6 +326,7 @@ def apply_lmt_with_check(
         *check_wanting(f, lex_items),
         *check_commands(f, lex_items),
         *check_surroundings(f, lex_items),
+        *check_time_names(f, lex_items),
         *check_shared_subjects(f, lex_items),
         *check_side_by_side(f, lex_items),
         *check_reported_speech(f),

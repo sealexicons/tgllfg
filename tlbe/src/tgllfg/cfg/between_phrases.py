@@ -42,6 +42,7 @@ _VOICES = (("", "V[VOICE=AV]", "OBJ"), *(
 _HEAD = "(↑) = ↓1"
 _ADJUNCT = "↓{} ∈ (↑ ADJUNCT)"
 _GAP = "(↑ REL-PRO)"
+_HOW = ("PART[LINK=NA, LEMMA=nang]", "ADJ[PREDICATIVE]")
 
 
 def _time_rules() -> list[Rule]:
@@ -92,6 +93,17 @@ def _verb_rules() -> list[Rule]:
             Rule(f"V_ANG_MID{kind}", [verb, _ANG, "MidTime"], _eqs(
                 "(↑ SUBJ) = ↓2", _ADJUNCT.format(3),
             )),
+            # ``Kumain nang mabilis kahapon ang bata.``, ``Kumain kahapon nang
+            # mabilis ang bata.``
+            Rule(f"V_MID{kind}", [verb, *_HOW, "MidTime"], _eqs(
+                "↓3 ∈ (↑ ADJ)", _ADJUNCT.format(4),
+            )),
+            *(
+                Rule(f"{head}{kind}", [f"{head}{kind}", *_HOW], [
+                    _HEAD, "↓3 ∈ (↑ ADJ)",
+                ])
+                for head in ("V_MID", "V_NG_MID")
+            ),
         ]
     # In actor voice, cfg/clause.py has the rules for a place without a time
     for kind, verb, function in _VOICES[1:]:

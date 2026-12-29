@@ -25,6 +25,10 @@ dito*. They don't after *at*, *pero* and *o*, where the subject is usually
 shared (*Mabait siya at tahimik dito*), or after *nang*, where the
 adjective says how something is done (*Kumain siya nang tahimik dito*).
 
+A person isn't dark or rainy, so in *Umuwi siya noong madilim na* "he went home
+when it was dark" it doesn't matter that he is mentioned (#334). But a person
+can be quiet, and food that isn't mentioned can be hot.
+
 A person isn't a place (*Mainit kay Maria*), and *huwag* tells somebody
 what not to be (*Huwag maingay dito*).
 """
@@ -32,9 +36,14 @@ what not to be (*Huwag maingay dito*).
 from ..core.common import FStructure, MorphAnalysis
 from ..fstruct import Diagnostic
 from ..fstruct.checks import walk_fstructures
-from .unclaimed_object import LexItems, members
+from .unclaimed_object import LexItems, PERSON_MARKERS, members
 
 type _Words = list[list[MorphAnalysis]]
+
+# Adjectives for light and weather, which can't describe a person
+_NOT_OF_PEOPLE = frozenset({
+    "araw", "dilim", "ginaw", "hangin", "liwanag", "ulan", "ulap", "umido",
+})
 
 
 def _is_ambient(f: FStructure) -> bool:
@@ -54,6 +63,20 @@ def _mentions(words: _Words, i: int) -> bool:
         or (ma.pos == "PRON" and "CASE" in ma.feats and "WH" not in ma.feats)
         or (ma.pos == "PART" and ma.feats.get("EXISTENTIAL") is True)
         for ma in words[i]
+    )
+
+
+def _is_person(words: _Words, i: int) -> bool:
+    """Whether the word at `i`, which :func:`_mentions` something, starts a
+    phrase for a person: a pronoun, *si Ana* or *ang mga bata*."""
+    if any(
+        ma.pos == "PRON" or ma.feats.get("MARKER") in PERSON_MARKERS
+        for ma in words[i]
+    ):
+        return True
+    return any(
+        ma.feats.get("SEM_CLASS") == "PERSON"
+        for word in words[i + 1:i + 3] for ma in word
     )
 
 
@@ -113,10 +136,19 @@ def _misreading(
     position = _position(words, f.feats["ADJ_LEMMA"])
     if position is None:
         return None
-    if any(_mentions(words, i) for i in range(position)):
+    adjective = f.feats["ADJ_LEMMA"]
+
+    def mentioned(positions: range) -> bool:
+        return any(
+            _mentions(words, i)
+            and not (adjective in _NOT_OF_PEOPLE and _is_person(words, i))
+            for i in positions
+        )
+
+    if mentioned(range(position)):
         return "something is mentioned before the adjective"
-    if subordinate is not None and not says_how and any(
-        _mentions(words, i) for i in range(position, len(words))
+    if subordinate is not None and not says_how and mentioned(
+        range(position, len(words))
     ):
         return "the main clause mentions something"
     return None
