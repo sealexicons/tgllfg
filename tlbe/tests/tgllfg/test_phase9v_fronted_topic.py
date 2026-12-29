@@ -20,9 +20,8 @@ Four NO-OOV audit hits in the 9-12 word bucket close here:
 
 * **9.V.3** — sent-767 (S&O 1972 p.480):
   ``Kung dinadalaw ko siya, palagi akong nagdadala ng regalo.``
-  New rules: ``S → ADV[FREQUENCY] NP[NOM] PART[LINK=NG] V[AV]
-  (NP[GEN])?`` for sentence-initial FREQUENCY ADV + clitic-2P
-  SUBJ-PRON + linker + V matrix (intrans + trans variants).
+  A sentence-initial FREQUENCY ADV + clitic-2P SUBJ-PRON + linker
+  + V matrix. The rules are in ``cfg/linked_adverbs.py`` (#334).
 
 * **9.V.4** — sent-1 (R&C 1990 ANG PAMILYA):
   ``Una sa lahat, ang isang Pilipino ay bahagi ng kanyang pamilya.``
@@ -130,10 +129,8 @@ class TestPhase9v2DvNvolAbsolutive:
 
 
 class TestPhase9v3FreqAdvCliticSubj:
-    """New rules: ``S → ADV[ADV_TYPE=FREQUENCY] NP[CASE=NOM]
-    PART[LINK=NG] V[VOICE=AV] (NP[CASE=GEN])?`` — sentence-initial
-    FREQUENCY ADV + clitic-2P NOM-PRON SUBJ + linker + V (with
-    optional GEN-OBJ)."""
+    """Sentence-initial FREQUENCY ADV + clitic-2P NOM-PRON SUBJ +
+    linker + V (with optional GEN-OBJ)."""
 
     @pytest.mark.parametrize("text", [
         "Palagi akong umaalis.",
@@ -141,7 +138,7 @@ class TestPhase9v3FreqAdvCliticSubj:
         "Lagi akong kumakain.",
     ])
     def test_intransitive_variant(self, text: str) -> None:
-        """The 4-daughter intransitive variant."""
+        """Without an object."""
         assert _has_parse(text) >= 1
 
     @pytest.mark.parametrize("text", [
@@ -149,7 +146,7 @@ class TestPhase9v3FreqAdvCliticSubj:
         "Madalas akong kumakain ng kanin.",
     ])
     def test_transitive_variant(self, text: str) -> None:
-        """The 5-daughter transitive variant with GEN-OBJ."""
+        """With a *ng* object."""
         assert _has_parse(text) >= 1
 
     def test_audit_pin_sent_767_full(self) -> None:

@@ -766,6 +766,11 @@
 - surface: buhat
   pos: PREP
   feats: {PREP_TYPE: SOURCE, LEMMA: buhat}
+# *Galing sa* "from" (S&O 1972 §4.20). The noun *galing* "skill" has its
+# stress on the last syllable. (#334)
+- surface: galing
+  pos: PREP
+  feats: {PREP_TYPE: SOURCE, LEMMA: galing}
 # *Ayon sa balita* "according to the news" (#318).
 - surface: ayon
   pos: PREP
@@ -826,6 +831,14 @@
 - surface: taga-
   pos: PART
   feats: {PFX: TAGA, LEMMA: taga}
+# *Mag-alas singko* "be five o'clock" and *mag-aalas singko* "will be five
+# o'clock", which ``split_clock_prefix`` takes apart (#334). S&O 1972 §7.21.
+- surface: mag-
+  pos: PART
+  feats: {PFX: MAG, LEMMA: mag-, ASPECT: CTPL, MOOD: SOC}
+- surface: mag-a
+  pos: PART
+  feats: {PFX: MAG, LEMMA: mag-, ASPECT: CTPL, MOOD: IND}
 # Phase 5n.A Commit 18 (§18 L80): exceptive prepositions ``bukod sa``
 # "besides" and ``maliban sa`` "except". Both subcategorise for a
 # sa-NP complement and fire on the existing
@@ -2242,9 +2255,10 @@
 # (clitic-host variant)", ``minsan`` "sometimes / once". All carry
 # ADV_TYPE=FREQUENCY which routes through the existing Phase 5f
 # Commit 5 rule ``S → S AdvP[FREQ]`` in cfg/discourse.py. The new
-# FREQ_VALUE feat (HIGH / HABITUAL / SOMETIMES / OCCASIONAL) is
-# diagnostic only — it doesn't gate any grammar rule. Reference:
-# S&O 1972 §3.5.
+# FREQ_VALUE feat (HIGH / HABITUAL / SOMETIMES / OCCASIONAL / LOW)
+# says which of them take a linker, *nang* or neither beside the
+# verb (cfg/linked_adverbs.py, cfg/first_phrases.py, #334).
+# Reference: S&O 1972 §3.5, §6.8.
 #
 # Phase 6.I Commit 3 (§18.1.2 L105 close): ``paminsan-minsan``
 # "occasionally" is now produced **productively** by the Phase 6.I
@@ -2267,6 +2281,9 @@
 - surface: lagi
   pos: ADV
   feats: {ADV_TYPE: FREQUENCY, FREQ_VALUE: HABITUAL, LEMMA: lagi}
+- surface: parati
+  pos: ADV
+  feats: {ADV_TYPE: FREQUENCY, FREQ_VALUE: HABITUAL, LEMMA: parati}
 - surface: minsan
   pos: ADV
   affix_class: [adv_redup]
@@ -2674,6 +2691,9 @@
 - surface: magdamag
   pos: ADV
   feats: {ADV_TYPE: TIME, LEMMA: magdamag}
+- surface: maghapon
+  pos: ADV
+  feats: {ADV_TYPE: TIME, LEMMA: maghapon}
 # *Eh* ends a sentence that gives a reason: ``Masakit ang ulo ko, eh.``
 # It isn't an interjection here, because *eh, di* means "so then": as one
 # it would leave *di* as the negative in ``Eh, di huli na tayo.``
@@ -2796,7 +2816,10 @@
 
 - surface: bihira
   pos: ADV
-  feats: {ADV_TYPE: FREQUENCY, LEMMA: bihira}
+  feats: {ADV_TYPE: FREQUENCY, FREQ_VALUE: LOW, LEMMA: bihira}
+- surface: madalang
+  pos: ADV
+  feats: {ADV_TYPE: FREQUENCY, FREQ_VALUE: LOW, LEMMA: madalang}
 
 # X-Y reduplication fixed forms — these are hyphenated in canonical
 # Tagalog orthography (``manaka-naka``); the tokenizer's

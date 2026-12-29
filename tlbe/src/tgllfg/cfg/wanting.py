@@ -554,8 +554,11 @@ def _person_after_action_rules() -> list[Rule]:
     :func:`tgllfg.lmt.wanting.check_wanting` rejects the fish as the one who
     wants, and a pronoun too. Doing that here would need a rule for each kind of
     person, and copies of every tree.
+
+    A *sa* phrase or a time can come before the *ang* phrase:
+    :mod:`tgllfg.cfg.between_phrases`.
     """
-    ng, ang, sa = "NP[CASE=GEN]", "NP[CASE=NOM]", "NP[CASE=DAT]"
+    ng, ang = "NP[CASE=GEN]", "NP[CASE=NOM]"
     transitive = "V[VOICE=AV, TR=TR]"
     frames: list[tuple[str, list[str], list[str]]] = [
         ("SUBJ", ["V[VOICE=AV]", ng], ["(↑ SUBJ) = ↓2"]),
@@ -574,10 +577,6 @@ def _person_after_action_rules() -> list[Rule]:
             # ``Ayaw bilhin ni Maria ang kotse.``
             (actor, [verb, ng, ang], [acts.format(2), "(↑ SUBJ) = ↓3"]),
             (actor, [verb, ang, ng], ["(↑ SUBJ) = ↓2", acts.format(3)]),
-            # ``Gustong ibigay ni Maria sa bata ang pera.``
-            (actor, [verb, ng, sa, ang], [
-                acts.format(2), "↓3 ∈ (↑ ADJUNCT)", "(↑ SUBJ) = ↓4",
-            ]),
         ]
         if has_given:
             # ``Gustong bigyan ni Maria ng pera ang bata.``, ``Gustong pakainin

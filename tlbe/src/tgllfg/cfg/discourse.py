@@ -4,7 +4,7 @@
 # tgllfg/cfg/discourse.py
 
 """Discourse-level adjuncts: clause-final ADJUNCT (PP, AdvP, etc.), and
-times before the verb.
+a time followed by a place.
 
 Holds the rules that admit clause-final discourse-level adjuncts —
 phrases that attach to a fully formed S as members of its
@@ -12,25 +12,21 @@ phrases that attach to a fully formed S as members of its
 frame. After the post-Phase-5f grammar split (see
 ``docs/refactor-grammar-package.md``) this module owns:
 
-* Phase 5f Commit 13 temporal-frame PP — clause-level
-  ``noong`` / ``tuwing`` PPs that establish a temporal frame
-  (``Tumakbo si Juan tuwing Lunes``, "Juan ran every Monday").
+* Phase 5f Commit 13 temporal-frame PP — a clause-final ``noong`` or
+  ``tuwing`` phrase (``Tumakbo si Juan tuwing Lunes``, "Juan ran every
+  Monday"). The phrase itself is in :mod:`tgllfg.cfg.time_phrases`.
 * Phase 5f Commit 5 clause-final FREQUENCY AdvP — adverbial
   phrases of frequency (``palagi``, ``minsan``, ``madalas``)
   attached as a clause-final ADJUNCT.
-* A time before the verb (``Alas otso siya kumain.``) or before the place
-  (``Kumain ako kahapon sa bahay.``) (#291).
-
-The composer in :mod:`tgllfg.cfg.grammar` calls this registrar
-last, after np / clause / clitic / negation / extraction / control
-— see the plan's "Migration strategy" §H. The discourse module is
-the natural home for future clause-final ADJUNCT constructions
-(modal particles, vocatives, etc.).
+* A time or *uli* before the place (``Kumain ako kahapon sa bahay.``), and
+  *anong oras* before the clause (``Anong oras siya umuuwi?``) (#291). Other
+  times before the clause are in :mod:`tgllfg.cfg.first_phrases`.
 """
 
 from itertools import product
 
 from ..core.feats import TIME_CLASSES
+from ._helpers import _NOT_A_PRONOUN
 from .grammar import Rule
 
 
@@ -54,139 +50,6 @@ _SS_PP_BUDGET = 200
 
 def register_rules(rules: list[Rule]) -> None:
     """Append the discourse-area rules in source order."""
-    # --- Phase 5f Commit 13: temporal-frame PP (Group F item 5)
-    #
-    # ``tuwing Lunes`` "every Monday", ``noong Pebrero`` "in
-    # February", ``noong umaga`` "this morning". The temporal-
-    # frame PARTs (``tuwing`` / ``noong``) introduce a bare-N
-    # complement (no DAT marker, unlike standard PPs).
-    #
-    # F-structure:
-    #   PP[TIME_FRAME=PERIODIC|PAST, OBJ={N}]
-    #
-    # The PP shares with PART (``(↑) = ↓1``), pulling
-    # TIME_FRAME up to the matrix PP. The N becomes OBJ.
-    #
-    # The SEM_CLASS variants (``TIME_CLASSES``)
-    # gate the rule to genuinely temporal NOUNs only —
-    # ``*tuwing bata`` ("every child"?) doesn't compose because
-    # ``bata`` has no SEM_CLASS. The SEASON variant was added in
-    # Phase 5f Commit 14 (Group G) to cover ``tuwing tagulan``
-    # "every rainy season" and ``noong taginit`` "during the dry
-    # season".
-    #
-    # Phase 10.K.post-1 commit 2: LHS lifted to ``PP[TIME_FRAME=X]``
-    # and PART daughter gated on ``PART[TIME_FRAME=X]`` (per-value).
-    # The pre-Phase-10.K.post-1 form used bare ``PP`` LHS + bare
-    # ``[PART, N]`` daughter pattern with existential ``(↓1
-    # TIME_FRAME)`` constraining gate at solve time. Under that
-    # pattern the chart fired this rule for ANY ``PART, N`` adjacency
-    # — including spurious ones like ``o ina`` (PART[COORD=OR] +
-    # NOUN) — producing doomed chart states rejected at solve. The
-    # downstream ``S → S PP`` and ``S_GAP → S_GAP PP`` consumers
-    # then picked up those spurious PPs at every applicable matrix
-    # span, cascading fan-out across the chart (PAMILYA/sent-16
-    # spike data: ~1400 spurious matrix-S c-trees at (0,15) plus
-    # ~800 at (3,15) before the canonical landed). The chart-symbol
-    # gating prunes these at chart construction time.
-    #
-    # The constraining ``(↓1 TIME_FRAME)`` existential is removed
-    # (now chart-time via the LHS-feat advertisement); the SEM_CLASS
-    # gate stays as a solve-time constraining equation (gating it at
-    # chart time would require ``N[SEM_CLASS=X]`` propagation rules
-    # for DAY / MONTH / SEASON which don't yet exist — deferred to
-    # a follow-on commit if forest density still needs trimming).
-    #
-    # *Noong araw* is "in the old days", but "every day" is *araw-araw*
-    # and not *tuwing araw*, so ``PERIOD`` is only for *noong* (#291).
-    frames = [
-        (tf_val, sem_class)
-        for tf_val, sem_class in product(("PERIODIC", "PAST"), TIME_CLASSES)
-        if (tf_val, sem_class) != ("PERIODIC", "PERIOD")
-    ]
-    for tf_val, sem_class in frames:
-        rules.append(Rule(
-            f"PP[TIME_FRAME={tf_val}]",
-            [f"PART[TIME_FRAME={tf_val}]", "N"],
-            [
-                "(↑) = ↓1",
-                "(↑ OBJ) = ↓2",
-                f"(↓2 SEM_CLASS) =c '{sem_class}'",
-            ],
-        ))
-
-    # ``noong isang linggo`` "last week", ``noong isang gabi`` "the
-    # other night" (#291). Only *isang*: ``noong limang taon siya`` is
-    # "when she was five".
-    for sem_class in TIME_CLASSES:
-        rules.append(Rule(
-            "PP[TIME_FRAME=PAST]",
-            [
-                "PART[TIME_FRAME=PAST]",
-                "NUM[CARDINAL]",
-                "PART[LINK=NG]",
-                "N",
-            ],
-            [
-                "(↑) = ↓1",
-                "(↑ OBJ) = ↓4",
-                "(↑ OBJ CARDINAL_VALUE) = ↓2 CARDINAL_VALUE",
-                "(↓2 CARDINAL_VALUE) =c '1'",
-                f"(↓4 SEM_CLASS) =c '{sem_class}'",
-            ],
-        ))
-
-    # ``tuwing Sabado at Linggo`` "every Saturday and Sunday" (#291).
-    # ``OBJ`` has the shape of two joined noun phrases (see
-    # cfg/coordination.py).
-    for (tf_val, sem_class), coord in product(frames, ("AND", "OR")):
-        rules.append(Rule(
-            f"PP[TIME_FRAME={tf_val}]",
-            [
-                f"PART[TIME_FRAME={tf_val}]",
-                "N",
-                f"PART[COORD={coord}]",
-                "N",
-            ],
-            [
-                "(↑) = ↓1",
-                "↓2 ∈ (↑ OBJ CONJUNCTS)",
-                "↓4 ∈ (↑ OBJ CONJUNCTS)",
-                f"(↑ OBJ COORD) = '{coord}'",
-                f"(↓2 SEM_CLASS) =c '{sem_class}'",
-                f"(↓3 COORD) =c '{coord}'",
-                f"(↓4 SEM_CLASS) =c '{sem_class}'",
-            ],
-        ))
-
-    # --- Phase 5f closing deferral: year expression PP -----------
-    #
-    # ``noong 1990`` "in 1990", ``tuwing 2026`` "every 2026" — a
-    # temporal-frame PART followed by a digit-form NUM. Parallels
-    # the four SEM_CLASS variants above but admits a NUM in place
-    # of N. The constraining equation ``(↓2 DIGIT_FORM) =c true``
-    # restricts to digit-form numerics (a word-form numeric like
-    # ``noong sandaan-siyamnapung`` "in 190" is theoretically
-    # parseable but isn't the natural register and isn't exercised
-    # by the seed corpus). The CARDINAL_VALUE lifts to ``YEAR`` on
-    # the matrix PP. (Phase 5f closing deferral, 2026-05-04.)
-    #
-    # Phase 10.K.post-1 commit 2: LHS + PART daughter lifted to
-    # ``PP[TIME_FRAME=X]`` / ``PART[TIME_FRAME=X]`` (per-value) for
-    # the same reason as the SEM_CLASS variants directly above —
-    # chart-symbol gating so the rule only fires when PART carries
-    # a TIME_FRAME value at chart time.
-    for tf_val in ("PERIODIC", "PAST"):
-        rules.append(Rule(
-            f"PP[TIME_FRAME={tf_val}]",
-            [f"PART[TIME_FRAME={tf_val}]", "NUM[CARDINAL]"],
-            [
-                "(↑) = ↓1",
-                "(↑ YEAR) = ↓2 CARDINAL_VALUE",
-                "(↓2 DIGIT_FORM) =c true",
-            ],
-        ))
-
     # Clause-final temporal-frame PP attachment:
     # ``Pumunta ako tuwing Lunes.`` "I went every Monday."
     # ``Pumunta kami noong Pebrero.`` "We went in February."
@@ -403,6 +266,7 @@ def register_rules(rules: list[Rule]) -> None:
                 "(↑) = ↓3",
                 "(↑ TOPIC) = ↓1",
                 "↓1 ∈ (↑ ADJ)",
+                _NOT_A_PRONOUN,
             ],
         ))
 
@@ -1107,41 +971,19 @@ def register_rules(rules: list[Rule]) -> None:
     ))
 
 
-    # --- #291: a time before the verb, or before the place ----------
+    # --- #291: *what time* before the verb, and a time before the place ---
     #
-    # ``Kahapon siya kumain.``            "She ate yesterday."
-    # ``Alas otso ng gabi siya kumain.``  "She ate at eight p.m."
-    # ``Anong oras siya kumain?``         "What time did she eat?"
+    # ``Anong oras siya kumain?``  "What time did she eat?"
     #
-    # The clause is the same as with the time at its end, and the time
-    # is a member of ``ADJUNCT``. ``clitics/placement.py`` has already
-    # moved the pronoun behind the verb. The clause needs a verb
-    # (``VOICE``) or a word such as *gusto* or *dapat* (``XCOMP``): in
-    # ``Alas otso ang miting.`` the time is the predicate.
+    # The time is a member of ``ADJUNCT``, as at the end of the clause.
+    # ``clitics/placement.py`` has already moved the pronoun behind the verb.
+    # Other times before a clause are in cfg/first_phrases.py.
     def has_verb(clause: str) -> tuple[list[str], ...]:
         return (
             [f"({clause} VOICE)"],
             [f"({clause} XCOMP)", f"¬ ({clause} VOICE)"],
         )
 
-    first_times = (
-        "DayP",
-        "PP[TIME_FRAME=PERIODIC]",
-        "PP[TIME_FRAME=PAST]",
-        "ClockTime",
-    )
-    for time, verb in product(first_times, has_verb("↓2")):
-        rules.append(Rule(
-            "S",
-            [time, "S"],
-            [
-                "(↑) = ↓2",
-                "↓1 ∈ (↑ ADJUNCT)",
-                # not ``Bukas [ng gabi, kumain siya].``
-                "¬ (↓2 TOPIC)",
-                *verb,
-            ],
-        ))
     for sem_class, verb in product(TIME_CLASSES, has_verb("↓2")):
         rules.append(Rule(
             "S[Q_TYPE=WH]",
@@ -1162,18 +1004,41 @@ def register_rules(rules: list[Rule]) -> None:
     # ``S_TIMED`` is a clause that ends with a time, so that a place can
     # follow. As with ``S_WEATHER`` (cfg/clause.py), a general ``S → S
     # NP[CASE=DAT]`` would make the chart too large.
+    #
+    # ``NangTime`` is the clause *nang alas otso* or *nang umaga*. With any
+    # ``SubordClause`` here, ``Nag-away sila [habang umuulan].`` would be tried
+    # as a time too, in every tree (#334).
+    for clause, eqs in (
+        ("S_CLOCK", []), ("NOUN[SEM_CLASS=TIME]", ["(↑ PRED) = 'BE-TIME'"]),
+    ):
+        rules.append(Rule(
+            "NangTime", ["PART[COMP_TYPE=TEMP_WHEN, LEMMA=nang]", clause],
+            ["(↑) = ↓2", "(↑ SUBORD_TYPE) = 'TEMP_WHEN'", *eqs],
+        ))
     last_times: tuple[tuple[str, list[str]], ...] = (
         ("AdvP", ["(↓2 ADV_TYPE) =c 'TIME'"]),
         ("PP[TIME_FRAME=PERIODIC]", []),
         ("PP[TIME_FRAME=PAST]", []),
-        ("SubordClause", ["(↓2 PRED) =c 'BE-TIME'"]),  # nang alas otso
+        ("NangTime", []),
     )
-    for (time, equations), verb in product(last_times, has_verb("↓1")):
+    # ``Bisi kami ngayon sa trabaho.``, ``Guro ako ngayon sa elementarya.``
+    no_verb = [
+        "(↓1 PREDICATIVE) =c true", "¬ (↓1 VOICE)", "¬ (↓1 XCOMP)",
+    ]
+    for (time, equations), verb in product(
+        last_times, (*has_verb("↓1"), no_verb)
+    ):
         rules.append(Rule(
             "S_TIMED",
             ["S", time],
             ["(↑) = ↓1", "↓2 ∈ (↑ ADJUNCT)", *verb, *equations],
         ))
+    # ``Pumunta uli siya sa Maynila.``, ``Kumakain siya palagi sa bahay.``
+    rules.append(Rule(
+        "S_TIMED",
+        ["S", "ADV[ADV_TYPE=FREQUENCY]"],
+        ["(↑) = ↓1", "↓2 ∈ (↑ ADJUNCT)", "(↓1 VOICE)"],
+    ))
     rules.append(Rule(
         "S",
         ["S_TIMED", "NP[CASE=DAT]"],

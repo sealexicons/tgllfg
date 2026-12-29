@@ -51,6 +51,7 @@ BINARY_FEATS: frozenset[str] = frozenset(
         "ELLIPSIS",
         "EMPHATIC",
         "EQUATIVE",
+        "EVENT",
         "EXCLAM",
         "EXISTENTIAL",
         "EXTRACTED",
@@ -73,6 +74,7 @@ BINARY_FEATS: frozenset[str] = frozenset(
         "KASING_N",
         "KITA",
         "LEAVE_CLASS",
+        "LENGTH",
         "LEXICALIZED",
         "LOC_EXISTENTIAL",
         "MAGISA",
@@ -93,6 +95,7 @@ BINARY_FEATS: frozenset[str] = frozenset(
         "POLITE_MARKER",
         "PANG_DERIVED",
         "PERSON_OBJ",
+        "PLACE",
         "PLURAL_MARKER",
         "PREDICATIVE",
         "QUESTION",
@@ -108,6 +111,7 @@ BINARY_FEATS: frozenset[str] = frozenset(
         "SUBJ_GAP",
         "SYMBOLIC",
         "THING_OBJ",
+        "TRIP",
         "UNCERTAIN",
         "UNIV",
         "VAGUE",
@@ -129,5 +133,35 @@ NOT_A_PLACE: tuple[str, ...] = (
 # *tag-init*, and *oras* or *taon* (``PERIOD``).
 TIME_CLASSES: tuple[str, ...] = ("DAY", "TIME", "MONTH", "SEASON", "PERIOD")
 
+# Nouns that say when by themselves, before a clause: ``Umaga siya kumain.``
+# (Schachter & Otanes 1972 §7.2)
+PARTS_OF_DAY: tuple[str, ...] = (
+    "umaga", "tanghali", "hapon", "gabi", "hatinggabi", "kinabukasan",
+)
 
-__all__ = ["BINARY_FEATS", "NOT_A_PLACE", "TIME_CLASSES"]
+
+# Adverbs with a linker before the clause: ``Biglang umalis ang bisita.`` Those
+# with ``ADV_TYPE=FREQUENCY``, such as *palagi*, take one as well (#334).
+LINKED_ADVERBS: tuple[str, ...] = (
+    "bigla", "agad", "kaagad", "magdamag", "maghapon", "mag-isa",
+)
+
+# How often, of the adverbs that take the linker behind a verb too: ``Kumakain
+# siyang palagi.`` *Uli* "again" is not one of them.
+FREQUENCIES_WITH_LINKER: tuple[str, ...] = (
+    "HABITUAL", "HIGH", "SOMETIMES", "OCCASIONAL", "LOW",
+)
+
+# Those that can come first without a linker: ``Madalas magsimba si Lolita.``,
+# ``Magdamag kumanta ang mga bata.`` (Schachter & Otanes 1972 §6.8, Ramos & Cena
+# 1990 p. 71), but not *palagi* or *bigla*.
+UNLINKED_FREQUENCIES: tuple[str, ...] = (
+    "DISTRIBUTIVE", "HIGH", "SOMETIMES", "OCCASIONAL", "LOW",
+)
+UNLINKED_ADVERBS: tuple[str, ...] = ("agad", "kaagad", "magdamag", "maghapon")
+
+
+__all__ = [
+    "BINARY_FEATS", "FREQUENCIES_WITH_LINKER", "LINKED_ADVERBS", "NOT_A_PLACE",
+    "PARTS_OF_DAY", "TIME_CLASSES", "UNLINKED_ADVERBS", "UNLINKED_FREQUENCIES",
+]

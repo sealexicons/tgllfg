@@ -204,11 +204,11 @@ class TestClockTime:
         _assert_ate(f, "bata")
         assert _sub(_time(f), "TIME_N").feats["LEMMA"] == "gabi"
 
-    @pytest.mark.parametrize("text", [
-        "Umaga siya kumain.", "Kumain siya nang alas otso ng isda ng gabi.",
-    ])
-    def test_not_a_clock_time(self, text: str) -> None:
-        assert _all(text) == []
+    def test_part_of_the_day_after_something_else(self) -> None:
+        """*Ng gabi* isn't part of the clock time here. Since #334 the
+        sentence is about a fish of the night."""
+        for f in _all("Kumain siya nang alas otso ng isda ng gabi."):
+            assert "TIME_N" not in _time(f).feats
 
 
 class TestPartOfADay:
@@ -286,11 +286,19 @@ class TestTimeFirst:
     @pytest.mark.parametrize("time", FRONTED)
     def test_same_analysis_as_time_last(self, time: str) -> None:
         last = time[0].lower() + time[1:]
-        [f] = _all(f"{time} siya kumain.")
-        _assert_ate(f)
-        assert _shape(f) == _shape(_first(f"Kumain siya {last}."))
-        assert _shape(_first(f"{time} kumain ang bata.")) == _shape(
-            _first(f"Kumain ang bata {last}.")
+        """But for the ``FOCUS``, which is the time at the start (#334)."""
+        def without_focus(text: str) -> object:
+            [f] = _all(text)
+            return _shape(FStructure(
+                {k: v for k, v in f.feats.items() if k != "FOCUS"}, id=f.id,
+            ))
+
+        _assert_ate(_first(f"{time} siya kumain."))
+        assert without_focus(f"{time} siya kumain.") == (
+            _shape(_first(f"Kumain siya {last}."))
+        )
+        assert without_focus(f"{time} kumain ang bata.") == (
+            _shape(_first(f"Kumain ang bata {last}."))
         )
 
     @pytest.mark.parametrize("time", FRONTED)

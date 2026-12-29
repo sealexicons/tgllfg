@@ -58,7 +58,7 @@ c-structure forest (CNode)
 f-structure (FStructure)
  │  fstruct/checks  completeness, coherence, subject condition
  ▼
- │  lmt/          LMT: [±r, ±o] classification, mapping principles, prune
+ │  lmt/          LMT: checks the functions against [±r, ±o], sa → OBL
  ▼
 a-structure (AStructure)
  │  renderers/ + cli/   text / JSON; the `tgllfg` CLI
@@ -90,8 +90,8 @@ migrations; Phase 3) for scale. See [`lexicon.md`](lexicon.md) and
 
 ### C-structure — `cfg/`, `parse/`
 
-`cfg/` defines the V-initial chart grammar as `Rule`s across nine area
-modules, composed by `Grammar.load_default` and compiled by
+`cfg/` defines the V-initial chart grammar as `Rule`s in one module for
+each area, composed by `Grammar.load_default` and compiled by
 `compile.py`. `parse/earley.py` runs an Earley chart parse, building a
 packed forest of `CNode` trees with their LFG equations; a per-rule
 `budget` caps local-ambiguity fan-out. The full rule inventory is the
@@ -118,9 +118,11 @@ during unification. Failures become `Diagnostic`s (`fstruct/graph.py`);
 
 ### A-structure — `lmt/`
 
-`apply_lmt_with_check` maps grammatical functions to thematic roles via
-Lexical Mapping Theory: intrinsic role classification ([±r, ±o]),
-mapping principles, and PRED pruning. See [`lmt.md`](lmt.md).
+The grammar rules assign the grammatical functions. `apply_lmt_with_check`
+computes from the roles of the verb ([±r, ±o]) which functions Lexical
+Mapping Theory expects, compares the two, and turns *sa* phrases into typed
+obliques. Other modules reject misreadings that the rules can't exclude. See
+[`lmt.md`](lmt.md).
 
 ### Rendering — `renderers/`, `cli/`
 

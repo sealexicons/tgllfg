@@ -188,16 +188,12 @@ class TestPhase8rOutOfScope:
     """Corpus candidates that remain zero-parse after 8.R — all
     blocked by orthogonal issues. Pin one of each cluster."""
 
-    def test_na_clitic_chart_issue(self) -> None:
-        """`Alas singko na ba?` — pre-existing `na` 2P-clitic
-        absorption issue. Affects impersonal-S (this) AND Q-pred-S
-        (`Marami ito na.`) — chart-level issue, not 8.R scope.
-        Flip if the underlying chart issue is fixed."""
+    def test_na_after_a_clock_time(self) -> None:
+        """`Alas singko na ba?` parses since #334: *na* after a clock time
+        is "already", and never the linker."""
         from tgllfg.core.pipeline import parse_text
-        parses = parse_text("Alas singko na ba?", n_best=3)
-        assert len(parses) == 0, (
-            "na+ba absorption now works — flip if chart issue fixed"
-        )
+        [parse] = parse_text("Alas singko na ba?", n_best=3)
+        assert parse[1].feats["TIME_VALUE"] == "5"
 
     def test_oov_blocked_audit_target_closed_in_9b(self) -> None:
         """`Nagluto si Gng. Santos ng alas sais.` — `Santos` was

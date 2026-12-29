@@ -31,6 +31,9 @@ of an object. :func:`check_unclaimed_place` rejects it as the owner of
 the one who leaves: *Lumabas ka ng bahay*. A time or an amount stays,
 since *Umalis ako ng alas otso* has no other parse yet.
 
+:func:`check_owned_pronoun` rejects the owner of a *sa* pronoun with any verb,
+and of a pronoun that a time says something about.
+
 Elsewhere such an owner only puts a parse after others that are ranked
 equal (:func:`unlikely_owners`): in *Kumain ka ng balat ng lechon* the skin
 belongs to the roast pig, not to *ka*. Rejecting it everywhere would
@@ -173,6 +176,37 @@ def check_unclaimed_object(
     return diagnostics
 
 
+def check_owned_pronoun(f: FStructure) -> list[Diagnostic]:
+    """Return a blocking diagnostic for each *sa* pronoun with an owner, which
+    is always another phrase of the clause: the yard in ``Ipinalilinis niya sa
+    akin ng bakuran ang walis.`` (#334). *Sa amin ni Maria* is "to Maria and
+    me".
+
+    The same goes for *siya* and its kind if what they do or are is said by a
+    time: in ``*Kagabi siya ng alas otso umalis.`` it isn't "of the one who
+    left at eight"."""
+    nodes = list(walk_fstructures(f))
+    subjects = {
+        id(node.feats.get("SUBJ")) for node, _ in nodes
+        if node.feats.get("PRED") == "ADV <SUBJ>"
+        and node.feats.get("ADV_TYPE") == "TIME"
+    }
+    return [
+        Diagnostic(
+            kind="object-read-as-owner",
+            message="a ng phrase owns a pronoun",
+            path=(*path, "POSS"),
+        )
+        for node, path in nodes
+        if (node.feats.get("CASE") == "DAT" or id(node) in subjects)
+        and node.feats.keys().isdisjoint(
+            {"PRED", "DEIXIS", "TIME_VALUE", "CARDINAL_VALUE", "COORD"}
+        )
+        and isinstance(owner := node.feats.get("POSS"), FStructure)
+        and not can_own(owner, node)
+    ]
+
+
 def check_unclaimed_place(
     f: FStructure, lex_items: LexItems
 ) -> list[Diagnostic]:
@@ -258,6 +292,7 @@ __all__ = [
     "LexItems",
     "basic_preds",
     "can_own",
+    "check_owned_pronoun",
     "check_unclaimed_object",
     "check_unclaimed_place",
     "is_inflected",

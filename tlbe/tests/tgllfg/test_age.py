@@ -268,6 +268,12 @@ class TestLongerSentences:
 
 
 class TestUnchanged:
+    def test_how_long_somebody_works(self) -> None:
+        """"I have been working for two years", not "I am two years old\"."""
+        for f in _all("Dalawang taon na akong nagtatrabaho."):
+            assert f.feats["PRED"] == "TRABAHO <SUBJ>"
+            assert _clitics(f) == ["ALREADY"]
+
     def test_counting_things(self) -> None:
         f = _only("Tatlo ang bata.")
         assert f.feats["PRED"] == "CARDINAL <SUBJ>"
@@ -283,8 +289,6 @@ class TestUnchanged:
         assert _clitics(f) == []
 
     @pytest.mark.parametrize("text", [
-        # "I have been working for two years": not "I am two years old"
-        "Dalawang taon na akong nagtatrabaho.",
         # The saying verb would be lost
         "Sinabi niyang limang taon na ang bata.",
         "Sinabi ng bata na limang taon na siya.",

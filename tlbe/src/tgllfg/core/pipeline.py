@@ -45,8 +45,13 @@ from ..lmt import (
     check_surroundings,
     SAME_ACTOR_CLAUSES,
     members,
+    people_as_skills,
+    places_split_from_times,
     preds_where,
     relatives_without_object,
+    split_times,
+    times_outside,
+    trips_to_nowhere,
     unlikely_owners,
     unlikely_sharing,
     unlikely_wanting,
@@ -57,6 +62,7 @@ from ..text import (
     merge_hyphen_compounds,
     merge_multiword_compounds,
     merge_names,
+    split_clock_prefix,
     split_taga_prefix,
     normalize_parens,
     normalize_quoted_spans,
@@ -311,6 +317,7 @@ def parse_text(
         max_candidates=max_candidates,
         max_tree_iterations=max_tree_iterations,
         precheck_defining=precheck_defining,
+        fragment_cap=0,
     ).parses
 
 
@@ -355,7 +362,8 @@ def parse_text_with_fragments(
     # :func:`tgllfg.text.tokenizer.normalize_parens` for the
     # single-word-gloss vs multi-word discrimination.
     text = normalize_parens(text)
-    toks = tokenize(text)
+    # ``mag-alas singko`` is *mag-* and a clock time (#334)
+    toks = split_clock_prefix(tokenize(text))
     # *P'ano* and *ganu'n* lose their apostrophe before it can be read as
     # a clitic (#319).
     toks = join_contractions(toks)
@@ -709,6 +717,11 @@ def parse_text_with_fragments(
     # No complete parse — emit fragments. Each fragment goes through
     # solve + lfg_well_formed too so the user sees what blocked it.
     fragments: list[Fragment] = []
+    if fragment_cap > 0:
+        forest = parse_with_annotations(
+            lex_items, grammar, chart_state_cap=chart_state_cap,
+            precheck_defining=precheck_defining, all_rules=True,
+        )
     for span, frag_ctree in forest.iter_fragments():
         if len(fragments) >= fragment_cap:
             break
@@ -972,7 +985,7 @@ def _parse_segment_as(
         # so no falling-through to a duplicate chart parse here.
         return []
 
-    toks = tokenize(text)
+    toks = split_clock_prefix(tokenize(text))
     toks = join_contractions(toks)
     toks = split_apostrophe_t(toks)
     toks = split_apostrophe_y(toks)
@@ -2332,14 +2345,22 @@ def _parse_rank(
     nearer one, and adjectives about nobody
     (:func:`~tgllfg.lmt.shared_subjects.unlikely_sharing`), people who rain
     (:func:`_raining_people`), states read as abilities
-    (:func:`_states_as_abilities`), who acts in both clauses
+    (:func:`_states_as_abilities`), "in the old days" for *noong araw ng miting*
+    (:func:`~tgllfg.lmt.time_names.split_times`), trips to nowhere
+    (:func:`~tgllfg.lmt.trips.trips_to_nowhere`), someone who is a skill
+    (:func:`~tgllfg.lmt.trips.people_as_skills`), a place without its time
+    (:func:`~tgllfg.lmt.time_names.places_split_from_times`), who acts in both
+    clauses
     (:func:`_shared_actors`, :func:`_same_actors`), *hindi* before joined verbs
     (:func:`_shared_negations`), *mabuti at* "it's good that"
     (:func:`_remarks`), and particles in the wrong clause
     (:func:`_late_particles`). Worse than such a particle, and counted twice,
     are "and other food" as a clause (:func:`_others_as_clauses`) and "then"
     read as something else (:func:`_misread_then`). Then comes the tree
-    (:func:`_rank_key`), then the rest of the f-structure."""
+    (:func:`_rank_key`), then the rest of the f-structure, such as a time that
+    is read outside the *ang* phrase
+    (:func:`~tgllfg.lmt.time_names.times_outside`) and an owner that passes a
+    nearer noun (:func:`_phrases_past_relatives`)."""
     return (
         _nouns_as_relatives(f, lex_items)
         + unlikely_wanting(f, lex_items)
@@ -2347,6 +2368,10 @@ def _parse_rank(
         + _raining_people(f, lex_items)
         + _states_as_abilities(f, lex_items)
         + _late_particles(ctree)
+        + split_times(f, lex_items)
+        + trips_to_nowhere(f, lex_items)
+        + people_as_skills(f)
+        + places_split_from_times(f)
         + 2 * (_others_as_clauses(f) + _misread_then(ctree))
         - _reported_clauses(ctree)
         - _shared_actors(f)
@@ -2355,7 +2380,7 @@ def _parse_rank(
         - _remarks(ctree),
         _rank_key(ctree),
         -_ilan_questions(f, lex_items),
-        unlikely_owners(f),
+        unlikely_owners(f) + times_outside(f) + _phrases_past_relatives(ctree),
         relatives_without_object(f, lex_items),
     )
 
@@ -2427,6 +2452,32 @@ def _misread_then(ctree: CNode) -> int:
         elif before.label.partition("[")[0] == "N":
             count += "(↑ DISCOURSE) = 'THEN'" in opener
     return count
+
+
+def _phrases_past_relatives(ctree: CNode) -> int:
+    """How many phrases behind a relative clause or a place belong to the noun
+    before it, although they could belong to what they stand next to (#334).
+    *Ito ang librong binasa ko sa bahay ni Ana* is about Ana's house, not her
+    book, so is *ang libro sa bahay ni Ana*, and in *Ano ang sinabi ng babaeng
+    umalis?* the woman left."""
+    gaps = ("S_GAP", "S_XCOMP")
+    count = sum(_phrases_past_relatives(child) for child in ctree.children)
+    if len(ctree.children) < 2 or not ctree.label.startswith("NP"):
+        return count
+    before, after = ctree.children[0], ctree.children[-1]
+    is_place = after.label.startswith("NP[CASE=DAT")
+    if not (is_place or after.label.startswith(("NP[CASE=GEN", *gaps))):
+        return count
+    inner = []
+    node = before
+    while node.children:
+        node = node.children[-1]
+        inner.append(node.label)
+    return count + (
+        inner[-1:] == ["NOUN"]
+        and any(label.startswith((*gaps, "NP[CASE=DAT")) for label in inner)
+        or is_place and any(label.startswith(gaps) for label in inner)
+    )
 
 
 def _reported_clauses(ctree: CNode) -> int:
@@ -2746,9 +2797,10 @@ def _rank_key(ctree: CNode) -> tuple[int, int]:
 
     Components, in priority order:
 
-    1. ``depth`` — total number of nodes in the c-tree. Shorter
-       derivations win. This breaks possessive-vs-relativization
-       ambiguity (the possessive wrap nests one more layer deep).
+    1. ``depth`` — number of nodes in the c-tree, without those that
+       only save rules (``_FLAT_CATEGORIES``). Shorter derivations
+       win. This breaks possessive-vs-relativization ambiguity (the
+       possessive wrap nests one more layer deep).
     2. ``voice_score`` — 0 if the tree's root verb is AV, 1
        otherwise. Tagalog AV is the most-frequent voice; when the
        same surface ambiguates AV / non-AV, prefer AV.
@@ -2764,8 +2816,18 @@ def _rank_key(ctree: CNode) -> tuple[int, int]:
     return (depth, voice_score)
 
 
+# The categories for a clause with a time or place in the middle, instead of a
+# flat rule for each order: ``Ibinigay ni Maria sa bata ang pera.`` (#334)
+_FLAT_CATEGORIES = (
+    "S_MID", "V_MID", "V_NG_MID", "V_ANG_MID", "V_BOTH_MID", "V_OTHER",
+    "MidTime", "NgAfterTime", "NangTime",
+)
+
+
 def _count_nodes(node: CNode) -> int:
-    return 1 + sum(_count_nodes(c) for c in node.children)
+    return (not node.label.startswith(_FLAT_CATEGORIES)) + sum(
+        _count_nodes(c) for c in node.children
+    )
 
 
 def _root_is_av(ctree: CNode) -> bool:

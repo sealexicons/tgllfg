@@ -37,8 +37,10 @@ see the plan's "Migration strategy" §H.
 
 from itertools import product
 
-from ..core.feats import NOT_A_PLACE, TIME_CLASSES
-from ._helpers import _cannot_be_owned, _eqs, _number_of
+from ..core.feats import NOT_A_PLACE
+from ._helpers import (
+    _NOT_A_PRONOUN, _cannot_be_owned, _eqs, _number_of,
+)
 from .grammar import Rule
 
 
@@ -131,39 +133,6 @@ def register_rules(rules: list[Rule]) -> None:
         "S",
         ["V[VOICE=AV]", "NP[CASE=DAT]", "NP[CASE=NOM]"],
         _eqs("(↑ SUBJ) = ↓3", "↓2 ∈ (↑ ADJUNCT)"),
-    ))
-
-    # --- Phase 10.J.post-7.2: V + AdvP + NOM-SUBJ (AV) -----------------
-    #
-    # ``Natulog kaagad si Maria.``   "Maria fell asleep right away."
-    # ``Sumulat dati si Pedro.``      "Pedro wrote (previously)."
-    #
-    # AV verb without an object, with an adverbial
-    # phrase inserted before the SUBJ-NP. The existing
-    # ``V[VOICE=AV] NP[CASE=NOM]`` rule (line 50) handles bare V-SUBJ
-    # and the post-wrap ``S → S AdvP`` (discourse.py:377) handles
-    # V-SUBJ-ADV; the V-ADV-SUBJ ordering was missing — it surfaces
-    # when a time-frame ADV scopes between V and SUBJ (one of three
-    # licit Tagalog adverbial slots, alongside post-V-SUBJ and the
-    # post-wrap).
-    #
-    # Gate: ``(↓2 ADV_TYPE) =c 'TIME'`` restricts to time-frame
-    # adverbials (``kaagad`` / ``dati`` / ``kahapon``) — keeps
-    # MANNER / LOCATION / SPATIAL AdvPs (still deferred for placement
-    # elsewhere) from over-firing here. Mirrors the existing
-    # post-wrap gate at discourse.py:383.
-    #
-    # Closes the post-half ``Natulog kaagad si Maria.`` in the
-    # post-7.2 dahilan-3 exemplar (``Dahilan sa pagod, natulog
-    # kaagad si Maria.``).
-    rules.append(Rule(
-        "S",
-        ["V[VOICE=AV]", "AdvP", "NP[CASE=NOM]"],
-        [
-            "(↑ SUBJ) = ↓3",
-            "↓2 ∈ (↑ ADJUNCT)",
-            "(↓2 ADV_TYPE) =c 'TIME'",
-        ],
     ))
 
     # --- Phase 9.V.1: SUBJ-trailing 4-element AV-TR (GEN-DAT-NOM) ------
@@ -487,21 +456,6 @@ def register_rules(rules: list[Rule]) -> None:
         ))
 
     rules.append(Rule("S_WEATHER", ["WeatherPred"], ["(↑) = ↓1"]))
-    # ``Hindi dito umuulan tuwing Marso.``  "It doesn't rain here in
-    # March." *Dito* and the like may come right after *hindi*.
-    for clause in ("S", "S_WEATHER"):
-        rules.append(Rule(
-            clause,
-            ["PART[POLARITY=NEG]", "NP[CASE=DAT]", "WeatherPred"],
-            [
-                "(↑) = ↓3",
-                "↓2 ∈ (↑ ADJUNCT)",
-                "(↓2 DEM) =c true",
-                "(↑ POLARITY) = 'NEG'",
-                "¬ (↓1 MOOD)",
-                "¬ (↓1 EXISTENTIAL)",
-            ],
-        ))
     rules.append(Rule(
         "S_WEATHER",
         ["S_WEATHER", "PART[LINK=NA, LEMMA=nang]", "ADJ[PREDICATIVE]"],
@@ -1268,47 +1222,52 @@ def register_rules(rules: list[Rule]) -> None:
     # verb and doesn't carry verbal morphology (the analytical
     # commitment of roadmap §12.1 — ``*pumagmaganda`` etc. are
     # ungrammatical).
-    rules.append(Rule(
-        "S",
-        ["ADJ[PREDICATIVE]", "NP[CASE=NOM]"],
-        [
-            "(↑ PRED) = 'ADJ <SUBJ>'",
-            "(↑ SUBJ) = ↓2",
-            "(↑ ADJ_LEMMA) = ↓1 LEMMA",
-            "(↑ PREDICATIVE) = true",
-            "(↓1 PREDICATIVE) =c true",
-            # Phase 5n.C.3 Commit 7 (§18 L37): lift INTENS from the
-            # ADJ daughter to the matrix so downstream consumers
-            # see the reduplicated-intensive reading on the matrix
-            # S. The Phase 5n.C.3 ``redup_intens_adj`` paradigm
-            # cell tags ADJ surfaces with ``INTENS: MILD``;
-            # daughter ADJs without INTENS leave the matrix INTENS
-            # undefined (no-op via unification semantics).
-            "(↑ INTENS) = ↓1 INTENS",
-            # Phase 8.L Commit 1: parallel lift of DISTRIB so the
-            # ``magkasing-`` distributive-equative reading is
-            # visible at clause level (consumers reading off
-            # DISTRIB can branch on plural-subject licensing).
-            # Daughter ADJs without DISTRIB leave matrix DISTRIB
-            # undefined (no-op via unification semantics).
-            "(↑ DISTRIB) = ↓1 DISTRIB",
-            # Phase 8.L Commit 3: parallel lift of KASING_N for
-            # the NOUN-derived ``kasing-`` equative cell
-            # (paradigms.yaml ``kasing_n_eq``). Marks the surface
-            # as originating from a NOUN base so downstream
-            # consumers can distinguish ADJ-derived vs NOUN-
-            # derived equatives. No-op when daughter lacks the
-            # feat.
-            "(↑ KASING_N) = ↓1 KASING_N",
-            # Phase 10.E.2: lift REDUP_SEM so the linked-intensive
-            # ``ma-X na ma-X`` reading (``Mabait na mabait ka`` →
-            # ``REDUP_SEM=INTENS``, from the cfg/nominal.py doubled-ADJ
-            # rule) surfaces on the matrix S, parallel to the
-            # Phase 10.E.1 exclamative's clause-level REDUP_SEM. No-op
-            # when the daughter lacks the feat (unification semantics).
-            "(↑ REDUP_SEM) = ↓1 REDUP_SEM",
-        ],
-    ))
+    #
+    # A time can come before the *ang* phrase: ``Malaki ngayon ang bata.``
+    # (#334; ``MidTime`` is in cfg/between_phrases.py).
+    for mid_time in ([], ["MidTime"]):
+        rules.append(Rule(
+            "S",
+            ["ADJ[PREDICATIVE]", *mid_time, "NP[CASE=NOM]"],
+            [
+                "(↑ PRED) = 'ADJ <SUBJ>'",
+                f"(↑ SUBJ) = ↓{len(mid_time) + 2}",
+                *("↓2 ∈ (↑ ADJUNCT)" for _ in mid_time),
+                "(↑ ADJ_LEMMA) = ↓1 LEMMA",
+                "(↑ PREDICATIVE) = true",
+                "(↓1 PREDICATIVE) =c true",
+                # Phase 5n.C.3 Commit 7 (§18 L37): lift INTENS from the
+                # ADJ daughter to the matrix so downstream consumers
+                # see the reduplicated-intensive reading on the matrix
+                # S. The Phase 5n.C.3 ``redup_intens_adj`` paradigm
+                # cell tags ADJ surfaces with ``INTENS: MILD``;
+                # daughter ADJs without INTENS leave the matrix INTENS
+                # undefined (no-op via unification semantics).
+                "(↑ INTENS) = ↓1 INTENS",
+                # Phase 8.L Commit 1: parallel lift of DISTRIB so the
+                # ``magkasing-`` distributive-equative reading is
+                # visible at clause level (consumers reading off
+                # DISTRIB can branch on plural-subject licensing).
+                # Daughter ADJs without DISTRIB leave matrix DISTRIB
+                # undefined (no-op via unification semantics).
+                "(↑ DISTRIB) = ↓1 DISTRIB",
+                # Phase 8.L Commit 3: parallel lift of KASING_N for
+                # the NOUN-derived ``kasing-`` equative cell
+                # (paradigms.yaml ``kasing_n_eq``). Marks the surface
+                # as originating from a NOUN base so downstream
+                # consumers can distinguish ADJ-derived vs NOUN-
+                # derived equatives. No-op when daughter lacks the
+                # feat.
+                "(↑ KASING_N) = ↓1 KASING_N",
+                # Phase 10.E.2: lift REDUP_SEM so the linked-intensive
+                # ``ma-X na ma-X`` reading (``Mabait na mabait ka`` →
+                # ``REDUP_SEM=INTENS``, from the cfg/nominal.py doubled-ADJ
+                # rule) surfaces on the matrix S, parallel to the
+                # Phase 10.E.1 exclamative's clause-level REDUP_SEM. No-op
+                # when the daughter lacks the feat (unification semantics).
+                "(↑ REDUP_SEM) = ↓1 REDUP_SEM",
+            ],
+        ))
 
 
     # --- Phase 10.J.post-11: ADJ-pred + NOM-SUBJ + DAT-NP adjunct ---------
@@ -1345,22 +1304,26 @@ def register_rules(rules: list[Rule]) -> None:
     # All feat-lifts (INTENS / DISTRIB / KASING_N / REDUP_SEM) mirror
     # the bare rule so reduplicated-intensive and equative readings
     # continue to surface at clause level.
-    rules.append(Rule(
-        "S",
-        ["ADJ[PREDICATIVE]", "NP[CASE=NOM]", "NP[CASE=DAT]"],
-        [
-            "(↑ PRED) = 'ADJ <SUBJ>'",
-            "(↑ SUBJ) = ↓2",
-            "↓3 ∈ (↑ ADJUNCT)",
-            "(↑ ADJ_LEMMA) = ↓1 LEMMA",
-            "(↑ PREDICATIVE) = true",
-            "(↓1 PREDICATIVE) =c true",
-            "(↑ INTENS) = ↓1 INTENS",
-            "(↑ DISTRIB) = ↓1 DISTRIB",
-            "(↑ KASING_N) = ↓1 KASING_N",
-            "(↑ REDUP_SEM) = ↓1 REDUP_SEM",
-        ],
-    ))
+    #
+    # With a time: ``Galit kahapon si Nenette kay Lito.`` (#334)
+    for mid_time in ([], ["MidTime"]):
+        rules.append(Rule(
+            "S",
+            ["ADJ[PREDICATIVE]", *mid_time, "NP[CASE=NOM]", "NP[CASE=DAT]"],
+            [
+                "(↑ PRED) = 'ADJ <SUBJ>'",
+                f"(↑ SUBJ) = ↓{len(mid_time) + 2}",
+                f"↓{len(mid_time) + 3} ∈ (↑ ADJUNCT)",
+                *("↓2 ∈ (↑ ADJUNCT)" for _ in mid_time),
+                "(↑ ADJ_LEMMA) = ↓1 LEMMA",
+                "(↑ PREDICATIVE) = true",
+                "(↓1 PREDICATIVE) =c true",
+                "(↑ INTENS) = ↓1 INTENS",
+                "(↑ DISTRIB) = ↓1 DISTRIB",
+                "(↑ KASING_N) = ↓1 KASING_N",
+                "(↑ REDUP_SEM) = ↓1 REDUP_SEM",
+            ],
+        ))
 
 
     # --- Phase 10.J.post-12.5: ADJ-pred + DAT-adjunct + NOM-SUBJ ---
@@ -1545,11 +1508,18 @@ def register_rules(rules: list[Rule]) -> None:
     # Only for adjectives of the surroundings or the time, like the
     # place phrases above (#292): *mabait ngayon* "kind now" is about
     # someone who was mentioned before.
-    rules.append(Rule(
-        "S",
-        ["AmbientAdj", "ADV[ADV_TYPE=TIME]"],
-        [*ambient_eqs, "↓2 ∈ (↑ ADJUNCT)"],
-    ))
+    #
+    # ``Mainit tuwing Abril.``  "It's hot every April." (#334)
+    for time in (
+        "ADV[ADV_TYPE=TIME]",
+        "PP[TIME_FRAME=PERIODIC]",
+        "PP[TIME_FRAME=PAST]",
+    ):
+        rules.append(Rule(
+            "S",
+            ["AmbientAdj", time],
+            [*ambient_eqs, "↓2 ∈ (↑ ADJUNCT)"],
+        ))
 
 
     # --- Phase 9.X.c48: ADJ + V-XCOMP tough construction --------------
@@ -1717,6 +1687,55 @@ def register_rules(rules: list[Rule]) -> None:
             "(↓1 PREDICATIVE) =c true",
         ],
     ))
+
+
+    # --- #334: the same with another voice ---------------------------
+    #
+    # ``Mabilis puntahan ni Ben ang opisina.`` "Ben goes to the office
+    # quickly." (Schachter & Otanes 1972 §4.17 (4))
+    # ``Matagal ibili si Mario ng sapatos.`` "It takes long to buy Mario
+    # shoes." (Ramos & Cena 1990 p. 71)
+    #
+    # Only the basic form comes without a linker (Kroeger 1991 ch. 5
+    # (64)-(67)), hence ``MOOD=SOC``. *Ayaw* has rules of its own.
+    for voice, takes_patient in (("OV", False), ("DV", True), ("IV", True)):
+        nobody = "(↑ XCOMP OBJ-AGENT PRED) = 'PRO'"
+        what_follows = [
+            (["NP[CASE=NOM]"], 3, [nobody]),
+            (["NP[CASE=GEN]", "NP[CASE=NOM]"], 4,
+             ["(↑ XCOMP OBJ-AGENT) = ↓3"]),
+        ]
+        if takes_patient:
+            # ``Magugol ibili ng bigas ang pamilya.`` "It's expensive to buy
+            # rice for the family." (S&O 1972 §3.25). This comes first,
+            # because rice doesn't buy.
+            what_follows[:0] = [
+                (phrases, subject, [
+                    nobody, f"(↑ XCOMP OBJ-PATIENT) = ↓{thing}",
+                    f"(↓{thing} MARKER) =c 'NG'", *is_thing,
+                ])
+                for phrases, subject, thing, is_thing in (
+                    (["NP[CASE=NOM]", "NP[CASE=GEN]"], 3, 4, []),
+                    (["NP[CASE=GEN]", "NP[CASE=NOM]"], 4, 3,
+                     ["¬ (↓3 SEM_CLASS)"]),
+                )
+            ]
+        for phrases, subject, others in what_follows:
+            rules.append(Rule(
+                "S",
+                ["ADJ[PREDICATIVE]", f"V[VOICE={voice}, MOOD=SOC]", *phrases],
+                [
+                    "(↑ PRED) = 'ADJ <SUBJ, XCOMP>'",
+                    f"(↑ SUBJ) = ↓{subject}",
+                    "(↑ XCOMP) = ↓2",
+                    "(↑ XCOMP SUBJ) = (↑ SUBJ)",
+                    *others,
+                    "(↑ ADJ_LEMMA) = ↓1 LEMMA",
+                    "(↑ PREDICATIVE) = true",
+                    "(↓1 PREDICATIVE) =c true",
+                    "¬ (↓1 STATIVE_PRED)",
+                ],
+            ))
 
 
     # --- Phase 9.X.c7: predicative-ADV clause ------------------------
@@ -2033,7 +2052,7 @@ def register_rules(rules: list[Rule]) -> None:
     # equational surfaces (``Ang lalaki ang doktor.``) out of
     # scope. Those remain as out-of-scope until corpus pressure
     # surfaces them.
-    rules.extend(_and_with_na(Rule(
+    noun_clause = Rule(
         "S",
         ["N", "NP[CASE=NOM]"],
         [
@@ -2048,7 +2067,17 @@ def register_rules(rules: list[Rule]) -> None:
             # ``Balak ni Ana na umalis si Ben.`` isn't "Ben is a plan" (#332)
             "¬ (↓1 XCOMP)",
         ],
-    )))
+    )
+    rules.extend(_and_with_na(noun_clause))
+    # ``Guro ngayon si Ana.`` (#334)
+    rules.append(Rule(
+        "S",
+        ["N", "MidTime", "NP[CASE=NOM]"],
+        [
+            *(eq.replace("↓2", "↓3") for eq in noun_clause.equations),
+            "↓2 ∈ (↑ ADJUNCT)",
+        ],
+    ))
 
     # --- Phase 9.X.post-2: COPULA + predicative complement + SUBJ ---
     #
@@ -2775,6 +2804,8 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑ PREDICATIVE) = true",
             "¬ (↓1 PRED)",
             "¬ (↓1 WH)",
+            "¬ (↓1 CARDINAL_VALUE)",
+            "¬ (↓1 TIME_VALUE)",
         ],
     ))
 
@@ -2840,6 +2871,19 @@ def register_rules(rules: list[Rule]) -> None:
             "¬ (↓1 WH)",
         ],
     ))
+    # ``Sa 2020 ang miting.``, ``Sa alas otso ang miting.`` (#334).
+    # ``SaNumber`` is in cfg/place_predicates.py.
+    rules.append(Rule(
+        "S",
+        ["SaNumber", "NP[CASE=NOM]"],
+        [
+            "(↑ PRED) = 'BE-LOC <SUBJ>'",
+            "(↑ SUBJ) = ↓2",
+            "(↑ LOC) = ↓1",
+            "(↑ PREDICATIVE) = true",
+            "(↑ CLAUSE_TYPE) = 'LOCATIVE_CLEFT'",
+        ],
+    ))
 
 
     # --- Issue #318: a prepositional phrase as the predicate ---
@@ -2851,8 +2895,10 @@ def register_rules(rules: list[Rule]) -> None:
     #
     # ``Hinggil sa negosyo ang usapan nila.``  "Their talk is about business."
     #
+    # ``Dahil sa ulan ang baha.``  "The flood is because of the rain." (#334)
+    #
     # The other prepositions wait for examples.
-    for prep_type in ("SOURCE", "BENEFICIARY", "TOPIC"):
+    for prep_type in ("SOURCE", "BENEFICIARY", "TOPIC", "REASON"):
         for lhs, question in (
             ("S", ["¬ (↓1 OBJ WH)"]),
             ("S[Q_TYPE=WH]", ["(↓1 OBJ WH) =c true", "(↑ Q_TYPE) = 'WH'"]),
@@ -2902,7 +2948,7 @@ def register_rules(rules: list[Rule]) -> None:
     #
     # **Why a sentence-level 5-daughter rule rather than an NP-DAT
     # wrap**: the kundi-correction is gated on a NEG matrix
-    # (per S&O 1972 §7.20 — ``kundi`` requires a negative
+    # (per S&O 1972 §7.19 — ``kundi`` requires a negative
     # antecedent). Gating an NP-level wrap on parent-S polarity
     # isn't expressible in LFG-equation form, so an explicit rule
     # at the S level keeps the gate local to ↓1's POLARITY=NEG.
@@ -3575,6 +3621,8 @@ def register_rules(rules: list[Rule]) -> None:
                 "(↑) = ↓3",
                 "↓1 ∈ (↑ ADJ)",
                 "(↓1 SUBJ) = (↓3 SUBJ)",
+                # ``Inantok na bigla si Ester.``: *bigla* describes the verb
+                "¬ (↓3 ADV_LEMMA)",
             ],
         ))
 
@@ -3816,7 +3864,7 @@ def register_rules(rules: list[Rule]) -> None:
     # "be-there V-ing" pattern that English uses with
     # "there + V-ing".
     #
-    # Parallel to the c39 FREQ-ADV pre-V rule: matrix S inherits
+    # Like *palagi* in cfg/linked_adverbs.py: matrix S inherits
     # the inner clause's f-structure (PRED, SUBJ, ASPECT) via
     # ``(↑) = ↓3``, and the LOC_EXISTENTIAL PART joins ADJ as a
     # locative modifier. The DEIXIS check narrows this to the
@@ -3834,43 +3882,6 @@ def register_rules(rules: list[Rule]) -> None:
         ))
 
 
-    # --- Phase 9.X.c39: FREQUENCY-ADV pre-V modifier --------------
-    #
-    # ``Ang silangang Pilipinas ay laging dinadalaw ng mga bagyo.``
-    #     "The eastern Philippines is often visited by storms."
-    #                                              (PANAHON sent-35)
-    #
-    # Parallel to the Phase 5g manner-ADJ rule above, but with a
-    # FREQUENCY-class ADV (``lagi`` / ``palagi`` / ``madalas`` etc.)
-    # in modifier position. The clause-final FREQUENCY AdvP rule
-    # (Phase 5f Commit 5) covers post-V placement; this rule covers
-    # pre-V (clause-medial-with-linker) placement.
-    #
-    # ``ADV`` is the analyzer's category for FREQUENCY-class roots
-    # like ``lagi`` and ``madalas`` (despite their YAML ``pos: PART``,
-    # the analyzer reclassifies them as ADV via the ADV_TYPE feat;
-    # see ``morph/analyzer.py``). The corresponding ADJ-headed
-    # adverbial use (``karaniwang masarap ...``) already composes
-    # via the line-2240 ADJ + linker + S rule because ``karaniwan``
-    # is lexed as ADJ.
-    #
-    # The ADV joins the matrix S's ADJ set; the matrix inherits the
-    # inner S's f-structure (PRED, SUBJ, ASPECT, etc.) via
-    # ``(↑) = ↓3``. ``(↓1 ADV_TYPE) =c 'FREQUENCY'`` keeps non-
-    # frequency ADVs (TIME, MANNER, LOCATION — handled by other
-    # clause-final rules) out of this slot.
-    for link in ("NA", "NG"):
-        rules.append(Rule(
-            "S",
-            ["ADV", f"PART[LINK={link}]", "S"],
-            [
-                "(↑) = ↓3",
-                "↓1 ∈ (↑ ADJ)",
-                "(↓1 ADV_TYPE) =c 'FREQUENCY'",
-            ],
-        ))
-
-
     # --- Phase 9.X.c48: INTENSIFIER PART pre-V modifier --------------
     #
     # ``Talagang kumain ang bata.``    "The child really ate."
@@ -3879,7 +3890,7 @@ def register_rules(rules: list[Rule]) -> None:
     #     "It's really hard to move when the sun is at its zenith."
     #     (PANAHON sent-18 substring)
     #
-    # Parallel to the c39 FREQUENCY-ADV pre-V rule above and the
+    # Like *palagi* in cfg/linked_adverbs.py, and parallel to the
     # Phase 5h PART[INTENSIFIER] + linker + ADJ rule in
     # cfg/nominal.py:2243. PART[INTENSIFIER] (``talaga`` / ``sobra``
     # / ``masyado`` / ``medyo`` / ``lubos``) wraps a verbal S as a
@@ -6032,6 +6043,7 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑) = ↓3",
             "(↑ TOPIC) = ↓1",
             "↓1 ∈ (↑ ADJUNCT)",
+            _NOT_A_PRONOUN,
         ],
     ))
 
@@ -6096,79 +6108,6 @@ def register_rules(rules: list[Rule]) -> None:
     # The remaining two pins (ADV-fronted, PART-fronted) ARE
     # structural gaps and need new rules.
 
-    # --- Phase 9.V.3: sentence-initial FREQUENCY AdvP + clitic SUBJ ---
-    #
-    # ``Palagi akong nagdadala ng regalo.``
-    #     "I always bring a gift."
-    #     (R&C 1990 Ch5 sent-767 matrix — 9.U Cluster B audit hit)
-    # ``Palagi akong umaalis.``       "I always leave."
-    # ``Madalas akong kumain.``       "I often eat."
-    # ``Lagi akong nagdadala ...``    same shape as palagi.
-    #
-    # Mirrors the Phase 5j Commit 7 modal-control wrap shape:
-    #
-    #   S → V[CTRL_CLASS=MODAL] NP[CASE=NOM] PART[LINK=NG] S_XCOMP
-    #
-    # with FREQUENCY AdvP at the matrix head instead of a modal V.
-    # The clitic NOM-PRON SUBJ sits in Wackernagel 2P after the
-    # AdvP, with the ``-ng`` ligature from ``akong`` / ``kong``
-    # stripped to a standalone PART[LINK=NG] daughter (Phase 5k C1
-    # split_linker_ng pre-pass).
-    #
-    # The matrix S inherits PRED / VOICE / ASPECT / MOOD / LEX-
-    # ASTRUCT from the V daughter (↓4); the AdvP joins ADJUNCT;
-    # the SUBJ binds to the clitic NOM-PRON at ↓2. Unlike the
-    # modal-control wrap there is no XCOMP — the FREQ-ADV is a
-    # simple sentential adjunct.
-    #
-    # Two arities: V[AV] alone (intransitive) or V[AV] + NP[GEN]
-    # (transitive with GEN-OBJ). Both gated by ``(↓3 LINK) =c 'NG'``
-    # to match only the ligature variant and not random PART
-    # daughters. The FREQUENCY gate on ↓1 keeps the rule narrowly
-    # applied to the palagi / madalas / lagi family — other ADV
-    # types (TIME / MANNER / etc.) have separate placement rules.
-    rules.append(Rule(
-        "S",
-        [
-            "ADV[ADV_TYPE=FREQUENCY]",
-            "NP[CASE=NOM]",
-            "PART[LINK=NG]",
-            "V[VOICE=AV]",
-        ],
-        [
-            "(↑ PRED) = ↓4 PRED",
-            "(↑ VOICE) = ↓4 VOICE",
-            "(↑ ASPECT) = ↓4 ASPECT",
-            "(↑ MOOD) = ↓4 MOOD",
-            "(↑ LEX-ASTRUCT) = ↓4 LEX-ASTRUCT",
-            "(↑ SUBJ) = ↓2",
-            "↓1 ∈ (↑ ADJUNCT)",
-            "(↓3 LINK) =c 'NG'",
-        ],
-    ))
-    rules.append(Rule(
-        "S",
-        [
-            "ADV[ADV_TYPE=FREQUENCY]",
-            "NP[CASE=NOM]",
-            "PART[LINK=NG]",
-            "V[VOICE=AV]",
-            "NP[CASE=GEN]",
-        ],
-        [
-            "(↑ PRED) = ↓4 PRED",
-            "(↑ VOICE) = ↓4 VOICE",
-            "(↑ ASPECT) = ↓4 ASPECT",
-            "(↑ MOOD) = ↓4 MOOD",
-            "(↑ LEX-ASTRUCT) = ↓4 LEX-ASTRUCT",
-            "(↑ SUBJ) = ↓2",
-            "(↑ OBJ) = ↓5",
-            "↓1 ∈ (↑ ADJUNCT)",
-            "(↓3 LINK) =c 'NG'",
-        ],
-    ))
-
-
     # --- 8.D2 ADV-variant: ``S → AdvP PUNCT[COMMA] S`` ----------------
     #
     # Closes ``Bukas, kumain siya.`` ("Tomorrow, he ate.") where
@@ -6190,6 +6129,7 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑) = ↓3",
             "(↑ TOPIC) = ↓1",
             "↓1 ∈ (↑ ADJUNCT)",
+            _NOT_A_PRONOUN,
         ],
     ))
 
@@ -6297,6 +6237,28 @@ def register_rules(rules: list[Rule]) -> None:
             [leave, "NP[CASE=GEN]", "NP[CASE=NOM]", *tail],
             _eqs("(↑ SUBJ) = ↓3", *place_left("↓2"), *also(4)),
         ))
+        # ``Umalis siya kahapon ng bahay.``: any *ang* phrase, because the
+        # time separates it from its owner. In *noong umaga ng piyesta* the
+        # *ng* phrase belongs to the time. ``MidTime`` is in
+        # cfg/between_phrases.py.
+        rules.append(Rule(
+            "S",
+            [leave, "NP[CASE=NOM]", "MidTime", "NP[CASE=GEN]", *tail],
+            _eqs(
+                "(↑ SUBJ) = ↓2", "↓3 ∈ (↑ ADJUNCT)", *place_left("↓4"),
+                "¬ (↓4 EVENT)",
+                # not ``Umalis ang batang kumain kahapon ng isda.``
+                "¬ (↓2 ADJ)", *also(5),
+            ),
+        ))
+        rules.append(Rule(
+            "S",
+            [leave, "MidTime", "NP[CASE=GEN]", "NP[CASE=NOM]", *tail],
+            _eqs(
+                "↓2 ∈ (↑ ADJUNCT)", *place_left("↓3"), "(↑ SUBJ) = ↓4",
+                "¬ (↓3 EVENT)", *also(5),
+            ),
+        ))
         # ``Gusto kong umalis ng bahay.``, ``ang batang umalis ng bahay``
         for clause in ("S_XCOMP[SUBJ_GAP=true]", "S_GAP"):
             rules.append(Rule(
@@ -6323,76 +6285,3 @@ def register_rules(rules: list[Rule]) -> None:
                 *also(4),
             ],
         ))
-
-
-    # --- #289: *wala* "not at", with the subject before the place ----
-    #
-    # ``Wala siya sa bahay.``     "She isn't at home."
-    # ``Wala ang bata dito.``     "The child isn't here."
-    #
-    # The same analysis as ``Wala sa bahay ang bata.``, which is the
-    # rule for *wala* in cfg/negation.py over the locative cleft above.
-    # Two place-first sentences differ: ``Wala sa akin ang libro.`` has a
-    # POSSESSOR, and ``Wala sa Sabado ang parada.`` has the day as LOC.
-    #
-    # A pronoun has to come second, so ``clitics/placement.py`` leaves it
-    # behind *wala*. It must stand alone: ``Wala akong nakita.`` is "I saw
-    # nothing", not "I, who saw, am not here".
-    #
-    # A time isn't the place: ``Wala ka sa Sabado.`` "you won't be here on
-    # Saturday", ``Wala siya sa bahay sa Sabado.`` It is a daughter here
-    # because a general ``S → S NP[CASE=DAT]`` makes the chart of long
-    # sentences without *wala* too large.
-    not_at = [
-        "(↑ PRED) = 'BE-LOC <SUBJ>'",
-        "(↑ SUBJ) = ↓2",
-        "(↑ PREDICATIVE) = true",
-        "(↑ CLAUSE_TYPE) = 'LOCATIVE_CLEFT'",
-        "(↑ POLARITY) = 'NEG'",
-        "(↓1 EXISTENTIAL) =c true",
-        "(↓1 POLARITY) =c 'NEG'",
-    ]
-    places: tuple[tuple[list[str], list[str]], ...] = (
-        # ``Wala siya.``: not here, or not at the place that is being
-        # talked about. ``LOC`` is an understood place.
-        ([], ["(↑ LOC PRED) = 'PRO'"]),
-        # sa bahay, dito, sa akin
-        (
-            ["NP[CASE=DAT]"],
-            ["(↑ LOC) = ↓3", "¬ (↓3 WH)", "¬ (↓3 SEM_CLASS)"],
-        ),
-        # sa doktor: ``≠`` needs a class to compare
-        (
-            ["NP[CASE=DAT]"],
-            [
-                "(↑ LOC) = ↓3",
-                "¬ (↓3 WH)",
-                "(↓3 SEM_CLASS)",
-                *(f"(↓3 SEM_CLASS) ≠ '{c}'" for c in TIME_CLASSES),
-            ],
-        ),
-    )
-    subjects: tuple[tuple[str, list[str]], ...] = (
-        ("PRON[CASE=NOM]", []),
-        ("NP[CASE=NOM]", ["(↓2 PRED)"]),  # ang bata, si Juan, ito
-        ("NP[CASE=NOM]", ["(↓2 COORD)"]),  # si Juan at si Maria
-    )
-    for (subject, subject_eqs), (place_np, place_eqs) in product(
-        subjects, places
-    ):
-        head = ["PART[EXISTENTIAL, POLARITY=NEG]", subject, *place_np]
-        eqs = [*not_at, *subject_eqs, *place_eqs]
-        rules.append(Rule("S", head, eqs))
-        time_ref = f"↓{len(head) + 1}"
-        for sem_class in TIME_CLASSES:
-            rules.append(Rule(
-                "S",
-                [*head, "NP[CASE=DAT]"],
-                [
-                    *eqs,
-                    f"{time_ref} ∈ (↑ ADJUNCT)",
-                    f"({time_ref} SEM_CLASS) =c '{sem_class}'",
-                    # not ``sa Sabado sa bahay``, where the place follows
-                    f"¬ ({time_ref} ADJUNCT)",
-                ],
-            ))

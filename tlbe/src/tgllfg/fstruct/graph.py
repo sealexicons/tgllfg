@@ -156,6 +156,25 @@ DiagKind = Literal[
     # #292: "it is hot" for an adjective that describes something else in
     # the sentence. Blocking.
     "adjective-read-as-it-is",
+    # #334: "when it was Monday" for *noong Lunes*, or only the first of
+    # several days. Blocking.
+    "time-read-as-clause",
+    # #334: "is two years" for *dalawang taon* "for two years", and "the whole
+    # day" as the subject. Blocking.
+    "length-of-time-misread",
+    # #334: *alas nuwebe* as something that is eaten. Blocking.
+    "time-read-as-object",
+    # #334: *hindi* before a time or place, read as denying the clause, a topic
+    # behind the focus, and *akin* without *sa* read as a place. All blocking.
+    "denied-adverb-read-as-clause",
+    "denied-phrase-read-as-clause",
+    "topic-behind-focus",
+    "pronoun-read-as-place",
+    # #334: *sa Sabado* read as the place where somebody isn't, or *sa bahay* as
+    # something else than that place, and "the one at home" for an unknown word
+    # and *sa bahay*. Both blocking.
+    "time-and-place-confused",
+    "word-skipped-before-phrase",
     # #332: the wrong person or thing in a clause without its own, clauses
     # that something else than a comma joins, and a clause that isn't what a
     # noun is about. All blocking.

@@ -24,13 +24,15 @@ Diagnostic policy:
   :func:`tgllfg.lmt.wanting.check_wanting`,
   :func:`tgllfg.lmt.commands.check_commands`,
   :func:`tgllfg.lmt.surroundings.check_surroundings`,
+  :func:`tgllfg.lmt.time_names.check_time_names`,
+  :func:`tgllfg.lmt.lengths_of_time.check_lengths_of_time`,
+  :func:`tgllfg.lmt.first_phrases.check_first_phrases`,
+  :func:`tgllfg.lmt.place_predicates.check_place_predicates`,
   :func:`tgllfg.lmt.shared_subjects.check_shared_subjects`,
   :func:`tgllfg.lmt.side_by_side.check_side_by_side` and
   :func:`tgllfg.lmt.reported_speech.check_reported_speech`.
 
-* **Informational** — non-SUBJ GF set differences (e.g., the
-  Phase 4 grammar emits bare ``OBJ`` while the engine predicts
-  ``OBJ-θ`` for non-AV ng-non-pivots). These surface as
+* **Informational** — non-SUBJ GF set differences. These surface as
   ``lmt-mismatch``, kept in ``NON_BLOCKING_KINDS`` so the parse
   survives.
 
@@ -53,14 +55,20 @@ from ..fstruct import Diagnostic
 from ..fstruct.checks import is_governable_gf, parse_pred_template
 from .commands import check_commands
 from .common import intrinsics_for, stipulated_gfs_for
+from .first_phrases import check_first_phrases
 from .legacy import apply_lmt
+from .lengths_of_time import check_lengths_of_time
 from .oblique_classifier import classify_oblique_slots
+from .place_predicates import check_place_predicates
 from .principles import compute_mapping
 from .reported_speech import check_reported_speech
 from .shared_subjects import check_shared_subjects
 from .side_by_side import check_side_by_side
 from .surroundings import check_surroundings
-from .unclaimed_object import check_unclaimed_object, check_unclaimed_place
+from .time_names import check_time_names
+from .unclaimed_object import (
+    check_owned_pronoun, check_unclaimed_object, check_unclaimed_place,
+)
 from .wanting import check_wanting
 
 
@@ -202,11 +210,9 @@ def lmt_check(
             },
         ))
 
-    # Non-SUBJ GF set differences stay informational — primarily
-    # the Phase 4 grammar's bare ``OBJ`` vs the engine's typed
-    # ``OBJ-θ`` for non-AV ng-non-pivots. The parse survives so
-    # downstream callers see both the grammar's bindings and the
-    # engine's typed prediction.
+    # Non-SUBJ GF set differences stay informational. The parse
+    # survives so downstream callers see both the grammar's bindings
+    # and the engine's typed prediction.
     if expected_gfs != actual_gfs:
         diagnostics.append(Diagnostic(
             kind="lmt-mismatch",
@@ -303,11 +309,17 @@ def apply_lmt_with_check(
     Either way, :func:`check_unclaimed_object` rejects a parse that
     hides a verb's object as the owner of a pronoun or a person,
     :func:`check_unclaimed_place` does the same for a place that is
-    left, :func:`check_wanting` rejects one that confuses who wants
+    left and :func:`check_owned_pronoun` for a *sa* pronoun and one that a
+    time says something about,
+    :func:`check_wanting` rejects one that confuses who wants
     what, :func:`check_commands` one that joins unlike commands or takes
     one for a noun,
     :func:`check_surroundings` one that wrongly reads an adjective as
-    "it is ...", :func:`check_shared_subjects` one in which the wrong
+    "it is ...", :func:`check_time_names` one that takes a time after *noong*
+    for a clause, :func:`check_lengths_of_time` one that takes "for two
+    years" for an age, :func:`check_first_phrases` one in which *hindi* denies the
+    wrong thing, :func:`check_place_predicates` one that takes *sa Sabado* for a
+    place, :func:`check_shared_subjects` one in which the wrong
     person acts in a clause that doesn't say who does,
     :func:`check_side_by_side` one that takes a comma for what joins two
     clauses, and :func:`check_reported_speech` one that takes *ang balita na
@@ -316,9 +328,14 @@ def apply_lmt_with_check(
     misreadings = [
         *check_unclaimed_object(f, lex_items),
         *check_unclaimed_place(f, lex_items),
+        *check_owned_pronoun(f),
         *check_wanting(f, lex_items),
         *check_commands(f, lex_items),
         *check_surroundings(f, lex_items),
+        *check_time_names(f, lex_items),
+        *check_lengths_of_time(f, lex_items),
+        *check_first_phrases(f, lex_items),
+        *check_place_predicates(f, lex_items),
         *check_shared_subjects(f, lex_items),
         *check_side_by_side(f, lex_items),
         *check_reported_speech(f),

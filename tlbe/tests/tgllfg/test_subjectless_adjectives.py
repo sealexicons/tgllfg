@@ -100,20 +100,18 @@ class TestPlace:
         assert f.feats["Q_TYPE"] == "YES_NO"
         assert _modifiers(f) == ["bahay"]
 
-    @pytest.mark.parametrize("text", [
-        "Hindi mainit dito.",
-        "Hindi dito mainit.",
-    ])
-    def test_negated(self, text: str) -> None:
-        f = _only(text)
+    def test_negated(self) -> None:
+        f = _only("Hindi mainit dito.")
         _assert_no_subject(f, "init")
         assert f.feats["POLARITY"] == "NEG"
         assert _modifiers(f) == ["PROX"]
 
     def test_place_between_hindi_and_weather_verb(self) -> None:
+        """*Hindi* denies the place (Kroeger 1991 ch. 5 (39c), #334)."""
         f = _only("Hindi dito umuulan tuwing Marso.")
         assert f.feats["PRED"] == "ULAN <SUBJ>"
-        assert f.feats["POLARITY"] == "NEG"
+        assert _sub(f, "FOCUS").feats["POLARITY"] == "NEG"
+        assert "POLARITY" not in f.feats
         assert _modifiers(f) == ["None", "PROX"]
 
     def test_subject_is_kept(self) -> None:

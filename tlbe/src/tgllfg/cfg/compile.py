@@ -65,8 +65,8 @@ behavior.
 
 import functools
 import re
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
-from typing import Iterable
 
 from tgllfg.core.feats import BINARY_FEATS
 
@@ -265,6 +265,18 @@ class CompiledGrammar:
         self._rules_for: dict[CategoryPattern, tuple[CompiledRule, ...]] = {}
         # Answers of `words_of`, by the id of the rule
         self._words_of: dict[int, frozenset[CategoryPattern]] = {}
+        # For `usable_rules`: every daughter with the rules that need it, and
+        # with those that make it. Each set of rules is an integer with a bit
+        # for each rule.
+        self._bits = {id(r): 1 << i for i, r in enumerate(self.rules)}
+        needed_by: dict[CategoryPattern, int] = {}
+        for r in self.rules:
+            for d in r.rhs:
+                needed_by[d] = needed_by.get(d, 0) | self._bits[id(r)]
+        self._daughters = [
+            (d, bits, sum(self._bits[id(r)] for r in self.rules_for(d)))
+            for d, bits in needed_by.items()
+        ]
 
     def rules_for(self, expected: CategoryPattern) -> tuple[CompiledRule, ...]:
         """Return the rules whose LHS :func:`matches` the given
@@ -290,6 +302,27 @@ class CompiledGrammar:
             )
             self._words_of[id(rule)] = words
         return words
+
+    def usable_rules(
+        self, is_word: Callable[[CategoryPattern], bool]
+    ) -> Callable[[CompiledRule], bool]:
+        """Return a function that says whether a rule can be used in a
+        sentence: whether the words there can fill all its daughters, directly
+        or through other rules. `is_word` says whether one word fills a
+        daughter.
+
+        Few rules can: without a word like *kahapon* or *tuwing*, no rule with
+        a time can (#334). The order of the words doesn't count here.
+        """
+        missing = [d for d in self._daughters if not is_word(d[0])]
+        while True:
+            blocked = 0
+            for _, needed_by, _ in missing:
+                blocked |= needed_by
+            still_missing = [d for d in missing if not d[2] & ~blocked]
+            if len(still_missing) == len(missing):
+                return lambda rule: not self._bits[id(rule)] & blocked
+            missing = still_missing
 
     def is_nonterminal(self, pattern: CategoryPattern) -> bool:
         """True iff `pattern.category` is the LHS of some rule."""

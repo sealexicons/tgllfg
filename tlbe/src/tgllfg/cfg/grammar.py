@@ -40,11 +40,14 @@ in ``cfg/`` — :mod:`nominal`, :mod:`clause`, :mod:`clitic`,
 :mod:`discourse`, :mod:`wanting` (#330), :mod:`time_clauses` (#332),
 :mod:`shared_subjects`, :mod:`joined_verbs`, :mod:`side_by_side`,
 :mod:`reported_speech`, :mod:`same_actor`, :mod:`other_actor` and
-:mod:`set_words` (#332).
+:mod:`set_words` (#332), :mod:`time_phrases`,
+:mod:`first_phrases`, :mod:`between_phrases`, :mod:`linked_adverbs`,
+:mod:`place_words`, :mod:`place_predicates`, :mod:`lengths_of_time` and
+:mod:`time_predicates` (#334).
 Each exports a single ``register_rules(rules)`` function;
-``Grammar.load_default`` calls them in order. Per-area linguistic context (negation
-overlays, the ``S_GAP`` / ``S_XCOMP`` gap-category designs, etc.)
-lives in the respective module's docstring.
+``Grammar.load_default`` calls them in order. Per-area linguistic
+context (negation overlays, the ``S_GAP`` / ``S_XCOMP`` gap-category
+designs, etc.) lives in the respective module's docstring.
 """
 
 from collections.abc import Sequence
@@ -75,16 +78,22 @@ class Grammar:
         # ``Rule`` from this module, so they must be loaded after
         # ``Rule`` is defined.
         from . import (
+            between_phrases,
             clause,
             clitic,
             control,
             coordination,
             discourse,
             extraction,
+            first_phrases,
             joined_verbs,
+            lengths_of_time,
+            linked_adverbs,
             negation,
             nominal,
             other_actor,
+            place_predicates,
+            place_words,
             set_words,
             reported_speech,
             same_actor,
@@ -92,6 +101,8 @@ class Grammar:
             side_by_side,
             subordination,
             time_clauses,
+            time_phrases,
+            time_predicates,
             wanting,
         )
 
@@ -105,6 +116,7 @@ class Grammar:
         control.register_rules(rules)
         coordination.register_rules(rules)
         subordination.register_rules(rules)
+        time_phrases.register_rules(rules)
         discourse.register_rules(rules)
         wanting.register_rules(rules)
         time_clauses.register_rules(rules)
@@ -115,5 +127,12 @@ class Grammar:
         same_actor.register_rules(rules)
         other_actor.register_rules(rules)
         set_words.register_rules(rules)
+        between_phrases.register_rules(rules)
+        linked_adverbs.register_rules(rules)
+        lengths_of_time.register_rules(rules)
+        time_predicates.register_rules(rules)
+        place_words.register_rules(rules)
+        place_predicates.register_rules(rules)
+        first_phrases.register_rules(rules)
 
         return Grammar(rules)

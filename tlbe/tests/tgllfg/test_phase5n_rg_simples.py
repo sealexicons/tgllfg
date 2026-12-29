@@ -156,8 +156,8 @@ class TestDepictiveRuleScopedToMagIsa:
     """The new depictive rule
     (``NP[CASE=NOM] → PRON[CASE=NOM] PART[LINK=NG] ADV[MAGISA=YES]``)
     is gated on ``MAGISA=YES`` to keep it narrow. Sibling depictive
-    constructions (``siyang mabilis``, ``siyang madalas``) remain
-    0-parses, deferred until corpus pressure surfaces."""
+    constructions (``siyang mabilis``) remain 0-parses, deferred until
+    corpus pressure surfaces."""
 
     def test_siyang_mabilis_still_zero_parse(self) -> None:
         """``Tumakbo siyang mabilis.`` would be the depictive
@@ -167,8 +167,9 @@ class TestDepictiveRuleScopedToMagIsa:
         parses = parse_text("Tumakbo siyang mabilis.")
         assert len(parses) == 0
 
-    def test_siyang_madalas_still_zero_parse(self) -> None:
-        """``Nakatira siyang madalas.`` would be PRON+linker+
-        FREQ-ADV depictive. Out of scope; pinned."""
-        parses = parse_text("Nakatira siyang madalas.")
-        assert len(parses) == 0
+    def test_siyang_madalas_is_not_depictive(self) -> None:
+        """``Nakatira siyang madalas.``: *madalas* says how often, and
+        describes the clause (#334), not *siya*."""
+        [(_, f, _, _)] = parse_text("Nakatira siyang madalas.")
+        assert "MAGISA" not in str(f.feats["SUBJ"])
+        assert "ADJUNCT" in f.feats

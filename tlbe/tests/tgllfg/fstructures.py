@@ -7,6 +7,7 @@ from collections.abc import Iterator
 
 from tgllfg.core.common import FStructure
 from tgllfg.core.pipeline import parse_text
+from tgllfg.lmt import members as members
 
 
 def nodes(
@@ -56,20 +57,20 @@ def sub(f: FStructure, *names: str) -> FStructure:
 
 def only(f: FStructure, name: str) -> FStructure:
     """The one member of a set such as ``ADJ``."""
-    members = f.feats[name]
-    assert isinstance(members, frozenset)
-    [member] = members
-    assert isinstance(member, FStructure)
+    [member] = members(f, name)
     return member
 
 
+def aspect_particles(clause: FStructure) -> set[object]:
+    """``ALREADY`` for *na* and ``STILL`` for *pa*."""
+    return {
+        m.feats["ASPECT_PART"] for m in members(clause, "ADJ")
+        if "ASPECT_PART" in m.feats
+    }
+
+
 def subordinate_clauses(f: FStructure) -> list[FStructure]:
-    members = f.feats.get("ADJUNCT", frozenset())
-    assert isinstance(members, frozenset)
-    return [
-        m for m in members
-        if isinstance(m, FStructure) and "SUBORD_TYPE" in m.feats
-    ]
+    return [m for m in members(f, "ADJUNCT") if "SUBORD_TYPE" in m.feats]
 
 
 def subordinate_clause(f: FStructure) -> FStructure:
@@ -80,14 +81,12 @@ def subordinate_clause(f: FStructure) -> FStructure:
 
 def joined_clauses(f: FStructure) -> dict[str, FStructure]:
     """The clauses that `f` joins, by their verb, adjective or noun."""
-    members = f.feats["CONJUNCTS"]
-    assert isinstance(members, frozenset)
     return {
         str(
             m.feats.get("ADJ_LEMMA") or m.feats.get("N_LEMMA")
             or m.feats["PRED"]
         ).split()[0]: m
-        for m in members if isinstance(m, FStructure)
+        for m in members(f, "CONJUNCTS")
     }
 
 

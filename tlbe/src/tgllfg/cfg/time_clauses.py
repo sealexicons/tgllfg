@@ -40,6 +40,9 @@ def _somebody(phrase: str) -> tuple[list[str], ...]:
         [*pronoun, f"¬ ({phrase} CARDINAL_VALUE)"],
         name,
         [f"({phrase} SEM_CLASS) =c 'PERSON'"],
+        # *ni Ana at ni Ben*, but not *ng isda at ng kanin*:
+        # :mod:`tgllfg.lmt.shared_subjects`
+        [f"({phrase} COORD)", f"¬ ({phrase} HUMAN)"],
     )
 
 

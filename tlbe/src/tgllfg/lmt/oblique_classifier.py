@@ -68,9 +68,9 @@ def _sa_np_candidates(adjunct: frozenset) -> list[FStructure]:
 # Phase 5c §8 follow-on (Commit 6): small lemma → semantic class
 # tables consulted for multi-OBL disambiguation. PLACE lemmas
 # attract LOC / GOAL slots; ANIMATE lemmas attract RECIP / BEN
-# slots. Both sets are deliberately small — a real corpus-driven
-# classifier would consult a richer noun ontology, but the
-# project's seed lexicon doesn't yet carry that information.
+# slots. Both sets are deliberately small. The lexicon marks places
+# with ``PLACE`` since #334, which could replace the first set, and
+# has nothing like it for animals.
 # Listed lemmas come from :file:`data/tgl/nouns.yaml`.
 _PLACE_LEMMAS: frozenset[str] = frozenset({
     "palengke", "eskwela", "bahay", "simbahan", "tindahan",

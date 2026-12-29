@@ -28,6 +28,10 @@ Currently exports:
   a *sa* phrase be the verb's object.
 * ``_COMMA``, ``_AT``, ``_LINKERS``, ``_NOT_NANG`` — a comma, *at*, the two
   linkers, and the constraint that a linker isn't *nang*.
+* ``_SA_MARKER``, ``_NOT_WALA`` — *sa*, but not *dito*, and the constraints that
+  a negation is *hindi*, not *huwag* or *wala*.
+* ``_NOT_A_PRONOUN`` — the constraint that keeps a first phrase apart from the
+  clause's own topic.
 * ``_NO_ACTOR``, ``_WITH_ACTOR``, ``_PERSON_LAST`` — the categories for what
   somebody wants, tries or is told to do.
 * ``_joined`` — the rule for clauses that *at*, *o* or a comma joins.
@@ -81,9 +85,15 @@ def _no_ng_actor(clause: str) -> tuple[str, str]:
 _COMMA = "PUNCT[PUNCT_CLASS=COMMA]"
 _AT = "PART[COORD=AND, LEMMA=at]"
 _LINKERS = ("PART[LINK=NA]", "PART[LINK=NG]")
+_SA_MARKER = "ADP[CASE=DAT, MARKER=SA, DEM=false]"
+# *hindi*, and not *huwag* or *wala*
+_NOT_WALA = ["¬ (↓1 MOOD)", "¬ (↓1 EXISTENTIAL)"]
 # *Nang* has a LEMMA, and the linkers *na* and *-ng* don't: ``Natakot siya
 # nang umalis si Ana.``
 _NOT_NANG = "¬ (↓{} LEMMA)"
+# For a first phrase that becomes the TOPIC. The clause may have a topic too,
+# and a pronoun would become one with an adverb: ``Bukas, siya ay tatakbo.``
+_NOT_A_PRONOUN = "¬ (↓1 CASE)"
 
 # An action without the one who acts, and with that person, whose function
 # follows. *Pakainin* "feed" has an OBJ-CAUSER, and its own categories, so that

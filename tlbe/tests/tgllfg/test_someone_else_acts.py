@@ -287,14 +287,17 @@ class TestDescriptionOrAction:
         ("Nahiya ang batang umiyak.", "IYAK", False),
     ])
     def test_both(self, text: str, verb: str, action_first: bool) -> None:
-        action, description = readings(text)
-        if not action_first:
-            action, description = description, action
-        assert "XCOMP" not in description.feats
+        found = readings(text)
+        assert ("XCOMP" in found[0].feats) is action_first
+        [action] = [f for f in found if "XCOMP" in f.feats]
         assert str(sub(action, "XCOMP").feats["PRED"]).startswith(f"{verb} ")
-        assert str(
-            only(sub(description, "SUBJ"), "ADJ").feats["PRED"]
-        ).startswith(f"{verb} ")
+        # Two with a time, which can also say when she cried
+        descriptions = [f for f in found if "XCOMP" not in f.feats]
+        assert descriptions
+        for description in descriptions:
+            assert str(
+                only(sub(description, "SUBJ"), "ADJ").feats["PRED"]
+            ).startswith(f"{verb} ")
 
     @pytest.mark.parametrize("text", [
         "Tinulungan ko siyang tumayo.", "Tinulungan ko si Anang tumayo.",

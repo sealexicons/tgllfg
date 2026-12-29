@@ -423,6 +423,13 @@ def register_rules(rules: list[Rule]) -> None:
         ],
     ))
 
+    # ``Sa aling bahay ka pupunta?``, ``Sa anong paraan?`` (#334)
+    rules.append(Rule(
+        "NP[CASE=DAT, WH=true]",
+        ["ADP[CASE=DAT, DEM=false]", "N[WH=true]"],
+        ["(↑) = ↓1", "(↑) = ↓2"],
+    ))
+
     # --- Phase 5n.B Commit 14: sa + non-wh DAT-PRON shell ---
     #
     # ``sa kanya`` "to/for him/her" — explicit DAT-marker over a
@@ -627,6 +634,8 @@ def register_rules(rules: list[Rule]) -> None:
                 "(↑ LEMMA) = ↓3 LEMMA",
                 "(↑ GUESS) = ↓3 GUESS",
                 "(↑ ORIGIN) = ↓3 ORIGIN",
+                "(↑ ADJUNCT) = ↓3 ADJUNCT",
+                "(↑ POSS) = ↓3 POSS",
             ],
         ))
         rules.append(Rule(
@@ -642,6 +651,8 @@ def register_rules(rules: list[Rule]) -> None:
                 "(↑ LEMMA) = ↓3 LEMMA",
                 "(↑ GUESS) = ↓3 GUESS",
                 "(↑ ORIGIN) = ↓3 ORIGIN",
+                "(↑ ADJUNCT) = ↓3 ADJUNCT",
+                "(↑ POSS) = ↓3 POSS",
             ],
         ))
         rules.append(Rule(
@@ -657,6 +668,8 @@ def register_rules(rules: list[Rule]) -> None:
                 "(↑ LEMMA) = ↓3 LEMMA",
                 "(↑ GUESS) = ↓3 GUESS",
                 "(↑ ORIGIN) = ↓3 ORIGIN",
+                "(↑ ADJUNCT) = ↓3 ADJUNCT",
+                "(↑ POSS) = ↓3 POSS",
             ],
         ))
 
@@ -734,50 +747,6 @@ def register_rules(rules: list[Rule]) -> None:
                 ],
             ))
 
-
-    # --- Phase 10.J.post-12.4: FREQUENCY-ADV + LINK + ADJ-pred ----------
-    #
-    # ``laging huli``         "always late"
-    #                         (PANAHON/sent-41 post-em-dash half:
-    #                         ``ang ibig sabihin ay laging huli``)
-    # ``laging maganda``      "always beautiful"
-    # ``palaging tama``       "always correct"
-    # ``madalas na tamad``    "often lazy"
-    # ``minsang masaya``      "sometimes happy"
-    #
-    # Parallel to the post-12.1 manner-DEM + ADJ rule above — a
-    # frequency-class ADV with bound ``-ng`` / ``na`` linker
-    # pre-modifies an ADJ-pred. The matrix ADJ[PREDICATIVE]
-    # inherits its head's PRED + LEMMA + PREDICATIVE via
-    # ``(↑) = ↓3`` so the downstream Phase 5g ADJ-pred S rule
-    # (``S → ADJ[PREDICATIVE] NP[CASE=NOM]``) and the Phase 4 §7.4
-    # ay-fronting S-GAP rule both admit the modified ADJ-pred
-    # without further changes.
-    #
-    # Frequency ADVs are lexed as ``ADV[ADV_TYPE=FREQUENCY]`` in
-    # particles.yaml (``lagi`` / ``palagi`` / ``madalas`` / ``minsan``
-    # + the superlative ``pinakamadalas`` / ``pinakaminsan`` variants
-    # from Phase 5n.B Commit 4). After ``split_linker_ng``, ``laging``
-    # becomes ``lagi + -ng``.
-    #
-    # Closes the post-em-dash half of PANAHON/sent-41 (paired with the
-    # Commit 1 em-dash split and Commit 3 multiword merger for
-    # ``ang ibig sabihin``). Standalone audit reach: ay-fronted +
-    # FREQ-modified ADJ-pred clauses (``Si Maria ay laging masaya.``)
-    # plus bare ADJ-pred shapes in any audit position.
-    for link in ("NA", "NG"):
-        rules.append(Rule(
-            "ADJ[PREDICATIVE]",
-            [
-                "ADV[ADV_TYPE=FREQUENCY]",
-                f"PART[LINK={link}]",
-                "ADJ[PREDICATIVE]",
-            ],
-            [
-                "(↑) = ↓3",
-                "↓1 ∈ (↑ ADJUNCT)",
-            ],
-        ))
 
     # --- Adjectives for the surroundings or the time (issue #292) -------
     #
@@ -1050,6 +1019,8 @@ def register_rules(rules: list[Rule]) -> None:
         "(↑ LEMMA) = ↓4 LEMMA",
         "(↑ GUESS) = ↓4 GUESS",
         "(↑ ORIGIN) = ↓4 ORIGIN",
+        "(↑ ADJUNCT) = ↓4 ADJUNCT",
+        "(↑ POSS) = ↓4 POSS",
         "(↑ NUM) = ↓2 NUM",
         "(↑ CARDINAL_VALUE) = ↓2 CARDINAL_VALUE",
         "(↑ NUM_COMP) = ↓2 NUM_COMP",
@@ -1120,6 +1091,8 @@ def register_rules(rules: list[Rule]) -> None:
                 "(↑ LEMMA) = ↓3 LEMMA",
                 "(↑ GUESS) = ↓3 GUESS",
                 "(↑ ORIGIN) = ↓3 ORIGIN",
+                "(↑ ADJUNCT) = ↓3 ADJUNCT",
+                "(↑ POSS) = ↓3 POSS",
                 "(↑ NUM) = ↓1 NUM",
                 *_number_of("↓1"),
                 "¬ (↓3 CARDINAL_VALUE)",
@@ -1182,6 +1155,8 @@ def register_rules(rules: list[Rule]) -> None:
                         "(↑ LEMMA) = ↓6 LEMMA",
                         "(↑ GUESS) = ↓6 GUESS",
                         "(↑ ORIGIN) = ↓6 ORIGIN",
+                        "(↑ ADJUNCT) = ↓6 ADJUNCT",
+                        "(↑ POSS) = ↓6 POSS",
                         "(↑ NUM) = ↓4 NUM",
                         "(↑ CARDINAL_VALUE) = ↓4 CARDINAL_VALUE",
                         "(↑ APPROX) = ↓4 APPROX",
@@ -1231,6 +1206,8 @@ def register_rules(rules: list[Rule]) -> None:
                     "(↑ LEMMA) = ↓4 LEMMA",
                     "(↑ GUESS) = ↓4 GUESS",
                     "(↑ ORIGIN) = ↓4 ORIGIN",
+                    "(↑ ADJUNCT) = ↓4 ADJUNCT",
+                    "(↑ POSS) = ↓4 POSS",
                     "(↑ ORDINAL_VALUE) = ↓2 ORDINAL_VALUE",
                     "¬ (↓4 ORDINAL_VALUE)",
                     # Constraining: enforce daughter is actually
@@ -1638,10 +1615,14 @@ def register_rules(rules: list[Rule]) -> None:
                     "(↑ LEMMA) = ↓4 LEMMA",
                     "(↑ GUESS) = ↓4 GUESS",
                     "(↑ ORIGIN) = ↓4 ORIGIN",
+                    "(↑ ADJUNCT) = ↓4 ADJUNCT",
+                    "(↑ POSS) = ↓4 POSS",
                     "(↑ QUANT) = ↓2 QUANT",
                     "(↑ VAGUE) = true",
                     "¬ (↓4 VAGUE)",
                     "(↓2 VAGUE) =c true",
+                    # *sa aling bahay* is a question (#334)
+                    *(["¬ (↓2 WH)"] if case == "DAT" else []),
                 ],
             ))
 
@@ -1676,6 +1657,8 @@ def register_rules(rules: list[Rule]) -> None:
                 "(↑ LEMMA) = ↓3 LEMMA",
                 "(↑ GUESS) = ↓3 GUESS",
                 "(↑ ORIGIN) = ↓3 ORIGIN",
+                "(↑ ADJUNCT) = ↓3 ADJUNCT",
+                "(↑ POSS) = ↓3 POSS",
                 "(↑ QUANT) = ↓1 QUANT",
                 "(↑ VAGUE) = true",
                 "¬ (↓3 VAGUE)",
@@ -1716,6 +1699,8 @@ def register_rules(rules: list[Rule]) -> None:
                 "(↑ LEMMA) = ↓3 LEMMA",
                 "(↑ GUESS) = ↓3 GUESS",
                 "(↑ ORIGIN) = ↓3 ORIGIN",
+                "(↑ ADJUNCT) = ↓3 ADJUNCT",
+                "(↑ POSS) = ↓3 POSS",
                 "(↑ QUANT) = ↓1 QUANT",
                 "(↑ VAGUE) = true",
                 "(↑ WH) = true",
@@ -1775,6 +1760,8 @@ def register_rules(rules: list[Rule]) -> None:
                 "(↑ LEMMA) = ↓3 LEMMA",
                 "(↑ GUESS) = ↓3 GUESS",
                 "(↑ ORIGIN) = ↓3 ORIGIN",
+                "(↑ ADJUNCT) = ↓3 ADJUNCT",
+                "(↑ POSS) = ↓3 POSS",
                 "(↑ SEM_CLASS) = ↓3 SEM_CLASS",  # anong oras (#291)
                 "(↑ WH) = true",
                 "(↑ WH_LEMMA) = ↓1 LEMMA",
@@ -1818,6 +1805,8 @@ def register_rules(rules: list[Rule]) -> None:
                 "(↑ LEMMA) = ↓3 LEMMA",
                 "(↑ GUESS) = ↓3 GUESS",
                 "(↑ ORIGIN) = ↓3 ORIGIN",
+                "(↑ ADJUNCT) = ↓3 ADJUNCT",
+                "(↑ POSS) = ↓3 POSS",
                 "(↑ QUANT) = ↓2 QUANT",
                 "(↑ UNIV) = true",
                 "¬ (↓3 UNIV)",
@@ -1835,6 +1824,8 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑ LEMMA) = ↓2 LEMMA",
             "(↑ GUESS) = ↓2 GUESS",
             "(↑ ORIGIN) = ↓2 ORIGIN",
+            "(↑ ADJUNCT) = ↓2 ADJUNCT",
+            "(↑ POSS) = ↓2 POSS",
             "(↑ QUANT) = ↓1 QUANT",
             "(↑ UNIV) = true",
             "(↑ CASE) = 'NOM'",
@@ -1949,6 +1940,8 @@ def register_rules(rules: list[Rule]) -> None:
                     "(↑ LEMMA) = ↓4 LEMMA",
                     "(↑ GUESS) = ↓4 GUESS",
                     "(↑ ORIGIN) = ↓4 ORIGIN",
+                    "(↑ ADJUNCT) = ↓4 ADJUNCT",
+                    "(↑ POSS) = ↓4 POSS",
                     "(↑ QUANT) = ↓2 QUANT",
                     "(↑ DISTRIB_POSS) = true",
                     "¬ (↓4 DISTRIB_POSS)",
@@ -1969,6 +1962,8 @@ def register_rules(rules: list[Rule]) -> None:
                 "(↑ LEMMA) = ↓3 LEMMA",
                 "(↑ GUESS) = ↓3 GUESS",
                 "(↑ ORIGIN) = ↓3 ORIGIN",
+                "(↑ ADJUNCT) = ↓3 ADJUNCT",
+                "(↑ POSS) = ↓3 POSS",
                 "(↑ QUANT) = ↓1 QUANT",
                 "(↑ DISTRIB_POSS) = true",
                 "(↑ CASE) = 'NOM'",
@@ -2016,6 +2011,8 @@ def register_rules(rules: list[Rule]) -> None:
                     "(↑ LEMMA) = ↓4 LEMMA",
                     "(↑ GUESS) = ↓4 GUESS",
                     "(↑ ORIGIN) = ↓4 ORIGIN",
+                    "(↑ ADJUNCT) = ↓4 ADJUNCT",
+                    "(↑ POSS) = ↓4 POSS",
                     "(↑ SEM_CLASS) = ↓4 SEM_CLASS",
                     "(↑ POSS) = ↓2",
                     "¬ (↑ POSS-EXTRACTED)",
@@ -2057,6 +2054,8 @@ def register_rules(rules: list[Rule]) -> None:
                     "(↑ LEMMA) = ↓4 LEMMA",
                     "(↑ GUESS) = ↓4 GUESS",
                     "(↑ ORIGIN) = ↓4 ORIGIN",
+                    "(↑ ADJUNCT) = ↓4 ADJUNCT",
+                    "(↑ POSS) = ↓4 POSS",
                     "(↑ QUANT) = ↓2 QUANT",
                     "(↑ WHOLE) = true",
                     "¬ (↓4 WHOLE)",
@@ -2076,6 +2075,8 @@ def register_rules(rules: list[Rule]) -> None:
                 "(↑ LEMMA) = ↓3 LEMMA",
                 "(↑ GUESS) = ↓3 GUESS",
                 "(↑ ORIGIN) = ↓3 ORIGIN",
+                "(↑ ADJUNCT) = ↓3 ADJUNCT",
+                "(↑ POSS) = ↓3 POSS",
                 "(↑ QUANT) = ↓1 QUANT",
                 "(↑ WHOLE) = true",
                 "(↑ CASE) = 'NOM'",
@@ -2139,6 +2140,8 @@ def register_rules(rules: list[Rule]) -> None:
                 "(↑ LEMMA) = ↓3 LEMMA",
                 "(↑ GUESS) = ↓3 GUESS",
                 "(↑ ORIGIN) = ↓3 ORIGIN",
+                "(↑ ADJUNCT) = ↓3 ADJUNCT",
+                "(↑ POSS) = ↓3 POSS",
                 "(↑ MEASURE_HEAD) = ↓1 LEMMA",
                 "(↑ MEASURE) = true",
                 "(↓1 MEASURE) =c true",
@@ -2369,14 +2372,17 @@ def register_rules(rules: list[Rule]) -> None:
     # =c 'YES'`` (rule 3) gates to ``mga``. The
     # ``(↓2 CARDINAL) =c true`` constraint on rules 1 + 3
     # enforces the daughter is a genuinely cardinal NUM
-    # (parallel to Commit 1's cardinal NP-modifier rule).
+    # (parallel to Commit 1's cardinal NP-modifier rule). The
+    # category of the first word says the same, so that no other
+    # particle, such as *kapag* in ``kapag animnapung taon``, is
+    # tried here (#334).
     # LHS advertises ``CARDINAL=true`` on the NUM-output rules so
     # downstream cardinal-NP-modifier rules (which expect
     # ``NUM[CARDINAL]``) admit these approximated NUMs under the
     # Phase 6.C graph-constraint matcher.
     rules.append(Rule(
         "NUM[CARDINAL=true]",
-        ["PART", "NUM"],
+        ["PART[APPROX=true]", "NUM[CARDINAL]"],
         [
             "(↑) = ↓2",
             "(↑ APPROX) = true",
@@ -2386,7 +2392,7 @@ def register_rules(rules: list[Rule]) -> None:
     ))
     rules.append(Rule(
         "Q",
-        ["PART", "Q"],
+        ["PART[APPROX=true]", "Q"],
         [
             "(↑) = ↓2",
             "(↑ APPROX) = true",
@@ -2395,7 +2401,7 @@ def register_rules(rules: list[Rule]) -> None:
     ))
     rules.append(Rule(
         "NUM[CARDINAL=true]",
-        ["PART", "NUM"],
+        ["PART[PLURAL_MARKER=true]", "NUM[CARDINAL]"],
         [
             "(↑) = ↓2",
             "(↑ APPROX) = true",
@@ -2708,7 +2714,7 @@ def register_rules(rules: list[Rule]) -> None:
     # --- #291: ``ClockTime`` ----------------------------------------
     #
     # The clock times among the ``N[SEM_CLASS=TIME]``, for the rules in
-    # cfg/discourse.py that put one before a clause. *Umaga* or
+    # cfg/first_phrases.py that put one before a clause. *Umaga* or
     # *pagkaani* must not start such a rule: only the equations could
     # reject it, after the trees of a long sentence have been built twice.
     # So each rule above that starts from ``alas``, or from another
@@ -2771,7 +2777,7 @@ def register_rules(rules: list[Rule]) -> None:
     # digit. Composed via this N-internal rule; the resulting N
     # projects ``SEM_CLASS=MONTH`` from the head so the existing
     # temporal-frame PP rule (``PP → PART N`` with
-    # ``(↓2 SEM_CLASS) =c 'MONTH'`` from ``cfg/discourse.py``)
+    # ``(↓2 SEM_CLASS) =c 'MONTH'`` from ``cfg/time_phrases.py``)
     # admits ``tuwing Mayo 5`` "every May 5" and
     # ``noong Mayo 5`` "on May 5" unchanged.
     #
@@ -2783,7 +2789,7 @@ def register_rules(rules: list[Rule]) -> None:
     # written register for dates.
     #
     # Companion to the year-expression PP rule in
-    # ``cfg/discourse.py`` (Phase 5f closing deferral). The
+    # ``cfg/time_phrases.py`` (Phase 5f closing deferral). The
     # combined ``noong Mayo 5, 1990`` "on May 5, 1990" is
     # deferred — comma tokenization not yet supported.
     rules.append(Rule(

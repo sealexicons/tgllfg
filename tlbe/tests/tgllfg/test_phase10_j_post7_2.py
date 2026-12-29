@@ -111,13 +111,12 @@ class TestDahilSaClauseFinal:
 
 
 class TestVAdvNomOrder:
-    """post-7.2: ``S → V[VOICE=AV] AdvP NP[CASE=NOM]`` chart rule
-    closes the V-ADV-SUBJ ordering, parallel to the existing
-    ``V SUBJ`` rule (line 50) and the ``S → S AdvP`` post-wrap.
+    """The V-ADV-SUBJ ordering, parallel to ``V SUBJ`` and the
+    ``S → S AdvP`` post-wrap. The rules are in ``cfg/between_phrases.py``
+    (#334).
 
-    Gated to ``ADV_TYPE=TIME`` (mirrors the post-wrap gate) so MANNER
-    / LOCATION / SPATIAL AdvPs (deferred for placement elsewhere)
-    don't over-fire here.
+    Gated to times and frequencies, so MANNER / LOCATION / SPATIAL
+    AdvPs (deferred for placement elsewhere) don't over-fire here.
     """
 
     def test_v_adv_nom_intr(self) -> None:

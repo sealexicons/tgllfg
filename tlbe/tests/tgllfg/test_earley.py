@@ -11,8 +11,9 @@ from tgllfg.parse import (
     earley,
     parse_with_annotations,
 )
-from tgllfg.cfg import CategoryPattern, CompiledGrammar, Grammar, Rule
+from tgllfg.cfg import CategoryPattern, Grammar, Rule
 from tgllfg.cfg.compile import matches
+from tgllfg.parse.earley import StateInfo, _Earley
 
 
 # === Helpers ===============================================================
@@ -423,8 +424,23 @@ class TestPredictionWork:
     """This counts work instead of measuring time, so it doesn't
     depend on the machine."""
 
+    @pytest.fixture
+    def started(self, monkeypatch: pytest.MonkeyPatch) -> Counter[tuple[str, int]]:
+        """How often a state without any daughter yet was added, by the
+        category it is for and the column."""
+        started: Counter[tuple[str, int]] = Counter()
+        real = _Earley._add
+
+        def counting(self: _Earley, col: int, state: StateInfo) -> StateInfo:
+            if state.dot == 0:
+                started[state.rule.lhs.category, col] += 1
+            return real(self, col, state)
+
+        monkeypatch.setattr(_Earley, "_add", counting)
+        return started
+
     def test_a_category_is_predicted_once_per_position(
-        self, monkeypatch: pytest.MonkeyPatch
+        self, started: Counter[tuple[str, int]]
     ) -> None:
         # Three rules expect A at position 0, and two expect B at 1.
         g = _grammar(
@@ -434,36 +450,21 @@ class TestPredictionWork:
             Rule("A", ["X"], []),
             Rule("B", ["X"], []),
         )
-        asked: Counter[str] = Counter()
-        real = CompiledGrammar.rules_for
-
-        def counting(self: CompiledGrammar, expected: CategoryPattern):
-            asked[expected.category] += 1
-            return real(self, expected)
-
-        monkeypatch.setattr(CompiledGrammar, "rules_for", counting)
         forest = parse_with_annotations([_tok("X")] * 3, g)
         assert [_labels(t) for t in forest.trees] == [
             ["S", "A", "X", "B", "X", "B", "X"]
         ]
-        # A at 0; B at 1 and 2.
-        assert asked == {"S": 1, "A": 1, "B": 2}
+        assert started == {
+            ("S", 0): 3, ("A", 0): 1, ("B", 1): 1, ("B", 2): 1,
+        }
 
     def test_the_start_symbol_counts_as_predicted(
-        self, monkeypatch: pytest.MonkeyPatch
+        self, started: Counter[tuple[str, int]]
     ) -> None:
         # S expects S at position 0, where the parse starts with S.
         g = _grammar(Rule("S", ["S", "Y"], []), Rule("S", ["X"], []))
-        asked: Counter[str] = Counter()
-        real = CompiledGrammar.rules_for
-
-        def counting(self: CompiledGrammar, expected: CategoryPattern):
-            asked[expected.category] += 1
-            return real(self, expected)
-
-        monkeypatch.setattr(CompiledGrammar, "rules_for", counting)
         forest = parse_with_annotations([_tok("X"), _tok("Y"), _tok("Y")], g)
         assert [_labels(t) for t in forest.trees] == [
             ["S", "S", "S", "X", "Y", "Y"]
         ]
-        assert asked == {"S": 1}
+        assert started == {("S", 0): 2}
