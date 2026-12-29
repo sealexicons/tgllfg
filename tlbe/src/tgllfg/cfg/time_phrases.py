@@ -34,7 +34,7 @@ References: Schachter & Otanes 1972 §6.8 (*noong*, *tuwing*, and times as
 
 from itertools import product
 
-from ._helpers import _COMMA, _LINKERS
+from ._helpers import _COMMA, _LINKERS, _NOT_A_PRONOUN
 from .grammar import Rule
 
 _FRAMES = ("PERIODIC", "PAST")
@@ -193,7 +193,8 @@ def _position_rules() -> list[Rule]:
             "(↑) = ↓3", "(↑ TOPIC) = ↓1", "↓1 ∈ (↑ ADJUNCT)",
             # A second noun before a comma would become one topic with the
             # time: ``Tuwing Lunes, [Martes at Biyernes, umaalis ako].``
-            "¬ (↓1 CONJUNCTS)", "¬ (↓1 SEM_CLASS)",
+            "¬ (↓1 CONJUNCTS)", "¬ (↓1 SEM_CLASS)", "¬ (↓1 ADV_TYPE)",
+            _NOT_A_PRONOUN,
         ]))
         for (time, subject), is_event in product(
             ((1, 2), (3, 1)),

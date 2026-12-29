@@ -44,7 +44,7 @@ discourse — see the plan's "Migration strategy" §H.
 """
 
 from ..core.feats import TIME_CLASSES
-from ._helpers import _eqs, _object_after_dat
+from ._helpers import _NOT_A_PRONOUN, _eqs, _object_after_dat
 from .grammar import Rule
 
 
@@ -2236,7 +2236,7 @@ def register_rules(rules: list[Rule]) -> None:
     # rule to time-of-day nouns (gabi / umaga / hapon / tanghali).
     #
     # ``DayP`` is the ``AdvP`` of a word that points to a day or a part of
-    # one, for the rule in cfg/discourse.py that puts it before a clause
+    # one, for the rule in cfg/first_phrases.py that puts it before a clause
     # (#291). If that rule took any ``AdvP``, the chart would also build
     # every tree in which *lagi* or *taun-taon* is a time before a clause,
     # only to reject them all.
@@ -2411,6 +2411,7 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑) = ↓3",
             "(↑ TOPIC) = ↓1",
             "↓1 ∈ (↑ ADJ)",
+            _NOT_A_PRONOUN,
         ],
     ))
 
@@ -2425,6 +2426,7 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑) = ↓3",
             "(↑ TOPIC) = ↓1",
             "↓1 ∈ (↑ ADJ)",
+            _NOT_A_PRONOUN,
         ],
     ))
 
@@ -2468,39 +2470,6 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑) = ↓3",
             "(↑ TOPIC) = ↓1",
             "↓1 ∈ (↑ ADJ)",
-        ],
-    ))
-
-
-    # --- 9.X.c53: sa-PP-fronted TIME topic without `ay` ---
-    #
-    # ``Sa panahong ito dinaraos ang mga piyesta...``
-    #     (PANAHON sent-10).
-    # ``Sa Hunyo dumating ang bagyo.`` (constructed)
-    #
-    # Tagalog admits a sentence-initial DAT-NP (sa-PP) as a
-    # topic-adjunct without the canonical ``ay`` marker or a
-    # following comma, when the DAT-NP is a temporal (SEM_CLASS=TIME)
-    # locative. This is the no-ay-no-comma variant of the c10
-    # ay-fronted topic-adjunct rule directly above.
-    #
-    # Restricted via ``(↓1 SEM_CLASS) =c 'TIME'`` so only temporal
-    # DAT-NPs ride into ADJ as fronted topics — generic locative
-    # sa-PPs (``Sa bahay V ...``) continue to require either ay,
-    # comma, or post-V attachment. This narrow scope avoids the
-    # PP-attachment over-generation that would arise from admitting
-    # any sentence-initial sa-PP as topic-adjunct.
-    #
-    # Reference: Schachter & Otanes 1972 §7.4 (topic-adjunct
-    # fronting with temporal sa-PPs); R&G 1981 PANAHON sent-10.
-    rules.append(Rule(
-        "S",
-        ["NP[CASE=DAT]", "S"],
-        [
-            "(↑) = ↓2",
-            "(↑ TOPIC) = ↓1",
-            "↓1 ∈ (↑ ADJ)",
-            "(↓1 SEM_CLASS) =c 'TIME'",
         ],
     ))
 

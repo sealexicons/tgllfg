@@ -130,5 +130,11 @@ NOT_A_PLACE: tuple[str, ...] = (
 # *tag-init*, and *oras* or *taon* (``PERIOD``).
 TIME_CLASSES: tuple[str, ...] = ("DAY", "TIME", "MONTH", "SEASON", "PERIOD")
 
+# Nouns that say when by themselves, before a clause: ``Umaga siya kumain.``
+# (Schachter & Otanes 1972 §7.2)
+PARTS_OF_DAY: tuple[str, ...] = (
+    "umaga", "tanghali", "hapon", "gabi", "hatinggabi", "kinabukasan",
+)
 
-__all__ = ["BINARY_FEATS", "NOT_A_PLACE", "TIME_CLASSES"]
+
+__all__ = ["BINARY_FEATS", "NOT_A_PLACE", "PARTS_OF_DAY", "TIME_CLASSES"]

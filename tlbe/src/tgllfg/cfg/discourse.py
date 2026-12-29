@@ -31,6 +31,7 @@ the natural home for future clause-final ADJUNCT constructions
 from itertools import product
 
 from ..core.feats import TIME_CLASSES
+from ._helpers import _NOT_A_PRONOUN
 from .grammar import Rule
 
 
@@ -270,6 +271,7 @@ def register_rules(rules: list[Rule]) -> None:
                 "(↑) = ↓3",
                 "(↑ TOPIC) = ↓1",
                 "↓1 ∈ (↑ ADJ)",
+                _NOT_A_PRONOUN,
             ],
         ))
 
@@ -974,41 +976,19 @@ def register_rules(rules: list[Rule]) -> None:
     ))
 
 
-    # --- #291: a time before the verb, or before the place ----------
+    # --- #291: *what time* before the verb, and a time before the place ---
     #
-    # ``Kahapon siya kumain.``            "She ate yesterday."
-    # ``Alas otso ng gabi siya kumain.``  "She ate at eight p.m."
-    # ``Anong oras siya kumain?``         "What time did she eat?"
+    # ``Anong oras siya kumain?``  "What time did she eat?"
     #
-    # The clause is the same as with the time at its end, and the time
-    # is a member of ``ADJUNCT``. ``clitics/placement.py`` has already
-    # moved the pronoun behind the verb. The clause needs a verb
-    # (``VOICE``) or a word such as *gusto* or *dapat* (``XCOMP``): in
-    # ``Alas otso ang miting.`` the time is the predicate.
+    # The time is a member of ``ADJUNCT``, as at the end of the clause.
+    # ``clitics/placement.py`` has already moved the pronoun behind the verb.
+    # Other times before a clause are in cfg/first_phrases.py.
     def has_verb(clause: str) -> tuple[list[str], ...]:
         return (
             [f"({clause} VOICE)"],
             [f"({clause} XCOMP)", f"¬ ({clause} VOICE)"],
         )
 
-    first_times = (
-        "DayP",
-        "PP[TIME_FRAME=PERIODIC]",
-        "PP[TIME_FRAME=PAST]",
-        "ClockTime",
-    )
-    for time, verb in product(first_times, has_verb("↓2")):
-        rules.append(Rule(
-            "S",
-            [time, "S"],
-            [
-                "(↑) = ↓2",
-                "↓1 ∈ (↑ ADJUNCT)",
-                # not ``Bukas [ng gabi, kumain siya].``
-                "¬ (↓2 TOPIC)",
-                *verb,
-            ],
-        ))
     for sem_class, verb in product(TIME_CLASSES, has_verb("↓2")):
         rules.append(Rule(
             "S[Q_TYPE=WH]",

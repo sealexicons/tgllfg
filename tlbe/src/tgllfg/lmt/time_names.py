@@ -3,9 +3,9 @@
 
 # tgllfg/lmt/time_names.py
 
-"""What belongs to a time after *noong* and *tuwing* (#334).
+"""What belongs to a time, and what *hindi* before a time denies (#334).
 
-The two words stand before a time (*noong Lunes*) or a clause (*noong bata
+*Noong* and *tuwing* stand before a time (*noong Lunes*) or a clause (*noong bata
 siya* "when he was a child"). A time can be a clause of its own (*Umaga at gabi
 na*, *Lunes ang piyesta*), so
 
@@ -23,6 +23,15 @@ Two more wrong readings end the time too early:
 * *Kumain siya noong araw ng Pasko* as "he ate Christmas in the old days" is
   only less likely (:func:`split_times`), because *Nagdaos sila noong umaga ng
   miting* does say what they held.
+
+*Hindi* before a time denies the time, and *hindi* after it the clause
+(Schachter & Otanes 1972 §7.2, Kroeger 1991 ch. 5 (39))::
+
+    Hindi kahapon bumili si David.      "It wasn't yesterday that he bought"
+    Kahapon hindi bumili si David.      "Yesterday he didn't buy"
+
+"Not [yesterday he bought]" has the f-structure of the second one, so no
+equation can reject it for the first, and the order of the words decides.
 """
 
 from ..core.common import FStructure
@@ -64,9 +73,58 @@ def _splits_list(clause: FStructure, times: set[str]) -> bool:
     )
 
 
+def _is_denied(time: FStructure, lex_items: LexItems) -> bool:
+    """Whether *hindi* stands right before `time`."""
+    frame, lemma = time.feats.get("TIME_FRAME"), time.feats.get("LEMMA")
+    for i, word in enumerate(lex_items):
+        if frame is not None:
+            if all(ma.feats.get("TIME_FRAME") != frame for ma, _ in word):
+                continue
+        elif all(ma.lemma != lemma for ma, _ in word):
+            continue
+        # *sa Sabado*, *sa isang buwan*
+        while i and any(
+            ma.feats.get("MARKER") == "SA" or ma.feats.get("LINK") == "NG"
+            or ma.pos == "NUM"
+            for ma, _ in lex_items[i - 1]
+        ):
+            i -= 1
+        if i and any(ma.lemma == "hindi" for ma, _ in lex_items[i - 1]):
+            return True
+    return False
+
+
+def _check_denied_times(
+    f: FStructure, lex_items: LexItems
+) -> list[Diagnostic]:
+    """Return a blocking diagnostic for each clause that is denied instead of
+    the time before it."""
+    return [
+        Diagnostic(
+            kind="denied-time-read-as-clause",
+            message="hindi before a time denies the time",
+            path=path,
+        )
+        for node, path in walk_fstructures(f)
+        if node.feats.get("POLARITY") == "NEG"
+        and isinstance(time := node.feats.get("FOCUS"), FStructure)
+        and "POLARITY" not in time.feats
+        and _is_denied(time, lex_items)
+    ]
+
+
 def check_time_names(f: FStructure, lex_items: LexItems) -> list[Diagnostic]:
     """Return a blocking diagnostic for each time after *noong* or *tuwing*
-    in `f` that is read as a clause."""
+    in `f` that is read as a clause, and for each clause that is denied instead
+    of a time."""
+    return [
+        *_check_time_clauses(f, lex_items), *_check_denied_times(f, lex_items),
+    ]
+
+
+def _check_time_clauses(
+    f: FStructure, lex_items: LexItems
+) -> list[Diagnostic]:
     kinds = lemmas_where(
         lex_items, lambda ma: ma.feats.get("LEMMA") in ("noong", "tuwing")
     )

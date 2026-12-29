@@ -12,7 +12,7 @@ grouped by base non-terminal. The grammar is V-initial; see
 rationale and [`architecture.md`](architecture.md) for where
 c-structure sits in the pipeline.
 
-**2437 rules across 166 labelled non-terminals (96 base categories).** Equations use `↑` (the mother
+**2477 rules across 172 labelled non-terminals (101 base categories).** Equations use `↑` (the mother
 f-structure) and `↓i` (the *i*-th daughter, 1-based); `=c` is a
 constraining equation, `¬` negation / absence, `∈` set membership.
 A trailing `[budget=N]` is a Phase 10.I per-span CNode-emission cap.
@@ -36,8 +36,10 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `ContentN` | 3 |
 | `ContentPhrase` | 2 |
 | `DayP` | 7 |
+| `FirstTime` | 8 |
 | `GERUND` | 4 |
 | `Judgement` | 4 |
+| `LaterTime` | 2 |
 | `MidTime` | 5 |
 | `N` | 93 |
 | `NP` | 224 |
@@ -49,16 +51,18 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `N_LONG_LIST_3PLUS` | 2 |
 | `NangTime` | 2 |
 | `NgAfterTime` | 2 |
+| `NumberedTime` | 1 |
 | `PART` | 35 |
 | `PP` | 44 |
 | `PRED_GAP` | 2 |
 | `PRON` | 14 |
+| `PartOfDay` | 6 |
 | `PeriodName` | 1 |
 | `Q` | 2 |
 | `QualityN` | 1 |
 | `RaisedPred` | 4 |
 | `Remark` | 4 |
-| `S` | 1088 |
+| `S` | 1100 |
 | `S_AY_COMMENT` | 2 |
 | `S_CLOCK` | 1 |
 | `S_COND_COMP` | 1 |
@@ -106,6 +110,7 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `TimeList` | 2 |
 | `TimeName` | 18 |
 | `TimeNames` | 9 |
+| `TimeNoun` | 11 |
 | `V` | 1 |
 | `V_ANG_MID` | 1 |
 | `V_ANG_MID_AGENT` | 1 |
@@ -120,7 +125,7 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `V_OTHER_AGENT` | 3 |
 | `V_OTHER_CAUSER` | 2 |
 | `WeatherPred` | 2 |
-| **Total** | **2437** |
+| **Total** | **2477** |
 
 ## ADJ
 
@@ -1159,6 +1164,44 @@ DayP → ADV[ADV_TYPE=TIME] PART[LINK=NG] N
     (↓3 SEM_CLASS) =c 'PERIOD'
 ```
 
+## FirstTime
+
+```text
+FirstTime → DayP
+    (↑) = ↓1
+
+FirstTime → ClockTime
+    (↑) = ↓1
+
+FirstTime → PP[TIME_FRAME=PERIODIC]
+    (↑) = ↓1
+    ¬ (↓1 SEM_CLASS)
+    ¬ (↓1 ADV_TYPE)
+
+FirstTime → PP[TIME_FRAME=PAST]
+    (↑) = ↓1
+    ¬ (↓1 SEM_CLASS)
+    ¬ (↓1 ADV_TYPE)
+
+FirstTime → ADP[CASE=DAT, MARKER=SA, DEM=false] TimeNoun
+    (↑) = ↓2
+    (↑ CASE) = 'DAT'
+    (↑ MARKER) = ↓1 MARKER
+
+FirstTime → ADP[CASE=DAT, MARKER=SA, DEM=false] NumberedTime
+    (↑) = ↓2
+    (↑ CASE) = 'DAT'
+    (↑ MARKER) = ↓1 MARKER
+
+FirstTime → ADP[CASE=DAT, MARKER=SA, DEM=false] ADV[ADV_TYPE=TIME, DEIXIS_TIME=PRES]
+    (↑) = ↓2
+    (↑ CASE) = 'DAT'
+    (↑ MARKER) = ↓1 MARKER
+
+FirstTime → ADV[ADV_TYPE=FREQUENCY, FREQ_VALUE=DISTRIBUTIVE]
+    (↑) = ↓1
+```
+
 ## GERUND
 
 ```text
@@ -1213,6 +1256,16 @@ Judgement → PART[INTERJ, LEMMA=sayang]
 Judgement → Judgement PART[CLITIC_CLASS=2P]
     (↑) = ↓1
     ↓2 ∈ (↑ ADJ)
+```
+
+## LaterTime
+
+```text
+LaterTime → NangTime
+    (↑) = ↓1
+
+LaterTime → ClockTime
+    (↑) = ↓1
 ```
 
 ## MidTime
@@ -4148,6 +4201,14 @@ NgAfterTime → NP[CASE=GEN]
     (↓1 SEM_CLASS) =c 'PERSON'
 ```
 
+## NumberedTime
+
+```text
+NumberedTime → NUM[CARDINAL] PART[LINK=NG] TimeNoun
+    (↑) = ↓3
+    (↑ CARDINAL_VALUE) = ↓1 CARDINAL_VALUE
+```
+
 ## PART
 
 ```text
@@ -4683,6 +4744,34 @@ PRON[INDEF=NEG_INDEF] → PRON[INDEF=NEG_INDEF] PART[LINK=NG] S_GAP
     (↓3 REL-PRO PRED) = (↓1 PRED)
     (↓3 REL-PRO CASE) = (↓1 CASE)
     (↓3 REL-PRO) =c (↓3 SUBJ)
+```
+
+## PartOfDay
+
+```text
+PartOfDay → NOUN[LEMMA=umaga]
+    (↑) = ↓1
+    (↑ PRED) = 'NOUN(↑ FORM)'
+
+PartOfDay → NOUN[LEMMA=tanghali]
+    (↑) = ↓1
+    (↑ PRED) = 'NOUN(↑ FORM)'
+
+PartOfDay → NOUN[LEMMA=hapon]
+    (↑) = ↓1
+    (↑ PRED) = 'NOUN(↑ FORM)'
+
+PartOfDay → NOUN[LEMMA=gabi]
+    (↑) = ↓1
+    (↑ PRED) = 'NOUN(↑ FORM)'
+
+PartOfDay → NOUN[LEMMA=hatinggabi]
+    (↑) = ↓1
+    (↑ PRED) = 'NOUN(↑ FORM)'
+
+PartOfDay → NOUN[LEMMA=kinabukasan]
+    (↑) = ↓1
+    (↑ PRED) = 'NOUN(↑ FORM)'
 ```
 
 ## PeriodName
@@ -5900,7 +5989,7 @@ S → PART[POLARITY=NEG] NP[CASE=DAT] PART[COORD=BUT_NOT] NP[CASE=DAT] NP[CASE=N
     ¬ (↓2 WH)
     ¬ (↓4 WH)
 
-S → NP[CASE=NOM] PART[LINK=AY] N
+S[FRONT=ANG] → NP[CASE=NOM] PART[LINK=AY] N
     (↑ PRED) = 'BE-N <SUBJ>'
     (↑ SUBJ) = ↓1
     (↑ TOPIC) = ↓1
@@ -5945,7 +6034,7 @@ S → ADJ[PREDICATIVE] NP[CASE=NOM] PART[LINK=NG] S_DECL_COMP
     (↓3 LINK) =c 'NG'
     (↓4 COMP_TYPE) =c 'DECLARATIVE'
 
-S → NP[CASE=NOM] PART[LINK=AY] N NP[CASE=GEN]
+S[FRONT=ANG] → NP[CASE=NOM] PART[LINK=AY] N NP[CASE=GEN]
     (↑ PRED) = 'BE-N <SUBJ>'
     (↑ SUBJ) = ↓1
     (↑ TOPIC) = ↓1
@@ -5961,7 +6050,7 @@ S → NP[CASE=NOM] PART[LINK=AY] N NP[CASE=GEN]
     (↑ PREDICATIVE) = true
     ¬ (↓3 WH)
 
-S → NP[CASE=NOM] PART[LINK=AY] NP[CASE=NOM]
+S[FRONT=ANG] → NP[CASE=NOM] PART[LINK=AY] NP[CASE=NOM]
     (↑ PRED) = 'BE-NP <SUBJ>'
     (↑ SUBJ) = ↓1
     (↑ TOPIC) = ↓1
@@ -5970,7 +6059,7 @@ S → NP[CASE=NOM] PART[LINK=AY] NP[CASE=NOM]
     ¬ (↓1 WH)
     ¬ (↓3 WH)
 
-S → NP[CASE=NOM] PART[LINK=AY] NP[CASE=NOM]
+S[FRONT=ANG] → NP[CASE=NOM] PART[LINK=AY] NP[CASE=NOM]
     (↑ PRED) = 'BE-NP <SUBJ>'
     (↑ SUBJ) = ↓1
     (↑ TOPIC) = ↓1
@@ -5980,7 +6069,7 @@ S → NP[CASE=NOM] PART[LINK=AY] NP[CASE=NOM]
     (↓3 WH) =c true
     (↓3 INDEF) =c 'YES'
 
-S → NP[CASE=NOM] PART[LINK=AY] NP[CASE=NOM]
+S[FRONT=ANG] → NP[CASE=NOM] PART[LINK=AY] NP[CASE=NOM]
     (↑ PRED) = 'BE-NP <SUBJ>'
     (↑ SUBJ) = ↓1
     (↑ TOPIC) = ↓1
@@ -7422,6 +7511,7 @@ S → N PUNCT[PUNCT_CLASS=COMMA] S
     (↑) = ↓3
     (↑ TOPIC) = ↓1
     ↓1 ∈ (↑ ADJUNCT)
+    ¬ (↓1 CASE)
 
 S → N NP[CASE=GEN] PUNCT[PUNCT_CLASS=COMMA] S
     (↑) = ↓4
@@ -7455,6 +7545,7 @@ S → AdvP PUNCT[PUNCT_CLASS=COMMA] S
     (↑) = ↓3
     (↑ TOPIC) = ↓1
     ↓1 ∈ (↑ ADJUNCT)
+    ¬ (↓1 CASE)
 
 S → PART PUNCT[PUNCT_CLASS=COMMA] S
     (↑) = ↓3
@@ -9003,13 +9094,13 @@ S → PART[POLARITY=NEG] NP[CASE=NOM, COORD=OR] V[VOICE=AV]
     ¬ (↓1 MOOD)
     (↓2 COORD) =c 'OR'
 
-S → NP[CASE=NOM] PART[LINK=AY] S_GAP
+S[FRONT=ANG] → NP[CASE=NOM] PART[LINK=AY] S_GAP
     (↑) = ↓3
     (↑ TOPIC) = ↓1
     (↓3 REL-PRO) = ↓1
     (↓3 REL-PRO) =c (↓3 SUBJ)
 
-S → NP[CASE=NOM] PART[LINK=AY] S_AY_COMMENT
+S[FRONT=ANG] → NP[CASE=NOM] PART[LINK=AY] S_AY_COMMENT
     (↑) = ↓3
     (↑ TOPIC) = ↓1
     ↓1 ∈ (↑ ADJUNCT)
@@ -9100,7 +9191,7 @@ S → NP[CASE=NOM] S_GAP
     (↓1 INDEF) =c 'YES'
     (↑ REGISTER) = 'COLLOQUIAL'
 
-S → NP[CASE=NOM] PART[LINK=AY] S_GAP_PREDADJ
+S[FRONT=ANG] → NP[CASE=NOM] PART[LINK=AY] S_GAP_PREDADJ
     (↑) = ↓3
     (↑ TOPIC) = ↓1
     (↓3 REL-PRO) = ↓1
@@ -9139,22 +9230,18 @@ S → AdvP PART[LINK=AY] S
     (↑) = ↓3
     (↑ TOPIC) = ↓1
     ↓1 ∈ (↑ ADJ)
+    ¬ (↓1 CASE)
 
 S → PP PART[LINK=AY] S
     (↑) = ↓3
     (↑ TOPIC) = ↓1
     ↓1 ∈ (↑ ADJ)
+    ¬ (↓1 CASE)
 
 S → NP[CASE=DAT] PART[LINK=AY] S
     (↑) = ↓3
     (↑ TOPIC) = ↓1
     ↓1 ∈ (↑ ADJ)
-
-S → NP[CASE=DAT] S
-    (↑) = ↓2
-    (↑ TOPIC) = ↓1
-    ↓1 ∈ (↑ ADJ)
-    (↓1 SEM_CLASS) =c 'TIME'
 
 S → V[CTRL_CLASS=PSYCH] NP[CASE=GEN] PART[LINK=NA] S_XCOMP
     (↑ PRED) = ↓1 PRED
@@ -10134,6 +10221,8 @@ S → PP[TIME_FRAME=PERIODIC] PUNCT[PUNCT_CLASS=COMMA] S
     ↓1 ∈ (↑ ADJUNCT)
     ¬ (↓1 CONJUNCTS)
     ¬ (↓1 SEM_CLASS)
+    ¬ (↓1 ADV_TYPE)
+    ¬ (↓1 CASE)
 
 S → PP[TIME_FRAME=PERIODIC] NP[CASE=NOM]
     (↑ PRED) = 'BE-PP <SUBJ>'
@@ -10150,7 +10239,7 @@ S → PP[TIME_FRAME=PERIODIC] NP[CASE=NOM]
     (↑ PREDICATIVE) = true
     (↓2 COORD)
 
-S → NP[CASE=NOM] PART[LINK=AY] PP[TIME_FRAME=PERIODIC]
+S[FRONT=ANG] → NP[CASE=NOM] PART[LINK=AY] PP[TIME_FRAME=PERIODIC]
     (↑ PRED) = 'BE-PP <SUBJ>'
     (↑ SUBJ) = ↓1
     (↑ PRED-PP) = ↓3
@@ -10159,7 +10248,7 @@ S → NP[CASE=NOM] PART[LINK=AY] PP[TIME_FRAME=PERIODIC]
     (↓1 PRED)
     ¬ (↓1 HUMAN)
 
-S → NP[CASE=NOM] PART[LINK=AY] PP[TIME_FRAME=PERIODIC]
+S[FRONT=ANG] → NP[CASE=NOM] PART[LINK=AY] PP[TIME_FRAME=PERIODIC]
     (↑ PRED) = 'BE-PP <SUBJ>'
     (↑ SUBJ) = ↓1
     (↑ PRED-PP) = ↓3
@@ -10173,6 +10262,8 @@ S → PP[TIME_FRAME=PAST] PUNCT[PUNCT_CLASS=COMMA] S
     ↓1 ∈ (↑ ADJUNCT)
     ¬ (↓1 CONJUNCTS)
     ¬ (↓1 SEM_CLASS)
+    ¬ (↓1 ADV_TYPE)
+    ¬ (↓1 CASE)
 
 S → PP[TIME_FRAME=PAST] NP[CASE=NOM]
     (↑ PRED) = 'BE-PP <SUBJ>'
@@ -10189,7 +10280,7 @@ S → PP[TIME_FRAME=PAST] NP[CASE=NOM]
     (↑ PREDICATIVE) = true
     (↓2 COORD)
 
-S → NP[CASE=NOM] PART[LINK=AY] PP[TIME_FRAME=PAST]
+S[FRONT=ANG] → NP[CASE=NOM] PART[LINK=AY] PP[TIME_FRAME=PAST]
     (↑ PRED) = 'BE-PP <SUBJ>'
     (↑ SUBJ) = ↓1
     (↑ PRED-PP) = ↓3
@@ -10198,7 +10289,7 @@ S → NP[CASE=NOM] PART[LINK=AY] PP[TIME_FRAME=PAST]
     (↓1 PRED)
     ¬ (↓1 HUMAN)
 
-S → NP[CASE=NOM] PART[LINK=AY] PP[TIME_FRAME=PAST]
+S[FRONT=ANG] → NP[CASE=NOM] PART[LINK=AY] PP[TIME_FRAME=PAST]
     (↑ PRED) = 'BE-PP <SUBJ>'
     (↑ SUBJ) = ↓1
     (↑ PRED-PP) = ↓3
@@ -10249,36 +10340,43 @@ S → PP[PREP_TYPE=REASON] PUNCT[PUNCT_CLASS=COMMA] S
     (↑) = ↓3
     (↑ TOPIC) = ↓1
     ↓1 ∈ (↑ ADJ)
+    ¬ (↓1 CASE)
 
 S → PP[PREP_TYPE=SOURCE] PUNCT[PUNCT_CLASS=COMMA] S
     (↑) = ↓3
     (↑ TOPIC) = ↓1
     ↓1 ∈ (↑ ADJ)
+    ¬ (↓1 CASE)
 
 S → PP[PREP_TYPE=GOAL] PUNCT[PUNCT_CLASS=COMMA] S
     (↑) = ↓3
     (↑ TOPIC) = ↓1
     ↓1 ∈ (↑ ADJ)
+    ¬ (↓1 CASE)
 
 S → PP[PREP_TYPE=TOPIC] PUNCT[PUNCT_CLASS=COMMA] S
     (↑) = ↓3
     (↑ TOPIC) = ↓1
     ↓1 ∈ (↑ ADJ)
+    ¬ (↓1 CASE)
 
 S → PP[PREP_TYPE=ACCORDING] PUNCT[PUNCT_CLASS=COMMA] S
     (↑) = ↓3
     (↑ TOPIC) = ↓1
     ↓1 ∈ (↑ ADJ)
+    ¬ (↓1 CASE)
 
 S → PP[PREP_TYPE=AFTER] PUNCT[PUNCT_CLASS=COMMA] S
     (↑) = ↓3
     (↑ TOPIC) = ↓1
     ↓1 ∈ (↑ ADJ)
+    ¬ (↓1 CASE)
 
 S → PP[PREP_TYPE=BEFORE] PUNCT[PUNCT_CLASS=COMMA] S
     (↑) = ↓3
     (↑ TOPIC) = ↓1
     ↓1 ∈ (↑ ADJ)
+    ¬ (↓1 CASE)
 
 S → S PP[PREP_TYPE=BENEFICIARY]
     (↑) = ↓1
@@ -10404,58 +10502,6 @@ S → S PUNCT[PUNCT_CLASS=COLON] S
     (↑) = ↓1
     ↓3 ∈ (↑ APP)
 
-S → DayP S
-    (↑) = ↓2
-    ↓1 ∈ (↑ ADJUNCT)
-    ¬ (↓2 TOPIC)
-    (↓2 VOICE)
-
-S → DayP S
-    (↑) = ↓2
-    ↓1 ∈ (↑ ADJUNCT)
-    ¬ (↓2 TOPIC)
-    (↓2 XCOMP)
-    ¬ (↓2 VOICE)
-
-S → PP[TIME_FRAME=PERIODIC] S
-    (↑) = ↓2
-    ↓1 ∈ (↑ ADJUNCT)
-    ¬ (↓2 TOPIC)
-    (↓2 VOICE)
-
-S → PP[TIME_FRAME=PERIODIC] S
-    (↑) = ↓2
-    ↓1 ∈ (↑ ADJUNCT)
-    ¬ (↓2 TOPIC)
-    (↓2 XCOMP)
-    ¬ (↓2 VOICE)
-
-S → PP[TIME_FRAME=PAST] S
-    (↑) = ↓2
-    ↓1 ∈ (↑ ADJUNCT)
-    ¬ (↓2 TOPIC)
-    (↓2 VOICE)
-
-S → PP[TIME_FRAME=PAST] S
-    (↑) = ↓2
-    ↓1 ∈ (↑ ADJUNCT)
-    ¬ (↓2 TOPIC)
-    (↓2 XCOMP)
-    ¬ (↓2 VOICE)
-
-S → ClockTime S
-    (↑) = ↓2
-    ↓1 ∈ (↑ ADJUNCT)
-    ¬ (↓2 TOPIC)
-    (↓2 VOICE)
-
-S → ClockTime S
-    (↑) = ↓2
-    ↓1 ∈ (↑ ADJUNCT)
-    ¬ (↓2 TOPIC)
-    (↓2 XCOMP)
-    ¬ (↓2 VOICE)
-
 S[Q_TYPE=WH] → N[WH] S
     (↑) = ↓2
     (↑ Q_TYPE) = 'WH'
@@ -10555,12 +10601,12 @@ S → S_TIMED NP[CASE=DAT]
     (↑) = ↓1
     ↓2 ∈ (↑ ADJUNCT)
 
-S → NP[CASE=NOM] PART[LINK=AY] S_GAP_WANTED
+S[FRONT=ANG] → NP[CASE=NOM] PART[LINK=AY] S_GAP_WANTED
     (↑) = ↓3
     (↑ TOPIC) = ↓1
     (↓3 REL-PRO) = ↓1
 
-S → NP[CASE=NOM] PART[LINK=AY] S_GAP_WANTER
+S[FRONT=ANG] → NP[CASE=NOM] PART[LINK=AY] S_GAP_WANTER
     (↑) = ↓3
     (↑ TOPIC) = ↓1
     (↓3 REL-PRO) = ↓1
@@ -16098,6 +16144,165 @@ S → S_MID
 S → S_MID NP[CASE=DAT]
     (↑) = ↓1
     ↓2 ∈ (↑ ADJUNCT)
+
+S → FirstTime S
+    (↑) = ↓2
+    (↑ FOCUS) = ↓1
+    ↓1 ∈ (↑ ADJUNCT)
+    ¬ (↓2 TOPIC)
+    (↓2 VOICE)
+
+S → FirstTime S
+    (↑) = ↓2
+    (↑ FOCUS) = ↓1
+    ↓1 ∈ (↑ ADJUNCT)
+    ¬ (↓2 TOPIC)
+    (↓2 SUBJ)
+    ¬ (↓2 VOICE)
+    ¬ (↓2 ADV_LEMMA)
+    ¬ (↓2 PRED-PP)
+
+S → PartOfDay S
+    (↑) = ↓2
+    (↑ FOCUS) = ↓1
+    ↓1 ∈ (↑ ADJUNCT)
+    ¬ (↓2 TOPIC)
+    (↓2 VOICE)
+
+S → FirstTime LaterTime S
+    (↑) = ↓3
+    (↑ FOCUS) = ↓1
+    ↓1 ∈ (↑ ADJUNCT)
+    ↓2 ∈ (↑ ADJUNCT)
+    ¬ (↓3 TOPIC)
+    (↓3 VOICE)
+
+S → FirstTime LaterTime S
+    (↑) = ↓3
+    (↑ FOCUS) = ↓1
+    ↓1 ∈ (↑ ADJUNCT)
+    ↓2 ∈ (↑ ADJUNCT)
+    ¬ (↓3 TOPIC)
+    (↓3 SUBJ)
+    ¬ (↓3 VOICE)
+    ¬ (↓3 ADV_LEMMA)
+    ¬ (↓3 PRED-PP)
+
+S → PartOfDay LaterTime S
+    (↑) = ↓3
+    (↑ FOCUS) = ↓1
+    ↓1 ∈ (↑ ADJUNCT)
+    ↓2 ∈ (↑ ADJUNCT)
+    ¬ (↓3 TOPIC)
+    (↓3 VOICE)
+
+S → PART[POLARITY=NEG] FirstTime S
+    (↑) = ↓3
+    (↑ FOCUS) = ↓2
+    ↓2 ∈ (↑ ADJUNCT)
+    ¬ (↓3 TOPIC)
+    (↓2 POLARITY) = 'NEG'
+    ¬ (↓1 MOOD)
+    ¬ (↓1 EXISTENTIAL)
+    (↓3 VOICE)
+
+S → PART[POLARITY=NEG] FirstTime S
+    (↑) = ↓3
+    (↑ FOCUS) = ↓2
+    ↓2 ∈ (↑ ADJUNCT)
+    ¬ (↓3 TOPIC)
+    (↓2 POLARITY) = 'NEG'
+    ¬ (↓1 MOOD)
+    ¬ (↓1 EXISTENTIAL)
+    (↓3 SUBJ)
+    ¬ (↓3 VOICE)
+    ¬ (↓3 ADV_LEMMA)
+    ¬ (↓3 PRED-PP)
+
+S → PART[POLARITY=NEG] PartOfDay S
+    (↑) = ↓3
+    (↑ FOCUS) = ↓2
+    ↓2 ∈ (↑ ADJUNCT)
+    ¬ (↓3 TOPIC)
+    (↓2 POLARITY) = 'NEG'
+    ¬ (↓1 MOOD)
+    ¬ (↓1 EXISTENTIAL)
+    (↓3 VOICE)
+
+S → PART[POLARITY=NEG] FirstTime LaterTime S
+    (↑) = ↓4
+    (↑ FOCUS) = ↓2
+    ↓2 ∈ (↑ ADJUNCT)
+    ↓3 ∈ (↑ ADJUNCT)
+    ¬ (↓4 TOPIC)
+    (↓2 POLARITY) = 'NEG'
+    ¬ (↓1 MOOD)
+    ¬ (↓1 EXISTENTIAL)
+    (↓4 VOICE)
+
+S → PART[POLARITY=NEG] FirstTime LaterTime S
+    (↑) = ↓4
+    (↑ FOCUS) = ↓2
+    ↓2 ∈ (↑ ADJUNCT)
+    ↓3 ∈ (↑ ADJUNCT)
+    ¬ (↓4 TOPIC)
+    (↓2 POLARITY) = 'NEG'
+    ¬ (↓1 MOOD)
+    ¬ (↓1 EXISTENTIAL)
+    (↓4 SUBJ)
+    ¬ (↓4 VOICE)
+    ¬ (↓4 ADV_LEMMA)
+    ¬ (↓4 PRED-PP)
+
+S → PART[POLARITY=NEG] PartOfDay LaterTime S
+    (↑) = ↓4
+    (↑ FOCUS) = ↓2
+    ↓2 ∈ (↑ ADJUNCT)
+    ↓3 ∈ (↑ ADJUNCT)
+    ¬ (↓4 TOPIC)
+    (↓2 POLARITY) = 'NEG'
+    ¬ (↓1 MOOD)
+    ¬ (↓1 EXISTENTIAL)
+    (↓4 VOICE)
+
+S → AdvP PUNCT[PUNCT_CLASS=COMMA] S[FRONT=ANG]
+    (↑) = ↓3
+    ↓1 ∈ (↑ ADJUNCT)
+
+S → AdvP PART[LINK=AY] S[FRONT=ANG]
+    (↑) = ↓3
+    ↓1 ∈ (↑ ADJUNCT)
+
+S → PP PUNCT[PUNCT_CLASS=COMMA] S[FRONT=ANG]
+    (↑) = ↓3
+    ↓1 ∈ (↑ ADJUNCT)
+
+S → PP PART[LINK=AY] S[FRONT=ANG]
+    (↑) = ↓3
+    ↓1 ∈ (↑ ADJUNCT)
+
+S → NP[CASE=DAT] PUNCT[PUNCT_CLASS=COMMA] S[FRONT=ANG]
+    (↑) = ↓3
+    ↓1 ∈ (↑ ADJUNCT)
+
+S → NP[CASE=DAT] PART[LINK=AY] S[FRONT=ANG]
+    (↑) = ↓3
+    ↓1 ∈ (↑ ADJUNCT)
+
+S → NumberedTime PUNCT[PUNCT_CLASS=COMMA] S[FRONT=ANG]
+    (↑) = ↓3
+    ↓1 ∈ (↑ ADJUNCT)
+
+S → ClockTime PUNCT[PUNCT_CLASS=COMMA] S[FRONT=ANG]
+    (↑) = ↓3
+    ↓1 ∈ (↑ ADJUNCT)
+
+S → FirstTime PUNCT[PUNCT_CLASS=COMMA] ClockTime PUNCT[PUNCT_CLASS=COMMA] S
+    (↑) = ↓5
+    (↑ TOPIC) = ↓1
+    ¬ (↓1 CASE)
+    ↓1 ∈ (↑ ADJUNCT)
+    ↓3 ∈ (↑ ADJUNCT)
 ```
 
 ## S_AY_COMMENT
@@ -22387,6 +22592,57 @@ TimeNames → TimeName PART[LEMMA=hanggang] TimeName
     (↑ RANGE_HI) = ↓3
     (↓1 SEM_CLASS) =c 'MONTH'
     (↓3 SEM_CLASS) =c 'MONTH'
+```
+
+## TimeNoun
+
+```text
+TimeNoun → NOUN[SEM_CLASS=DAY]
+    (↑) = ↓1
+    (↑ PRED) = 'NOUN(↑ FORM)'
+
+TimeNoun → NOUN[SEM_CLASS=TIME]
+    (↑) = ↓1
+    (↑ PRED) = 'NOUN(↑ FORM)'
+
+TimeNoun → NOUN[SEM_CLASS=MONTH]
+    (↑) = ↓1
+    (↑ PRED) = 'NOUN(↑ FORM)'
+
+TimeNoun → NOUN[SEM_CLASS=SEASON]
+    (↑) = ↓1
+    (↑ PRED) = 'NOUN(↑ FORM)'
+
+TimeNoun → NOUN[SEM_CLASS=PERIOD]
+    (↑) = ↓1
+    (↑ PRED) = 'NOUN(↑ FORM)'
+
+TimeNoun → NOUN[EVENT]
+    (↑) = ↓1
+    (↑ PRED) = 'NOUN(↑ FORM)'
+
+TimeNoun → TimeNoun NP[CASE=GEN]
+    (↑) = ↓1
+    (↑ POSS) = ↓2
+    ¬ (↓1 DAY_VALUE)
+
+TimeNoun → TimeNoun NP[CASE=GEN]
+    (↑) = ↓1
+    (↑ TIME_N) = ↓2
+    (↓1 DAY_VALUE)
+    (↓2 SEM_CLASS) =c 'TIME'
+
+TimeNoun → TimeNoun PART[LINK=NA] DET[CASE=NOM, DEM]
+    (↑) = ↓1
+    (↑ DEIXIS) = ↓3 DEIXIS
+
+TimeNoun → TimeNoun PART[LINK=NG] DET[CASE=NOM, DEM]
+    (↑) = ↓1
+    (↑ DEIXIS) = ↓3 DEIXIS
+
+TimeNoun → NUM[ORDINAL] PART[LINK=NG] TimeNoun
+    (↑) = ↓3
+    (↑ ORDINAL_VALUE) = ↓1 ORDINAL_VALUE
 ```
 
 ## V

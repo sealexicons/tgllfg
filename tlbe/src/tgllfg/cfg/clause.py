@@ -38,7 +38,7 @@ see the plan's "Migration strategy" §H.
 from itertools import product
 
 from ..core.feats import NOT_A_PLACE, TIME_CLASSES
-from ._helpers import _cannot_be_owned, _eqs, _number_of
+from ._helpers import _NOT_A_PRONOUN, _cannot_be_owned, _eqs, _number_of
 from .grammar import Rule
 
 
@@ -6025,6 +6025,7 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑) = ↓3",
             "(↑ TOPIC) = ↓1",
             "↓1 ∈ (↑ ADJUNCT)",
+            _NOT_A_PRONOUN,
         ],
     ))
 
@@ -6183,6 +6184,7 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑) = ↓3",
             "(↑ TOPIC) = ↓1",
             "↓1 ∈ (↑ ADJUNCT)",
+            _NOT_A_PRONOUN,
         ],
     ))
 
