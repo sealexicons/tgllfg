@@ -331,6 +331,7 @@ surface as `lmt-mismatch` diagnostics.
 | A *ng* phrase owns a phrase that can't have an owner, and the verb lacks its object (`unclaimed_object.py`) | `object-read-as-owner` | **Blocking** |
 | The same with *gusto*, *ayaw* or *kailangan*: the *ng* object owns the person (*Gusto ko ng isda ng bata*; `wanting.py`) | `object-read-as-owner` | **Blocking** |
 | With *umalis* or *lumabas*, the *ng* phrase owns the one who leaves (*Lumabas ka ng bahay*; `unclaimed_object.py`) | `object-read-as-owner` | **Blocking** |
+| A *ng* phrase owns a *sa* pronoun (*Ipinalilinis niya sa akin ng bakuran ang walis* as "my yard's me"; `unclaimed_object.py`, #334) | `object-read-as-owner` | **Blocking** |
 | *Huwag* with a bare and a future verb form (*Huwag kayong kumain ng kendi at matatamis* as "don't eat candy and will be sweet"; `commands.py`) | `mixed-command` | **Blocking** |
 | A person who is an action, from a command that is only a root (*Uwi na tayo* as "we are a homecoming"; `commands.py`, #332) | `person-as-action` | **Blocking** |
 | An adjective is read as "it is ..." although it describes something that is mentioned elsewhere, a person, or how something is done (*Masarap ang kape at mainit pa*, *Mainit kay Maria*, *Kumain siya nang tahimik sa bahay*; `surroundings.py`) | `adjective-read-as-it-is` | **Blocking** |

@@ -1162,13 +1162,30 @@ def register_rules(rules: list[Rule]) -> None:
     # ``S_TIMED`` is a clause that ends with a time, so that a place can
     # follow. As with ``S_WEATHER`` (cfg/clause.py), a general ``S → S
     # NP[CASE=DAT]`` would make the chart too large.
+    #
+    # ``NangTime`` is the clause *nang alas otso* or *nang umaga*. With any
+    # ``SubordClause`` here, ``Nag-away sila [habang umuulan].`` would be tried
+    # as a time too, in every tree (#334).
+    for clause, eqs in (
+        ("S_CLOCK", []), ("NOUN[SEM_CLASS=TIME]", ["(↑ PRED) = 'BE-TIME'"]),
+    ):
+        rules.append(Rule(
+            "NangTime", ["PART[COMP_TYPE=TEMP_WHEN, LEMMA=nang]", clause],
+            ["(↑) = ↓2", "(↑ SUBORD_TYPE) = 'TEMP_WHEN'", *eqs],
+        ))
     last_times: tuple[tuple[str, list[str]], ...] = (
         ("AdvP", ["(↓2 ADV_TYPE) =c 'TIME'"]),
         ("PP[TIME_FRAME=PERIODIC]", []),
         ("PP[TIME_FRAME=PAST]", []),
-        ("SubordClause", ["(↓2 PRED) =c 'BE-TIME'"]),  # nang alas otso
+        ("NangTime", []),
     )
-    for (time, equations), verb in product(last_times, has_verb("↓1")):
+    # ``Bisi kami ngayon sa trabaho.``, ``Guro ako ngayon sa elementarya.``
+    no_verb = [
+        "(↓1 PREDICATIVE) =c true", "¬ (↓1 VOICE)", "¬ (↓1 XCOMP)",
+    ]
+    for (time, equations), verb in product(
+        last_times, (*has_verb("↓1"), no_verb)
+    ):
         rules.append(Rule(
             "S_TIMED",
             ["S", time],

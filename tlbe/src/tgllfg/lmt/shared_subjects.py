@@ -198,11 +198,10 @@ def _node(f: FStructure, feat: str) -> FStructure | None:
 
 def _is_someone(f: FStructure) -> bool:
     """Whether `f` is a name, a personal pronoun or a noun for people."""
-    if "COORD" in f.feats:
-        return any(_is_someone(m) for m in members(f, "CONJUNCTS"))
     return (
-        f.feats.get("MARKER") in PERSON_MARKERS
-        or f.feats.get("HUMAN") is True
+        any(_is_someone(m) for m in members(f, "CONJUNCTS"))
+        or f.feats.get("MARKER") in PERSON_MARKERS
+        or f.feats.get("HUMAN") is True  # also *nina Ana at Ben*
         or f.feats.get("SEM_CLASS") == "PERSON"
         or _is_personal_pronoun(f)
     )
@@ -299,6 +298,10 @@ def _misreading(
     if subject is None or shared is None:
         return None
     if gap is None:
+        if shared.feats.get("CASE") == "GEN" and "COORD" in shared.feats and (
+            not _is_someone(shared)
+        ):
+            return "things don't act"  # *pagkatapos kumain ng isda at kanin*
         return _main_misreading(main, clause) if (
             "REL-PRO" in main.feats and subject.id == shared.id
         ) else None
@@ -319,10 +322,13 @@ def _misreading(
     if kind == "TEMP_EVERY" and clause.feats.get("ASPECT") == "PFV":
         return "tuwing takes no completed action"
     if clause.feats.get("VOICE") == "AV" and (
-        (obj := _node(clause, "OBJ")) is not None
-        and (obj.feats.get("MARKER") in PERSON_MARKERS or _is_personal_pronoun(obj))
+        (obj := _node(clause, "OBJ")) is not None and any(
+            one.feats.get("MARKER") in PERSON_MARKERS
+            or _is_personal_pronoun(one)
+            for one in (obj, *members(obj, "CONJUNCTS"))
+        )
     ):
-        return "the ng phrase acts"  # *pagkatapos kumain ni Ana*
+        return "the ng phrase acts"  # *pagkatapos kumain ni Ana at ni Ben*
     if clause.feats.get("OBJ-AGENT") is shared:
         return "nobody does it to himself"  # that is *sarili*
     if _may_be_the_inner_ang_phrase(main, clause, words):

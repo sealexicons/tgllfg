@@ -31,6 +31,8 @@ of an object. :func:`check_unclaimed_place` rejects it as the owner of
 the one who leaves: *Lumabas ka ng bahay*. A time or an amount stays,
 since *Umalis ako ng alas otso* has no other parse yet.
 
+:func:`check_owned_pronoun` rejects the owner of a *sa* pronoun with any verb.
+
 Elsewhere such an owner only puts a parse after others that are ranked
 equal (:func:`unlikely_owners`): in *Kumain ka ng balat ng lechon* the skin
 belongs to the roast pig, not to *ka*. Rejecting it everywhere would
@@ -173,6 +175,27 @@ def check_unclaimed_object(
     return diagnostics
 
 
+def check_owned_pronoun(f: FStructure) -> list[Diagnostic]:
+    """Return a blocking diagnostic for each *sa* pronoun with an owner, which
+    is always another phrase of the clause: the yard in ``Ipinalilinis niya sa
+    akin ng bakuran ang walis.`` (#334). *Sa amin ni Maria* is "to Maria and
+    me"."""
+    return [
+        Diagnostic(
+            kind="object-read-as-owner",
+            message="a ng phrase owns a sa pronoun",
+            path=(*path, "POSS"),
+        )
+        for node, path in walk_fstructures(f)
+        if node.feats.get("CASE") == "DAT"
+        and node.feats.keys().isdisjoint(
+            {"PRED", "DEIXIS", "TIME_VALUE", "CARDINAL_VALUE", "COORD"}
+        )
+        and isinstance(owner := node.feats.get("POSS"), FStructure)
+        and not can_own(owner, node)
+    ]
+
+
 def check_unclaimed_place(
     f: FStructure, lex_items: LexItems
 ) -> list[Diagnostic]:
@@ -258,6 +281,7 @@ __all__ = [
     "LexItems",
     "basic_preds",
     "can_own",
+    "check_owned_pronoun",
     "check_unclaimed_object",
     "check_unclaimed_place",
     "is_inflected",

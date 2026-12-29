@@ -60,7 +60,9 @@ from .reported_speech import check_reported_speech
 from .shared_subjects import check_shared_subjects
 from .side_by_side import check_side_by_side
 from .surroundings import check_surroundings
-from .unclaimed_object import check_unclaimed_object, check_unclaimed_place
+from .unclaimed_object import (
+    check_owned_pronoun, check_unclaimed_object, check_unclaimed_place,
+)
 from .wanting import check_wanting
 
 
@@ -303,7 +305,8 @@ def apply_lmt_with_check(
     Either way, :func:`check_unclaimed_object` rejects a parse that
     hides a verb's object as the owner of a pronoun or a person,
     :func:`check_unclaimed_place` does the same for a place that is
-    left, :func:`check_wanting` rejects one that confuses who wants
+    left and :func:`check_owned_pronoun` for a *sa* pronoun,
+    :func:`check_wanting` rejects one that confuses who wants
     what, :func:`check_commands` one that joins unlike commands or takes
     one for a noun,
     :func:`check_surroundings` one that wrongly reads an adjective as
@@ -316,6 +319,7 @@ def apply_lmt_with_check(
     misreadings = [
         *check_unclaimed_object(f, lex_items),
         *check_unclaimed_place(f, lex_items),
+        *check_owned_pronoun(f),
         *check_wanting(f, lex_items),
         *check_commands(f, lex_items),
         *check_surroundings(f, lex_items),

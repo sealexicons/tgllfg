@@ -556,6 +556,13 @@
   affix_class: [ma_adj]
   feats: {FEELING: true}
 
+# The bare word is the usual one: ``Galit si Ana kay Ben.`` (#334)
+- citation: galit
+  pos: ADJ
+  gloss: angry, indignant
+  affix_class: []
+  feats: {FEELING: true}
+
 - citation: ganda
   pos: ADJ
   gloss: beautiful

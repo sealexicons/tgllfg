@@ -204,11 +204,14 @@ class TestClockTime:
         _assert_ate(f, "bata")
         assert _sub(_time(f), "TIME_N").feats["LEMMA"] == "gabi"
 
-    @pytest.mark.parametrize("text", [
-        "Umaga siya kumain.", "Kumain siya nang alas otso ng isda ng gabi.",
-    ])
-    def test_not_a_clock_time(self, text: str) -> None:
-        assert _all(text) == []
+    def test_not_a_clock_time(self) -> None:
+        assert _all("Umaga siya kumain.") == []
+
+    def test_part_of_the_day_after_something_else(self) -> None:
+        """*Ng gabi* isn't part of the clock time here. Since #334 the
+        sentence is about a fish of the night."""
+        for f in _all("Kumain siya nang alas otso ng isda ng gabi."):
+            assert "TIME_N" not in _time(f).feats
 
 
 class TestPartOfADay:

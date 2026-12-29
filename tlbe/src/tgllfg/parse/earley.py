@@ -19,8 +19,9 @@ agenda of (column, state) pairs through three operations:
   LHS already lives in the chart starting at this column, advance
   the new state immediately. This keeps the algorithm correct in
   the presence of unary chains and would extend to ε-rules too.
-  Rules that need a word which doesn't occur from this column on, such as
-  *ay* or a comma, are left out (#332): they could never be completed.
+  Rules that could never be completed are left out: those that need a word
+  such as *ay* or a comma which doesn't occur from this column on (#332), and
+  those with a daughter that no words of the sentence can make (#334).
 
 * **SCAN** — when the dot is before a terminal/preterminal, look up
   the lexical analyses for the current input position; for every
@@ -50,8 +51,8 @@ matches the order rules were added to the grammar.
 
 import itertools
 from collections import deque
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
-from typing import Iterator
 
 from ..cfg import (
     CategoryPattern,
@@ -232,6 +233,7 @@ def parse_with_annotations(
     precheck_defining: bool = False,
     reorder_roots: bool = False,
     start_symbol: str | None = None,
+    all_rules: bool = False,
 ) -> PackedForest:
     """Parse the input lexical lattice against the grammar, returning a
     packed forest of c-tree derivations.
@@ -264,6 +266,10 @@ def parse_with_annotations(
     colon-split fallback uses this to parse post-colon segments as
     ``NP[CASE=NOM]`` constituents directly. When ``None``, behavior
     is unchanged from prior releases.
+
+    ``all_rules`` also tries the rules that the words of the sentence can't
+    fill (#334). They are in no whole parse, but their beginnings are among
+    the fragments of a sentence that has none.
     """
     cg = grammar if isinstance(grammar, CompiledGrammar) else compile_grammar(grammar)
     content = _strip_non_content(sentence_lex)
@@ -274,6 +280,7 @@ def parse_with_annotations(
         precheck_defining=precheck_defining,
         reorder_roots=reorder_roots,
         start_symbol=start_symbol,
+        all_rules=all_rules,
     ).run()
 
 
@@ -290,6 +297,7 @@ class _Earley:
         precheck_defining: bool = False,
         reorder_roots: bool = False,
         start_symbol: str | None = None,
+        all_rules: bool = False,
     ) -> None:
         self.tokens = tokens
         self.grammar = grammar
@@ -339,10 +347,18 @@ class _Earley:
         self._leaves = [
             _leaves_by_category(col, cands) for col, cands in enumerate(tokens)
         ]
-        # Answers of ``_last_start``, by the id of the rule, and of
-        # ``_last_column``.
-        self._last_starts: dict[int, int] = {}
+        # Answers of ``_last_column``
         self._last_columns: dict[CategoryPattern, int] = {}
+        # The rules for each category that this sentence can use, with
+        # ``_last_start``
+        self._is_usable: Callable[[CompiledRule], bool] = (
+            lambda _: True
+        ) if all_rules else grammar.usable_rules(
+            lambda daughter: self._last_column(daughter) >= 0
+        )
+        self._candidates: dict[
+            CategoryPattern, list[tuple[int, CompiledRule]]
+        ] = {}
 
     def run(self) -> PackedForest:
         # Seed: every rule with an LHS compatible with the start symbol.
@@ -410,10 +426,14 @@ class _Earley:
         if expected in self._predicted[col]:
             return
         self._predicted[col].add(expected)
-        for r in self.grammar.rules_for(expected):
-            last_start = self._last_starts.get(id(r))
-            if last_start is None:
-                last_start = self._last_starts[id(r)] = self._last_start(r)
+        candidates = self._candidates.get(expected)
+        if candidates is None:
+            candidates = self._candidates[expected] = [
+                (self._last_start(r), r)
+                for r in self.grammar.rules_for(expected)
+                if self._is_usable(r)
+            ]
+        for last_start, r in candidates:
             if col > last_start:
                 continue
             self._add(

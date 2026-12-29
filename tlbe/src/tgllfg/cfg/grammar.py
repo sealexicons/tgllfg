@@ -40,7 +40,7 @@ in ``cfg/`` — :mod:`nominal`, :mod:`clause`, :mod:`clitic`,
 :mod:`discourse`, :mod:`wanting` (#330), :mod:`time_clauses` (#332),
 :mod:`shared_subjects`, :mod:`joined_verbs`, :mod:`side_by_side`,
 :mod:`reported_speech`, :mod:`same_actor`, :mod:`other_actor` and
-:mod:`set_words` (#332).
+:mod:`set_words` (#332), and :mod:`between_phrases` (#334).
 Each exports a single ``register_rules(rules)`` function;
 ``Grammar.load_default`` calls them in order. Per-area linguistic context (negation
 overlays, the ``S_GAP`` / ``S_XCOMP`` gap-category designs, etc.)
@@ -75,6 +75,7 @@ class Grammar:
         # ``Rule`` from this module, so they must be loaded after
         # ``Rule`` is defined.
         from . import (
+            between_phrases,
             clause,
             clitic,
             control,
@@ -115,5 +116,6 @@ class Grammar:
         same_actor.register_rules(rules)
         other_actor.register_rules(rules)
         set_words.register_rules(rules)
+        between_phrases.register_rules(rules)
 
         return Grammar(rules)

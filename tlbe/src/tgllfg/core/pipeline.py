@@ -311,6 +311,7 @@ def parse_text(
         max_candidates=max_candidates,
         max_tree_iterations=max_tree_iterations,
         precheck_defining=precheck_defining,
+        fragment_cap=0,
     ).parses
 
 
@@ -709,6 +710,11 @@ def parse_text_with_fragments(
     # No complete parse — emit fragments. Each fragment goes through
     # solve + lfg_well_formed too so the user sees what blocked it.
     fragments: list[Fragment] = []
+    if fragment_cap > 0:
+        forest = parse_with_annotations(
+            lex_items, grammar, chart_state_cap=chart_state_cap,
+            precheck_defining=precheck_defining, all_rules=True,
+        )
     for span, frag_ctree in forest.iter_fragments():
         if len(fragments) >= fragment_cap:
             break
@@ -2746,7 +2752,8 @@ def _rank_key(ctree: CNode) -> tuple[int, int]:
 
     Components, in priority order:
 
-    1. ``depth`` — total number of nodes in the c-tree. Shorter
+    1. ``depth`` — number of nodes in the c-tree, without those of
+       ``cfg/between_phrases.py`` that only save rules. Shorter
        derivations win. This breaks possessive-vs-relativization
        ambiguity (the possessive wrap nests one more layer deep).
     2. ``voice_score`` — 0 if the tree's root verb is AV, 1
@@ -2764,8 +2771,18 @@ def _rank_key(ctree: CNode) -> tuple[int, int]:
     return (depth, voice_score)
 
 
+# The categories for a clause with a time or place in the middle, instead of a
+# flat rule for each order: ``Ibinigay ni Maria sa bata ang pera.`` (#334)
+_FLAT_CATEGORIES = (
+    "S_MID", "V_MID", "V_NG_MID", "V_ANG_MID", "V_BOTH_MID", "V_OTHER",
+    "MidTime", "NgAfterTime", "NangTime",
+)
+
+
 def _count_nodes(node: CNode) -> int:
-    return 1 + sum(_count_nodes(c) for c in node.children)
+    return (not node.label.startswith(_FLAT_CATEGORIES)) + sum(
+        _count_nodes(c) for c in node.children
+    )
 
 
 def _root_is_av(ctree: CNode) -> bool:

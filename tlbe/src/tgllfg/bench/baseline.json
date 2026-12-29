@@ -53,7 +53,7 @@
     "category": "long",
     "tokens": 9,
     "parses": 1,
-    "forest_size": 4,
+    "forest_size": 8,
     "total_ms": 148.297,
     "morph_ms": 0.016,
     "lex_ms": 0.025,

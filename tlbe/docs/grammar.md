@@ -12,7 +12,7 @@ grouped by base non-terminal. The grammar is V-initial; see
 rationale and [`architecture.md`](architecture.md) for where
 c-structure sits in the pipeline.
 
-**2291 rules across 146 labelled non-terminals (76 base categories).** Equations use `↑` (the mother
+**2401 rules across 162 labelled non-terminals (92 base categories).** Equations use `↑` (the mother
 f-structure) and `↓i` (the *i*-th daughter, 1-based); `=c` is a
 constraining equation, `¬` negation / absence, `∈` set membership.
 A trailing `[budget=N]` is a Phase 10.I per-span CNode-emission cap.
@@ -38,6 +38,7 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `DayP` | 7 |
 | `GERUND` | 4 |
 | `Judgement` | 4 |
+| `MidTime` | 5 |
 | `N` | 93 |
 | `NP` | 224 |
 | `NP_LONG_LIST_DAT` | 2 |
@@ -46,6 +47,8 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `NUM` | 12 |
 | `N_LONG_LIST` | 2 |
 | `N_LONG_LIST_3PLUS` | 2 |
+| `NangTime` | 2 |
+| `NgAfterTime` | 2 |
 | `PART` | 35 |
 | `PP` | 63 |
 | `PRED_GAP` | 2 |
@@ -54,12 +57,12 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `QualityN` | 1 |
 | `RaisedPred` | 4 |
 | `Remark` | 4 |
-| `S` | 1068 |
+| `S` | 1072 |
 | `S_AY_COMMENT` | 2 |
 | `S_CLOCK` | 1 |
 | `S_COND_COMP` | 1 |
 | `S_DECL_COMP` | 1 |
-| `S_GAP` | 82 |
+| `S_GAP` | 89 |
 | `S_GAP_CAUSER` | 9 |
 | `S_GAP_EXIST_NEG` | 1 |
 | `S_GAP_LIST` | 2 |
@@ -80,17 +83,18 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `S_GAP_PREDADJ` | 7 |
 | `S_GAP_WANTED` | 70 |
 | `S_GAP_WANTER` | 18 |
-| `S_GERUND` | 14 |
+| `S_GERUND` | 17 |
 | `S_INTERROG_COMP` | 5 |
 | `S_LACKING` | 12 |
-| `S_NG_ACTOR` | 36 |
+| `S_MID` | 33 |
+| `S_NG_ACTOR` | 45 |
 | `S_THEN` | 3 |
-| `S_TIMED` | 8 |
+| `S_TIMED` | 12 |
 | `S_WANTED_BY_AGENT` | 26 |
-| `S_WANTED_BY_CAUSER` | 28 |
+| `S_WANTED_BY_CAUSER` | 30 |
 | `S_WANTED_BY_SUBJ` | 6 |
 | `S_WEATHER` | 7 |
-| `S_XCOMP` | 56 |
+| `S_XCOMP` | 63 |
 | `S_XCOMP_BARE` | 6 |
 | `S_XCOMP_BARE_COORD` | 4 |
 | `SaidClause` | 3 |
@@ -99,8 +103,20 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `SubordClause` | 68 |
 | `TimeAdv` | 1 |
 | `V` | 1 |
+| `V_ANG_MID` | 1 |
+| `V_ANG_MID_AGENT` | 1 |
+| `V_ANG_MID_CAUSER` | 1 |
+| `V_BOTH_MID` | 2 |
+| `V_MID` | 2 |
+| `V_MID_AGENT` | 2 |
+| `V_MID_CAUSER` | 2 |
+| `V_NG_MID` | 2 |
+| `V_NG_MID_AGENT` | 7 |
+| `V_NG_MID_CAUSER` | 7 |
+| `V_OTHER_AGENT` | 3 |
+| `V_OTHER_CAUSER` | 2 |
 | `WeatherPred` | 2 |
-| **Total** | **2291** |
+| **Total** | **2401** |
 
 ## ADJ
 
@@ -1193,6 +1209,27 @@ Judgement → PART[INTERJ, LEMMA=sayang]
 Judgement → Judgement PART[CLITIC_CLASS=2P]
     (↑) = ↓1
     ↓2 ∈ (↑ ADJ)
+```
+
+## MidTime
+
+```text
+MidTime → AdvP
+    (↑) = ↓1
+    (↓1 ADV_TYPE) =c 'TIME'
+
+MidTime → AdvP
+    (↑) = ↓1
+    (↓1 ADV_TYPE) =c 'FREQUENCY'
+
+MidTime → PP[TIME_FRAME=PERIODIC]
+    (↑) = ↓1
+
+MidTime → PP[TIME_FRAME=PAST]
+    (↑) = ↓1
+
+MidTime → NangTime
+    (↑) = ↓1
 ```
 
 ## N
@@ -4082,6 +4119,31 @@ N_LONG_LIST_3PLUS → N_LONG_LIST_3PLUS PUNCT[PUNCT_CLASS=COMMA] N
     ¬ (↓3 COORD)
 ```
 
+## NangTime
+
+```text
+NangTime → PART[COMP_TYPE=TEMP_WHEN, LEMMA=nang] S_CLOCK
+    (↑) = ↓2
+    (↑ SUBORD_TYPE) = 'TEMP_WHEN'
+
+NangTime → PART[COMP_TYPE=TEMP_WHEN, LEMMA=nang] NOUN[SEM_CLASS=TIME]
+    (↑) = ↓2
+    (↑ SUBORD_TYPE) = 'TEMP_WHEN'
+    (↑ PRED) = 'BE-TIME'
+```
+
+## NgAfterTime
+
+```text
+NgAfterTime → NP[CASE=GEN]
+    (↑) = ↓1
+    ¬ (↓1 SEM_CLASS)
+
+NgAfterTime → NP[CASE=GEN]
+    (↑) = ↓1
+    (↓1 SEM_CLASS) =c 'PERSON'
+```
+
 ## PART
 
 ```text
@@ -4894,11 +4956,6 @@ S → V[VOICE=AV] NP[CASE=DAT] NP[CASE=NOM]
     (↑ SUBJ) = ↓3
     ↓2 ∈ (↑ ADJUNCT)
 
-S → V[VOICE=AV] AdvP NP[CASE=NOM]
-    (↑ SUBJ) = ↓3
-    ↓2 ∈ (↑ ADJUNCT)
-    (↓2 ADV_TYPE) =c 'TIME'
-
 S → V[VOICE=AV] NP[CASE=GEN] NP[CASE=DAT] NP[CASE=NOM]
     (↑ PRED) = ↓1 PRED
     (↑ VOICE) = ↓1 VOICE
@@ -5339,10 +5396,35 @@ S → ADJ[PREDICATIVE] NP[CASE=NOM]
     (↑ KASING_N) = ↓1 KASING_N
     (↑ REDUP_SEM) = ↓1 REDUP_SEM
 
+S → ADJ[PREDICATIVE] MidTime NP[CASE=NOM]
+    (↑ PRED) = 'ADJ <SUBJ>'
+    (↑ SUBJ) = ↓3
+    ↓2 ∈ (↑ ADJUNCT)
+    (↑ ADJ_LEMMA) = ↓1 LEMMA
+    (↑ PREDICATIVE) = true
+    (↓1 PREDICATIVE) =c true
+    (↑ INTENS) = ↓1 INTENS
+    (↑ DISTRIB) = ↓1 DISTRIB
+    (↑ KASING_N) = ↓1 KASING_N
+    (↑ REDUP_SEM) = ↓1 REDUP_SEM
+
 S → ADJ[PREDICATIVE] NP[CASE=NOM] NP[CASE=DAT]
     (↑ PRED) = 'ADJ <SUBJ>'
     (↑ SUBJ) = ↓2
     ↓3 ∈ (↑ ADJUNCT)
+    (↑ ADJ_LEMMA) = ↓1 LEMMA
+    (↑ PREDICATIVE) = true
+    (↓1 PREDICATIVE) =c true
+    (↑ INTENS) = ↓1 INTENS
+    (↑ DISTRIB) = ↓1 DISTRIB
+    (↑ KASING_N) = ↓1 KASING_N
+    (↑ REDUP_SEM) = ↓1 REDUP_SEM
+
+S → ADJ[PREDICATIVE] MidTime NP[CASE=NOM] NP[CASE=DAT]
+    (↑ PRED) = 'ADJ <SUBJ>'
+    (↑ SUBJ) = ↓3
+    ↓4 ∈ (↑ ADJUNCT)
+    ↓2 ∈ (↑ ADJUNCT)
     (↑ ADJ_LEMMA) = ↓1 LEMMA
     (↑ PREDICATIVE) = true
     (↓1 PREDICATIVE) =c true
@@ -5676,6 +5758,22 @@ S → N PART[CLITIC_CLASS=2P, ASPECT_PART=ALREADY] NP[CASE=NOM]
     ¬ (↓1 XCOMP)
     ¬ (↓1 ADJ)
     ↓2 ∈ (↑ ADJ)
+
+S → N MidTime NP[CASE=NOM]
+    (↑ PRED) = 'BE-N <SUBJ>'
+    (↑ SUBJ) = ↓3
+    (↑ N_LEMMA) = ↓1 LEMMA
+    (↑ N_GUESS) = ↓1 GUESS
+    (↑ N_ORIGIN) = ↓1 ORIGIN
+    (↑ CARDINAL_VALUE) = ↓1 CARDINAL_VALUE
+    (↑ COORD_OP) = ↓1 COORD_OP
+    (↑ OPERAND_1) = ↓1 OPERAND_1
+    (↑ OPERAND_2) = ↓1 OPERAND_2
+    (↑ NUM_COMP) = ↓1 NUM_COMP
+    (↑ PREDICATIVE) = true
+    ¬ (↓1 WH)
+    ¬ (↓1 XCOMP)
+    ↓2 ∈ (↑ ADJUNCT)
 
 S → V[COPULA] N NP[CASE=NOM]
     (↑ PRED) = 'BECOME-N <SUBJ>'
@@ -15987,6 +16085,13 @@ S → PART[LEMMA=dili] PUNCT[PUNCT_CLASS=HYPHEN] S
     ↓1 ∈ (↑ ADJUNCT)
     (↓1 ADV_TYPE) = 'FREQUENCY'
     (↓3 VOICE) =c 'AV'
+
+S → S_MID
+    (↑) = ↓1
+
+S → S_MID NP[CASE=DAT]
+    (↑) = ↓1
+    ↓2 ∈ (↑ ADJUNCT)
 ```
 
 ## S_AY_COMMENT
@@ -16776,6 +16881,44 @@ S_GAP → Almost PART[LINK=NG] S_GAP
     (↑ SUBJ) = (↑ XCOMP SUBJ)
     (↓3 ASPECT)
     (↑ REL-PRO) = (↓3 REL-PRO)
+
+S_GAP → V_MID NgAfterTime
+    (↑) = ↓1
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↑ OBJ) = ↓2
+
+S_GAP → V_MID_AGENT NgAfterTime
+    (↑) = ↓1
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↑ OBJ-AGENT) = ↓2
+
+S_GAP → V_MID_CAUSER NgAfterTime
+    (↑) = ↓1
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↑ OBJ-CAUSER) = ↓2
+
+S_GAP → V_MID NgAfterTime NP[CASE=DAT]
+    (↑) = ↓1
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↑ OBJ) = ↓2
+    ↓3 ∈ (↑ ADJUNCT)
+
+S_GAP → V_MID_AGENT NgAfterTime NP[CASE=DAT]
+    (↑) = ↓1
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↑ OBJ-AGENT) = ↓2
+    ↓3 ∈ (↑ ADJUNCT)
+
+S_GAP → V_MID_CAUSER NgAfterTime NP[CASE=DAT]
+    (↑) = ↓1
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↑ OBJ-CAUSER) = ↓2
+    ↓3 ∈ (↑ ADJUNCT)
+
+S_GAP → V_MID NP[CASE=DAT]
+    (↑) = ↓1
+    (↑ SUBJ) = (↑ REL-PRO)
+    ↓2 ∈ (↑ ADJUNCT)
 ```
 
 ## S_GAP_CAUSER
@@ -19135,6 +19278,34 @@ S_GERUND → GERUND[VOICE=AV, TR=TR] NP[CASE=GEN] NP[CASE=GEN]
     (↑ SUBORD_TYPE) = ↓1 SUBORD_TYPE
     (↑ SUBORD_VARIANT) = ↓1 SUBORD_VARIANT
 
+S_GERUND → GERUND[VOICE=AV, TR=TR] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↓2 COORD)
+    ¬ (↓2 HUMAN)
+    (↑ SUBORD_TYPE) = ↓1 SUBORD_TYPE
+    (↑ SUBORD_VARIANT) = ↓1 SUBORD_VARIANT
+
+S_GERUND → GERUND[VOICE=AV, TR=TR] NP[CASE=GEN] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ OBJ) = ↓3
+    (↓2 COORD)
+    ¬ (↓2 HUMAN)
+    (↓3 PRED)
+    ¬ (↓3 SEM_CLASS)
+    ¬ (↓3 HUMAN)
+    (↑ SUBORD_TYPE) = ↓1 SUBORD_TYPE
+    (↑ SUBORD_VARIANT) = ↓1 SUBORD_VARIANT
+
 S_GERUND → GERUND[VOICE=AV, TR=TR] NP[CASE=GEN] NP[CASE=GEN]
     (↑ PRED) = ↓1 PRED
     (↑ VOICE) = ↓1 VOICE
@@ -19179,6 +19350,22 @@ S_GERUND → GERUND[VOICE=AV, TR=TR] NP[CASE=GEN] NP[CASE=GEN]
     (↑ SUBJ) = ↓3
     (↑ OBJ) = ↓2
     (↓3 SEM_CLASS) =c 'PERSON'
+    (↓2 PRED)
+    ¬ (↓2 SEM_CLASS)
+    ¬ (↓2 HUMAN)
+    (↑ SUBORD_TYPE) = ↓1 SUBORD_TYPE
+    (↑ SUBORD_VARIANT) = ↓1 SUBORD_VARIANT
+
+S_GERUND → GERUND[VOICE=AV, TR=TR] NP[CASE=GEN] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓3
+    (↑ OBJ) = ↓2
+    (↓3 COORD)
+    ¬ (↓3 HUMAN)
     (↓2 PRED)
     ¬ (↓2 SEM_CLASS)
     ¬ (↓2 HUMAN)
@@ -19317,6 +19504,242 @@ S_LACKING → S_LACKING PART[CLITIC_CLASS=2P]
     ¬ (↓2 REGISTER)
 ```
 
+## S_MID
+
+```text
+S_MID → V_MID_AGENT NP[CASE=NOM]
+    (↑) = ↓1
+    (↑ SUBJ) = ↓2
+    (↑ OBJ-AGENT PRED) = 'PRO'
+
+S_MID → V_OTHER_AGENT NP[CASE=DAT] NP[CASE=NOM]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    ↓2 ∈ (↑ ADJUNCT)
+    (↑ SUBJ) = ↓3
+    (↑ OBJ-AGENT PRED) = 'PRO'
+
+S_MID → V_MID NP[CASE=NOM]
+    (↑) = ↓1
+    (↑ SUBJ) = ↓2
+
+S_MID → V_MID NP[CASE=DAT] NP[CASE=NOM]
+    (↑) = ↓1
+    ↓2 ∈ (↑ ADJUNCT)
+    (↑ SUBJ) = ↓3
+
+S_MID → V_MID NgAfterTime NP[CASE=NOM]
+    (↑) = ↓1
+    (↑ OBJ) = ↓2
+    (↑ SUBJ) = ↓3
+
+S_MID → V_NG_MID NP[CASE=NOM]
+    (↑) = ↓1
+    (↑ SUBJ) = ↓2
+
+S_MID → V_MID NP[CASE=NOM] NgAfterTime
+    (↑) = ↓1
+    (↑ SUBJ) = ↓2
+    (↑ OBJ) = ↓3
+
+S_MID → V_MID NgAfterTime NP[CASE=DAT] NP[CASE=NOM]
+    (↑) = ↓1
+    (↑ OBJ) = ↓2
+    ↓3 ∈ (↑ ADJUNCT)
+    (↑ SUBJ) = ↓4
+
+S_MID → V_NG_MID NP[CASE=DAT] NP[CASE=NOM]
+    (↑) = ↓1
+    ↓2 ∈ (↑ ADJUNCT)
+    (↑ SUBJ) = ↓3
+
+S_MID → V_ANG_MID NgAfterTime
+    (↑) = ↓1
+    (↑ OBJ) = ↓2
+
+S_MID → V_MID_AGENT NgAfterTime NP[CASE=NOM]
+    (↑) = ↓1
+    (↑ OBJ-AGENT) = ↓2
+    (↑ SUBJ) = ↓3
+
+S_MID → V_NG_MID_AGENT NP[CASE=NOM]
+    (↑) = ↓1
+    (↑ SUBJ) = ↓2
+
+S_MID → V_OTHER_AGENT NP[CASE=DAT] NP[CASE=GEN] NP[CASE=NOM]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    ↓2 ∈ (↑ ADJUNCT)
+    (↑ OBJ-AGENT) = ↓3
+    (↑ SUBJ) = ↓4
+    (↓3 HUMAN) =c true
+
+S_MID → V_OTHER_AGENT NP[CASE=DAT] NP[CASE=GEN] NP[CASE=NOM]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    ↓2 ∈ (↑ ADJUNCT)
+    (↑ OBJ-AGENT) = ↓3
+    (↑ SUBJ) = ↓4
+    ¬ (↓3 HUMAN)
+    ¬ (↓2 PRED)
+    ¬ (↓2 COORD)
+    ¬ (↓2 HUMAN)
+    ¬ (↓2 DEIXIS)
+    ¬ (↓2 TIME_VALUE)
+
+S_MID → V_OTHER_AGENT NP[CASE=DAT] NP[CASE=GEN] NP[CASE=NOM]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    ↓2 ∈ (↑ ADJUNCT)
+    (↑ OBJ-AGENT) = ↓3
+    (↑ SUBJ) = ↓4
+    ¬ (↓3 HUMAN)
+    (↓2 DEIXIS)
+    ¬ (↓2 HUMAN)
+
+S_MID → V_OTHER_AGENT NP[CASE=DAT] NP[CASE=GEN] NP[CASE=NOM]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    ↓2 ∈ (↑ ADJUNCT)
+    (↑ OBJ-AGENT) = ↓3
+    (↑ SUBJ) = ↓4
+    ¬ (↓3 HUMAN)
+    (↓2 HUMAN) =c true
+
+S_MID → V_MID_AGENT NP[CASE=NOM] NgAfterTime
+    (↑) = ↓1
+    (↑ SUBJ) = ↓2
+    (↑ OBJ-AGENT) = ↓3
+
+S_MID → V_MID_AGENT NgAfterTime NP[CASE=DAT] NP[CASE=NOM]
+    (↑) = ↓1
+    (↑ OBJ-AGENT) = ↓2
+    ↓3 ∈ (↑ ADJUNCT)
+    (↑ SUBJ) = ↓4
+
+S_MID → V_NG_MID_AGENT NP[CASE=DAT] NP[CASE=NOM]
+    (↑) = ↓1
+    ↓2 ∈ (↑ ADJUNCT)
+    (↑ SUBJ) = ↓3
+
+S_MID → V_ANG_MID_AGENT NgAfterTime
+    (↑) = ↓1
+    (↑ OBJ-AGENT) = ↓2
+
+S_MID → V_NG_MID_AGENT NgAfterTime NP[CASE=NOM]
+    (↑) = ↓1
+    (↑ OBJ-PATIENT) = ↓2
+    (↓2 MARKER) =c 'NG'
+    (↑ SUBJ) = ↓3
+
+S_MID → V_MID_CAUSER NgAfterTime NP[CASE=NOM]
+    (↑) = ↓1
+    (↑ OBJ-CAUSER) = ↓2
+    (↑ SUBJ) = ↓3
+
+S_MID → V_NG_MID_CAUSER NP[CASE=NOM]
+    (↑) = ↓1
+    (↑ SUBJ) = ↓2
+
+S_MID → V_OTHER_CAUSER NP[CASE=DAT] NP[CASE=GEN] NP[CASE=NOM]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    ↓2 ∈ (↑ ADJUNCT)
+    (↑ OBJ-CAUSER) = ↓3
+    (↑ SUBJ) = ↓4
+    (↓3 HUMAN) =c true
+
+S_MID → V_OTHER_CAUSER NP[CASE=DAT] NP[CASE=GEN] NP[CASE=NOM]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    ↓2 ∈ (↑ ADJUNCT)
+    (↑ OBJ-CAUSER) = ↓3
+    (↑ SUBJ) = ↓4
+    ¬ (↓3 HUMAN)
+    ¬ (↓2 PRED)
+    ¬ (↓2 COORD)
+    ¬ (↓2 HUMAN)
+    ¬ (↓2 DEIXIS)
+    ¬ (↓2 TIME_VALUE)
+
+S_MID → V_OTHER_CAUSER NP[CASE=DAT] NP[CASE=GEN] NP[CASE=NOM]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    ↓2 ∈ (↑ ADJUNCT)
+    (↑ OBJ-CAUSER) = ↓3
+    (↑ SUBJ) = ↓4
+    ¬ (↓3 HUMAN)
+    (↓2 DEIXIS)
+    ¬ (↓2 HUMAN)
+
+S_MID → V_OTHER_CAUSER NP[CASE=DAT] NP[CASE=GEN] NP[CASE=NOM]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    ↓2 ∈ (↑ ADJUNCT)
+    (↑ OBJ-CAUSER) = ↓3
+    (↑ SUBJ) = ↓4
+    ¬ (↓3 HUMAN)
+    (↓2 HUMAN) =c true
+
+S_MID → V_MID_CAUSER NP[CASE=NOM] NgAfterTime
+    (↑) = ↓1
+    (↑ SUBJ) = ↓2
+    (↑ OBJ-CAUSER) = ↓3
+
+S_MID → V_MID_CAUSER NgAfterTime NP[CASE=DAT] NP[CASE=NOM]
+    (↑) = ↓1
+    (↑ OBJ-CAUSER) = ↓2
+    ↓3 ∈ (↑ ADJUNCT)
+    (↑ SUBJ) = ↓4
+
+S_MID → V_NG_MID_CAUSER NP[CASE=DAT] NP[CASE=NOM]
+    (↑) = ↓1
+    ↓2 ∈ (↑ ADJUNCT)
+    (↑ SUBJ) = ↓3
+
+S_MID → V_ANG_MID_CAUSER NgAfterTime
+    (↑) = ↓1
+    (↑ OBJ-CAUSER) = ↓2
+
+S_MID → V_NG_MID_CAUSER NgAfterTime NP[CASE=NOM]
+    (↑) = ↓1
+    (↑ OBJ-PATIENT) = ↓2
+    (↓2 MARKER) =c 'NG'
+    (↑ SUBJ) = ↓3
+
+S_MID → V_BOTH_MID NgAfterTime
+    (↑) = ↓1
+    (↑ OBJ-PATIENT) = ↓2
+    (↓2 MARKER) =c 'NG'
+```
+
 ## S_NG_ACTOR
 
 ```text
@@ -19404,6 +19827,30 @@ S_NG_ACTOR → V[VOICE=AV, ASPECT=PFV, TR=TR] NP[CASE=GEN] NP[CASE=GEN]
     ¬ (↓3 SEM_CLASS)
     ¬ (↓3 HUMAN)
 
+S_NG_ACTOR → V[VOICE=AV, ASPECT=PFV, TR=TR] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↓2 COORD)
+    ¬ (↓2 HUMAN)
+
+S_NG_ACTOR → V[VOICE=AV, ASPECT=PFV, TR=TR] NP[CASE=GEN] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ OBJ) = ↓3
+    (↓2 COORD)
+    ¬ (↓2 HUMAN)
+    (↓3 PRED)
+    ¬ (↓3 SEM_CLASS)
+    ¬ (↓3 HUMAN)
+
 S_NG_ACTOR → V[VOICE=AV, ASPECT=PFV, TR=TR] NP[CASE=GEN] NP[CASE=GEN]
     (↑ PRED) = ↓1 PRED
     (↑ VOICE) = ↓1 VOICE
@@ -19444,6 +19891,20 @@ S_NG_ACTOR → V[VOICE=AV, ASPECT=PFV, TR=TR] NP[CASE=GEN] NP[CASE=GEN]
     (↑ SUBJ) = ↓3
     (↑ OBJ) = ↓2
     (↓3 SEM_CLASS) =c 'PERSON'
+    (↓2 PRED)
+    ¬ (↓2 SEM_CLASS)
+    ¬ (↓2 HUMAN)
+
+S_NG_ACTOR → V[VOICE=AV, ASPECT=PFV, TR=TR] NP[CASE=GEN] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓3
+    (↑ OBJ) = ↓2
+    (↓3 COORD)
+    ¬ (↓3 HUMAN)
     (↓2 PRED)
     ¬ (↓2 SEM_CLASS)
     ¬ (↓2 HUMAN)
@@ -19532,6 +19993,30 @@ S_NG_ACTOR → V[VOICE=AV, ASPECT=CTPL, MOOD=SOC, TR=TR] NP[CASE=GEN] NP[CASE=GE
     ¬ (↓3 SEM_CLASS)
     ¬ (↓3 HUMAN)
 
+S_NG_ACTOR → V[VOICE=AV, ASPECT=CTPL, MOOD=SOC, TR=TR] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↓2 COORD)
+    ¬ (↓2 HUMAN)
+
+S_NG_ACTOR → V[VOICE=AV, ASPECT=CTPL, MOOD=SOC, TR=TR] NP[CASE=GEN] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ OBJ) = ↓3
+    (↓2 COORD)
+    ¬ (↓2 HUMAN)
+    (↓3 PRED)
+    ¬ (↓3 SEM_CLASS)
+    ¬ (↓3 HUMAN)
+
 S_NG_ACTOR → V[VOICE=AV, ASPECT=CTPL, MOOD=SOC, TR=TR] NP[CASE=GEN] NP[CASE=GEN]
     (↑ PRED) = ↓1 PRED
     (↑ VOICE) = ↓1 VOICE
@@ -19572,6 +20057,20 @@ S_NG_ACTOR → V[VOICE=AV, ASPECT=CTPL, MOOD=SOC, TR=TR] NP[CASE=GEN] NP[CASE=GE
     (↑ SUBJ) = ↓3
     (↑ OBJ) = ↓2
     (↓3 SEM_CLASS) =c 'PERSON'
+    (↓2 PRED)
+    ¬ (↓2 SEM_CLASS)
+    ¬ (↓2 HUMAN)
+
+S_NG_ACTOR → V[VOICE=AV, ASPECT=CTPL, MOOD=SOC, TR=TR] NP[CASE=GEN] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓3
+    (↑ OBJ) = ↓2
+    (↓3 COORD)
+    ¬ (↓3 HUMAN)
     (↓2 PRED)
     ¬ (↓2 SEM_CLASS)
     ¬ (↓2 HUMAN)
@@ -19660,6 +20159,30 @@ S_NG_ACTOR → V[VOICE=AV, ASPECT=CTPL, MOOD=ABIL, TR=TR] NP[CASE=GEN] NP[CASE=G
     ¬ (↓3 SEM_CLASS)
     ¬ (↓3 HUMAN)
 
+S_NG_ACTOR → V[VOICE=AV, ASPECT=CTPL, MOOD=ABIL, TR=TR] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↓2 COORD)
+    ¬ (↓2 HUMAN)
+
+S_NG_ACTOR → V[VOICE=AV, ASPECT=CTPL, MOOD=ABIL, TR=TR] NP[CASE=GEN] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    (↑ OBJ) = ↓3
+    (↓2 COORD)
+    ¬ (↓2 HUMAN)
+    (↓3 PRED)
+    ¬ (↓3 SEM_CLASS)
+    ¬ (↓3 HUMAN)
+
 S_NG_ACTOR → V[VOICE=AV, ASPECT=CTPL, MOOD=ABIL, TR=TR] NP[CASE=GEN] NP[CASE=GEN]
     (↑ PRED) = ↓1 PRED
     (↑ VOICE) = ↓1 VOICE
@@ -19700,6 +20223,20 @@ S_NG_ACTOR → V[VOICE=AV, ASPECT=CTPL, MOOD=ABIL, TR=TR] NP[CASE=GEN] NP[CASE=G
     (↑ SUBJ) = ↓3
     (↑ OBJ) = ↓2
     (↓3 SEM_CLASS) =c 'PERSON'
+    (↓2 PRED)
+    ¬ (↓2 SEM_CLASS)
+    ¬ (↓2 HUMAN)
+
+S_NG_ACTOR → V[VOICE=AV, ASPECT=CTPL, MOOD=ABIL, TR=TR] NP[CASE=GEN] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓3
+    (↑ OBJ) = ↓2
+    (↓3 COORD)
+    ¬ (↓3 HUMAN)
     (↓2 PRED)
     ¬ (↓2 SEM_CLASS)
     ¬ (↓2 HUMAN)
@@ -19769,6 +20306,14 @@ S_TIMED → S AdvP
     ¬ (↓1 VOICE)
     (↓2 ADV_TYPE) =c 'TIME'
 
+S_TIMED → S AdvP
+    (↑) = ↓1
+    ↓2 ∈ (↑ ADJUNCT)
+    (↓1 PREDICATIVE) =c true
+    ¬ (↓1 VOICE)
+    ¬ (↓1 XCOMP)
+    (↓2 ADV_TYPE) =c 'TIME'
+
 S_TIMED → S PP[TIME_FRAME=PERIODIC]
     (↑) = ↓1
     ↓2 ∈ (↑ ADJUNCT)
@@ -19779,6 +20324,13 @@ S_TIMED → S PP[TIME_FRAME=PERIODIC]
     ↓2 ∈ (↑ ADJUNCT)
     (↓1 XCOMP)
     ¬ (↓1 VOICE)
+
+S_TIMED → S PP[TIME_FRAME=PERIODIC]
+    (↑) = ↓1
+    ↓2 ∈ (↑ ADJUNCT)
+    (↓1 PREDICATIVE) =c true
+    ¬ (↓1 VOICE)
+    ¬ (↓1 XCOMP)
 
 S_TIMED → S PP[TIME_FRAME=PAST]
     (↑) = ↓1
@@ -19791,18 +20343,30 @@ S_TIMED → S PP[TIME_FRAME=PAST]
     (↓1 XCOMP)
     ¬ (↓1 VOICE)
 
-S_TIMED → S SubordClause
+S_TIMED → S PP[TIME_FRAME=PAST]
+    (↑) = ↓1
+    ↓2 ∈ (↑ ADJUNCT)
+    (↓1 PREDICATIVE) =c true
+    ¬ (↓1 VOICE)
+    ¬ (↓1 XCOMP)
+
+S_TIMED → S NangTime
     (↑) = ↓1
     ↓2 ∈ (↑ ADJUNCT)
     (↓1 VOICE)
-    (↓2 PRED) =c 'BE-TIME'
 
-S_TIMED → S SubordClause
+S_TIMED → S NangTime
     (↑) = ↓1
     ↓2 ∈ (↑ ADJUNCT)
     (↓1 XCOMP)
     ¬ (↓1 VOICE)
-    (↓2 PRED) =c 'BE-TIME'
+
+S_TIMED → S NangTime
+    (↑) = ↓1
+    ↓2 ∈ (↑ ADJUNCT)
+    (↓1 PREDICATIVE) =c true
+    ¬ (↓1 VOICE)
+    ¬ (↓1 XCOMP)
 ```
 
 ## S_WANTED_BY_AGENT
@@ -19846,27 +20410,6 @@ S_WANTED_BY_AGENT → V[VOICE=OV, CAUS=NONE] NP[CASE=NOM] NP[CASE=GEN] NP[CASE=D
     (↑ OBJ-AGENT) = ↓3
     ↓4 ∈ (↑ ADJUNCT)
 
-S_WANTED_BY_AGENT → V[VOICE=OV, CAUS=NONE] NP[CASE=GEN] NP[CASE=DAT] NP[CASE=NOM]
-    (↑ PRED) = ↓1 PRED
-    (↑ VOICE) = ↓1 VOICE
-    (↑ ASPECT) = ↓1 ASPECT
-    (↑ MOOD) = ↓1 MOOD
-    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
-    (↑ OBJ-AGENT) = ↓2
-    ↓3 ∈ (↑ ADJUNCT)
-    (↑ SUBJ) = ↓4
-
-S_WANTED_BY_AGENT → V[VOICE=OV, CAUS=NONE] NP[CASE=GEN] NP[CASE=DAT] NP[CASE=NOM] NP[CASE=DAT]
-    (↑ PRED) = ↓1 PRED
-    (↑ VOICE) = ↓1 VOICE
-    (↑ ASPECT) = ↓1 ASPECT
-    (↑ MOOD) = ↓1 MOOD
-    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
-    (↑ OBJ-AGENT) = ↓2
-    ↓3 ∈ (↑ ADJUNCT)
-    (↑ SUBJ) = ↓4
-    ↓5 ∈ (↑ ADJUNCT)
-
 S_WANTED_BY_AGENT → V[VOICE=DV, CAUS=NONE] NP[CASE=GEN] NP[CASE=NOM]
     (↑ PRED) = ↓1 PRED
     (↑ VOICE) = ↓1 VOICE
@@ -19904,27 +20447,6 @@ S_WANTED_BY_AGENT → V[VOICE=DV, CAUS=NONE] NP[CASE=NOM] NP[CASE=GEN] NP[CASE=D
     (↑ SUBJ) = ↓2
     (↑ OBJ-AGENT) = ↓3
     ↓4 ∈ (↑ ADJUNCT)
-
-S_WANTED_BY_AGENT → V[VOICE=DV, CAUS=NONE] NP[CASE=GEN] NP[CASE=DAT] NP[CASE=NOM]
-    (↑ PRED) = ↓1 PRED
-    (↑ VOICE) = ↓1 VOICE
-    (↑ ASPECT) = ↓1 ASPECT
-    (↑ MOOD) = ↓1 MOOD
-    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
-    (↑ OBJ-AGENT) = ↓2
-    ↓3 ∈ (↑ ADJUNCT)
-    (↑ SUBJ) = ↓4
-
-S_WANTED_BY_AGENT → V[VOICE=DV, CAUS=NONE] NP[CASE=GEN] NP[CASE=DAT] NP[CASE=NOM] NP[CASE=DAT]
-    (↑ PRED) = ↓1 PRED
-    (↑ VOICE) = ↓1 VOICE
-    (↑ ASPECT) = ↓1 ASPECT
-    (↑ MOOD) = ↓1 MOOD
-    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
-    (↑ OBJ-AGENT) = ↓2
-    ↓3 ∈ (↑ ADJUNCT)
-    (↑ SUBJ) = ↓4
-    ↓5 ∈ (↑ ADJUNCT)
 
 S_WANTED_BY_AGENT → V[VOICE=DV, CAUS=NONE] NP[CASE=GEN] NP[CASE=GEN] NP[CASE=NOM]
     (↑ PRED) = ↓1 PRED
@@ -20056,26 +20578,66 @@ S_WANTED_BY_AGENT → V[VOICE=IV] NP[CASE=NOM] NP[CASE=GEN] NP[CASE=DAT]
     (↑ OBJ-AGENT) = ↓3
     ↓4 ∈ (↑ ADJUNCT)
 
-S_WANTED_BY_AGENT → V[VOICE=IV] NP[CASE=GEN] NP[CASE=DAT] NP[CASE=NOM]
-    (↑ PRED) = ↓1 PRED
-    (↑ VOICE) = ↓1 VOICE
-    (↑ ASPECT) = ↓1 ASPECT
-    (↑ MOOD) = ↓1 MOOD
-    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+S_WANTED_BY_AGENT → V_MID_AGENT NgAfterTime NP[CASE=NOM]
+    (↑) = ↓1
     (↑ OBJ-AGENT) = ↓2
-    ↓3 ∈ (↑ ADJUNCT)
-    (↑ SUBJ) = ↓4
+    (↑ SUBJ) = ↓3
 
-S_WANTED_BY_AGENT → V[VOICE=IV] NP[CASE=GEN] NP[CASE=DAT] NP[CASE=NOM] NP[CASE=DAT]
+S_WANTED_BY_AGENT → V_NG_MID_AGENT NP[CASE=NOM]
+    (↑) = ↓1
+    (↑ SUBJ) = ↓2
+
+S_WANTED_BY_AGENT → V_OTHER_AGENT NP[CASE=DAT] NP[CASE=GEN] NP[CASE=NOM]
     (↑ PRED) = ↓1 PRED
     (↑ VOICE) = ↓1 VOICE
     (↑ ASPECT) = ↓1 ASPECT
     (↑ MOOD) = ↓1 MOOD
     (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
-    (↑ OBJ-AGENT) = ↓2
-    ↓3 ∈ (↑ ADJUNCT)
+    ↓2 ∈ (↑ ADJUNCT)
+    (↑ OBJ-AGENT) = ↓3
     (↑ SUBJ) = ↓4
-    ↓5 ∈ (↑ ADJUNCT)
+    (↓3 HUMAN) =c true
+
+S_WANTED_BY_AGENT → V_OTHER_AGENT NP[CASE=DAT] NP[CASE=GEN] NP[CASE=NOM]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    ↓2 ∈ (↑ ADJUNCT)
+    (↑ OBJ-AGENT) = ↓3
+    (↑ SUBJ) = ↓4
+    ¬ (↓3 HUMAN)
+    ¬ (↓2 PRED)
+    ¬ (↓2 COORD)
+    ¬ (↓2 HUMAN)
+    ¬ (↓2 DEIXIS)
+    ¬ (↓2 TIME_VALUE)
+
+S_WANTED_BY_AGENT → V_OTHER_AGENT NP[CASE=DAT] NP[CASE=GEN] NP[CASE=NOM]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    ↓2 ∈ (↑ ADJUNCT)
+    (↑ OBJ-AGENT) = ↓3
+    (↑ SUBJ) = ↓4
+    ¬ (↓3 HUMAN)
+    (↓2 DEIXIS)
+    ¬ (↓2 HUMAN)
+
+S_WANTED_BY_AGENT → V_OTHER_AGENT NP[CASE=DAT] NP[CASE=GEN] NP[CASE=NOM]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    ↓2 ∈ (↑ ADJUNCT)
+    (↑ OBJ-AGENT) = ↓3
+    (↑ SUBJ) = ↓4
+    ¬ (↓3 HUMAN)
+    (↓2 HUMAN) =c true
 ```
 
 ## S_WANTED_BY_CAUSER
@@ -20118,27 +20680,6 @@ S_WANTED_BY_CAUSER → V[VOICE=OV, CAUS=DIRECT] NP[CASE=NOM] NP[CASE=GEN] NP[CAS
     (↑ SUBJ) = ↓2
     (↑ OBJ-CAUSER) = ↓3
     ↓4 ∈ (↑ ADJUNCT)
-
-S_WANTED_BY_CAUSER → V[VOICE=OV, CAUS=DIRECT] NP[CASE=GEN] NP[CASE=DAT] NP[CASE=NOM]
-    (↑ PRED) = ↓1 PRED
-    (↑ VOICE) = ↓1 VOICE
-    (↑ ASPECT) = ↓1 ASPECT
-    (↑ MOOD) = ↓1 MOOD
-    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
-    (↑ OBJ-CAUSER) = ↓2
-    ↓3 ∈ (↑ ADJUNCT)
-    (↑ SUBJ) = ↓4
-
-S_WANTED_BY_CAUSER → V[VOICE=OV, CAUS=DIRECT] NP[CASE=GEN] NP[CASE=DAT] NP[CASE=NOM] NP[CASE=DAT]
-    (↑ PRED) = ↓1 PRED
-    (↑ VOICE) = ↓1 VOICE
-    (↑ ASPECT) = ↓1 ASPECT
-    (↑ MOOD) = ↓1 MOOD
-    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
-    (↑ OBJ-CAUSER) = ↓2
-    ↓3 ∈ (↑ ADJUNCT)
-    (↑ SUBJ) = ↓4
-    ↓5 ∈ (↑ ADJUNCT)
 
 S_WANTED_BY_CAUSER → V[VOICE=OV, CAUS=DIRECT] NP[CASE=GEN] NP[CASE=GEN] NP[CASE=NOM]
     (↑ PRED) = ↓1 PRED
@@ -20270,27 +20811,6 @@ S_WANTED_BY_CAUSER → V[VOICE=DV, CAUS=DIRECT] NP[CASE=NOM] NP[CASE=GEN] NP[CAS
     (↑ OBJ-CAUSER) = ↓3
     ↓4 ∈ (↑ ADJUNCT)
 
-S_WANTED_BY_CAUSER → V[VOICE=DV, CAUS=DIRECT] NP[CASE=GEN] NP[CASE=DAT] NP[CASE=NOM]
-    (↑ PRED) = ↓1 PRED
-    (↑ VOICE) = ↓1 VOICE
-    (↑ ASPECT) = ↓1 ASPECT
-    (↑ MOOD) = ↓1 MOOD
-    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
-    (↑ OBJ-CAUSER) = ↓2
-    ↓3 ∈ (↑ ADJUNCT)
-    (↑ SUBJ) = ↓4
-
-S_WANTED_BY_CAUSER → V[VOICE=DV, CAUS=DIRECT] NP[CASE=GEN] NP[CASE=DAT] NP[CASE=NOM] NP[CASE=DAT]
-    (↑ PRED) = ↓1 PRED
-    (↑ VOICE) = ↓1 VOICE
-    (↑ ASPECT) = ↓1 ASPECT
-    (↑ MOOD) = ↓1 MOOD
-    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
-    (↑ OBJ-CAUSER) = ↓2
-    ↓3 ∈ (↑ ADJUNCT)
-    (↑ SUBJ) = ↓4
-    ↓5 ∈ (↑ ADJUNCT)
-
 S_WANTED_BY_CAUSER → V[VOICE=DV, CAUS=DIRECT] NP[CASE=GEN] NP[CASE=GEN] NP[CASE=NOM]
     (↑ PRED) = ↓1 PRED
     (↑ VOICE) = ↓1 VOICE
@@ -20382,6 +20902,67 @@ S_WANTED_BY_CAUSER → V[VOICE=DV, CAUS=DIRECT] NP[CASE=GEN] NP[CASE=GEN] NP[CAS
     (↑ SUBJ) = ↓4
     (↓2 MARKER) =c 'NG'
     ↓5 ∈ (↑ ADJUNCT)
+
+S_WANTED_BY_CAUSER → V_MID_CAUSER NgAfterTime NP[CASE=NOM]
+    (↑) = ↓1
+    (↑ OBJ-CAUSER) = ↓2
+    (↑ SUBJ) = ↓3
+
+S_WANTED_BY_CAUSER → V_NG_MID_CAUSER NP[CASE=NOM]
+    (↑) = ↓1
+    (↑ SUBJ) = ↓2
+
+S_WANTED_BY_CAUSER → V_OTHER_CAUSER NP[CASE=DAT] NP[CASE=GEN] NP[CASE=NOM]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    ↓2 ∈ (↑ ADJUNCT)
+    (↑ OBJ-CAUSER) = ↓3
+    (↑ SUBJ) = ↓4
+    (↓3 HUMAN) =c true
+
+S_WANTED_BY_CAUSER → V_OTHER_CAUSER NP[CASE=DAT] NP[CASE=GEN] NP[CASE=NOM]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    ↓2 ∈ (↑ ADJUNCT)
+    (↑ OBJ-CAUSER) = ↓3
+    (↑ SUBJ) = ↓4
+    ¬ (↓3 HUMAN)
+    ¬ (↓2 PRED)
+    ¬ (↓2 COORD)
+    ¬ (↓2 HUMAN)
+    ¬ (↓2 DEIXIS)
+    ¬ (↓2 TIME_VALUE)
+
+S_WANTED_BY_CAUSER → V_OTHER_CAUSER NP[CASE=DAT] NP[CASE=GEN] NP[CASE=NOM]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    ↓2 ∈ (↑ ADJUNCT)
+    (↑ OBJ-CAUSER) = ↓3
+    (↑ SUBJ) = ↓4
+    ¬ (↓3 HUMAN)
+    (↓2 DEIXIS)
+    ¬ (↓2 HUMAN)
+
+S_WANTED_BY_CAUSER → V_OTHER_CAUSER NP[CASE=DAT] NP[CASE=GEN] NP[CASE=NOM]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    ↓2 ∈ (↑ ADJUNCT)
+    (↑ OBJ-CAUSER) = ↓3
+    (↑ SUBJ) = ↓4
+    ¬ (↓3 HUMAN)
+    (↓2 HUMAN) =c true
 ```
 
 ## S_WANTED_BY_SUBJ
@@ -21036,6 +21617,44 @@ S_XCOMP → S_XCOMP PUNCT[PUNCT_CLASS=COMMA] S_XCOMP PUNCT[PUNCT_CLASS=COMMA] PA
 S_XCOMP[ACTOR_GAP=true] → S_XCOMP_BARE_COORD NP[CASE=NOM]
     (↑) = ↓1
     (↑ SUBJ) = ↓2
+
+S_XCOMP[SUBJ_GAP=true] → V_MID NgAfterTime
+    (↑) = ↓1
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↑ OBJ) = ↓2
+
+S_XCOMP[ACTOR_GAP=true] → V_MID_AGENT NP[CASE=NOM]
+    (↑) = ↓1
+    (↑ SUBJ) = ↓2
+    (↑ OBJ-AGENT) = (↑ REL-PRO)
+
+S_XCOMP[ACTOR_GAP=true] → V_MID_CAUSER NP[CASE=NOM]
+    (↑) = ↓1
+    (↑ SUBJ) = ↓2
+    (↑ OBJ-CAUSER) = (↑ REL-PRO)
+
+S_XCOMP[SUBJ_GAP=true] → V_MID NgAfterTime NP[CASE=DAT]
+    (↑) = ↓1
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↑ OBJ) = ↓2
+    ↓3 ∈ (↑ ADJUNCT)
+
+S_XCOMP[ACTOR_GAP=true] → V_MID_AGENT NP[CASE=NOM] NP[CASE=DAT]
+    (↑) = ↓1
+    (↑ SUBJ) = ↓2
+    (↑ OBJ-AGENT) = (↑ REL-PRO)
+    ↓3 ∈ (↑ ADJUNCT)
+
+S_XCOMP[ACTOR_GAP=true] → V_MID_CAUSER NP[CASE=NOM] NP[CASE=DAT]
+    (↑) = ↓1
+    (↑ SUBJ) = ↓2
+    (↑ OBJ-CAUSER) = (↑ REL-PRO)
+    ↓3 ∈ (↑ ADJUNCT)
+
+S_XCOMP[SUBJ_GAP=true] → V_MID NP[CASE=DAT]
+    (↑) = ↓1
+    (↑ SUBJ) = (↑ REL-PRO)
+    ↓2 ∈ (↑ ADJUNCT)
 ```
 
 ## S_XCOMP_BARE
@@ -21618,6 +22237,346 @@ TimeAdv → N
 V[CTRL_CLASS=RAISING_BARE] → V[CTRL_CLASS=RAISING_BARE] PART[LEMMA=sakali] PART[LINK=NG]
     (↑) = ↓1
     (↓1 PRED) =c 'MIGHT <XCOMP> SUBJ'
+```
+
+## V_ANG_MID
+
+```text
+V_ANG_MID → V[VOICE=AV] NP[CASE=NOM] MidTime
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    ↓3 ∈ (↑ ADJUNCT)
+```
+
+## V_ANG_MID_AGENT
+
+```text
+V_ANG_MID_AGENT → V_OTHER_AGENT NP[CASE=NOM] MidTime
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    ↓3 ∈ (↑ ADJUNCT)
+```
+
+## V_ANG_MID_CAUSER
+
+```text
+V_ANG_MID_CAUSER → V_OTHER_CAUSER NP[CASE=NOM] MidTime
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ SUBJ) = ↓2
+    ↓3 ∈ (↑ ADJUNCT)
+```
+
+## V_BOTH_MID
+
+```text
+V_BOTH_MID → V_OTHER_AGENT NP[CASE=GEN] NP[CASE=NOM] MidTime
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-AGENT) = ↓2
+    (↑ SUBJ) = ↓3
+    ↓4 ∈ (↑ ADJUNCT)
+
+V_BOTH_MID → V_OTHER_CAUSER NP[CASE=GEN] NP[CASE=NOM] MidTime
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-CAUSER) = ↓2
+    (↑ SUBJ) = ↓3
+    ↓4 ∈ (↑ ADJUNCT)
+```
+
+## V_MID
+
+```text
+V_MID → V[VOICE=AV] MidTime
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    ↓2 ∈ (↑ ADJUNCT)
+
+V_MID → V[VOICE=AV] NP[CASE=DAT] MidTime
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    ↓2 ∈ (↑ ADJUNCT)
+    ↓3 ∈ (↑ ADJUNCT)
+```
+
+## V_MID_AGENT
+
+```text
+V_MID_AGENT → V_OTHER_AGENT MidTime
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    ↓2 ∈ (↑ ADJUNCT)
+
+V_MID_AGENT → V_OTHER_AGENT NP[CASE=DAT] MidTime
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    ↓2 ∈ (↑ ADJUNCT)
+    ↓3 ∈ (↑ ADJUNCT)
+```
+
+## V_MID_CAUSER
+
+```text
+V_MID_CAUSER → V_OTHER_CAUSER MidTime
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    ↓2 ∈ (↑ ADJUNCT)
+
+V_MID_CAUSER → V_OTHER_CAUSER NP[CASE=DAT] MidTime
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    ↓2 ∈ (↑ ADJUNCT)
+    ↓3 ∈ (↑ ADJUNCT)
+```
+
+## V_NG_MID
+
+```text
+V_NG_MID → V[VOICE=AV] NP[CASE=GEN] MidTime
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ) = ↓2
+    ↓3 ∈ (↑ ADJUNCT)
+
+V_NG_MID → V[VOICE=AV] NP[CASE=GEN] NP[CASE=DAT] MidTime
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ) = ↓2
+    ↓3 ∈ (↑ ADJUNCT)
+    ↓4 ∈ (↑ ADJUNCT)
+```
+
+## V_NG_MID_AGENT
+
+```text
+V_NG_MID_AGENT → V_OTHER_AGENT NP[CASE=GEN] MidTime
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-AGENT) = ↓2
+    ↓3 ∈ (↑ ADJUNCT)
+
+V_NG_MID_AGENT → V_OTHER_AGENT NP[CASE=GEN] NP[CASE=DAT] MidTime
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-AGENT) = ↓2
+    ↓3 ∈ (↑ ADJUNCT)
+    ↓4 ∈ (↑ ADJUNCT)
+
+V_NG_MID_AGENT → V_OTHER_AGENT NP[CASE=GEN] NP[CASE=DAT]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-AGENT) = ↓2
+    ↓3 ∈ (↑ ADJUNCT)
+
+V_NG_MID_AGENT → V_OTHER_AGENT NP[CASE=GEN] NP[CASE=GEN] NP[CASE=DAT]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-AGENT) = ↓2
+    (↑ OBJ-PATIENT) = ↓3
+    (↓3 MARKER) =c 'NG'
+    ↓4 ∈ (↑ ADJUNCT)
+
+V_NG_MID_AGENT → V_OTHER_AGENT NP[CASE=GEN] NP[CASE=DAT] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-AGENT) = ↓2
+    ↓3 ∈ (↑ ADJUNCT)
+    (↑ OBJ-PATIENT) = ↓4
+    (↓4 MARKER) =c 'NG'
+    ¬ (↓3 PRED)
+    ¬ (↓3 COORD)
+    ¬ (↓3 HUMAN)
+    ¬ (↓3 DEIXIS)
+    ¬ (↓3 TIME_VALUE)
+
+V_NG_MID_AGENT → V_OTHER_AGENT NP[CASE=GEN] NP[CASE=DAT] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-AGENT) = ↓2
+    ↓3 ∈ (↑ ADJUNCT)
+    (↑ OBJ-PATIENT) = ↓4
+    (↓4 MARKER) =c 'NG'
+    (↓3 DEIXIS)
+    ¬ (↓3 HUMAN)
+
+V_NG_MID_AGENT → V_OTHER_AGENT NP[CASE=GEN] NP[CASE=DAT] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-AGENT) = ↓2
+    ↓3 ∈ (↑ ADJUNCT)
+    (↑ OBJ-PATIENT) = ↓4
+    (↓4 MARKER) =c 'NG'
+    (↓3 HUMAN) =c true
+```
+
+## V_NG_MID_CAUSER
+
+```text
+V_NG_MID_CAUSER → V_OTHER_CAUSER NP[CASE=GEN] MidTime
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-CAUSER) = ↓2
+    ↓3 ∈ (↑ ADJUNCT)
+
+V_NG_MID_CAUSER → V_OTHER_CAUSER NP[CASE=GEN] NP[CASE=DAT] MidTime
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-CAUSER) = ↓2
+    ↓3 ∈ (↑ ADJUNCT)
+    ↓4 ∈ (↑ ADJUNCT)
+
+V_NG_MID_CAUSER → V_OTHER_CAUSER NP[CASE=GEN] NP[CASE=DAT]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-CAUSER) = ↓2
+    ↓3 ∈ (↑ ADJUNCT)
+
+V_NG_MID_CAUSER → V_OTHER_CAUSER NP[CASE=GEN] NP[CASE=GEN] NP[CASE=DAT]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-CAUSER) = ↓2
+    (↑ OBJ-PATIENT) = ↓3
+    (↓3 MARKER) =c 'NG'
+    ↓4 ∈ (↑ ADJUNCT)
+
+V_NG_MID_CAUSER → V_OTHER_CAUSER NP[CASE=GEN] NP[CASE=DAT] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-CAUSER) = ↓2
+    ↓3 ∈ (↑ ADJUNCT)
+    (↑ OBJ-PATIENT) = ↓4
+    (↓4 MARKER) =c 'NG'
+    ¬ (↓3 PRED)
+    ¬ (↓3 COORD)
+    ¬ (↓3 HUMAN)
+    ¬ (↓3 DEIXIS)
+    ¬ (↓3 TIME_VALUE)
+
+V_NG_MID_CAUSER → V_OTHER_CAUSER NP[CASE=GEN] NP[CASE=DAT] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-CAUSER) = ↓2
+    ↓3 ∈ (↑ ADJUNCT)
+    (↑ OBJ-PATIENT) = ↓4
+    (↓4 MARKER) =c 'NG'
+    (↓3 DEIXIS)
+    ¬ (↓3 HUMAN)
+
+V_NG_MID_CAUSER → V_OTHER_CAUSER NP[CASE=GEN] NP[CASE=DAT] NP[CASE=GEN]
+    (↑ PRED) = ↓1 PRED
+    (↑ VOICE) = ↓1 VOICE
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+    (↑ LEX-ASTRUCT) = ↓1 LEX-ASTRUCT
+    (↑ OBJ-CAUSER) = ↓2
+    ↓3 ∈ (↑ ADJUNCT)
+    (↑ OBJ-PATIENT) = ↓4
+    (↓4 MARKER) =c 'NG'
+    (↓3 HUMAN) =c true
+```
+
+## V_OTHER_AGENT
+
+```text
+V_OTHER_AGENT → V[VOICE=OV, CAUS=NONE]
+    (↑) = ↓1
+
+V_OTHER_AGENT → V[VOICE=DV, CAUS=NONE]
+    (↑) = ↓1
+
+V_OTHER_AGENT → V[VOICE=IV]
+    (↑) = ↓1
+```
+
+## V_OTHER_CAUSER
+
+```text
+V_OTHER_CAUSER → V[VOICE=OV, CAUS=DIRECT]
+    (↑) = ↓1
+
+V_OTHER_CAUSER → V[VOICE=DV, CAUS=DIRECT]
+    (↑) = ↓1
 ```
 
 ## WeatherPred

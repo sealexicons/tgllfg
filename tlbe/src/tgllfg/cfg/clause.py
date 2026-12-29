@@ -133,39 +133,6 @@ def register_rules(rules: list[Rule]) -> None:
         _eqs("(↑ SUBJ) = ↓3", "↓2 ∈ (↑ ADJUNCT)"),
     ))
 
-    # --- Phase 10.J.post-7.2: V + AdvP + NOM-SUBJ (AV) -----------------
-    #
-    # ``Natulog kaagad si Maria.``   "Maria fell asleep right away."
-    # ``Sumulat dati si Pedro.``      "Pedro wrote (previously)."
-    #
-    # AV verb without an object, with an adverbial
-    # phrase inserted before the SUBJ-NP. The existing
-    # ``V[VOICE=AV] NP[CASE=NOM]`` rule (line 50) handles bare V-SUBJ
-    # and the post-wrap ``S → S AdvP`` (discourse.py:377) handles
-    # V-SUBJ-ADV; the V-ADV-SUBJ ordering was missing — it surfaces
-    # when a time-frame ADV scopes between V and SUBJ (one of three
-    # licit Tagalog adverbial slots, alongside post-V-SUBJ and the
-    # post-wrap).
-    #
-    # Gate: ``(↓2 ADV_TYPE) =c 'TIME'`` restricts to time-frame
-    # adverbials (``kaagad`` / ``dati`` / ``kahapon``) — keeps
-    # MANNER / LOCATION / SPATIAL AdvPs (still deferred for placement
-    # elsewhere) from over-firing here. Mirrors the existing
-    # post-wrap gate at discourse.py:383.
-    #
-    # Closes the post-half ``Natulog kaagad si Maria.`` in the
-    # post-7.2 dahilan-3 exemplar (``Dahilan sa pagod, natulog
-    # kaagad si Maria.``).
-    rules.append(Rule(
-        "S",
-        ["V[VOICE=AV]", "AdvP", "NP[CASE=NOM]"],
-        [
-            "(↑ SUBJ) = ↓3",
-            "↓2 ∈ (↑ ADJUNCT)",
-            "(↓2 ADV_TYPE) =c 'TIME'",
-        ],
-    ))
-
     # --- Phase 9.V.1: SUBJ-trailing 4-element AV-TR (GEN-DAT-NOM) ------
     #
     # ``Kahapon ay sumulat ng liham kay Maria si Juan.``
@@ -1268,47 +1235,52 @@ def register_rules(rules: list[Rule]) -> None:
     # verb and doesn't carry verbal morphology (the analytical
     # commitment of roadmap §12.1 — ``*pumagmaganda`` etc. are
     # ungrammatical).
-    rules.append(Rule(
-        "S",
-        ["ADJ[PREDICATIVE]", "NP[CASE=NOM]"],
-        [
-            "(↑ PRED) = 'ADJ <SUBJ>'",
-            "(↑ SUBJ) = ↓2",
-            "(↑ ADJ_LEMMA) = ↓1 LEMMA",
-            "(↑ PREDICATIVE) = true",
-            "(↓1 PREDICATIVE) =c true",
-            # Phase 5n.C.3 Commit 7 (§18 L37): lift INTENS from the
-            # ADJ daughter to the matrix so downstream consumers
-            # see the reduplicated-intensive reading on the matrix
-            # S. The Phase 5n.C.3 ``redup_intens_adj`` paradigm
-            # cell tags ADJ surfaces with ``INTENS: MILD``;
-            # daughter ADJs without INTENS leave the matrix INTENS
-            # undefined (no-op via unification semantics).
-            "(↑ INTENS) = ↓1 INTENS",
-            # Phase 8.L Commit 1: parallel lift of DISTRIB so the
-            # ``magkasing-`` distributive-equative reading is
-            # visible at clause level (consumers reading off
-            # DISTRIB can branch on plural-subject licensing).
-            # Daughter ADJs without DISTRIB leave matrix DISTRIB
-            # undefined (no-op via unification semantics).
-            "(↑ DISTRIB) = ↓1 DISTRIB",
-            # Phase 8.L Commit 3: parallel lift of KASING_N for
-            # the NOUN-derived ``kasing-`` equative cell
-            # (paradigms.yaml ``kasing_n_eq``). Marks the surface
-            # as originating from a NOUN base so downstream
-            # consumers can distinguish ADJ-derived vs NOUN-
-            # derived equatives. No-op when daughter lacks the
-            # feat.
-            "(↑ KASING_N) = ↓1 KASING_N",
-            # Phase 10.E.2: lift REDUP_SEM so the linked-intensive
-            # ``ma-X na ma-X`` reading (``Mabait na mabait ka`` →
-            # ``REDUP_SEM=INTENS``, from the cfg/nominal.py doubled-ADJ
-            # rule) surfaces on the matrix S, parallel to the
-            # Phase 10.E.1 exclamative's clause-level REDUP_SEM. No-op
-            # when the daughter lacks the feat (unification semantics).
-            "(↑ REDUP_SEM) = ↓1 REDUP_SEM",
-        ],
-    ))
+    #
+    # A time can come before the *ang* phrase: ``Malaki ngayon ang bata.``
+    # (#334; ``MidTime`` is in cfg/between_phrases.py).
+    for mid_time in ([], ["MidTime"]):
+        rules.append(Rule(
+            "S",
+            ["ADJ[PREDICATIVE]", *mid_time, "NP[CASE=NOM]"],
+            [
+                "(↑ PRED) = 'ADJ <SUBJ>'",
+                f"(↑ SUBJ) = ↓{len(mid_time) + 2}",
+                *("↓2 ∈ (↑ ADJUNCT)" for _ in mid_time),
+                "(↑ ADJ_LEMMA) = ↓1 LEMMA",
+                "(↑ PREDICATIVE) = true",
+                "(↓1 PREDICATIVE) =c true",
+                # Phase 5n.C.3 Commit 7 (§18 L37): lift INTENS from the
+                # ADJ daughter to the matrix so downstream consumers
+                # see the reduplicated-intensive reading on the matrix
+                # S. The Phase 5n.C.3 ``redup_intens_adj`` paradigm
+                # cell tags ADJ surfaces with ``INTENS: MILD``;
+                # daughter ADJs without INTENS leave the matrix INTENS
+                # undefined (no-op via unification semantics).
+                "(↑ INTENS) = ↓1 INTENS",
+                # Phase 8.L Commit 1: parallel lift of DISTRIB so the
+                # ``magkasing-`` distributive-equative reading is
+                # visible at clause level (consumers reading off
+                # DISTRIB can branch on plural-subject licensing).
+                # Daughter ADJs without DISTRIB leave matrix DISTRIB
+                # undefined (no-op via unification semantics).
+                "(↑ DISTRIB) = ↓1 DISTRIB",
+                # Phase 8.L Commit 3: parallel lift of KASING_N for
+                # the NOUN-derived ``kasing-`` equative cell
+                # (paradigms.yaml ``kasing_n_eq``). Marks the surface
+                # as originating from a NOUN base so downstream
+                # consumers can distinguish ADJ-derived vs NOUN-
+                # derived equatives. No-op when daughter lacks the
+                # feat.
+                "(↑ KASING_N) = ↓1 KASING_N",
+                # Phase 10.E.2: lift REDUP_SEM so the linked-intensive
+                # ``ma-X na ma-X`` reading (``Mabait na mabait ka`` →
+                # ``REDUP_SEM=INTENS``, from the cfg/nominal.py doubled-ADJ
+                # rule) surfaces on the matrix S, parallel to the
+                # Phase 10.E.1 exclamative's clause-level REDUP_SEM. No-op
+                # when the daughter lacks the feat (unification semantics).
+                "(↑ REDUP_SEM) = ↓1 REDUP_SEM",
+            ],
+        ))
 
 
     # --- Phase 10.J.post-11: ADJ-pred + NOM-SUBJ + DAT-NP adjunct ---------
@@ -1345,22 +1317,26 @@ def register_rules(rules: list[Rule]) -> None:
     # All feat-lifts (INTENS / DISTRIB / KASING_N / REDUP_SEM) mirror
     # the bare rule so reduplicated-intensive and equative readings
     # continue to surface at clause level.
-    rules.append(Rule(
-        "S",
-        ["ADJ[PREDICATIVE]", "NP[CASE=NOM]", "NP[CASE=DAT]"],
-        [
-            "(↑ PRED) = 'ADJ <SUBJ>'",
-            "(↑ SUBJ) = ↓2",
-            "↓3 ∈ (↑ ADJUNCT)",
-            "(↑ ADJ_LEMMA) = ↓1 LEMMA",
-            "(↑ PREDICATIVE) = true",
-            "(↓1 PREDICATIVE) =c true",
-            "(↑ INTENS) = ↓1 INTENS",
-            "(↑ DISTRIB) = ↓1 DISTRIB",
-            "(↑ KASING_N) = ↓1 KASING_N",
-            "(↑ REDUP_SEM) = ↓1 REDUP_SEM",
-        ],
-    ))
+    #
+    # With a time: ``Galit kahapon si Nenette kay Lito.`` (#334)
+    for mid_time in ([], ["MidTime"]):
+        rules.append(Rule(
+            "S",
+            ["ADJ[PREDICATIVE]", *mid_time, "NP[CASE=NOM]", "NP[CASE=DAT]"],
+            [
+                "(↑ PRED) = 'ADJ <SUBJ>'",
+                f"(↑ SUBJ) = ↓{len(mid_time) + 2}",
+                f"↓{len(mid_time) + 3} ∈ (↑ ADJUNCT)",
+                *("↓2 ∈ (↑ ADJUNCT)" for _ in mid_time),
+                "(↑ ADJ_LEMMA) = ↓1 LEMMA",
+                "(↑ PREDICATIVE) = true",
+                "(↓1 PREDICATIVE) =c true",
+                "(↑ INTENS) = ↓1 INTENS",
+                "(↑ DISTRIB) = ↓1 DISTRIB",
+                "(↑ KASING_N) = ↓1 KASING_N",
+                "(↑ REDUP_SEM) = ↓1 REDUP_SEM",
+            ],
+        ))
 
 
     # --- Phase 10.J.post-12.5: ADJ-pred + DAT-adjunct + NOM-SUBJ ---
@@ -2033,7 +2009,7 @@ def register_rules(rules: list[Rule]) -> None:
     # equational surfaces (``Ang lalaki ang doktor.``) out of
     # scope. Those remain as out-of-scope until corpus pressure
     # surfaces them.
-    rules.extend(_and_with_na(Rule(
+    noun_clause = Rule(
         "S",
         ["N", "NP[CASE=NOM]"],
         [
@@ -2048,7 +2024,17 @@ def register_rules(rules: list[Rule]) -> None:
             # ``Balak ni Ana na umalis si Ben.`` isn't "Ben is a plan" (#332)
             "¬ (↓1 XCOMP)",
         ],
-    )))
+    )
+    rules.extend(_and_with_na(noun_clause))
+    # ``Guro ngayon si Ana.`` (#334)
+    rules.append(Rule(
+        "S",
+        ["N", "MidTime", "NP[CASE=NOM]"],
+        [
+            *(eq.replace("↓2", "↓3") for eq in noun_clause.equations),
+            "↓2 ∈ (↑ ADJUNCT)",
+        ],
+    ))
 
     # --- Phase 9.X.post-2: COPULA + predicative complement + SUBJ ---
     #
