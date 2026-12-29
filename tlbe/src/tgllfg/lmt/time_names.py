@@ -16,13 +16,15 @@ na*, *Lunes ang piyesta*), so
 :mod:`tgllfg.cfg.time_phrases` has the rules for the right readings. *Noong
 pitong taon siya* "when she was seven" has a number, and stays a clause.
 
-Two more wrong readings end the time too early:
+Three more wrong readings end the time too early:
 
 * *Tuwing Lunes, Martes at Biyernes ang klase* as "every Monday, the class is
   Tuesday and Friday" is rejected;
 * *Kumain siya noong araw ng piyesta* as "he ate the feast in the old days" is
   only less likely (:func:`split_times`), because *Nagdaos sila noong umaga ng
-  miting* does say what they held.
+  miting* does say what they held;
+* *Kumain ang bata nang alas otso ng umaga o alas nuwebe* as "at eight, the
+  child ate the morning or nine o'clock" is rejected.
 """
 
 from ..core.common import FStructure
@@ -64,9 +66,26 @@ def _splits_list(clause: FStructure, times: set[str]) -> bool:
     )
 
 
+def _has_clock_time_as_object(clause: FStructure) -> bool:
+    thing = clause.feats.get("OBJ")
+    return isinstance(thing, FStructure) and any(
+        "TIME_VALUE" in m.feats for m in members(thing, "CONJUNCTS")
+    )
+
+
 def check_time_names(f: FStructure, lex_items: LexItems) -> list[Diagnostic]:
     """Return a blocking diagnostic for each time after *noong* or *tuwing*
-    in `f` that is read as a clause."""
+    in `f` that is read as a clause, and for each clock time that is one of the
+    things somebody eats or the like."""
+    objects = [
+        Diagnostic(
+            kind="time-read-as-object",
+            message="a clock time says when something happens",
+            path=path,
+        )
+        for node, path in walk_fstructures(f)
+        if _has_clock_time_as_object(node)
+    ]
     kinds = lemmas_where(
         lex_items, lambda ma: ma.feats.get("LEMMA") in ("noong", "tuwing")
     )
@@ -76,9 +95,9 @@ def check_time_names(f: FStructure, lex_items: LexItems) -> list[Diagnostic]:
         if word in kinds
     }
     if not subordinate:
-        return []
+        return objects
     times = _names_of_times(lex_items)
-    return [
+    return objects + [
         Diagnostic(
             kind="time-read-as-clause",
             message="noong and tuwing are followed by the name of a time",

@@ -28,7 +28,8 @@ this layer (productive ``tag-`` / ``tig-`` / ``card_redup`` /
 ``kani-`` paradigms are a separate deferral).
 
 :func:`split_taga_prefix` goes the other way: it separates *taga-* from
-the place after it.
+the place after it. So does :func:`split_clock_prefix` with *mag-* before a
+clock time.
 """
 
 from ..core.common import Token
@@ -98,6 +99,32 @@ def _is_clitic_pronoun(tokens: list[Token]) -> bool:
         a.pos == "PRON" and a.feats.get("is_clitic") is True
         for t in tokens for a in _get_default().analyze_one(t)
     )
+
+
+# *Mag-alas singko*, *mag-aalas singko*
+_CLOCK_PREFIXES = {
+    f"{prefix}{clock}": prefix
+    for prefix in ("mag-", "mag-a") for clock in ("ala", "alas")
+}
+
+
+def split_clock_prefix(tokens: list[Token]) -> list[Token]:
+    """Separate *mag-* from a clock time (#334): ``mag-alas singko`` "be five
+    o'clock" becomes ``mag-``, ``alas`` and ``singko``, and ``mag-aalas singko``
+    "will be five o'clock" becomes ``mag-a``, ``alas`` and ``singko``."""
+    out: list[Token] = []
+    for token in tokens:
+        prefix = _CLOCK_PREFIXES.get(token.norm)
+        if prefix is None:
+            out.append(token)
+            continue
+        n = len(prefix)
+        middle = token.start + n
+        out += [
+            Token(token.surface[:n], prefix, token.start, middle),
+            Token(token.surface[n:], token.norm[n:], middle, token.end),
+        ]
+    return out
 
 
 _TAGA = "taga"

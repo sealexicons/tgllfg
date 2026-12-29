@@ -38,7 +38,9 @@ see the plan's "Migration strategy" §H.
 from itertools import product
 
 from ..core.feats import NOT_A_PLACE
-from ._helpers import _NOT_A_PRONOUN, _cannot_be_owned, _eqs, _number_of
+from ._helpers import (
+    _NOT_A_PRONOUN, _NOT_BAGO, _cannot_be_owned, _eqs, _number_of,
+)
 from .grammar import Rule
 
 
@@ -1556,6 +1558,7 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑ PREDICATIVE) = true",
             "(↓1 PREDICATIVE) =c true",
             "(↓2 SUBJ PRED) = 'PRO'",
+            _NOT_BAGO,
         ],
     ))
     rules.append(Rule(
@@ -1569,6 +1572,7 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑ PREDICATIVE) = true",
             "(↓1 PREDICATIVE) =c true",
             "(↓2 SUBJ PRED) = 'PRO'",
+            _NOT_BAGO,
         ],
     ))
     rules.append(Rule(
@@ -1582,6 +1586,7 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑ PREDICATIVE) = true",
             "(↓1 PREDICATIVE) =c true",
             "(↓2 SUBJ PRED) = 'PRO'",
+            _NOT_BAGO,
         ],
     ))
     # Variant with INTENSIFIER before V (``Mahirap talagang kumilos``):
@@ -1655,6 +1660,7 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑ ADJ_LEMMA) = ↓1 LEMMA",
             "(↑ PREDICATIVE) = true",
             "(↓1 PREDICATIVE) =c true",
+            _NOT_BAGO,
         ],
     ))
     rules.append(Rule(
@@ -1669,6 +1675,7 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑ ADJ_LEMMA) = ↓1 LEMMA",
             "(↑ PREDICATIVE) = true",
             "(↓1 PREDICATIVE) =c true",
+            _NOT_BAGO,
         ],
     ))
     rules.append(Rule(
@@ -1683,6 +1690,7 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑ ADJ_LEMMA) = ↓1 LEMMA",
             "(↑ PREDICATIVE) = true",
             "(↓1 PREDICATIVE) =c true",
+            _NOT_BAGO,
         ],
     ))
 

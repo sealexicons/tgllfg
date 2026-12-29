@@ -15,6 +15,7 @@ from .multiword import (
     merge_hyphen_compounds,
     merge_multiword_compounds,
     merge_names,
+    split_clock_prefix,
     split_taga_prefix,
 )
 from .quotes import normalize_quoted_spans
@@ -32,6 +33,7 @@ __all__ = [
     "split_apostrophe_y",
     "split_enclitics",
     "split_linker_ng",
+    "split_clock_prefix",
     "split_taga_prefix",
     "tokenize",
 ]

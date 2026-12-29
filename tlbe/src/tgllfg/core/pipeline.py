@@ -60,6 +60,7 @@ from ..text import (
     merge_hyphen_compounds,
     merge_multiword_compounds,
     merge_names,
+    split_clock_prefix,
     split_taga_prefix,
     normalize_parens,
     normalize_quoted_spans,
@@ -359,7 +360,8 @@ def parse_text_with_fragments(
     # :func:`tgllfg.text.tokenizer.normalize_parens` for the
     # single-word-gloss vs multi-word discrimination.
     text = normalize_parens(text)
-    toks = tokenize(text)
+    # ``mag-alas singko`` is *mag-* and a clock time (#334)
+    toks = split_clock_prefix(tokenize(text))
     # *P'ano* and *ganu'n* lose their apostrophe before it can be read as
     # a clitic (#319).
     toks = join_contractions(toks)
@@ -981,7 +983,7 @@ def _parse_segment_as(
         # so no falling-through to a duplicate chart parse here.
         return []
 
-    toks = tokenize(text)
+    toks = split_clock_prefix(tokenize(text))
     toks = join_contractions(toks)
     toks = split_apostrophe_t(toks)
     toks = split_apostrophe_y(toks)

@@ -25,6 +25,7 @@ Diagnostic policy:
   :func:`tgllfg.lmt.commands.check_commands`,
   :func:`tgllfg.lmt.surroundings.check_surroundings`,
   :func:`tgllfg.lmt.time_names.check_time_names`,
+  :func:`tgllfg.lmt.lengths_of_time.check_lengths_of_time`,
   :func:`tgllfg.lmt.first_phrases.check_first_phrases`,
   :func:`tgllfg.lmt.place_predicates.check_place_predicates`,
   :func:`tgllfg.lmt.shared_subjects.check_shared_subjects`,
@@ -58,6 +59,7 @@ from .commands import check_commands
 from .common import intrinsics_for, stipulated_gfs_for
 from .first_phrases import check_first_phrases
 from .legacy import apply_lmt
+from .lengths_of_time import check_lengths_of_time
 from .oblique_classifier import classify_oblique_slots
 from .place_predicates import check_place_predicates
 from .principles import compute_mapping
@@ -317,7 +319,8 @@ def apply_lmt_with_check(
     one for a noun,
     :func:`check_surroundings` one that wrongly reads an adjective as
     "it is ...", :func:`check_time_names` one that takes a time after *noong*
-    for a clause, :func:`check_first_phrases` one in which *hindi* denies the
+    for a clause, :func:`check_lengths_of_time` one that takes "for two
+    years" for an age, :func:`check_first_phrases` one in which *hindi* denies the
     wrong thing, :func:`check_place_predicates` one that takes *sa Sabado* for a
     place, :func:`check_shared_subjects` one in which the wrong
     person acts in a clause that doesn't say who does,
@@ -333,6 +336,7 @@ def apply_lmt_with_check(
         *check_commands(f, lex_items),
         *check_surroundings(f, lex_items),
         *check_time_names(f, lex_items),
+        *check_lengths_of_time(f, lex_items),
         *check_first_phrases(f, lex_items),
         *check_place_predicates(f, lex_items),
         *check_shared_subjects(f, lex_items),

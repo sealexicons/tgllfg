@@ -30,6 +30,8 @@ Currently exports:
   linkers, and the constraint that a linker isn't *nang*.
 * ``_NOT_A_PRONOUN`` — the constraint that keeps a first phrase apart from the
   clause's own topic.
+* ``_NOT_BAGO`` — the constraint that keeps *bago* "before" from being an
+  adjective with a verb.
 * ``_NO_ACTOR``, ``_WITH_ACTOR``, ``_PERSON_LAST`` — the categories for what
   somebody wants, tries or is told to do.
 * ``_joined`` — the rule for clauses that *at*, *o* or a comma joins.
@@ -89,6 +91,8 @@ _NOT_NANG = "¬ (↓{} LEMMA)"
 # For a first phrase that becomes the TOPIC. The clause may have a topic too,
 # and a pronoun would become one with an adverb: ``Bukas, siya ay tatakbo.``
 _NOT_A_PRONOUN = "¬ (↓1 CASE)"
+# *Bago kumain si Ana* is "before", and not "new to eating" (#334)
+_NOT_BAGO = "(↓1 LEMMA) ≠ 'bago'"
 
 # An action without the one who acts, and with that person, whose function
 # follows. *Pakainin* "feed" has an OBJ-CAUSER, and its own categories, so that

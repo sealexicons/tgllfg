@@ -159,6 +159,11 @@ DiagKind = Literal[
     # #334: "when it was Monday" for *noong Lunes*, or only the first of
     # several days. Blocking.
     "time-read-as-clause",
+    # #334: "is two years" for *dalawang taon* "for two years", and "the whole
+    # day" as the subject. Blocking.
+    "length-of-time-misread",
+    # #334: *alas nuwebe* as something that is eaten. Blocking.
+    "time-read-as-object",
     # #334: *hindi* before a time or place, read as denying the clause, a topic
     # behind the focus, and *akin* without *sa* read as a place. All blocking.
     "denied-adverb-read-as-clause",

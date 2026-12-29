@@ -74,6 +74,7 @@ BINARY_FEATS: frozenset[str] = frozenset(
         "KASING_N",
         "KITA",
         "LEAVE_CLASS",
+        "LENGTH",
         "LEXICALIZED",
         "LOC_EXISTENTIAL",
         "MAGISA",

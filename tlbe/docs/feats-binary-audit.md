@@ -43,8 +43,8 @@ Subsequent phases extended the inventory: 9.O.3 (+1), 9.O.4 (+1),
 9.X.post-2 (+1), 10.E.1 (+1), 10.G (+1), 10.J.post-8.5.2 (+1),
 10.J.post-8.5.5 (+1), 10.J.post-12.2 (+2), 10.K.2 (+1),
 10.J.post-12.6 (+2), 11.B.1 (+1), #283 (+1), #284 (+1), #288
-(+1), #318 (+1), #319 (+1), #332 (+9), #334 (+3)
-→ 92 total. Each extension is documented inline below.
+(+1), #318 (+1), #319 (+1), #332 (+9), #334 (+4)
+→ 93 total. Each extension is documented inline below.
 
 Every entry below is migrated from string-sentinel `YES`/`NO` to
 Python `True`/`False`. Grammar rule patterns use the `[X]` shorthand
@@ -109,6 +109,7 @@ negative.
 | `KASING_N` | ADJ surface derives from a NOUN via `kasing-` (Phase 8.L) |
 | `KITA` | special clitic pronoun `kita` |
 | `LEAVE_CLASS` | verb of leaving; a *ng* phrase is the place left |
+| `LENGTH` | time that says how long, and not when (*tatlong oras*, *buong araw*; #334) |
 | `LEXICALIZED` | surface is a frozen / lexicalized reduplication, not productively derived (Phase 10.G) |
 | `LOC_EXISTENTIAL` | locative existential reading |
 | `MAGISA` | "alone" emphatic predicate |

@@ -5590,6 +5590,7 @@
 - citation: minuto
   pos: NOUN
   gloss: minute (unit of time)
+  feats: {SEM_CLASS: PERIOD}
   source: audit-corpus
   loan: SPANISH
 
@@ -7909,6 +7910,7 @@
 - citation: segundo
   pos: NOUN
   gloss: second (unit of time)
+  feats: {SEM_CLASS: PERIOD}
   source: audit-corpus
   loan: SPANISH
 

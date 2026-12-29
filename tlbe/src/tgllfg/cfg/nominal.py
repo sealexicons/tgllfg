@@ -2372,14 +2372,17 @@ def register_rules(rules: list[Rule]) -> None:
     # =c 'YES'`` (rule 3) gates to ``mga``. The
     # ``(↓2 CARDINAL) =c true`` constraint on rules 1 + 3
     # enforces the daughter is a genuinely cardinal NUM
-    # (parallel to Commit 1's cardinal NP-modifier rule).
+    # (parallel to Commit 1's cardinal NP-modifier rule). The
+    # category of the first word says the same, so that no other
+    # particle, such as *kapag* in ``kapag animnapung taon``, is
+    # tried here (#334).
     # LHS advertises ``CARDINAL=true`` on the NUM-output rules so
     # downstream cardinal-NP-modifier rules (which expect
     # ``NUM[CARDINAL]``) admit these approximated NUMs under the
     # Phase 6.C graph-constraint matcher.
     rules.append(Rule(
         "NUM[CARDINAL=true]",
-        ["PART", "NUM"],
+        ["PART[APPROX=true]", "NUM[CARDINAL]"],
         [
             "(↑) = ↓2",
             "(↑ APPROX) = true",
@@ -2389,7 +2392,7 @@ def register_rules(rules: list[Rule]) -> None:
     ))
     rules.append(Rule(
         "Q",
-        ["PART", "Q"],
+        ["PART[APPROX=true]", "Q"],
         [
             "(↑) = ↓2",
             "(↑ APPROX) = true",
@@ -2398,7 +2401,7 @@ def register_rules(rules: list[Rule]) -> None:
     ))
     rules.append(Rule(
         "NUM[CARDINAL=true]",
-        ["PART", "NUM"],
+        ["PART[PLURAL_MARKER=true]", "NUM[CARDINAL]"],
         [
             "(↑) = ↓2",
             "(↑ APPROX) = true",

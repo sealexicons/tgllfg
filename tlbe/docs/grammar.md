@@ -12,7 +12,7 @@ grouped by base non-terminal. The grammar is V-initial; see
 rationale and [`architecture.md`](architecture.md) for where
 c-structure sits in the pipeline.
 
-**2589 rules across 187 labelled non-terminals (116 base categories).** Equations use `↑` (the mother
+**2691 rules across 198 labelled non-terminals (127 base categories).** Equations use `↑` (the mother
 f-structure) and `↓i` (the *i*-th daughter, 1-based); `=c` is a
 constraining equation, `¬` negation / absence, `∈` set membership.
 A trailing `[budget=N]` is a Phase 10.I per-span CNode-emission cap.
@@ -33,22 +33,30 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `Almost` | 2 |
 | `AmbientAdj` | 9 |
 | `AngTag` | 3 |
+| `AskedTime` | 2 |
 | `AwayGap` | 2 |
 | `ClockMinutes` | 73 |
 | `ClockTime` | 21 |
 | `ContentN` | 3 |
 | `ContentPhrase` | 2 |
+| `CountedTime` | 8 |
+| `DayName` | 3 |
+| `DayNow` | 2 |
 | `DayP` | 7 |
-| `FirstPhrase` | 23 |
+| `FirstPhrase` | 31 |
 | `GERUND` | 4 |
+| `HowLong` | 1 |
+| `HowLongFirst` | 1 |
 | `Judgement` | 4 |
 | `LaterAdv` | 3 |
+| `LaterLength` | 2 |
 | `LaterLinkedAdv` | 6 |
 | `LaterTime` | 2 |
+| `LengthOfTime` | 3 |
 | `LinkedAdv` | 7 |
 | `MarkedSa` | 6 |
 | `MarkedSaGap` | 2 |
-| `MidTime` | 6 |
+| `MidTime` | 7 |
 | `N` | 99 |
 | `NP` | 234 |
 | `NP_LONG_LIST_DAT` | 2 |
@@ -63,22 +71,24 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `NgAfterTime` | 2 |
 | `NumberedTime` | 6 |
 | `PART` | 35 |
-| `PP` | 45 |
+| `PP` | 47 |
 | `PRED_GAP` | 2 |
 | `PRON` | 14 |
 | `PartOfDay` | 6 |
 | `PeriodName` | 1 |
+| `PeriodNoun` | 8 |
 | `PrepGap` | 4 |
 | `Q` | 2 |
 | `QualityN` | 1 |
 | `RaisedPred` | 4 |
 | `Remark` | 4 |
-| `S` | 1102 |
+| `S` | 1135 |
 | `S_AY_COMMENT` | 2 |
 | `S_CLOCK` | 1 |
+| `S_CLOCK_NOW` | 3 |
 | `S_COND_COMP` | 1 |
 | `S_DECL_COMP` | 1 |
-| `S_GAP` | 100 |
+| `S_GAP` | 104 |
 | `S_GAP_CAUSER` | 9 |
 | `S_GAP_EXIST_NEG` | 1 |
 | `S_GAP_LIST` | 2 |
@@ -96,7 +106,7 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `S_GAP_OBJ_CAUSER` | 9 |
 | `S_GAP_OBJ_PATIENT` | 7 |
 | `S_GAP_OBL` | 10 |
-| `S_GAP_PREDADJ` | 11 |
+| `S_GAP_PREDADJ` | 15 |
 | `S_GAP_WANTED` | 70 |
 | `S_GAP_WANTER` | 18 |
 | `S_GERUND` | 17 |
@@ -105,12 +115,12 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `S_MID` | 33 |
 | `S_NG_ACTOR` | 45 |
 | `S_THEN` | 3 |
-| `S_TIMED` | 13 |
+| `S_TIMED` | 14 |
 | `S_WANTED_BY_AGENT` | 26 |
 | `S_WANTED_BY_CAUSER` | 30 |
 | `S_WANTED_BY_SUBJ` | 6 |
 | `S_WEATHER` | 6 |
-| `S_XCOMP` | 71 |
+| `S_XCOMP` | 79 |
 | `S_XCOMP_BARE` | 6 |
 | `S_XCOMP_BARE_COORD` | 4 |
 | `SaGap` | 3 |
@@ -118,7 +128,7 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `SaidClause` | 3 |
 | `SaidGap` | 8 |
 | `SpeechTag` | 2 |
-| `SubordClause` | 68 |
+| `SubordClause` | 70 |
 | `SurroundingsClause` | 2 |
 | `TimeAdv` | 1 |
 | `TimeList` | 2 |
@@ -140,7 +150,8 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `Wala` | 1 |
 | `WalaSubject` | 3 |
 | `WeatherPred` | 2 |
-| **Total** | **2589** |
+| `WholeTime` | 6 |
+| **Total** | **2691** |
 
 ## ADJ
 
@@ -530,6 +541,24 @@ AngTag → DET[CASE=NOM, DEM=false] ADJ[PREDICATIVE]
     (↑) = ↓1
     (↑ PRED) = 'PRO'
     ↓2 ∈ (↑ ADJ)
+```
+
+## AskedTime
+
+```text
+AskedTime → Q[QUANT=HOW_MANY] PART[LINK=NA] PeriodNoun
+    (↑) = ↓3
+    (↑ LENGTH) = true
+    (↑ QUANT) = 'HOW_MANY'
+    (↑ WH) = true
+    (↑ WH_LEMMA) = ↓1 LEMMA
+
+AskedTime → Q[QUANT=HOW_MANY] PART[LINK=NG] PeriodNoun
+    (↑) = ↓3
+    (↑ LENGTH) = true
+    (↑ QUANT) = 'HOW_MANY'
+    (↑ WH) = true
+    (↑ WH_LEMMA) = ↓1 LEMMA
 ```
 
 ## AwayGap
@@ -1198,6 +1227,91 @@ ContentPhrase → ContentN NP[CASE=GEN]
     (↑ POSS) = ↓2
 ```
 
+## CountedTime
+
+```text
+CountedTime → NUM[CARDINAL] PART[LINK=NA] PeriodNoun
+    (↑) = ↓3
+    (↑ LENGTH) = true
+    (↑ CARDINAL_VALUE) = ↓1 CARDINAL_VALUE
+    (↑ COORD_OP) = ↓1 COORD_OP
+    (↑ OPERAND_1) = ↓1 OPERAND_1
+    (↑ OPERAND_2) = ↓1 OPERAND_2
+    (↑ NUM_COMP) = ↓1 NUM_COMP
+    (↑ APPROX) = ↓1 APPROX
+
+CountedTime → NOUN[LEMMA=kalahati] PART[LINK=NA] PeriodNoun
+    (↑) = ↓3
+    (↑ LENGTH) = true
+    (↑ QUANT) = 'HALF'
+
+CountedTime → Q[QUANT=FEW] PART[LINK=NA] PeriodNoun
+    (↑) = ↓3
+    (↑ LENGTH) = true
+    (↑ QUANT) = 'FEW'
+
+CountedTime → Q[QUANT=MANY] PART[LINK=NA] PeriodNoun
+    (↑) = ↓3
+    (↑ LENGTH) = true
+    (↑ QUANT) = 'MANY'
+
+CountedTime → NUM[CARDINAL] PART[LINK=NG] PeriodNoun
+    (↑) = ↓3
+    (↑ LENGTH) = true
+    (↑ CARDINAL_VALUE) = ↓1 CARDINAL_VALUE
+    (↑ COORD_OP) = ↓1 COORD_OP
+    (↑ OPERAND_1) = ↓1 OPERAND_1
+    (↑ OPERAND_2) = ↓1 OPERAND_2
+    (↑ NUM_COMP) = ↓1 NUM_COMP
+    (↑ APPROX) = ↓1 APPROX
+
+CountedTime → NOUN[LEMMA=kalahati] PART[LINK=NG] PeriodNoun
+    (↑) = ↓3
+    (↑ LENGTH) = true
+    (↑ QUANT) = 'HALF'
+
+CountedTime → Q[QUANT=FEW] PART[LINK=NG] PeriodNoun
+    (↑) = ↓3
+    (↑ LENGTH) = true
+    (↑ QUANT) = 'FEW'
+
+CountedTime → Q[QUANT=MANY] PART[LINK=NG] PeriodNoun
+    (↑) = ↓3
+    (↑ LENGTH) = true
+    (↑ QUANT) = 'MANY'
+```
+
+## DayName
+
+```text
+DayName → NOUN[SEM_CLASS=DAY]
+    (↑) = ↓1
+    (↑ PRED) = 'BE-TIME'
+    (↑ PREDICATIVE) = true
+
+DayName → NOUN[SEM_CLASS=MONTH]
+    (↑) = ↓1
+    (↑ PRED) = 'BE-TIME'
+    (↑ PREDICATIVE) = true
+
+DayName → NOUN[SEM_CLASS=SEASON]
+    (↑) = ↓1
+    (↑ PRED) = 'BE-TIME'
+    (↑ PREDICATIVE) = true
+```
+
+## DayNow
+
+```text
+DayNow → DayName PART[CLITIC_CLASS=2P, ASPECT_PART=ALREADY]
+    (↑) = ↓1
+    ↓2 ∈ (↑ ADJ)
+
+DayNow → DayName PART[CLITIC_CLASS=2P, ASPECT_PART=STILL]
+    (↑) = ↓1
+    ↓2 ∈ (↑ ADJ)
+```
+
 ## DayP
 
 ```text
@@ -1247,6 +1361,51 @@ DayP → ADV[ADV_TYPE=TIME] PART[LINK=NG] N
 ## FirstPhrase
 
 ```text
+FirstPhrase → NUM[CARDINAL_VALUE=1] PART[LINK=NG] NOUN[LEMMA=araw]
+    (↑) = ↓3
+    (↑ PRED) = 'NOUN(↑ FORM)'
+    (↑ CARDINAL_VALUE) = ↓1 CARDINAL_VALUE
+    (↓1 CARDINAL_VALUE) =c '1'
+
+FirstPhrase → NUM[CARDINAL_VALUE=1] PART[LINK=NG] NOUN[LEMMA=umaga]
+    (↑) = ↓3
+    (↑ PRED) = 'NOUN(↑ FORM)'
+    (↑ CARDINAL_VALUE) = ↓1 CARDINAL_VALUE
+    (↓1 CARDINAL_VALUE) =c '1'
+
+FirstPhrase → NUM[CARDINAL_VALUE=1] PART[LINK=NG] NOUN[LEMMA=tanghali]
+    (↑) = ↓3
+    (↑ PRED) = 'NOUN(↑ FORM)'
+    (↑ CARDINAL_VALUE) = ↓1 CARDINAL_VALUE
+    (↓1 CARDINAL_VALUE) =c '1'
+
+FirstPhrase → NUM[CARDINAL_VALUE=1] PART[LINK=NG] NOUN[LEMMA=hapon]
+    (↑) = ↓3
+    (↑ PRED) = 'NOUN(↑ FORM)'
+    (↑ CARDINAL_VALUE) = ↓1 CARDINAL_VALUE
+    (↓1 CARDINAL_VALUE) =c '1'
+
+FirstPhrase → NUM[CARDINAL_VALUE=1] PART[LINK=NG] NOUN[LEMMA=gabi]
+    (↑) = ↓3
+    (↑ PRED) = 'NOUN(↑ FORM)'
+    (↑ CARDINAL_VALUE) = ↓1 CARDINAL_VALUE
+    (↓1 CARDINAL_VALUE) =c '1'
+
+FirstPhrase → NUM[CARDINAL_VALUE=1] PART[LINK=NG] NOUN[LEMMA=hatinggabi]
+    (↑) = ↓3
+    (↑ PRED) = 'NOUN(↑ FORM)'
+    (↑ CARDINAL_VALUE) = ↓1 CARDINAL_VALUE
+    (↓1 CARDINAL_VALUE) =c '1'
+
+FirstPhrase → NUM[CARDINAL_VALUE=1] PART[LINK=NG] NOUN[LEMMA=kinabukasan]
+    (↑) = ↓3
+    (↑ PRED) = 'NOUN(↑ FORM)'
+    (↑ CARDINAL_VALUE) = ↓1 CARDINAL_VALUE
+    (↓1 CARDINAL_VALUE) =c '1'
+
+FirstPhrase → LengthOfTime
+    (↑) = ↓1
+
 FirstPhrase → DayP
     (↑) = ↓1
     ¬ (↓1 CASE)
@@ -1390,6 +1549,20 @@ GERUND[VOICE=AV, TR=INTR, SUBORD_VARIANT=IMMEDIATE] → GERUND[VOICE=AV, TR=INTR
     (↓1 SUBORD_TYPE) = (↓3 SUBORD_TYPE)
 ```
 
+## HowLong
+
+```text
+HowLong → AskedTime
+    (↑) = ↓1
+```
+
+## HowLongFirst
+
+```text
+HowLongFirst → HowLong
+    (↑) = ↓1
+```
+
 ## Judgement
 
 ```text
@@ -1431,6 +1604,16 @@ LaterAdv → PART[LINK=NA, LEMMA=nang] NangAdv
     (↑) = ↓2
 ```
 
+## LaterLength
+
+```text
+LaterLength → PART[COMP_TYPE=TEMP_WHEN, LEMMA=nang] LengthOfTime
+    (↑) = ↓2
+
+LaterLength → WholeTime
+    (↑) = ↓1
+```
+
 ## LaterLinkedAdv
 
 ```text
@@ -1461,6 +1644,22 @@ LaterTime → NangTime
 
 LaterTime → ClockTime
     (↑) = ↓1
+```
+
+## LengthOfTime
+
+```text
+LengthOfTime → CountedTime
+    (↑) = ↓1
+
+LengthOfTime → WholeTime
+    (↑) = ↓1
+
+LengthOfTime → CountedTime PART[COORD=AND] CountedTime
+    ↓1 ∈ (↑ CONJUNCTS)
+    ↓3 ∈ (↑ CONJUNCTS)
+    (↑ COORD) = 'AND'
+    (↑ LENGTH) = true
 ```
 
 ## LinkedAdv
@@ -1585,6 +1784,9 @@ MidTime → NangTime
     (↑) = ↓1
 
 MidTime → LaterAdv
+    (↑) = ↓1
+
+MidTime → LaterLength
     (↑) = ↓1
 ```
 
@@ -4638,13 +4840,13 @@ NUM[CARDINAL] → NUM[CARDINAL] PART[DECIMAL_SEP] NUM[CARDINAL]
     (↑ DECIMAL) = true
     (↓2 DECIMAL_SEP) =c true
 
-NUM[CARDINAL=true] → PART NUM
+NUM[CARDINAL=true] → PART[APPROX=true] NUM[CARDINAL]
     (↑) = ↓2
     (↑ APPROX) = true
     (↓1 APPROX) =c true
     (↓2 CARDINAL) =c true
 
-NUM[CARDINAL=true] → PART NUM
+NUM[CARDINAL=true] → PART[PLURAL_MARKER=true] NUM[CARDINAL]
     (↑) = ↓2
     (↑ APPROX) = true
     (↓1 PLURAL_MARKER) =c true
@@ -5229,6 +5431,14 @@ PP[PREP_TYPE=COMPANION] → PREP[PREP_TYPE=COMPANION] NP[CASE=GEN]
     (↑ OBJ) = ↓2
     ¬ (↓2 ADJUNCT)
 
+PP[PREP_TYPE=AFTER] → CountedTime PP[PREP_TYPE=AFTER]
+    (↑) = ↓2
+    (↑ OFFSET) = ↓1
+
+PP[PREP_TYPE=BEFORE] → CountedTime PP[PREP_TYPE=BEFORE]
+    (↑) = ↓2
+    (↑ OFFSET) = ↓1
+
 PP[PREP_TYPE=SOURCE] → PREP[PREP_TYPE=SOURCE, LEMMA=galing] N[N_CORE]
     (↑) = ↓1
     (↑ OBJ) = ↓2
@@ -5410,6 +5620,43 @@ PeriodName → N
     (↓1 SEM_CLASS) =c 'PERIOD'
 ```
 
+## PeriodNoun
+
+```text
+PeriodNoun → NOUN[SEM_CLASS=PERIOD]
+    (↑) = ↓1
+    (↑ PRED) = 'NOUN(↑ FORM)'
+
+PeriodNoun → NOUN[LEMMA=umaga]
+    (↑) = ↓1
+    (↑ PRED) = 'NOUN(↑ FORM)'
+
+PeriodNoun → NOUN[LEMMA=tanghali]
+    (↑) = ↓1
+    (↑ PRED) = 'NOUN(↑ FORM)'
+
+PeriodNoun → NOUN[LEMMA=hapon]
+    (↑) = ↓1
+    (↑ PRED) = 'NOUN(↑ FORM)'
+
+PeriodNoun → NOUN[LEMMA=gabi]
+    (↑) = ↓1
+    (↑ PRED) = 'NOUN(↑ FORM)'
+
+PeriodNoun → NOUN[LEMMA=hatinggabi]
+    (↑) = ↓1
+    (↑ PRED) = 'NOUN(↑ FORM)'
+
+PeriodNoun → NOUN[LEMMA=kinabukasan]
+    (↑) = ↓1
+    (↑ PRED) = 'NOUN(↑ FORM)'
+
+PeriodNoun → NOUN[LEMMA=linggo]
+    (↑ PRED) = 'NOUN(↑ FORM)'
+    (↑ LEMMA) = ↓1 LEMMA
+    (↑ SEM_CLASS) = 'PERIOD'
+```
+
 ## PrepGap
 
 ```text
@@ -5445,7 +5692,7 @@ PrepGap → PP[PREP_TYPE=REASON]
 ## Q
 
 ```text
-Q → PART Q
+Q → PART[APPROX=true] Q
     (↑) = ↓2
     (↑ APPROX) = true
     (↓1 APPROX) =c true
@@ -6138,6 +6385,7 @@ S → ADJ[PREDICATIVE] V[VOICE=AV]
     (↑ PREDICATIVE) = true
     (↓1 PREDICATIVE) =c true
     (↓2 SUBJ PRED) = 'PRO'
+    (↓1 LEMMA) ≠ 'bago'
 
 S → ADJ[PREDICATIVE] V[VOICE=AV] NP[CASE=GEN]
     (↑ PRED) = 'ADJ <SUBJ>'
@@ -6147,6 +6395,7 @@ S → ADJ[PREDICATIVE] V[VOICE=AV] NP[CASE=GEN]
     (↑ PREDICATIVE) = true
     (↓1 PREDICATIVE) =c true
     (↓2 SUBJ PRED) = 'PRO'
+    (↓1 LEMMA) ≠ 'bago'
 
 S → ADJ[PREDICATIVE] V[VOICE=AV] NP[CASE=DAT]
     (↑ PRED) = 'ADJ <SUBJ>'
@@ -6156,6 +6405,7 @@ S → ADJ[PREDICATIVE] V[VOICE=AV] NP[CASE=DAT]
     (↑ PREDICATIVE) = true
     (↓1 PREDICATIVE) =c true
     (↓2 SUBJ PRED) = 'PRO'
+    (↓1 LEMMA) ≠ 'bago'
 
 S → ADJ[PREDICATIVE] PART[INTENSIFIER] PART[LINK=NA] V[VOICE=AV]
     (↑ PRED) = 'ADJ <SUBJ>'
@@ -6191,6 +6441,7 @@ S → ADJ[PREDICATIVE] V[VOICE=AV] NP[CASE=NOM]
     (↑ ADJ_LEMMA) = ↓1 LEMMA
     (↑ PREDICATIVE) = true
     (↓1 PREDICATIVE) =c true
+    (↓1 LEMMA) ≠ 'bago'
 
 S → ADJ[PREDICATIVE] V[VOICE=AV] NP[CASE=GEN] NP[CASE=NOM]
     (↑ PRED) = 'ADJ <SUBJ, XCOMP>'
@@ -6201,6 +6452,7 @@ S → ADJ[PREDICATIVE] V[VOICE=AV] NP[CASE=GEN] NP[CASE=NOM]
     (↑ ADJ_LEMMA) = ↓1 LEMMA
     (↑ PREDICATIVE) = true
     (↓1 PREDICATIVE) =c true
+    (↓1 LEMMA) ≠ 'bago'
 
 S → ADJ[PREDICATIVE] V[VOICE=AV] NP[CASE=DAT] NP[CASE=NOM]
     (↑ PRED) = 'ADJ <SUBJ, XCOMP>'
@@ -6211,6 +6463,7 @@ S → ADJ[PREDICATIVE] V[VOICE=AV] NP[CASE=DAT] NP[CASE=NOM]
     (↑ ADJ_LEMMA) = ↓1 LEMMA
     (↑ PREDICATIVE) = true
     (↓1 PREDICATIVE) =c true
+    (↓1 LEMMA) ≠ 'bago'
 
 S → ADJ[PREDICATIVE] V[VOICE=OV, MOOD=SOC] NP[CASE=NOM]
     (↑ PRED) = 'ADJ <SUBJ, XCOMP>'
@@ -16170,6 +16423,238 @@ S → S LaterAdv
     ↓2 ∈ (↑ ADJUNCT)
     (↓1 VOICE)
 
+S → LengthOfTime PART[LINK=NA] S
+    (↑) = ↓3
+    ↓1 ∈ (↑ ADJUNCT)
+
+S → PART[POLARITY=NEG] LengthOfTime PART[LINK=NA] S
+    (↑) = ↓4
+    ↓2 ∈ (↑ ADJUNCT)
+    (↓2 POLARITY) = 'NEG'
+    ¬ (↓1 MOOD)
+    ¬ (↓1 EXISTENTIAL)
+
+S → LengthOfTime PART[LINK=NG] S
+    (↑) = ↓3
+    ↓1 ∈ (↑ ADJUNCT)
+
+S → PART[POLARITY=NEG] LengthOfTime PART[LINK=NG] S
+    (↑) = ↓4
+    ↓2 ∈ (↑ ADJUNCT)
+    (↓2 POLARITY) = 'NEG'
+    ¬ (↓1 MOOD)
+    ¬ (↓1 EXISTENTIAL)
+
+S[Q_TYPE=WH] → HowLongFirst S
+    (↑) = ↓2
+    (↑ Q_TYPE) = 'WH'
+    (↑ WH_LEMMA) = ↓1 WH_LEMMA
+    ↓1 ∈ (↑ ADJUNCT)
+    (↓2 SUBJ)
+
+S[Q_TYPE=WH] → HowLong PART[LINK=NA] S
+    (↑) = ↓3
+    (↑ Q_TYPE) = 'WH'
+    (↑ WH_LEMMA) = ↓1 WH_LEMMA
+    ↓1 ∈ (↑ ADJUNCT)
+    (↓3 SUBJ)
+
+S[Q_TYPE=WH] → HowLong PART[LINK=NG] S
+    (↑) = ↓3
+    (↑ Q_TYPE) = 'WH'
+    (↑ WH_LEMMA) = ↓1 WH_LEMMA
+    ↓1 ∈ (↑ ADJUNCT)
+    (↓3 SUBJ)
+
+S → LengthOfTime PART[LINK=AY] S
+    (↑) = ↓3
+    (↑ TOPIC) = ↓1
+    ↓1 ∈ (↑ ADJUNCT)
+    (↓3 SUBJ)
+
+S → WholeTime PUNCT[PUNCT_CLASS=COMMA] S
+    (↑) = ↓3
+    (↑ TOPIC) = ↓1
+    ↓1 ∈ (↑ ADJUNCT)
+    (↓3 SUBJ)
+
+S → S LaterLength
+    (↑) = ↓1
+    ↓2 ∈ (↑ ADJUNCT)
+
+S → CountedTime NP[CASE=NOM] NP[CASE=DAT]
+    (↑ PRED) = 'BE-N <SUBJ>'
+    (↑ N_LEMMA) = ↓1 LEMMA
+    (↑ PREDICATIVE) = true
+    (↑ SUBJ) = ↓2
+    ↓3 ∈ (↑ ADJUNCT)
+    (↑ QUANT) = ↓1 QUANT
+    (↑ CARDINAL_VALUE) = ↓1 CARDINAL_VALUE
+    (↑ COORD_OP) = ↓1 COORD_OP
+    (↑ OPERAND_1) = ↓1 OPERAND_1
+    (↑ OPERAND_2) = ↓1 OPERAND_2
+    (↑ NUM_COMP) = ↓1 NUM_COMP
+    (↑ APPROX) = ↓1 APPROX
+
+S → CountedTime PART[CLITIC_CLASS=2P, ASPECT_PART=ALREADY] NP[CASE=NOM] NP[CASE=DAT]
+    (↑ PRED) = 'BE-N <SUBJ>'
+    (↑ N_LEMMA) = ↓1 LEMMA
+    (↑ PREDICATIVE) = true
+    (↑ SUBJ) = ↓3
+    ↓4 ∈ (↑ ADJUNCT)
+    (↑ QUANT) = ↓1 QUANT
+    (↑ CARDINAL_VALUE) = ↓1 CARDINAL_VALUE
+    (↑ COORD_OP) = ↓1 COORD_OP
+    (↑ OPERAND_1) = ↓1 OPERAND_1
+    (↑ OPERAND_2) = ↓1 OPERAND_2
+    (↑ NUM_COMP) = ↓1 NUM_COMP
+    (↑ APPROX) = ↓1 APPROX
+    ↓2 ∈ (↑ ADJ)
+
+S[Q_TYPE=WH] → AskedTime NP[CASE=NOM] NP[CASE=DAT]
+    (↑ PRED) = 'BE-N <SUBJ>'
+    (↑ N_LEMMA) = ↓1 LEMMA
+    (↑ PREDICATIVE) = true
+    (↑ SUBJ) = ↓2
+    ↓3 ∈ (↑ ADJUNCT)
+    (↑ QUANT) = ↓1 QUANT
+    (↑ CARDINAL_VALUE) = ↓1 CARDINAL_VALUE
+    (↑ COORD_OP) = ↓1 COORD_OP
+    (↑ OPERAND_1) = ↓1 OPERAND_1
+    (↑ OPERAND_2) = ↓1 OPERAND_2
+    (↑ NUM_COMP) = ↓1 NUM_COMP
+    (↑ APPROX) = ↓1 APPROX
+    (↑ Q_TYPE) = 'WH'
+    (↑ WH_LEMMA) = ↓1 WH_LEMMA
+
+S[Q_TYPE=WH] → AskedTime PART[CLITIC_CLASS=2P, ASPECT_PART=ALREADY] NP[CASE=NOM] NP[CASE=DAT]
+    (↑ PRED) = 'BE-N <SUBJ>'
+    (↑ N_LEMMA) = ↓1 LEMMA
+    (↑ PREDICATIVE) = true
+    (↑ SUBJ) = ↓3
+    ↓4 ∈ (↑ ADJUNCT)
+    (↑ QUANT) = ↓1 QUANT
+    (↑ CARDINAL_VALUE) = ↓1 CARDINAL_VALUE
+    (↑ COORD_OP) = ↓1 COORD_OP
+    (↑ OPERAND_1) = ↓1 OPERAND_1
+    (↑ OPERAND_2) = ↓1 OPERAND_2
+    (↑ NUM_COMP) = ↓1 NUM_COMP
+    (↑ APPROX) = ↓1 APPROX
+    ↓2 ∈ (↑ ADJ)
+    (↑ Q_TYPE) = 'WH'
+    (↑ WH_LEMMA) = ↓1 WH_LEMMA
+
+S → DayNow
+    (↑) = ↓1
+
+S → DayName AdvP
+    (↑) = ↓1
+    ↓2 ∈ (↑ ADJUNCT)
+    (↓2 ADV_TYPE) =c 'TIME'
+
+S → AdvP PART[LINK=AY] DayName
+    (↑) = ↓3
+    (↑ TOPIC) = ↓1
+    ↓1 ∈ (↑ ADJUNCT)
+    (↓1 ADV_TYPE) =c 'TIME'
+
+S → AdvP PART[LINK=AY] DayNow
+    (↑) = ↓3
+    (↑ TOPIC) = ↓1
+    ↓1 ∈ (↑ ADJUNCT)
+    (↓1 ADV_TYPE) =c 'TIME'
+
+S → S_CLOCK_NOW PART[COORD=AND] S
+    ↓1 ∈ (↑ CONJUNCTS)
+    ↓3 ∈ (↑ CONJUNCTS)
+    (↑ COORD) = 'AND'
+    ¬ (↓3 TIME_VALUE)
+
+S → S PART[COORD=AND] S_CLOCK_NOW
+    ↓1 ∈ (↑ CONJUNCTS)
+    ↓3 ∈ (↑ CONJUNCTS)
+    (↑ COORD) = 'AND'
+    ¬ (↓1 TIME_VALUE)
+
+S → S_CLOCK_NOW PUNCT[PUNCT_CLASS=COMMA] PART[COORD=AND] S
+    ↓1 ∈ (↑ CONJUNCTS)
+    ↓4 ∈ (↑ CONJUNCTS)
+    (↑ COORD) = 'AND'
+    ¬ (↓4 TIME_VALUE)
+
+S → S PUNCT[PUNCT_CLASS=COMMA] PART[COORD=AND] S_CLOCK_NOW
+    ↓1 ∈ (↑ CONJUNCTS)
+    ↓4 ∈ (↑ CONJUNCTS)
+    (↑ COORD) = 'AND'
+    ¬ (↓1 TIME_VALUE)
+
+S → S_CLOCK_NOW PART[COORD=BUT] S
+    ↓1 ∈ (↑ CONJUNCTS)
+    ↓3 ∈ (↑ CONJUNCTS)
+    (↑ COORD) = 'BUT'
+    ¬ (↓3 TIME_VALUE)
+
+S → S PART[COORD=BUT] S_CLOCK_NOW
+    ↓1 ∈ (↑ CONJUNCTS)
+    ↓3 ∈ (↑ CONJUNCTS)
+    (↑ COORD) = 'BUT'
+    ¬ (↓1 TIME_VALUE)
+
+S → S_CLOCK_NOW PUNCT[PUNCT_CLASS=COMMA] PART[COORD=BUT] S
+    ↓1 ∈ (↑ CONJUNCTS)
+    ↓4 ∈ (↑ CONJUNCTS)
+    (↑ COORD) = 'BUT'
+    ¬ (↓4 TIME_VALUE)
+
+S → S PUNCT[PUNCT_CLASS=COMMA] PART[COORD=BUT] S_CLOCK_NOW
+    ↓1 ∈ (↑ CONJUNCTS)
+    ↓4 ∈ (↑ CONJUNCTS)
+    (↑ COORD) = 'BUT'
+    ¬ (↓1 TIME_VALUE)
+
+S → S_CLOCK_NOW PART[COORD=SO] S
+    ↓1 ∈ (↑ CONJUNCTS)
+    ↓3 ∈ (↑ CONJUNCTS)
+    (↑ COORD) = 'SO'
+    ¬ (↓3 TIME_VALUE)
+
+S → S PART[COORD=SO] S_CLOCK_NOW
+    ↓1 ∈ (↑ CONJUNCTS)
+    ↓3 ∈ (↑ CONJUNCTS)
+    (↑ COORD) = 'SO'
+    ¬ (↓1 TIME_VALUE)
+
+S → S_CLOCK_NOW PUNCT[PUNCT_CLASS=COMMA] PART[COORD=SO] S
+    ↓1 ∈ (↑ CONJUNCTS)
+    ↓4 ∈ (↑ CONJUNCTS)
+    (↑ COORD) = 'SO'
+    ¬ (↓4 TIME_VALUE)
+
+S → S PUNCT[PUNCT_CLASS=COMMA] PART[COORD=SO] S_CLOCK_NOW
+    ↓1 ∈ (↑ CONJUNCTS)
+    ↓4 ∈ (↑ CONJUNCTS)
+    (↑ COORD) = 'SO'
+    ¬ (↓1 TIME_VALUE)
+
+S → S_CLOCK_NOW PUNCT[PUNCT_CLASS=COMMA] S
+    ↓1 ∈ (↑ CONJUNCTS)
+    ↓3 ∈ (↑ CONJUNCTS)
+    (↑ COORD) = 'JUXT'
+    ¬ (↓3 TIME_VALUE)
+    ¬ (↓3 COORD)
+
+S → S PUNCT[PUNCT_CLASS=COMMA] S_CLOCK_NOW
+    ↓1 ∈ (↑ CONJUNCTS)
+    ↓3 ∈ (↑ CONJUNCTS)
+    (↑ COORD) = 'JUXT'
+    ¬ (↓1 TIME_VALUE)
+    ¬ (↓1 COORD)
+
+S → PART[PFX=MAG] S_CLOCK
+    (↑) = ↓2
+    (↑ ASPECT) = ↓1 ASPECT
+    (↑ MOOD) = ↓1 MOOD
+
 S → PREP[PREP_TYPE=SOURCE] NP[CASE=NOM] NP[CASE=DAT]
     (↑ PRED) = 'BE-PP <SUBJ>'
     (↑ PREDICATIVE) = true
@@ -16615,6 +17100,22 @@ S_CLOCK → ClockTime
     (↑ PREDICATIVE) = true
 ```
 
+## S_CLOCK_NOW
+
+```text
+S_CLOCK_NOW → S_CLOCK PART[CLITIC_CLASS=2P, ASPECT_PART=ALREADY]
+    (↑) = ↓1
+    ↓2 ∈ (↑ ADJ)
+
+S_CLOCK_NOW → S_CLOCK PART[CLITIC_CLASS=2P, ASPECT_PART=STILL]
+    (↑) = ↓1
+    ↓2 ∈ (↑ ADJ)
+
+S_CLOCK_NOW → S_CLOCK_NOW PART[CLITIC_CLASS=2P]
+    (↑) = ↓1
+    ↓2 ∈ (↑ ADJ)
+```
+
 ## S_COND_COMP
 
 ```text
@@ -16839,6 +17340,7 @@ S_GAP → ADJ[PREDICATIVE] V[VOICE=AV]
     (↑ PREDICATIVE) = true
     (↓1 PREDICATIVE) =c true
     ¬ (↓1 STATIVE_PRED)
+    (↓1 LEMMA) ≠ 'bago'
 
 S_GAP → ADJ[PREDICATIVE] V[VOICE=AV] NP[CASE=GEN]
     (↑ PRED) = 'ADJ <SUBJ, XCOMP>'
@@ -16850,6 +17352,7 @@ S_GAP → ADJ[PREDICATIVE] V[VOICE=AV] NP[CASE=GEN]
     (↑ PREDICATIVE) = true
     (↓1 PREDICATIVE) =c true
     ¬ (↓1 STATIVE_PRED)
+    (↓1 LEMMA) ≠ 'bago'
 
 S_GAP → ADJ[PREDICATIVE] V[VOICE=AV] NP[CASE=DAT]
     (↑ PRED) = 'ADJ <SUBJ, XCOMP>'
@@ -16861,6 +17364,7 @@ S_GAP → ADJ[PREDICATIVE] V[VOICE=AV] NP[CASE=DAT]
     (↑ PREDICATIVE) = true
     (↓1 PREDICATIVE) =c true
     ¬ (↓1 STATIVE_PRED)
+    (↓1 LEMMA) ≠ 'bago'
 
 S_GAP → S_GAP PP[TIME_FRAME=PERIODIC]
     (↑) = ↓1
@@ -17425,6 +17929,28 @@ S_GAP → LinkedAdv PART[LINK=NG] S_GAP
 S_GAP → PART[POLARITY=NEG] LinkedAdv PART[LINK=NG] S_GAP
     (↑) = ↓4
     ↓2 ∈ (↑ ADJ)
+    (↓2 POLARITY) = 'NEG'
+    ¬ (↓1 MOOD)
+    ¬ (↓1 EXISTENTIAL)
+
+S_GAP → LengthOfTime PART[LINK=NA] S_GAP
+    (↑) = ↓3
+    ↓1 ∈ (↑ ADJUNCT)
+
+S_GAP → PART[POLARITY=NEG] LengthOfTime PART[LINK=NA] S_GAP
+    (↑) = ↓4
+    ↓2 ∈ (↑ ADJUNCT)
+    (↓2 POLARITY) = 'NEG'
+    ¬ (↓1 MOOD)
+    ¬ (↓1 EXISTENTIAL)
+
+S_GAP → LengthOfTime PART[LINK=NG] S_GAP
+    (↑) = ↓3
+    ↓1 ∈ (↑ ADJUNCT)
+
+S_GAP → PART[POLARITY=NEG] LengthOfTime PART[LINK=NG] S_GAP
+    (↑) = ↓4
+    ↓2 ∈ (↑ ADJUNCT)
     (↓2 POLARITY) = 'NEG'
     ¬ (↓1 MOOD)
     ¬ (↓1 EXISTENTIAL)
@@ -18794,6 +19320,28 @@ S_GAP_PREDADJ → LinkedAdv PART[LINK=NG] S_GAP_PREDADJ
 S_GAP_PREDADJ → PART[POLARITY=NEG] LinkedAdv PART[LINK=NG] S_GAP_PREDADJ
     (↑) = ↓4
     ↓2 ∈ (↑ ADJ)
+    (↓2 POLARITY) = 'NEG'
+    ¬ (↓1 MOOD)
+    ¬ (↓1 EXISTENTIAL)
+
+S_GAP_PREDADJ → LengthOfTime PART[LINK=NA] S_GAP_PREDADJ
+    (↑) = ↓3
+    ↓1 ∈ (↑ ADJUNCT)
+
+S_GAP_PREDADJ → PART[POLARITY=NEG] LengthOfTime PART[LINK=NA] S_GAP_PREDADJ
+    (↑) = ↓4
+    ↓2 ∈ (↑ ADJUNCT)
+    (↓2 POLARITY) = 'NEG'
+    ¬ (↓1 MOOD)
+    ¬ (↓1 EXISTENTIAL)
+
+S_GAP_PREDADJ → LengthOfTime PART[LINK=NG] S_GAP_PREDADJ
+    (↑) = ↓3
+    ↓1 ∈ (↑ ADJUNCT)
+
+S_GAP_PREDADJ → PART[POLARITY=NEG] LengthOfTime PART[LINK=NG] S_GAP_PREDADJ
+    (↑) = ↓4
+    ↓2 ∈ (↑ ADJUNCT)
     (↓2 POLARITY) = 'NEG'
     ¬ (↓1 MOOD)
     ¬ (↓1 EXISTENTIAL)
@@ -20968,6 +21516,10 @@ S_TIMED → S LaterAdv
     (↑) = ↓1
     ↓2 ∈ (↑ ADJUNCT)
     (↓1 VOICE)
+
+S_TIMED → S LaterLength
+    (↑) = ↓1
+    ↓2 ∈ (↑ ADJUNCT)
 ```
 
 ## S_WANTED_BY_AGENT
@@ -22292,6 +22844,50 @@ S_XCOMP[ACTOR_GAP=true] → PART[POLARITY=NEG] LinkedAdv PART[LINK=NG] S_XCOMP[A
     (↓2 POLARITY) = 'NEG'
     ¬ (↓1 MOOD)
     ¬ (↓1 EXISTENTIAL)
+
+S_XCOMP[SUBJ_GAP=true] → LengthOfTime PART[LINK=NA] S_XCOMP[SUBJ_GAP=true]
+    (↑) = ↓3
+    ↓1 ∈ (↑ ADJUNCT)
+
+S_XCOMP[SUBJ_GAP=true] → PART[POLARITY=NEG] LengthOfTime PART[LINK=NA] S_XCOMP[SUBJ_GAP=true]
+    (↑) = ↓4
+    ↓2 ∈ (↑ ADJUNCT)
+    (↓2 POLARITY) = 'NEG'
+    ¬ (↓1 MOOD)
+    ¬ (↓1 EXISTENTIAL)
+
+S_XCOMP[SUBJ_GAP=true] → LengthOfTime PART[LINK=NG] S_XCOMP[SUBJ_GAP=true]
+    (↑) = ↓3
+    ↓1 ∈ (↑ ADJUNCT)
+
+S_XCOMP[SUBJ_GAP=true] → PART[POLARITY=NEG] LengthOfTime PART[LINK=NG] S_XCOMP[SUBJ_GAP=true]
+    (↑) = ↓4
+    ↓2 ∈ (↑ ADJUNCT)
+    (↓2 POLARITY) = 'NEG'
+    ¬ (↓1 MOOD)
+    ¬ (↓1 EXISTENTIAL)
+
+S_XCOMP[ACTOR_GAP=true] → LengthOfTime PART[LINK=NA] S_XCOMP[ACTOR_GAP=true]
+    (↑) = ↓3
+    ↓1 ∈ (↑ ADJUNCT)
+
+S_XCOMP[ACTOR_GAP=true] → PART[POLARITY=NEG] LengthOfTime PART[LINK=NA] S_XCOMP[ACTOR_GAP=true]
+    (↑) = ↓4
+    ↓2 ∈ (↑ ADJUNCT)
+    (↓2 POLARITY) = 'NEG'
+    ¬ (↓1 MOOD)
+    ¬ (↓1 EXISTENTIAL)
+
+S_XCOMP[ACTOR_GAP=true] → LengthOfTime PART[LINK=NG] S_XCOMP[ACTOR_GAP=true]
+    (↑) = ↓3
+    ↓1 ∈ (↑ ADJUNCT)
+
+S_XCOMP[ACTOR_GAP=true] → PART[POLARITY=NEG] LengthOfTime PART[LINK=NG] S_XCOMP[ACTOR_GAP=true]
+    (↑) = ↓4
+    ↓2 ∈ (↑ ADJUNCT)
+    (↓2 POLARITY) = 'NEG'
+    ¬ (↓1 MOOD)
+    ¬ (↓1 EXISTENTIAL)
 ```
 
 ## S_XCOMP_BARE
@@ -22904,6 +23500,16 @@ SubordClause → GERUND[VOICE=AV] NP[CASE=DAT]
     (↑ REL-PRO) = ((ADJUNCT ↑) SUBJ)
     (↑ REL-PRO CASE)
     ↓2 ∈ (↑ ADJUNCT)
+
+SubordClause → CountedTime SubordClause
+    (↑) = ↓2
+    (↑ OFFSET) = ↓1
+    (↓2 SUBORD_TYPE) =c 'TEMP_AFTER'
+
+SubordClause → CountedTime SubordClause
+    (↑) = ↓2
+    (↑ OFFSET) = ↓1
+    (↓2 SUBORD_TYPE) =c 'TEMP_BEFORE'
 ```
 
 ## SurroundingsClause
@@ -23525,4 +24131,44 @@ WeatherPred → AmbientAdj
     (↑ IMPERSONAL) = true
     (↑ COMP_DEGREE) = ↓1 COMP_DEGREE
     (↑ SUBJ PRED) = 'PRO'
+```
+
+## WholeTime
+
+```text
+WholeTime → Q[WHOLE=true] PART[LINK=NA] PeriodNoun
+    (↑) = ↓3
+    (↑ LENGTH) = true
+    (↑ QUANT) = 'WHOLE'
+    (↑ WHOLE) = true
+
+WholeTime → Q[WHOLE=true] PART[LINK=NA] ADV[LEMMA=maghapon]
+    (↑) = ↓3
+    (↑ LENGTH) = true
+    (↑ QUANT) = 'WHOLE'
+    (↑ WHOLE) = true
+
+WholeTime → Q[WHOLE=true] PART[LINK=NA] ADV[LEMMA=magdamag]
+    (↑) = ↓3
+    (↑ LENGTH) = true
+    (↑ QUANT) = 'WHOLE'
+    (↑ WHOLE) = true
+
+WholeTime → Q[WHOLE=true] PART[LINK=NG] PeriodNoun
+    (↑) = ↓3
+    (↑ LENGTH) = true
+    (↑ QUANT) = 'WHOLE'
+    (↑ WHOLE) = true
+
+WholeTime → Q[WHOLE=true] PART[LINK=NG] ADV[LEMMA=maghapon]
+    (↑) = ↓3
+    (↑ LENGTH) = true
+    (↑ QUANT) = 'WHOLE'
+    (↑ WHOLE) = true
+
+WholeTime → Q[WHOLE=true] PART[LINK=NG] ADV[LEMMA=magdamag]
+    (↑) = ↓3
+    (↑ LENGTH) = true
+    (↑ QUANT) = 'WHOLE'
+    (↑ WHOLE) = true
 ```

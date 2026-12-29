@@ -86,6 +86,7 @@ class Grammar:
             extraction,
             first_phrases,
             joined_verbs,
+            lengths_of_time,
             linked_adverbs,
             negation,
             nominal,
@@ -100,6 +101,7 @@ class Grammar:
             subordination,
             time_clauses,
             time_phrases,
+            time_predicates,
             wanting,
         )
 
@@ -126,6 +128,8 @@ class Grammar:
         set_words.register_rules(rules)
         between_phrases.register_rules(rules)
         linked_adverbs.register_rules(rules)
+        lengths_of_time.register_rules(rules)
+        time_predicates.register_rules(rules)
         place_words.register_rules(rules)
         place_predicates.register_rules(rules)
         first_phrases.register_rules(rules)

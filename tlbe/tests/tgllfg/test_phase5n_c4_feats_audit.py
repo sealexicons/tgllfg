@@ -99,11 +99,11 @@ def test_binary_feats_count_matches_audit() -> None:
     (*uwi* "return home", *kumain* "eat") and ``FEELING`` → 88 (*gutom*)
     and ``PERSON_OBJ`` → 89 (*hulihin* "catch").
     #334 adds ``EVENT`` → 90 (*piyesta*, *eleksiyon*) and ``PLACE`` and
-    ``TRIP`` → 92 (*bukid*, *biyahe*).
+    ``TRIP`` → 92 (*bukid*, *biyahe*) and ``LENGTH`` → 93 (*tatlong oras*).
     Drift means update both the doc and this assertion together."""
-    assert len(BINARY_FEATS) == 92, (
+    assert len(BINARY_FEATS) == 93, (
         f"BINARY_FEATS has {len(BINARY_FEATS)} entries; "
-        f"docs/feats-binary-audit.md says 92. "
+        f"docs/feats-binary-audit.md says 93. "
         f"Update both together if the audit changes."
     )
 

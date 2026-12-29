@@ -46,7 +46,7 @@ discourse — see the plan's "Migration strategy" §H.
 from itertools import product
 
 from ..core.feats import TIME_CLASSES
-from ._helpers import _NOT_A_PRONOUN, _eqs, _object_after_dat
+from ._helpers import _NOT_A_PRONOUN, _NOT_BAGO, _eqs, _object_after_dat
 from .grammar import Rule
 
 
@@ -272,6 +272,7 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑ PREDICATIVE) = true",
             "(↓1 PREDICATIVE) =c true",
             "¬ (↓1 STATIVE_PRED)",
+            _NOT_BAGO,
         ],
     ))
     rules.append(Rule(
@@ -287,6 +288,7 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑ PREDICATIVE) = true",
             "(↓1 PREDICATIVE) =c true",
             "¬ (↓1 STATIVE_PRED)",
+            _NOT_BAGO,
         ],
     ))
     rules.append(Rule(
@@ -302,6 +304,7 @@ def register_rules(rules: list[Rule]) -> None:
             "(↑ PREDICATIVE) = true",
             "(↓1 PREDICATIVE) =c true",
             "¬ (↓1 STATIVE_PRED)",
+            _NOT_BAGO,
         ],
     ))
 

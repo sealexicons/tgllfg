@@ -64,10 +64,14 @@ punctuation), no reordering is performed.
 
 *Na* "already" stays behind a number phrase that is the predicate, and a
 pronoun that is its subject stays there too (``Limang taon na siya.``, #293).
+If the number says how long something goes on, both belong to the clause
+behind the linker (``Limang taon na akong nagtatrabaho.``), and *nang* is *na*
+and the linker (``Limang taon nang nagtatrabaho si Ana.``, #334).
 """
 
 from collections.abc import Mapping
 from dataclasses import dataclass
+from itertools import takewhile
 
 from tgllfg.core.common import MorphAnalysis, Token
 from tgllfg.core.feats import (
@@ -79,6 +83,8 @@ DEFAULT_PRIORITY: int = 999
 
 # Nouns in a time phrase, with *medya* "half past" (#291)
 _TIME_NOUN_CLASSES = (*TIME_CLASSES, "FRACTION")
+# Adverbs that say how long, also in *buong maghapon* (#334)
+_WHOLE_DAY = ("maghapon", "magdamag")
 
 
 @dataclass(frozen=True)
@@ -189,6 +195,14 @@ def _find_verbless_anchor(
     clitics, or only punctuation / PART). Caller falls back to
     no-op."""
     start = _after_first_phrase(analyses)
+    # ``Buong araw akong wala sa bahay.``
+    length = _length_end(analyses, start)
+    if length is not None:
+        link = _pronouns_end(analyses, length)
+        if link < len(analyses) and _is_linker(analyses[link]):
+            predicate = _predicate_end_after(analyses, link)
+            if predicate is not None:
+                return predicate
     for i, cands in enumerate(analyses[start:], start):
         if not cands:
             continue
@@ -637,13 +651,17 @@ def _predicate_after_linked_adverb(
         or _is_nominative_dem(analyses[adverb])
     ):
         adverb -= 1
-    if adverb < 0 or not _is_linked_adverb(analyses[adverb]):
+    start = _linked_phrase_start(analyses, adverb + 1)
+    if start is None:
         return None
     link = _pronouns_end(analyses, i)
-    if link == len(analyses) or not _is_linker(analyses[link]):
+    if link == len(analyses) or not _is_linker(analyses[link]) or (
+        # ``limang taon ako nang namatay ang lolo`` "when"
+        start < adverb and any(ma.lemma == "nang" for ma in analyses[link])
+    ):
         return None
     end = _predicate_end_after(analyses, link)
-    if _may_start_first_phrase(analyses, adverb):
+    if _may_start_first_phrase(analyses, start):
         return end
     # ``Dapat palagi kang nasa bahay.`` ``Dapat lagi kang mag-aral.`` has a rule
     # with the pronoun in its place.
@@ -807,6 +825,7 @@ def _first_phrase_start(
     for start in range(end):
         if _may_start_first_phrase(analyses, start) and (
             _place_end(analyses, start) == end
+            or _length_end(analyses, start) == end
         ):
             return start
     start = end
@@ -979,6 +998,11 @@ def _is_inside_first_phrase(analyses: list[list[MorphAnalysis]], i: int) -> bool
     after = i + 1
     while after < len(analyses) and _is_clitic_token(analyses[after]):
         after += 1
+    if any(  # *Tatlong siya oras kumain*
+        (_length_end([*analyses[:i], *analyses[after:]], start) or 0) > i
+        for start in range(i)
+    ):
+        return True
     if after < len(analyses) and any(
         ma.feats.get("MARKER") == "NG" or ma.lemma in ("nang", "-ng")
         for ma in analyses[after]
@@ -1005,6 +1029,206 @@ def _is_clock_marker(cands: list[MorphAnalysis]) -> bool:
     """*Alas*, and *alasotso* as one word."""
     return any(
         "CLOCK_MARKER" in ma.feats or "TIME_VALUE" in ma.feats for ma in cands
+    )
+
+
+def _clock_time_end(analyses: list[list[MorphAnalysis]], start: int) -> int | None:
+    """Where the clock time ends that starts at `start`, if there is one: *alas
+    otso*, *mga alas-otso y medya*, *alas diyes kinse*, *mag-aalas dos*."""
+    def is_a(j: int, *names: str) -> bool:
+        return j < len(analyses) and any(
+            name in ma.feats for ma in analyses[j] for name in names
+        )
+
+    i = start
+    while is_a(i, "PLURAL_MARKER", "PFX"):
+        i += 1
+    if is_a(i, "TIME_VALUE"):  # *alasotso*, *ala una*
+        i += 1
+    elif is_a(i, "CLOCK_MARKER"):
+        i += 1
+        if i < len(analyses) and any(
+            ma.feats.get("PUNCT_CLASS") == "HYPHEN" for ma in analyses[i]
+        ):
+            i += 1
+        if not is_a(i, "CARDINAL_VALUE"):
+            return None
+        i += 1
+    else:
+        return None
+    while is_a(i, "MINUTE_OP") or is_a(i, "SPANISH") or i > start and any(
+        ma.feats.get("SEM_CLASS") == "FRACTION"
+        for cands in analyses[i:i + 1] for ma in cands
+    ):
+        i += 1
+    return i
+
+
+def _length_end(analyses: list[list[MorphAnalysis]], start: int) -> int | None:
+    """Where the length of time ends that starts at `start`, if there is one:
+    *tatlong oras*, *mga dalawampu't limang taon*, *ilang araw*, *buong gabi*,
+    *buong magdamag*, *isang oras at labinlimang minuto* (#334)."""
+    def is_a(j: int, *names: str) -> bool:
+        return j < len(analyses) and any(
+            ma.feats.get(name) not in (None, False)
+            for ma in analyses[j] for name in names
+        )
+
+    i = start
+    while is_a(i, "APPROX", "PLURAL_MARKER", "COMP_PHRASE"):
+        i += 1
+    is_whole = is_a(i, "WHOLE")
+    if not is_whole and not (i < len(analyses) and (
+        _is_quantity(analyses[i])
+        or any(ma.lemma == "kalahati" for ma in analyses[i])
+    )):
+        return None
+    i += 1
+    while (
+        i + 1 < len(analyses)
+        and any(ma.feats.get("COORD") == "AND" for ma in analyses[i])
+        and _is_quantity(analyses[i + 1])
+    ):
+        i += 2
+    if i + 1 >= len(analyses) or not _is_linker(analyses[i]) or not any(
+        ma.feats.get("SEM_CLASS") == "PERIOD"
+        or ma.lemma == "linggo" or ma.lemma in PARTS_OF_DAY
+        or is_whole and ma.lemma in _WHOLE_DAY
+        for ma in analyses[i + 1]
+    ):
+        return None
+    end = i + 2
+    if end < len(analyses) and any(
+        ma.feats.get("COORD") == "AND" for ma in analyses[end]
+    ):
+        return _length_end(analyses, end + 1) or end
+    return end
+
+
+def _long_time_end(
+    analyses: list[list[MorphAnalysis]], start: int
+) -> int | None:
+    """:func:`_length_end`, also for *matagal* "long", *maghapon* "all day" and
+    *magdamag* "all night"."""
+    if any(
+        ma.pos == "ADJ" and ma.lemma == "tagal"
+        or ma.pos == "ADV" and ma.lemma in _WHOLE_DAY
+        for ma in analyses[start]
+    ):
+        return start + 1
+    return _length_end(analyses, start)
+
+
+def _linked_phrase_start(
+    analyses: list[list[MorphAnalysis]], end: int
+) -> int | None:
+    """Where the adverb or length of time starts that ends in front of `end`
+    and that a linker can follow: *palagi*, *tatlong oras*."""
+    if end and _is_linked_adverb(analyses[end - 1]):
+        return end - 1
+    return next((
+        start for start in range(end)
+        if _may_start_first_phrase(analyses, start)
+        and _long_time_end(analyses, start) == end
+    ), None)
+
+
+def _split_nang_after_length(
+    analyses: list[list[MorphAnalysis]],
+) -> list[list[MorphAnalysis]]:
+    """*Nang* behind a length of time is *na* "already" and the linker (#334)::
+
+        tatlong oras nang kumakain si Ana   tatlong oras na -ng kumakain si Ana
+        limang oras ka nang nandito         limang oras ka na -ng nandito
+
+    In ``limang taon ako nang namatay ang lolo`` "I was five when grandfather
+    died", the clause behind *nang* has a subject of its own."""
+    result = list(analyses)
+    for i in reversed(range(1, len(analyses) - 1)):
+        if not any(ma.lemma == "nang" for ma in analyses[i]):
+            continue
+        end = i
+        while end and _is_clitic_token(analyses[end - 1]):
+            end -= 1
+        between = analyses[end:i]
+        if (
+            _linked_phrase_start(analyses, end) is None
+            or not any(
+                _long_time_end(analyses, start) == end for start in range(end)
+            )
+            or any(_may_be_already(cands) for cands in between)
+            or _predicate_end_after(analyses, i) is None
+        ):
+            continue
+        clause = _until_next_clause(analyses[i + 1:])
+        if _has_nominative(between) and _has_nominative(clause):
+            continue
+        already = [ma for ma in _word("na") if ma.feats.get("is_clitic") is True]
+        result[i:i + 1] = [already, _word("-ng")]
+    return result
+
+
+def _until_next_clause(
+    analyses: list[list[MorphAnalysis]],
+) -> list[list[MorphAnalysis]]:
+    return list(takewhile(
+        lambda cands: not any(
+            ma.pos == "PUNCT" or "COMP_TYPE" in ma.feats for ma in cands
+        ),
+        analyses,
+    ))
+
+
+def _is_na_after_length(analyses: list[list[MorphAnalysis]], i: int) -> bool:
+    """True for *na* "already" in ``Ilang oras na bang natutulog si Ana?``: a
+    linker comes last, so it isn't followed by a particle (#334)."""
+    return (
+        i + 1 < len(analyses)
+        and _is_adv_clitic(analyses[i + 1])
+        and _linked_phrase_start(analyses, i) is not None
+        and not _is_linked_adverb(analyses[i - 1])
+    )
+
+
+def _is_before_length(analyses: list[list[MorphAnalysis]], i: int) -> bool:
+    """True for *nang* in ``Natulog siya nang tatlong oras.``"""
+    return i + 1 < len(analyses) and _length_end(analyses, i + 1) is not None
+
+
+def _starts_a_clause(analyses: list[list[MorphAnalysis]], i: int) -> bool:
+    return i == 0 or _opens_clause(analyses[i - 1])
+
+
+def _is_after_clock_time(analyses: list[list[MorphAnalysis]], i: int) -> bool:
+    """True for *na* in ``Alas dos na.``, which is "already" there. A clock time
+    has no linker (#334)."""
+    return any(
+        _starts_a_clause(analyses, start)
+        and _clock_time_end(analyses, start) == i
+        for start in range(i)
+    )
+
+
+def _is_after_day(
+    analyses: list[list[MorphAnalysis]], i: int, *classes: str
+) -> bool:
+    """True for *na* and *pa* in ``Lunes na.``, ``Gabi na ngayon.`` and ``Umaga
+    na nang umuwi siya.`` (#334): a noun of one of the `classes` starts the
+    clause, and nothing that the noun could be linked to follows."""
+    if i == 0 or not _starts_a_clause(analyses, i - 1) or not any(
+        "ASPECT_PART" in ma.feats for ma in analyses[i]
+    ) or not any(
+        ma.pos == "NOUN" and ma.feats.get("SEM_CLASS") in classes
+        for ma in analyses[i - 1]
+    ):
+        return False
+    after = _skip_particles(analyses, i + 1)
+    return after == len(analyses) or any(
+        ma.pos == "PUNCT" or "ORTHOGRAPHIC_TERMINATOR" in ma.feats
+        or ma.lemma == "nang"
+        or ma.pos == "ADV" and "DEIXIS_TIME" in ma.feats
+        or "COORD" in ma.feats
+        for ma in analyses[after]
     )
 
 
@@ -1052,7 +1276,7 @@ def _after_first_phrase(analyses: list[list[MorphAnalysis]]) -> int:
             end += 1
         is_first_phrase = end > 0 and _is_time_phrase(rest[:end])
         if not is_first_phrase:
-            place = _place_end(rest, 0)
+            place = _place_end(rest, 0) or (_length_end(rest, 0) if rest else None)
             is_first_phrase = place is not None
             end = place or int(
                 any(ma.pos == "ADV" for cands in rest[:1] for ma in cands)
@@ -1350,7 +1574,9 @@ def _quantity_of_subject(
         for ma in analyses[i]
     ):
         return None
-    if i + 1 < len(analyses) and _is_linker(analyses[i + 1]):
+    if i + 1 < len(analyses) and _is_linker(analyses[i + 1]) and not any(
+        ma.lemma == "nang" for ma in analyses[i + 1]
+    ):  # In ``limang taon na siya nang umalis si Ana``, *nang* is "when"
         return None
     if _predicate_after_first_pron(analyses, i) is not None:
         return None
@@ -2083,6 +2309,8 @@ def _ends_clause(before: list[list[MorphAnalysis]]) -> bool:
             or ma.feats.get("DISCOURSE") == "GO_AHEAD"
             for ma in words[0]
         )
+    if _clock_time_end(words, 0) == len(words) < len(before):
+        return True  # *Alas otso na*
     has_subject = _has_nominative(words) or any(
         "KITA" in ma.feats for cands in words for ma in cands
     )
@@ -2430,12 +2658,18 @@ def disambiguate_homophone_clitics(
                 ma for ma in cands if (ma.pos == "PART") == is_opener
             ])
             continue
-        if _is_before_clock_time(analyses, i):
+        if _is_before_clock_time(analyses, i) or _is_before_length(analyses, i):
             # ``Kumain ang bata nang alas otso.``: a clock time is no kind
-            # of child, so this *nang* is never the linker (#291).
+            # of child, so this *nang* is never the linker (#291). Nor is it
+            # before a length of time (#334).
             cands = [
                 ma for ma in cands
-                if ma.lemma != "nang" or "COMP_TYPE" in ma.feats
+                if ma.lemma != "nang" or ("COMP_TYPE" in ma.feats) != (
+                    # *pagkatapos nang tatlong araw*, for *ng*
+                    i > 0 and any(
+                        b.lemma == "pagkatapos" for b in analyses[i - 1]
+                    )
+                )
             ]
         before = i - 1
         if before > 0 and _is_comma_token(analyses[before]):
@@ -2463,6 +2697,9 @@ def disambiguate_homophone_clitics(
         after = analyses[i + 1] if i + 1 < len(analyses) else []
         if (
             _is_before_first_pron(analyses, i)
+            or _is_after_clock_time(analyses, i)
+            or _is_na_after_length(analyses, i)
+            or _is_after_day(analyses, i, *_TIME_NOUN_CLASSES)
             or _is_na_after_quantity(analyses, i)
             # the first *na* of ``alam na niya na limang taon ang bata``
             or _is_na_before_quantity(analyses, i + 2)
@@ -3524,6 +3761,7 @@ def reorder_clitics(
     if not analyses:
         return analyses
 
+    analyses = _split_nang_after_length(analyses)
     analyses = [
         # ``Kaya hindi na ako umalis.``: "so", and not "be able" (#332)
         [ma for ma in cands if ma.pos == "PART"]
@@ -3673,6 +3911,8 @@ def _reorder_clause(
         # docstring for the deeper architectural rationale.
         and not _is_post_existential_pa(analyses, i)
         and not _is_na_after_quantity(analyses, i)
+        # ``Lunes na.``: without the particle, a day is no clause (#334)
+        and not _is_after_day(analyses, i, "DAY", "MONTH", "SEASON")
     ]
     if not pron_indices and not adv_indices:
         return analyses
