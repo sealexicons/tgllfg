@@ -10,7 +10,7 @@ time, which is its ``OBJ``. ``TimeName`` is one name and ``TimeNames`` one or
 several:
 
 * a day, month, season or part of the day: *noong Lunes*, *tuwing umaga*;
-* a feast or another event (``EVENT``): *noong Pasko*, *tuwing piyesta*;
+* a feast or another event (``EVENT``): *noong eleksiyon*, *tuwing piyesta*;
 * a time and what it belongs to: *tuwing araw ng Pasko*, *noong katapusan ng
   buwan*, *tuwing Lunes ng umaga*;
 * a time with a number: *noong unang panahon*, *noong 1990*;
@@ -196,16 +196,19 @@ def _position_rules() -> list[Rule]:
             "¬ (↓1 CONJUNCTS)", "¬ (↓1 SEM_CLASS)", "¬ (↓1 ADV_TYPE)",
             _NOT_A_PRONOUN,
         ]))
+        # ``Ang piyesta ay hindi tuwing Hunyo.`` Without *ay*, *hindi* is
+        # outside the clause.
         for (time, subject), is_event in product(
-            ((1, 2), (3, 1)),
+            ((1, 2), (3, 1), (4, 1)),
             # *ang piyesta*, *iyon*, or *ang piyesta at ang sayawan*. An event
             # isn't a person: ``Noong bata siya`` is a clause.
             (["(↓{0} PRED)", "¬ (↓{0} HUMAN)"], ["(↓{0} COORD)"]),
         ):
             after_ay = subject == 1
+            hindi = ["PART[POLARITY=NEG]"] if time == 4 else []
             rules.append(Rule(
                 "S",
-                ["NP[CASE=NOM]", "PART[LINK=AY]", phrase] if after_ay
+                ["NP[CASE=NOM]", "PART[LINK=AY]", *hindi, phrase] if after_ay
                 else [phrase, "NP[CASE=NOM]"],
                 [
                     "(↑ PRED) = 'BE-PP <SUBJ>'",
@@ -213,6 +216,10 @@ def _position_rules() -> list[Rule]:
                     f"(↑ PRED-PP) = ↓{time}",
                     "(↑ PREDICATIVE) = true",
                     *(["(↑ TOPIC) = ↓1"] if after_ay else []),
+                    *([
+                        "(↑ POLARITY) = 'NEG'", "¬ (↓3 MOOD)",
+                        "¬ (↓3 EXISTENTIAL)",
+                    ] if hindi else []),
                     *(e.format(subject) for e in is_event),
                 ],
             ))

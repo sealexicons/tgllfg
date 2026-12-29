@@ -164,6 +164,11 @@ DiagKind = Literal[
     "denied-phrase-read-as-clause",
     "topic-behind-focus",
     "pronoun-read-as-place",
+    # #334: *sa Sabado* read as the place where somebody isn't, or *sa bahay* as
+    # something else than that place, and "the one at home" for an unknown word
+    # and *sa bahay*. Both blocking.
+    "time-and-place-confused",
+    "word-skipped-before-phrase",
     # #332: the wrong person or thing in a clause without its own, clauses
     # that something else than a comma joins, and a clause that isn't what a
     # noun is about. All blocking.

@@ -434,7 +434,8 @@ def register_rules(rules: list[Rule]) -> None:
     rules.append(Rule(
         "S_GAP",
         ["PART[POLARITY=NEG]", "S_GAP"],
-        ["(↑) = ↓2", "(↑ POLARITY) = 'NEG'"],
+        # *wala* has its own rules in cfg/place_predicates.py
+        ["(↑) = ↓2", "(↑ POLARITY) = 'NEG'", "¬ (↓1 EXISTENTIAL)"],
     ))
 
     # --- Phase 9.X.c40: deictic LOC_EXISTENTIAL pre-V mod in S_GAP -

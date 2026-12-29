@@ -6683,7 +6683,7 @@
 - citation: pasko
   pos: NOUN
   gloss: Christmas
-  feats: {EVENT: true}
+  feats: {SEM_CLASS: SEASON}
   source: audit-corpus
   loan: SPANISH
 

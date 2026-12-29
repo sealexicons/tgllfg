@@ -20,7 +20,7 @@ Two more wrong readings end the time too early:
 
 * *Tuwing Lunes, Martes at Biyernes ang klase* as "every Monday, the class is
   Tuesday and Friday" is rejected;
-* *Kumain siya noong araw ng Pasko* as "he ate Christmas in the old days" is
+* *Kumain siya noong araw ng piyesta* as "he ate the feast in the old days" is
   only less likely (:func:`split_times`), because *Nagdaos sila noong umaga ng
   miting* does say what they held.
 """

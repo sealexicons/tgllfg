@@ -2339,7 +2339,7 @@ def _parse_rank(
     nearer one, and adjectives about nobody
     (:func:`~tgllfg.lmt.shared_subjects.unlikely_sharing`), people who rain
     (:func:`_raining_people`), states read as abilities
-    (:func:`_states_as_abilities`), "in the old days" for *noong araw ng Pasko*
+    (:func:`_states_as_abilities`), "in the old days" for *noong araw ng miting*
     (:func:`~tgllfg.lmt.time_names.split_times`), who acts in both clauses
     (:func:`_shared_actors`, :func:`_same_actors`), *hindi* before joined verbs
     (:func:`_shared_negations`), *mabuti at* "it's good that"

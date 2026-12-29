@@ -47,6 +47,9 @@ group.
 | ClockTime | Clock time | Non-terminal for *alas otso*, *alasotso*, *alas otso y medya* and *alas otso ng gabi*, but no other time noun. It can start a clause: `Alas otso siya kumain.` (#291) |
 | FirstPhrase | Phrase that starts a clause | Non-terminal for a time, place, person or reason before a clause without a comma or *ay*, which is the clause's `FOCUS`: a `DayP`, a `ClockTime`, *noong Lunes*, *taun-taon*, a *sa* or *kay* phrase, *dito*, or a phrase with *para*, *mula*, *dahil* and the like, but not *tungkol*. A `PartOfDay` (*umaga*) is one only before a verb, and a `LaterTime` can follow: `Bukas ng gabi nang alas otso siya aalis.` See `cfg/first_phrases.py` (#334). |
 | SurroundingsClause | Adjective without a subject | Non-terminal for *mainit* or *hindi mainit* after a `FirstPhrase`: `Dito mainit.`, `Sa Maynila ay hindi mainit.` (#334) |
+| SaGap, PrepGap, AwayGap | Phrase as the predicate, without its subject | Non-terminals for a *sa* phrase, *akin* or *sa 2020* (`SaGap`), a phrase with *para*, *tungkol*, *buhat* or *mula* (`PrepGap`), and *wala* without a place (`AwayGap`). `AfterAy` is any of them after an *ang* phrase and *ay*, and `AfterAng` any of them after *ang* alone, where a `MarkedSaGap` must have its *sa* or *kay* (`MarkedSa`): `Ang libro ay sa akin.`, `Alin ang sa iyo?` A `PrepGap` can also describe a noun: `ang librong para sa bata`. See `cfg/place_predicates.py` (#334). |
+| Wala, WalaSubject | *Wala* "not at" and its subject | Non-terminals for *wala* in `Wala siya kahapon sa bahay.`, and for an *ang* phrase or pronoun that nothing describes, unlike the one in `Wala akong nakita.` (#334) |
+| SaNumber | *Sa* and a year or clock time | Non-terminal for *sa 2020* and *sa alas otso* as a predicate: `Sa alas otso ang miting.` (#334) |
 | S[FRONT=ANG] | Clause with an *ang* phrase and *ay* | An `S` that starts with its *ang* phrase and *ay*. A time or place can come before it: `Bukas, ang bata ay tatakbo.` `FRONT` is only part of the category, and isn't in the f-structure (#334). |
 | S_CLOCK | Clause that is a clock time | Non-terminal for "it is eight", made from `ClockTime`. Only two of them can be joined: `nang alas otso o alas nuwebe` (#291). |
 | S_GAP_WANTED | Clause about what is wanted | Non-terminal for *gusto mong kainin*, where the gap is what is eaten: `Ano ang gusto mong kainin?` `S_GAP_WANTER` (*gustong kumain*, *pumayag na umalis*) has the person as the gap. Both can stand where `S_GAP` can. See `cfg/wanting.py`, which has more of them for *may gusto* (#330). After a verb such as *subukan* the clause is the subject: `Ano ang sinubukan mong gawin?` See `cfg/same_actor.py` (#332). |
@@ -308,7 +311,7 @@ links back here for glosses. Type column: `Binary` (`true` / absent),
 | DISTRIB_POSS | Binary | Distributive possessive (`kanya-kanya`). |
 | ELLIPSIS | Binary | Clause has an elided / contextually-recoverable subject (`Wala pa.`; Phase 9.X.c22). |
 | EMPHATIC | Binary | Clause carries emphasis. |
-| EVENT | Binary | Noun for a feast, a disaster, a meeting or another event (`Pasko`, `bagyo`, `klase`), or for its beginning or end (`simula`, `katapusan`). After `noong` and `tuwing` it says when: `noong eleksyon`, `tuwing katapusan ng buwan` (S&O 1972 §6.8; #334). |
+| EVENT | Binary | Noun for a feast, a disaster, a meeting or another event (`piyesta`, `bagyo`, `klase`), or for its beginning or end (`simula`, `katapusan`). After `noong` and `tuwing` it says when: `noong eleksyon`, `tuwing katapusan ng buwan` (S&O 1972 §6.8; #334). |
 | EXCLAM | Binary | `ang`-exclamative predication (`Ang ganda-ganda mo!`) — Phase 10.E.1. |
 | EXISTENTIAL | Binary | Clause is existential (`may`, `mayroon`). |
 | EXIST_NEG_PREMOD | Binary | Matrix marker on the negative-existential pre-N modifier rule (Phase 10.J.post-12.2). |
@@ -329,7 +332,7 @@ links back here for glosses. Type column: `Binary` (`true` / absent),
 | KASING_N | Binary | ADJ surface derived from a NOUN via `kasing-` (Phase 8.L). |
 | LEAVE_CLASS | Binary | Verb of leaving a place (`alis`, `labas` "go out"): a *ng* phrase is the place left, and joins `ADJUNCT` (*Lumabas ka ng bahay*) (#288). |
 | LEXICALIZED | Binary | Surface is a frozen / lexicalized reduplication, not productively derived (Phase 10.G). |
-| LOC | F-structure | Where something is, mostly in a clause with `CLAUSE_TYPE=LOCATIVE_CLEFT` (`Sa bahay ang lapis.`, `Wala siya sa bahay.`). Also the day in `Sa Sabado ang parada.` and the *sa* phrase of *kasama*. With only `PRED: PRO` it is an understood place: `Wala siya.` "she isn't here" (#289). |
+| LOC | F-structure | Where something is, mostly in a clause with `CLAUSE_TYPE=LOCATIVE_CLEFT` (`Sa bahay ang lapis.`, `Wala siya sa bahay.`). Also the time in `Sa Sabado ang parada.` and `Sa 2020 ang miting.`, and the *sa* phrase of *kasama*. With only `PRED: PRO` it is an understood place: `Wala siya.` "she isn't here" (#289). |
 | LOC_EXISTENTIAL | Binary | Locative-existential reading. |
 | MENTION | Binary | Quoted span is a metalinguistic mention (mention-vs-use; pairs with `QUOTED`) — Phase 10.J.post-12.6. |
 | MGA_INTERNAL | Binary | N is marked by `mga` via the N-level rule; simple-NP-rule disambiguation tag (Phase 9.X.c11). |

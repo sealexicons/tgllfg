@@ -26,6 +26,7 @@ Diagnostic policy:
   :func:`tgllfg.lmt.surroundings.check_surroundings`,
   :func:`tgllfg.lmt.time_names.check_time_names`,
   :func:`tgllfg.lmt.first_phrases.check_first_phrases`,
+  :func:`tgllfg.lmt.place_predicates.check_place_predicates`,
   :func:`tgllfg.lmt.shared_subjects.check_shared_subjects`,
   :func:`tgllfg.lmt.side_by_side.check_side_by_side` and
   :func:`tgllfg.lmt.reported_speech.check_reported_speech`.
@@ -58,6 +59,7 @@ from .common import intrinsics_for, stipulated_gfs_for
 from .first_phrases import check_first_phrases
 from .legacy import apply_lmt
 from .oblique_classifier import classify_oblique_slots
+from .place_predicates import check_place_predicates
 from .principles import compute_mapping
 from .reported_speech import check_reported_speech
 from .shared_subjects import check_shared_subjects
@@ -316,7 +318,8 @@ def apply_lmt_with_check(
     :func:`check_surroundings` one that wrongly reads an adjective as
     "it is ...", :func:`check_time_names` one that takes a time after *noong*
     for a clause, :func:`check_first_phrases` one in which *hindi* denies the
-    wrong thing, :func:`check_shared_subjects` one in which the wrong
+    wrong thing, :func:`check_place_predicates` one that takes *sa Sabado* for a
+    place, :func:`check_shared_subjects` one in which the wrong
     person acts in a clause that doesn't say who does,
     :func:`check_side_by_side` one that takes a comma for what joins two
     clauses, and :func:`check_reported_speech` one that takes *ang balita na
@@ -331,6 +334,7 @@ def apply_lmt_with_check(
         *check_surroundings(f, lex_items),
         *check_time_names(f, lex_items),
         *check_first_phrases(f, lex_items),
+        *check_place_predicates(f, lex_items),
         *check_shared_subjects(f, lex_items),
         *check_side_by_side(f, lex_items),
         *check_reported_speech(f),

@@ -550,6 +550,7 @@ def _predicate_after_first_pron(
                     umalis si Ana at kahapon nakita ko ang isda
         kahapon ako nasa Maynila            kahapon nasa Maynila ako
         sa bahay siya kumain                sa bahay kumain siya
+        hindi siya sa bahay                 hindi sa bahay siya
 
     Pronouns follow the first phrase, not the first word. So the noun in
     front of this one doesn't own it, and neither does a verb in an earlier
@@ -557,10 +558,14 @@ def _predicate_after_first_pron(
     """
     if not _is_pron_clitic(analyses[i]):
         return None
+    is_subject = any(ma.feats.get("CASE") == "NOM" for ma in analyses[i])
+    if is_subject:
+        phrase = _phrase_behind_hindi_end(analyses, i)
+        if phrase is not None:
+            return phrase
     end = _predicate_end_after(analyses, i)
     if end is None or _first_phrase_start(analyses, i) is None:
         return None
-    is_subject = any(ma.feats.get("CASE") == "NOM" for ma in analyses[i])
     if not is_subject and (
         # ``Noong kaarawan ko, ...`` "on my birthday"
         i and any(ma.feats.get("EVENT") is True for ma in analyses[i - 1])
@@ -569,6 +574,42 @@ def _predicate_after_first_pron(
     ):
         return None
     return end
+
+
+def _is_plain_hindi(cands: list[MorphAnalysis]) -> bool:
+    """*Hindi*, and not *huwag* or *wala*."""
+    return _is_neg_part(cands) and not (
+        _is_huwag(cands) or _is_existential_head(cands)
+    )
+
+
+def _phrase_behind_hindi_end(
+    analyses: list[list[MorphAnalysis]], i: int
+) -> int | None:
+    """If ``analyses[i]`` stands between *hindi* and a place, time or *para sa*
+    phrase that is the predicate, the last word of that phrase (#334)::
+
+        hindi siya sa bahay                 hindi sa bahay siya
+        hindi ito para sa iyo               hindi para sa iyo ito
+
+    None if a predicate follows the phrase: ``Hindi siya sa bahay kumain.``
+    """
+    before = i - 1
+    while before > 0 and _is_clitic_token(analyses[before]):
+        before -= 1
+    if before < 0 or not _is_plain_hindi(analyses[before]):
+        return None
+    start = _skip_particles(analyses, i + 1)
+    end = _place_end(analyses, start)
+    if end is None:
+        end = start
+        while end < len(analyses) and _is_in_time_phrase(analyses, end):
+            end += 1
+        if not _is_time_phrase(analyses[start:end]):
+            return None
+    if _predicate_end_after(analyses, end - 1) is not None:
+        return None
+    return end - 1
 
 
 def _is_owner_of_place(
@@ -938,6 +979,7 @@ def _place_dem_after_predicate(
 
         kahapon ko ito kinain               kahapon ko kinain ito
         hindi ito aklat ko                  hindi aklat ko ito
+        hindi ito para sa iyo               hindi para sa iyo ito
     """
     result = list(analyses)
     for i in range(1, len(analyses) - 1):
@@ -947,12 +989,13 @@ def _place_dem_after_predicate(
         before = i - 1
         while before and _is_clitic_token(analyses[before]):
             before -= 1
-        is_after_hindi = _is_neg_part(analyses[before]) and not (
-            _is_huwag(analyses[before]) or _is_existential_head(analyses[before])
-        )
-        if not is_after_hindi and _first_phrase_start(analyses, i) is None:
+        if not _is_plain_hindi(analyses[before]) and (
+            _first_phrase_start(analyses, i) is None
+        ):
             continue
-        end = _predicate_end_after(analyses, i)
+        end = _phrase_behind_hindi_end(analyses, i)
+        if end is None:
+            end = _predicate_end_after(analyses, i)
         if end is None:
             continue
         end = _owner_end(analyses, end)
@@ -2726,7 +2769,11 @@ def _is_na_of_reported_clause(
     is_nang = any("COMP_TYPE" in ma.feats for ma in analyses[i])
     return (
         _next_content_is_verb(analyses, i)
-        or any(_is_huwag(cands) for cands in analyses[i + 1:i + 2])
+        # *Na* "already" comes after *hindi*
+        or any(
+            _is_huwag(cands) or _is_plain_hindi(cands)
+            for cands in analyses[i + 1:i + 2]
+        )
         or _starts_with_first_phrase(analyses, i)
         or _starts_with_subject(analyses, i)
         # ``Isinulat niya nang maganda ang aklat.``
