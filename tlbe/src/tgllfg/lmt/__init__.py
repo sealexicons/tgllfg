@@ -60,6 +60,7 @@ from .oblique_classifier import classify_oblique_slots
 from .shared_subjects import SAME_ACTOR_CLAUSES, unlikely_sharing
 from .surroundings import check_surroundings
 from .time_names import split_times
+from .trips import people_as_skills, trips_to_nowhere
 from .unclaimed_object import (
     PERSON_MARKERS,
     LexItems,
@@ -94,9 +95,11 @@ __all__ = [
     "SAME_ACTOR_CLAUSES",
     "check_surroundings",
     "members",
+    "people_as_skills",
     "preds_where",
     "relatives_without_object",
     "split_times",
+    "trips_to_nowhere",
     "unlikely_owners",
     "unlikely_sharing",
     "unlikely_wanting",

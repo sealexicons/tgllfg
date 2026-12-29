@@ -2844,8 +2844,10 @@ def register_rules(rules: list[Rule]) -> None:
     #
     # ``Hinggil sa negosyo ang usapan nila.``  "Their talk is about business."
     #
+    # ``Dahil sa ulan ang baha.``  "The flood is because of the rain." (#334)
+    #
     # The other prepositions wait for examples.
-    for prep_type in ("SOURCE", "BENEFICIARY", "TOPIC"):
+    for prep_type in ("SOURCE", "BENEFICIARY", "TOPIC", "REASON"):
         for lhs, question in (
             ("S", ["¬ (↓1 OBJ WH)"]),
             ("S[Q_TYPE=WH]", ["(↓1 OBJ WH) =c true", "(↑ Q_TYPE) = 'WH'"]),

@@ -110,11 +110,13 @@ _TAGA_PLACES = frozenset({
 def split_taga_prefix(tokens: list[Token]) -> list[Token]:
     """Give *taga-* "from" the norm ``taga-`` and drop its hyphen:
     ``Taga-Cebu`` becomes ``Taga-`` and ``Cebu``. The place is a name,
-    known by its capital, or a word such as *saan*, and may be written
-    apart (``Taga saan``) or together (``Tagasaan``). An occupation such as
-    ``taga-luto`` "cook" stays as it is. In a text all in capitals, which
-    say nothing there (ADR-0029), the place must be a known noun that isn't
-    also the root of a verb.
+    known by its capital, a word such as *saan*, or a noun such as *bukid*
+    that has the feature ``PLACE`` (#334). It may be written apart (``Taga
+    saan``) or, if it isn't a name, together (``Tagasaan``, ``Tagabukid``). An
+    occupation such as ``taga-luto`` "cook" stays as it is, and so does
+    *taga-* before a noun that is also the root of a verb, such as *labas*. In
+    a text all in capitals, which say nothing there (ADR-0029), any known noun
+    that isn't the root of a verb can be the place.
 
     A name with *ng* between two capitals, ``taga-Lungsod ng Quezon``, becomes
     one token, so that *ng Quezon* isn't read as an owner or an object."""
@@ -124,8 +126,14 @@ def split_taga_prefix(tokens: list[Token]) -> list[Token]:
     analyzer = _get_default()
     all_capitals = not any(c.islower() for t in tokens for c in t.surface)
 
+    def is_common_place(word: str) -> bool:
+        return word in _TAGA_PLACES or any(
+            a.pos == "NOUN" and a.feats.get("PLACE") is True
+            for a in analyzer.analyze_one(Token(word, word, 0, len(word)))
+        ) and not analyzer.is_verb_root(word)
+
     def is_place(token: Token) -> bool:
-        if token.norm in _TAGA_PLACES:
+        if is_common_place(token.norm):
             return True
         if all_capitals:
             return (
@@ -140,7 +148,7 @@ def split_taga_prefix(tokens: list[Token]) -> list[Token]:
         token = tokens[i]
         i += 1
         n = len(_TAGA)
-        if token.norm[:n] == _TAGA and token.norm[n:] in _TAGA_PLACES:
+        if token.norm[:n] == _TAGA and is_common_place(token.norm[n:]):
             middle = token.start + n
             prefix, place = token.surface[:n], token.surface[n:]
             out.append(Token(prefix, "taga-", token.start, middle))

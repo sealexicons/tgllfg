@@ -41,8 +41,8 @@ in ``cfg/`` — :mod:`nominal`, :mod:`clause`, :mod:`clitic`,
 :mod:`shared_subjects`, :mod:`joined_verbs`, :mod:`side_by_side`,
 :mod:`reported_speech`, :mod:`same_actor`, :mod:`other_actor` and
 :mod:`set_words` (#332), :mod:`time_phrases`,
-:mod:`first_phrases`, :mod:`between_phrases` and
-:mod:`place_predicates` (#334).
+:mod:`first_phrases`, :mod:`between_phrases`,
+:mod:`place_words` and :mod:`place_predicates` (#334).
 Each exports a single ``register_rules(rules)`` function;
 ``Grammar.load_default`` calls them in order. Per-area linguistic context (negation
 overlays, the ``S_GAP`` / ``S_XCOMP`` gap-category designs, etc.)
@@ -90,6 +90,7 @@ class Grammar:
             nominal,
             other_actor,
             place_predicates,
+            place_words,
             set_words,
             reported_speech,
             same_actor,
@@ -123,6 +124,7 @@ class Grammar:
         other_actor.register_rules(rules)
         set_words.register_rules(rules)
         between_phrases.register_rules(rules)
+        place_words.register_rules(rules)
         place_predicates.register_rules(rules)
         first_phrases.register_rules(rules)
 

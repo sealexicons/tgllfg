@@ -225,6 +225,7 @@
 - citation: airport
   pos: NOUN
   gloss: airport
+  feats: {PLACE: true}
   source: audit-corpus
   loan: ENGLISH
 
@@ -241,6 +242,7 @@
 - citation: aklatan
   pos: NOUN
   gloss: library
+  feats: {PLACE: true}
   source: audit-corpus
 
 - citation: aksidente
@@ -716,6 +718,7 @@
 - citation: avenida
   pos: NOUN
   gloss: avenue
+  feats: {PLACE: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -798,6 +801,7 @@
   pos: NOUN
   gloss: house
   affix_class: [place_redup_distr]
+  feats: {PLACE: true}
 
 - citation: baho
   pos: NOUN
@@ -831,6 +835,7 @@
 - citation: bakasyunan
   pos: NOUN
   gloss: vacation place
+  feats: {PLACE: true}
   source: audit-corpus
 
 - citation: bakod
@@ -847,6 +852,7 @@
 - citation: bakuran
   pos: NOUN
   gloss: yard
+  feats: {PLACE: true}
   source: audit-corpus
 
 - citation: bakya
@@ -921,6 +927,7 @@
 - citation: bangko
   pos: NOUN
   gloss: bank
+  feats: {PLACE: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -942,6 +949,7 @@
 - citation: bansa
   pos: NOUN
   gloss: country, nation
+  feats: {PLACE: true}
   source: audit-corpus
 
 - citation: bantay
@@ -959,6 +967,7 @@
 - citation: banyo
   pos: NOUN
   gloss: bathroom
+  feats: {PLACE: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -970,6 +979,7 @@
 - citation: bar
   pos: NOUN
   gloss: bar (drinking establishment)
+  feats: {PLACE: true}
   source: audit-corpus
   loan: ENGLISH
 
@@ -982,6 +992,7 @@
 - citation: barangay
   pos: NOUN
   gloss: barangay (smallest administrative unit; village, neighborhood)
+  feats: {PLACE: true}
   source: audit-corpus
 
 - citation: barbel
@@ -1033,6 +1044,7 @@
 - citation: baryo
   pos: NOUN
   gloss: village, barrio
+  feats: {PLACE: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -1131,6 +1143,7 @@
   pos: NOUN
   gloss: town, country
   affix_class: [place_redup_distr]
+  feats: {PLACE: true}
 
 - citation: bayani
   pos: NOUN
@@ -1161,6 +1174,7 @@
 - citation: beach
   pos: NOUN
   gloss: beach
+  feats: {PLACE: true}
   source: audit-corpus
   loan: ENGLISH
 
@@ -1248,6 +1262,7 @@
 - citation: bilangguan
   pos: NOUN
   gloss: prison, jail
+  feats: {PLACE: true}
   source: audit-corpus
 
 - citation: bilao
@@ -1257,6 +1272,7 @@
 - citation: bilding
   pos: NOUN
   gloss: building
+  feats: {PLACE: true}
   source: audit-corpus
   loan: ENGLISH
 
@@ -1333,6 +1349,7 @@
 - citation: bintana
   pos: NOUN
   gloss: window
+  feats: {PLACE: true}
 
 - citation: bintang
   pos: NOUN
@@ -1411,7 +1428,7 @@
 - citation: biyahe
   pos: NOUN
   gloss: trip, journey
-  feats: {EVENT: true}
+  feats: {EVENT: true, TRIP: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -1511,6 +1528,7 @@
 - citation: botika
   pos: NOUN
   gloss: pharmacy, drugstore
+  feats: {PLACE: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -1552,10 +1570,12 @@
   pos: NOUN
   gloss: field / countryside
   affix_class: [place_redup_distr]
+  feats: {PLACE: true}
 
 - citation: bukirin
   pos: NOUN
   gloss: rice field, field for cultivation
+  feats: {PLACE: true}
   source: audit-corpus
 
 - citation: buko
@@ -1610,6 +1630,7 @@
   pos: NOUN
   gloss: mountain
   affix_class: [place_redup_distr]
+  feats: {PLACE: true}
 
 - citation: bunga
   pos: NOUN
@@ -1641,6 +1662,7 @@
 - citation: burol
   pos: NOUN
   gloss: hill
+  feats: {PLACE: true}
   source: audit-corpus
 
 - citation: bulutong-tubig
@@ -1716,6 +1738,7 @@
 - citation: classroom
   pos: NOUN
   gloss: classroom
+  feats: {PLACE: true}
   source: audit-corpus
   loan: ENGLISH
 
@@ -1781,6 +1804,7 @@
 - citation: dagat
   pos: NOUN
   gloss: sea
+  feats: {PLACE: true}
 
 - citation: dahilan
   pos: NOUN
@@ -1795,6 +1819,7 @@
 - citation: dako
   pos: NOUN
   gloss: direction, region
+  feats: {PLACE: true}
   source: audit-corpus
 
 - citation: dala
@@ -1952,13 +1977,14 @@
 - citation: direksiyon
   pos: NOUN
   gloss: direction; address
+  feats: {TRIP: true}
   source: audit-corpus
   loan: SPANISH
 
 - citation: direksyon
   pos: NOUN
   gloss: direction; address
-  feats: {LEMMA: direksiyon}
+  feats: {LEMMA: direksiyon, TRIP: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -2084,6 +2110,7 @@
 - citation: downtown
   pos: NOUN
   gloss: downtown, city center
+  feats: {PLACE: true}
   source: audit-corpus
   loan: ENGLISH
 
@@ -2131,6 +2158,7 @@
 - citation: dulo
   pos: NOUN
   gloss: end, tip
+  feats: {PLACE: true}
   source: audit-corpus
 
 - citation: duwag
@@ -2185,6 +2213,7 @@
 - citation: ekskursiyon
   pos: NOUN
   gloss: excursion, outing
+  feats: {TRIP: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -2217,6 +2246,7 @@
 - citation: elementarya
   pos: NOUN
   gloss: elementary school
+  feats: {PLACE: true}
   source: audit-corpus
   loan: ENGLISH
 
@@ -2245,32 +2275,34 @@
 - citation: eskuelahan
   pos: NOUN
   gloss: school (building)
+  feats: {PLACE: true}
   source: audit-corpus
   loan: SPANISH
 
 - citation: eskuwela
   pos: NOUN
   gloss: school
-  feats: {LEMMA: eskwela}
+  feats: {LEMMA: eskwela, PLACE: true}
   loan: SPANISH
 
 - citation: eskuwelahan
   pos: NOUN
   gloss: school
-  feats: {LEMMA: eskwelahan}
+  feats: {LEMMA: eskwelahan, PLACE: true}
   source: audit-corpus
   loan: SPANISH
 
 - citation: eskwela
   pos: NOUN
   gloss: school
-  feats: {REGISTER: COLLOQUIAL}
+  feats: {REGISTER: COLLOQUIAL, PLACE: true}
   synonyms: [paaralan]
   loan: SPANISH
 
 - citation: eskwelahan
   pos: NOUN
   gloss: school
+  feats: {PLACE: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -2334,7 +2366,7 @@
 
 - citation: galing
   pos: NOUN
-  gloss: skill, origin
+  gloss: skill, excellence
   source: audit-corpus
 
 - citation: galit
@@ -2378,6 +2410,7 @@
 - citation: garden
   pos: NOUN
   gloss: garden
+  feats: {PLACE: true}
   source: audit-corpus
   loan: ENGLISH
 
@@ -2417,6 +2450,7 @@
 - citation: gate
   pos: NOUN
   gloss: gate
+  feats: {PLACE: true}
   source: audit-corpus
   loan: ENGLISH
 
@@ -2479,6 +2513,7 @@
 - citation: gitna
   pos: NOUN
   gloss: middle, center
+  feats: {PLACE: true}
   source: audit-corpus
 
 - citation: giyera
@@ -2533,6 +2568,7 @@
 - citation: gubat
   pos: NOUN
   gloss: forest
+  feats: {PLACE: true}
   source: audit-corpus
 
 - citation: gulaman
@@ -2552,6 +2588,7 @@
 - citation: gulayan
   pos: NOUN
   gloss: vegetable garden
+  feats: {PLACE: true}
   source: audit-corpus
 
 - citation: gulo
@@ -2582,6 +2619,7 @@
 - citation: gusali
   pos: NOUN
   gloss: building
+  feats: {PLACE: true}
   source: audit-corpus
 
 - citation: gutom
@@ -2609,10 +2647,12 @@
 - citation: hagdan
   pos: NOUN
   gloss: stairs, ladder
+  feats: {PLACE: true}
 
 - citation: hagdanan
   pos: NOUN
   gloss: stairway, stairs
+  feats: {PLACE: true}
   source: audit-corpus
 
 - citation: hain
@@ -2633,6 +2673,7 @@
 - citation: hangganan
   pos: NOUN
   gloss: border, boundary, frontier
+  feats: {PLACE: true}
   source: audit-corpus
 
 - citation: halaga
@@ -2772,16 +2813,19 @@
 - citation: harap
   pos: NOUN
   gloss: front
+  feats: {PLACE: true}
   source: audit-corpus
 
 - citation: harapan
   pos: NOUN
   gloss: front
+  feats: {PLACE: true}
   source: audit-corpus
 
 - citation: hardin
   pos: NOUN
   gloss: garden
+  feats: {PLACE: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -2824,6 +2868,7 @@
 - citation: hayskul
   pos: NOUN
   gloss: high school
+  feats: {PLACE: true}
   source: audit-corpus
   loan: ENGLISH
 
@@ -2914,6 +2959,7 @@
 - citation: hotel
   pos: NOUN
   gloss: hotel
+  feats: {PLACE: true}
   source: audit-corpus
   loan: ENGLISH
 
@@ -2965,6 +3011,7 @@
 - citation: ibabaw
   pos: NOUN
   gloss: top, surface, upper part
+  feats: {PLACE: true}
   source: audit-corpus
 
 - citation: ibon
@@ -2995,6 +3042,7 @@
 - citation: ilalim
   pos: NOUN
   gloss: underside, bottom
+  feats: {PLACE: true}
   source: audit-corpus
 
 - citation: ilaw
@@ -3005,6 +3053,7 @@
 - citation: ilog
   pos: NOUN
   gloss: river
+  feats: {PLACE: true}
 
 - citation: ilong
   pos: NOUN
@@ -3099,34 +3148,35 @@
 - citation: iskarsyon
   pos: NOUN
   gloss: excursion, outing
-  feats: {LEMMA: ekskursiyon}
+  feats: {LEMMA: ekskursiyon, TRIP: true}
   source: audit-corpus
   loan: SPANISH
 
 - citation: iskuwela
   pos: NOUN
   gloss: school
-  feats: {LEMMA: eskwela}
+  feats: {LEMMA: eskwela, PLACE: true}
   source: audit-corpus
   loan: SPANISH
 
 - citation: iskuwelahan
   pos: NOUN
   gloss: school
-  feats: {LEMMA: eskwelahan}
+  feats: {LEMMA: eskwelahan, PLACE: true}
   source: audit-corpus
   loan: SPANISH
 
 - citation: iskwela
   pos: NOUN
   gloss: school
-  feats: {LEMMA: eskwela}
+  feats: {LEMMA: eskwela, PLACE: true}
   source: audit-corpus
   loan: SPANISH
 
 - citation: isla
   pos: NOUN
   gloss: island
+  feats: {PLACE: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -3151,6 +3201,7 @@
 - citation: istasyon
   pos: NOUN
   gloss: station
+  feats: {PLACE: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -3237,6 +3288,12 @@
 - citation: kabayo
   pos: NOUN
   gloss: horse
+
+- citation: kabila
+  pos: NOUN
+  gloss: other side, opposite side
+  feats: {PLACE: true}
+  source: audit-corpus
 
 - citation: kabilugan
   pos: NOUN
@@ -3331,6 +3388,7 @@
 - citation: kainan
   pos: NOUN
   gloss: eating place; mealtime; act of eating together
+  feats: {PLACE: true}
   source: audit-corpus
 
 - citation: kaisipan
@@ -3469,6 +3527,7 @@
 - citation: kalsada
   pos: NOUN
   gloss: street, road
+  feats: {PLACE: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -3496,6 +3555,7 @@
 - citation: kalye
   pos: NOUN
   gloss: street
+  feats: {PLACE: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -3624,6 +3684,7 @@
 - citation: kanto
   pos: NOUN
   gloss: street corner; intersection
+  feats: {PLACE: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -3682,12 +3743,14 @@
 - citation: kapeterya
   pos: NOUN
   gloss: cafeteria
+  feats: {PLACE: true}
   source: audit-corpus
   loan: SPANISH
 
 - citation: kapihan
   pos: NOUN
   gloss: coffee shop
+  feats: {PLACE: true}
   source: audit-corpus
 
 - citation: kapilya
@@ -3720,7 +3783,7 @@
 - citation: kapiterya
   pos: NOUN
   gloss: cafeteria
-  feats: {LEMMA: kapeterya}
+  feats: {LEMMA: kapeterya, PLACE: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -4086,7 +4149,7 @@
 - citation: klasrum
   pos: NOUN
   gloss: classroom
-  feats: {LEMMA: classroom}
+  feats: {LEMMA: classroom, PLACE: true}
   source: audit-corpus
   loan: ENGLISH
 
@@ -4104,6 +4167,7 @@
 - citation: kolehiyo
   pos: NOUN
   gloss: college
+  feats: {PLACE: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -4232,7 +4296,7 @@
 - citation: kuarto
   pos: NOUN
   gloss: room
-  feats: {LEMMA: kuwarto}
+  feats: {LEMMA: kuwarto, PLACE: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -4368,6 +4432,7 @@
 - citation: kuwarto
   pos: NOUN
   gloss: room
+  feats: {PLACE: true}
   loan: SPANISH
 
 - citation: kuwarto
@@ -4379,6 +4444,7 @@
 - citation: kuweba
   pos: NOUN
   gloss: cave
+  feats: {PLACE: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -4401,6 +4467,7 @@
 - citation: kusina
   pos: NOUN
   gloss: kitchen
+  feats: {PLACE: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -4432,7 +4499,7 @@
 - citation: kwarto
   pos: NOUN
   gloss: room
-  feats: {LEMMA: kuwarto}
+  feats: {LEMMA: kuwarto, PLACE: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -4470,7 +4537,7 @@
 - citation: labas
   pos: NOUN
   gloss: outside
-  feats: {CMD_ROOT: true}
+  feats: {CMD_ROOT: true, PLACE: true}
 
 - citation: labi
   pos: NOUN
@@ -4511,6 +4578,7 @@
 - citation: lakaran
   pos: NOUN
   gloss: journey, walk; trip on foot
+  feats: {TRIP: true}
   source: audit-corpus
 
 - citation: lakas
@@ -4578,6 +4646,12 @@
   gloss: throat
   source: audit-corpus
 
+- citation: lalawigan
+  pos: NOUN
+  gloss: province
+  feats: {PLACE: true}
+  source: Ramos-1971
+
 - citation: laman
   pos: NOUN
   gloss: contents; flesh
@@ -4638,6 +4712,7 @@
 - citation: languyan
   pos: NOUN
   gloss: swimming pool
+  feats: {PLACE: true}
   source: audit-corpus
 
 - citation: lantik
@@ -4684,6 +4759,7 @@
 - citation: lawa
   pos: NOUN
   gloss: lake
+  feats: {PLACE: true}
   source: audit-corpus
 
 - citation: layaw
@@ -4694,6 +4770,7 @@
 - citation: laybrari
   pos: NOUN
   gloss: library
+  feats: {PLACE: true}
   source: audit-corpus
   loan: ENGLISH
 
@@ -4771,10 +4848,12 @@
 - citation: likod
   pos: NOUN
   gloss: back
+  feats: {PLACE: true}
 
 - citation: likodbahay
   pos: NOUN
   gloss: backyard
+  feats: {PLACE: true}
   source: audit-corpus
 
 - citation: liksyon
@@ -4786,6 +4865,7 @@
 - citation: likuran
   pos: NOUN
   gloss: back, rear
+  feats: {PLACE: true}
   source: audit-corpus
 
 - citation: lilac
@@ -4833,7 +4913,7 @@
 - citation: lipad
   pos: NOUN
   gloss: flight
-  feats: {CMD_ROOT: true}
+  feats: {CMD_ROOT: true, TRIP: true}
   source: audit-corpus
 
 - citation: lipat
@@ -4895,6 +4975,7 @@
 - citation: loob
   pos: NOUN
   gloss: inside, interior
+  feats: {PLACE: true}
   source: audit-corpus
 
 - citation: loro
@@ -4917,6 +4998,7 @@
 - citation: lugar
   pos: NOUN
   gloss: place, location
+  feats: {PLACE: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -4960,6 +5042,12 @@
   pos: NOUN
   gloss: sadness
   source: audit-corpus
+
+- citation: lungsod
+  pos: NOUN
+  gloss: city
+  feats: {PLACE: true}
+  source: ref-grammar
 
 - citation: lupa
   pos: NOUN
@@ -5182,6 +5270,7 @@
 - citation: mall
   pos: NOUN
   gloss: shopping mall
+  feats: {PLACE: true}
   source: audit-corpus
   loan: ENGLISH
 
@@ -5774,6 +5863,7 @@
 - citation: nayon
   pos: NOUN
   gloss: village, hamlet, rural settlement
+  feats: {PLACE: true}
   source: audit-corpus
 
 - citation: niyog
@@ -5849,6 +5939,7 @@
 - citation: opisina
   pos: NOUN
   gloss: office
+  feats: {PLACE: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -5879,11 +5970,13 @@
 - citation: ospital
   pos: NOUN
   gloss: hospital
+  feats: {PLACE: true}
   loan: SPANISH
 
 - citation: otel
   pos: NOUN
   gloss: hotel
+  feats: {PLACE: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -5905,6 +5998,7 @@
 - citation: paaralan
   pos: NOUN
   gloss: school
+  feats: {PLACE: true}
 
 - citation: pabitin
   pos: NOUN
@@ -5920,6 +6014,7 @@
 - citation: pabrika
   pos: NOUN
   gloss: factory
+  feats: {PLACE: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -6211,6 +6306,7 @@
 - citation: palengke
   pos: NOUN
   gloss: market
+  feats: {PLACE: true}
 
 - citation: paligid
   pos: NOUN
@@ -6262,7 +6358,7 @@
 - citation: pamasahe
   pos: NOUN
   gloss: transport fare
-  feats: {PANG_DERIVED: true}
+  feats: {PANG_DERIVED: true, TRIP: true}
 
 - citation: pambili
   pos: NOUN
@@ -6272,6 +6368,7 @@
 - citation: pamilihan
   pos: NOUN
   gloss: market
+  feats: {PLACE: true}
   source: audit-corpus
 
 - citation: pamilya
@@ -6292,6 +6389,7 @@
 - citation: pampang
   pos: NOUN
   gloss: riverbank
+  feats: {PLACE: true}
   source: audit-corpus
 
 - citation: pampatulog
@@ -6592,6 +6690,7 @@
 - citation: parke
   pos: NOUN
   gloss: park
+  feats: {PLACE: true}
 
 - citation: parol
   pos: NOUN
@@ -6626,6 +6725,7 @@
 - citation: pasahe
   pos: NOUN
   gloss: fare
+  feats: {TRIP: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -6678,6 +6778,7 @@
 - citation: pasigan
   pos: NOUN
   gloss: shore, riverbank
+  feats: {PLACE: true}
   source: audit-corpus
 
 - citation: pasko
@@ -6741,11 +6842,13 @@
 - citation: patubigan
   pos: NOUN
   gloss: irrigation system, irrigated field
+  feats: {PLACE: true}
   source: audit-corpus
 
 - citation: patyo
   pos: NOUN
   gloss: yard, patio
+  feats: {PLACE: true}
 
 - citation: pawis
   pos: NOUN
@@ -6915,10 +7018,12 @@
   pos: NOUN
   gloss: door
   affix_class: [place_redup_distr]
+  feats: {PLACE: true}
 
 - citation: pintuan
   pos: NOUN
   gloss: doorway
+  feats: {PLACE: true}
   source: audit-corpus
 
 - citation: pintura
@@ -7028,6 +7133,7 @@
 - citation: plasa
   pos: NOUN
   gloss: plaza, town square
+  feats: {PLACE: true}
   loan: SPANISH
 
 - citation: plato
@@ -7039,7 +7145,7 @@
 - citation: plaza
   pos: NOUN
   gloss: plaza, town square
-  feats: {LEMMA: plasa}
+  feats: {LEMMA: plasa, PLACE: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -7079,6 +7185,7 @@
 - citation: pook
   pos: NOUN
   gloss: place, locality; spot
+  feats: {PLACE: true}
   source: audit-corpus
 
 - citation: pop
@@ -7163,13 +7270,14 @@
 - citation: probinsiya
   pos: NOUN
   gloss: province
+  feats: {PLACE: true}
   source: audit-corpus
   loan: SPANISH
 
 - citation: probinsya
   pos: NOUN
   gloss: province
-  feats: {LEMMA: probinsiya}
+  feats: {LEMMA: probinsiya, PLACE: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -7287,6 +7395,7 @@
 - citation: purok
   pos: NOUN
   gloss: district, neighborhood, zone; administrative subdivision within a barangay (in postal addressing, conventionally cited with a Spanish-derived numeral — ``Purok Una``, ``Purok Dos``, ``Purok Tres``, etc. — across Luzon and the Visayas)
+  feats: {PLACE: true}
   source: audit-corpus
 
 - citation: pusa
@@ -7433,20 +7542,21 @@
 - citation: restauran
   pos: NOUN
   gloss: restaurant
-  feats: {LEMMA: restawran}
+  feats: {LEMMA: restawran, PLACE: true}
   source: audit-corpus
   loan: ENGLISH
 
 - citation: restaurant
   pos: NOUN
   gloss: restaurant
-  feats: {LEMMA: restawran}
+  feats: {LEMMA: restawran, PLACE: true}
   source: audit-corpus
   loan: ENGLISH
 
 - citation: restawran
   pos: NOUN
   gloss: restaurant
+  feats: {PLACE: true}
   source: audit-corpus
   loan: ENGLISH
 
@@ -7596,7 +7706,7 @@
 - citation: sala
   pos: NOUN
   gloss: living room
-  feats: {LEMMA: salas}
+  feats: {LEMMA: salas, PLACE: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -7650,6 +7760,7 @@
 - citation: salas
   pos: NOUN
   gloss: living room
+  feats: {PLACE: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -7843,6 +7954,7 @@
 - citation: sentro
   pos: NOUN
   gloss: center
+  feats: {PLACE: true}
   loan: SPANISH
 
 - citation: serbesa
@@ -7922,11 +8034,13 @@
 - citation: silid
   pos: NOUN
   gloss: room
+  feats: {PLACE: true}
   source: audit-corpus
 
 - citation: silong
   pos: NOUN
   gloss: space under a house
+  feats: {PLACE: true}
   source: audit-corpus
 
 - citation: silya
@@ -7941,6 +8055,7 @@
 - citation: simbahan
   pos: NOUN
   gloss: church
+  feats: {PLACE: true}
 
 - citation: simula
   pos: NOUN
@@ -7966,6 +8081,7 @@
 - citation: sinehan
   pos: NOUN
   gloss: movie theater
+  feats: {PLACE: true}
   source: audit-corpus
 
 - citation: singa
@@ -8069,6 +8185,7 @@
 - citation: siyudad
   pos: NOUN
   gloss: city
+  feats: {PLACE: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -8081,6 +8198,7 @@
 - citation: solar
   pos: NOUN
   gloss: yard, lot
+  feats: {PLACE: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -8196,6 +8314,7 @@
 - citation: sulok
   pos: NOUN
   gloss: corner
+  feats: {PLACE: true}
   source: audit-corpus
 
 - citation: sulyap
@@ -8314,6 +8433,7 @@
 - citation: tabi
   pos: NOUN
   gloss: side, edge
+  feats: {PLACE: true}
   source: audit-corpus
 
 # Phase 10.J.post-8.5.7: lexicalized NOUN-NOUN compound. The canonical
@@ -8326,7 +8446,7 @@
 - citation: tabingdagat
   pos: NOUN
   gloss: seashore, beach (lexicalized tabi+ng+dagat compound)
-  feats: {LEMMA: tabingdagat, SEM_CLASS: PLACE}
+  feats: {LEMMA: tabingdagat, PLACE: true}
   source: audit-corpus
 
 # Phase 10.G lexicalized redup residue — courtesy formula "tabi-tabi po"
@@ -8479,6 +8599,7 @@
 - citation: talyer
   pos: NOUN
   gloss: repair shop
+  feats: {PLACE: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -8490,6 +8611,7 @@
 - citation: tambakan
   pos: NOUN
   gloss: dumping place
+  feats: {PLACE: true}
   source: audit-corpus
 
 - citation: tamis
@@ -8571,6 +8693,7 @@
 - citation: tapat
   pos: NOUN
   gloss: front, opposite, area across from
+  feats: {PLACE: true}
   source: audit-corpus
 
 - citation: tari
@@ -8630,6 +8753,7 @@
 - citation: teatro
   pos: NOUN
   gloss: theatre, theater
+  feats: {PLACE: true}
   source: audit-corpus
   loan: SPANISH
 
@@ -8693,6 +8817,7 @@
 - citation: tiket
   pos: NOUN
   gloss: ticket
+  feats: {TRIP: true}
   source: audit-corpus
   loan: ENGLISH
 
@@ -8729,6 +8854,7 @@
 - citation: tindahan
   pos: NOUN
   gloss: store, shop
+  feats: {PLACE: true}
 
 - citation: tindera
   pos: NOUN
@@ -8829,6 +8955,7 @@
 - citation: tour
   pos: NOUN
   gloss: tour
+  feats: {TRIP: true}
   source: audit-corpus
   loan: ENGLISH
 
@@ -9006,6 +9133,7 @@
 - citation: tuktok
   pos: NOUN
   gloss: top
+  feats: {PLACE: true}
 
 - citation: tula
   pos: NOUN
@@ -9015,6 +9143,7 @@
 - citation: tulay
   pos: NOUN
   gloss: bridge
+  feats: {PLACE: true}
   source: audit-corpus
 
 - citation: tulin
@@ -9187,6 +9316,7 @@
 - citation: unibersidad
   pos: NOUN
   gloss: university
+  feats: {PLACE: true}
   source: audit-corpus
   loan: SPANISH
 

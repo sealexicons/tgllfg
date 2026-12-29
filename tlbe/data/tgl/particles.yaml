@@ -766,6 +766,11 @@
 - surface: buhat
   pos: PREP
   feats: {PREP_TYPE: SOURCE, LEMMA: buhat}
+# *Galing sa* "from" (S&O 1972 §4.20). The noun *galing* "skill" has its
+# stress on the last syllable. (#334)
+- surface: galing
+  pos: PREP
+  feats: {PREP_TYPE: SOURCE, LEMMA: galing}
 # *Ayon sa balita* "according to the news" (#318).
 - surface: ayon
   pos: PREP

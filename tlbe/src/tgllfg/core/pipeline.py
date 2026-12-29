@@ -45,9 +45,11 @@ from ..lmt import (
     check_surroundings,
     SAME_ACTOR_CLAUSES,
     members,
+    people_as_skills,
     preds_where,
     relatives_without_object,
     split_times,
+    trips_to_nowhere,
     unlikely_owners,
     unlikely_sharing,
     unlikely_wanting,
@@ -2340,7 +2342,9 @@ def _parse_rank(
     (:func:`~tgllfg.lmt.shared_subjects.unlikely_sharing`), people who rain
     (:func:`_raining_people`), states read as abilities
     (:func:`_states_as_abilities`), "in the old days" for *noong araw ng miting*
-    (:func:`~tgllfg.lmt.time_names.split_times`), who acts in both clauses
+    (:func:`~tgllfg.lmt.time_names.split_times`), trips to nowhere
+    (:func:`~tgllfg.lmt.trips.trips_to_nowhere`), someone who is a skill
+    (:func:`~tgllfg.lmt.trips.people_as_skills`), who acts in both clauses
     (:func:`_shared_actors`, :func:`_same_actors`), *hindi* before joined verbs
     (:func:`_shared_negations`), *mabuti at* "it's good that"
     (:func:`_remarks`), and particles in the wrong clause
@@ -2356,6 +2360,8 @@ def _parse_rank(
         + _states_as_abilities(f, lex_items)
         + _late_particles(ctree)
         + split_times(f, lex_items)
+        + trips_to_nowhere(f, lex_items)
+        + people_as_skills(f)
         + 2 * (_others_as_clauses(f) + _misread_then(ctree))
         - _reported_clauses(ctree)
         - _shared_actors(f)

@@ -12,7 +12,7 @@ grouped by base non-terminal. The grammar is V-initial; see
 rationale and [`architecture.md`](architecture.md) for where
 c-structure sits in the pipeline.
 
-**2502 rules across 182 labelled non-terminals (111 base categories).** Equations use `↑` (the mother
+**2525 rules across 183 labelled non-terminals (112 base categories).** Equations use `↑` (the mother
 f-structure) and `↓i` (the *i*-th daughter, 1-based); `=c` is a
 constraining equation, `¬` negation / absence, `∈` set membership.
 A trailing `[budget=N]` is a Phase 10.I per-span CNode-emission cap.
@@ -46,8 +46,8 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `MarkedSa` | 6 |
 | `MarkedSaGap` | 2 |
 | `MidTime` | 5 |
-| `N` | 95 |
-| `NP` | 233 |
+| `N` | 99 |
+| `NP` | 234 |
 | `NP_LONG_LIST_DAT` | 2 |
 | `NP_LONG_LIST_GEN` | 2 |
 | `NP_LONG_LIST_NOM` | 2 |
@@ -55,25 +55,26 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `N_LONG_LIST` | 2 |
 | `N_LONG_LIST_3PLUS` | 2 |
 | `NangTime` | 2 |
+| `NearPlace` | 1 |
 | `NgAfterTime` | 2 |
 | `NumberedTime` | 6 |
 | `PART` | 35 |
-| `PP` | 44 |
+| `PP` | 45 |
 | `PRED_GAP` | 2 |
 | `PRON` | 14 |
 | `PartOfDay` | 6 |
 | `PeriodName` | 1 |
-| `PrepGap` | 3 |
+| `PrepGap` | 4 |
 | `Q` | 2 |
 | `QualityN` | 1 |
 | `RaisedPred` | 4 |
 | `Remark` | 4 |
-| `S` | 1074 |
+| `S` | 1087 |
 | `S_AY_COMMENT` | 2 |
 | `S_CLOCK` | 1 |
 | `S_COND_COMP` | 1 |
 | `S_DECL_COMP` | 1 |
-| `S_GAP` | 95 |
+| `S_GAP` | 97 |
 | `S_GAP_CAUSER` | 9 |
 | `S_GAP_EXIST_NEG` | 1 |
 | `S_GAP_LIST` | 2 |
@@ -135,7 +136,7 @@ the `test_grammar_doc_sync` test also fails if this file drifts.
 | `Wala` | 1 |
 | `WalaSubject` | 3 |
 | `WeatherPred` | 2 |
-| **Total** | **2502** |
+| **Total** | **2525** |
 
 ## ADJ
 
@@ -1433,6 +1434,8 @@ MarkedSa → ADP[CASE=DAT] PRON[CASE=DAT] PART[LINK=NA] N
     (↑ LEMMA) = ↓4 LEMMA
     (↑ GUESS) = ↓4 GUESS
     (↑ ORIGIN) = ↓4 ORIGIN
+    (↑ ADJUNCT) = ↓4 ADJUNCT
+    (↑ POSS) = ↓4 POSS
     (↑ SEM_CLASS) = ↓4 SEM_CLASS
     (↑ POSS) = ↓2
     ¬ (↑ POSS-EXTRACTED)
@@ -1443,6 +1446,8 @@ MarkedSa → ADP[CASE=DAT] PRON[CASE=DAT] PART[LINK=NG] N
     (↑ LEMMA) = ↓4 LEMMA
     (↑ GUESS) = ↓4 GUESS
     (↑ ORIGIN) = ↓4 ORIGIN
+    (↑ ADJUNCT) = ↓4 ADJUNCT
+    (↑ POSS) = ↓4 POSS
     (↑ SEM_CLASS) = ↓4 SEM_CLASS
     (↑ POSS) = ↓2
     ¬ (↑ POSS-EXTRACTED)
@@ -1530,6 +1535,8 @@ N → NUM[CARDINAL] PART[LINK=NA] N
     (↑ LEMMA) = ↓3 LEMMA
     (↑ GUESS) = ↓3 GUESS
     (↑ ORIGIN) = ↓3 ORIGIN
+    (↑ ADJUNCT) = ↓3 ADJUNCT
+    (↑ POSS) = ↓3 POSS
     (↑ NUM) = ↓1 NUM
     (↑ CARDINAL_VALUE) = ↓1 CARDINAL_VALUE
     (↑ COORD_OP) = ↓1 COORD_OP
@@ -1545,6 +1552,8 @@ N → NUM[CARDINAL] PART[LINK=NG] N
     (↑ LEMMA) = ↓3 LEMMA
     (↑ GUESS) = ↓3 GUESS
     (↑ ORIGIN) = ↓3 ORIGIN
+    (↑ ADJUNCT) = ↓3 ADJUNCT
+    (↑ POSS) = ↓3 POSS
     (↑ NUM) = ↓1 NUM
     (↑ CARDINAL_VALUE) = ↓1 CARDINAL_VALUE
     (↑ COORD_OP) = ↓1 COORD_OP
@@ -1560,6 +1569,8 @@ N → Q PART[LINK=NA] N
     (↑ LEMMA) = ↓3 LEMMA
     (↑ GUESS) = ↓3 GUESS
     (↑ ORIGIN) = ↓3 ORIGIN
+    (↑ ADJUNCT) = ↓3 ADJUNCT
+    (↑ POSS) = ↓3 POSS
     (↑ QUANT) = ↓1 QUANT
     (↑ VAGUE) = true
     ¬ (↓3 VAGUE)
@@ -1571,6 +1582,8 @@ N → Q PART[LINK=NG] N
     (↑ LEMMA) = ↓3 LEMMA
     (↑ GUESS) = ↓3 GUESS
     (↑ ORIGIN) = ↓3 ORIGIN
+    (↑ ADJUNCT) = ↓3 ADJUNCT
+    (↑ POSS) = ↓3 POSS
     (↑ QUANT) = ↓1 QUANT
     (↑ VAGUE) = true
     ¬ (↓3 VAGUE)
@@ -1582,6 +1595,8 @@ N[WH=true, VAGUE=true] → Q[VAGUE, WH] PART[LINK=NA] N
     (↑ LEMMA) = ↓3 LEMMA
     (↑ GUESS) = ↓3 GUESS
     (↑ ORIGIN) = ↓3 ORIGIN
+    (↑ ADJUNCT) = ↓3 ADJUNCT
+    (↑ POSS) = ↓3 POSS
     (↑ QUANT) = ↓1 QUANT
     (↑ VAGUE) = true
     (↑ WH) = true
@@ -1595,6 +1610,8 @@ N[WH=true, VAGUE=true] → Q[VAGUE, WH] PART[LINK=NG] N
     (↑ LEMMA) = ↓3 LEMMA
     (↑ GUESS) = ↓3 GUESS
     (↑ ORIGIN) = ↓3 ORIGIN
+    (↑ ADJUNCT) = ↓3 ADJUNCT
+    (↑ POSS) = ↓3 POSS
     (↑ QUANT) = ↓1 QUANT
     (↑ VAGUE) = true
     (↑ WH) = true
@@ -1608,6 +1625,8 @@ N[WH=true] → PRON[WH=true, CASE=NOM] PART[LINK=NA] N
     (↑ LEMMA) = ↓3 LEMMA
     (↑ GUESS) = ↓3 GUESS
     (↑ ORIGIN) = ↓3 ORIGIN
+    (↑ ADJUNCT) = ↓3 ADJUNCT
+    (↑ POSS) = ↓3 POSS
     (↑ SEM_CLASS) = ↓3 SEM_CLASS
     (↑ WH) = true
     (↑ WH_LEMMA) = ↓1 LEMMA
@@ -1619,6 +1638,8 @@ N[WH=true] → PRON[WH=true, CASE=NOM] PART[LINK=NG] N
     (↑ LEMMA) = ↓3 LEMMA
     (↑ GUESS) = ↓3 GUESS
     (↑ ORIGIN) = ↓3 ORIGIN
+    (↑ ADJUNCT) = ↓3 ADJUNCT
+    (↑ POSS) = ↓3 POSS
     (↑ SEM_CLASS) = ↓3 SEM_CLASS
     (↑ WH) = true
     (↑ WH_LEMMA) = ↓1 LEMMA
@@ -1630,6 +1651,8 @@ N → N[N_CORE] PART[LINK=NA] N
     (↑ LEMMA) = ↓3 LEMMA
     (↑ GUESS) = ↓3 GUESS
     (↑ ORIGIN) = ↓3 ORIGIN
+    (↑ ADJUNCT) = ↓3 ADJUNCT
+    (↑ POSS) = ↓3 POSS
     (↑ MEASURE_HEAD) = ↓1 LEMMA
     (↑ MEASURE) = true
     (↓1 MEASURE) =c true
@@ -1640,6 +1663,8 @@ N → N[N_CORE] PART[LINK=NG] N
     (↑ LEMMA) = ↓3 LEMMA
     (↑ GUESS) = ↓3 GUESS
     (↑ ORIGIN) = ↓3 ORIGIN
+    (↑ ADJUNCT) = ↓3 ADJUNCT
+    (↑ POSS) = ↓3 POSS
     (↑ MEASURE_HEAD) = ↓1 LEMMA
     (↑ MEASURE) = true
     (↓1 MEASURE) =c true
@@ -2184,6 +2209,32 @@ N → NOUN[CTRL_CLASS=HABIT] NP[CASE=GEN] PART[LINK=NG] S_XCOMP
     (↑ XCOMP) = ↓4
     (↑ XCOMP REL-PRO) = ↓2
 
+N → NOUN[TRIP] PP[PREP_TYPE=GOAL]
+    (↑) = ↓1
+    (↑ PRED) = 'NOUN(↑ FORM)'
+    ↓2 ∈ (↑ ADJUNCT)
+    (↓1 TRIP) =c true
+
+N → NOUN[TRIP] PP[PREP_TYPE=SOURCE]
+    (↑) = ↓1
+    (↑ PRED) = 'NOUN(↑ FORM)'
+    ↓2 ∈ (↑ ADJUNCT)
+    (↓1 TRIP) =c true
+
+N → NOUN[TRIP] NP[CASE=GEN] PP[PREP_TYPE=GOAL]
+    (↑) = ↓1
+    (↑ PRED) = 'NOUN(↑ FORM)'
+    ↓3 ∈ (↑ ADJUNCT)
+    (↓1 TRIP) =c true
+    (↑ POSS) = ↓2
+
+N → NOUN[TRIP] NP[CASE=GEN] PP[PREP_TYPE=SOURCE]
+    (↑) = ↓1
+    (↑ PRED) = 'NOUN(↑ FORM)'
+    ↓3 ∈ (↑ ADJUNCT)
+    (↓1 TRIP) =c true
+    (↑ POSS) = ↓2
+
 N → N PART[LINK=NA] PrepGap
     ¬ (↓2 LEMMA)
     (↑) = ↓1
@@ -2352,6 +2403,8 @@ NP[CASE=NOM] → DET[CASE=NOM, DEM] PART[LINK=NA] N
     (↑ LEMMA) = ↓3 LEMMA
     (↑ GUESS) = ↓3 GUESS
     (↑ ORIGIN) = ↓3 ORIGIN
+    (↑ ADJUNCT) = ↓3 ADJUNCT
+    (↑ POSS) = ↓3 POSS
 
 NP[CASE=GEN] → ADP[CASE=GEN, DEM] PART[LINK=NA] N
     (↑) = ↓1
@@ -2359,6 +2412,8 @@ NP[CASE=GEN] → ADP[CASE=GEN, DEM] PART[LINK=NA] N
     (↑ LEMMA) = ↓3 LEMMA
     (↑ GUESS) = ↓3 GUESS
     (↑ ORIGIN) = ↓3 ORIGIN
+    (↑ ADJUNCT) = ↓3 ADJUNCT
+    (↑ POSS) = ↓3 POSS
 
 NP[CASE=DAT] → ADP[CASE=DAT, DEM] PART[LINK=NA] N
     (↑) = ↓1
@@ -2366,6 +2421,8 @@ NP[CASE=DAT] → ADP[CASE=DAT, DEM] PART[LINK=NA] N
     (↑ LEMMA) = ↓3 LEMMA
     (↑ GUESS) = ↓3 GUESS
     (↑ ORIGIN) = ↓3 ORIGIN
+    (↑ ADJUNCT) = ↓3 ADJUNCT
+    (↑ POSS) = ↓3 POSS
 
 NP[CASE=NOM] → DET[CASE=NOM, DEM] PART[LINK=NG] N
     (↑ CASE) = ↓1 CASE
@@ -2375,6 +2432,8 @@ NP[CASE=NOM] → DET[CASE=NOM, DEM] PART[LINK=NG] N
     (↑ LEMMA) = ↓3 LEMMA
     (↑ GUESS) = ↓3 GUESS
     (↑ ORIGIN) = ↓3 ORIGIN
+    (↑ ADJUNCT) = ↓3 ADJUNCT
+    (↑ POSS) = ↓3 POSS
 
 NP[CASE=GEN] → ADP[CASE=GEN, DEM] PART[LINK=NG] N
     (↑) = ↓1
@@ -2382,6 +2441,8 @@ NP[CASE=GEN] → ADP[CASE=GEN, DEM] PART[LINK=NG] N
     (↑ LEMMA) = ↓3 LEMMA
     (↑ GUESS) = ↓3 GUESS
     (↑ ORIGIN) = ↓3 ORIGIN
+    (↑ ADJUNCT) = ↓3 ADJUNCT
+    (↑ POSS) = ↓3 POSS
 
 NP[CASE=DAT] → ADP[CASE=DAT, DEM] PART[LINK=NG] N
     (↑) = ↓1
@@ -2389,6 +2450,8 @@ NP[CASE=DAT] → ADP[CASE=DAT, DEM] PART[LINK=NG] N
     (↑ LEMMA) = ↓3 LEMMA
     (↑ GUESS) = ↓3 GUESS
     (↑ ORIGIN) = ↓3 ORIGIN
+    (↑ ADJUNCT) = ↓3 ADJUNCT
+    (↑ POSS) = ↓3 POSS
 
 NP[CASE=NOM] → NP[CASE=NOM] PP[PREP_TYPE=RANGE]
     (↑) = ↓1
@@ -2421,6 +2484,8 @@ NP[CASE=NOM] → DET[CASE=NOM] NUM[CARDINAL] PART[LINK=NA] N
     (↑ LEMMA) = ↓4 LEMMA
     (↑ GUESS) = ↓4 GUESS
     (↑ ORIGIN) = ↓4 ORIGIN
+    (↑ ADJUNCT) = ↓4 ADJUNCT
+    (↑ POSS) = ↓4 POSS
     (↑ NUM) = ↓2 NUM
     (↑ CARDINAL_VALUE) = ↓2 CARDINAL_VALUE
     (↑ NUM_COMP) = ↓2 NUM_COMP
@@ -2438,6 +2503,8 @@ NP[CASE=NOM] → DET[CASE=NOM] NUM[CARDINAL] PART[LINK=NA] N
     (↑ LEMMA) = ↓4 LEMMA
     (↑ GUESS) = ↓4 GUESS
     (↑ ORIGIN) = ↓4 ORIGIN
+    (↑ ADJUNCT) = ↓4 ADJUNCT
+    (↑ POSS) = ↓4 POSS
     (↑ NUM) = ↓2 NUM
     (↑ CARDINAL_VALUE) = ↓2 CARDINAL_VALUE
     (↑ NUM_COMP) = ↓2 NUM_COMP
@@ -2453,6 +2520,8 @@ NP[CASE=NOM] → DET[CASE=NOM] NUM[CARDINAL] PART[LINK=NG] N
     (↑ LEMMA) = ↓4 LEMMA
     (↑ GUESS) = ↓4 GUESS
     (↑ ORIGIN) = ↓4 ORIGIN
+    (↑ ADJUNCT) = ↓4 ADJUNCT
+    (↑ POSS) = ↓4 POSS
     (↑ NUM) = ↓2 NUM
     (↑ CARDINAL_VALUE) = ↓2 CARDINAL_VALUE
     (↑ NUM_COMP) = ↓2 NUM_COMP
@@ -2470,6 +2539,8 @@ NP[CASE=NOM] → DET[CASE=NOM] NUM[CARDINAL] PART[LINK=NG] N
     (↑ LEMMA) = ↓4 LEMMA
     (↑ GUESS) = ↓4 GUESS
     (↑ ORIGIN) = ↓4 ORIGIN
+    (↑ ADJUNCT) = ↓4 ADJUNCT
+    (↑ POSS) = ↓4 POSS
     (↑ NUM) = ↓2 NUM
     (↑ CARDINAL_VALUE) = ↓2 CARDINAL_VALUE
     (↑ NUM_COMP) = ↓2 NUM_COMP
@@ -2485,6 +2556,8 @@ NP[CASE=GEN] → ADP[CASE=GEN] NUM[CARDINAL] PART[LINK=NA] N
     (↑ LEMMA) = ↓4 LEMMA
     (↑ GUESS) = ↓4 GUESS
     (↑ ORIGIN) = ↓4 ORIGIN
+    (↑ ADJUNCT) = ↓4 ADJUNCT
+    (↑ POSS) = ↓4 POSS
     (↑ NUM) = ↓2 NUM
     (↑ CARDINAL_VALUE) = ↓2 CARDINAL_VALUE
     (↑ NUM_COMP) = ↓2 NUM_COMP
@@ -2502,6 +2575,8 @@ NP[CASE=GEN] → ADP[CASE=GEN] NUM[CARDINAL] PART[LINK=NA] N
     (↑ LEMMA) = ↓4 LEMMA
     (↑ GUESS) = ↓4 GUESS
     (↑ ORIGIN) = ↓4 ORIGIN
+    (↑ ADJUNCT) = ↓4 ADJUNCT
+    (↑ POSS) = ↓4 POSS
     (↑ NUM) = ↓2 NUM
     (↑ CARDINAL_VALUE) = ↓2 CARDINAL_VALUE
     (↑ NUM_COMP) = ↓2 NUM_COMP
@@ -2517,6 +2592,8 @@ NP[CASE=GEN] → ADP[CASE=GEN] NUM[CARDINAL] PART[LINK=NG] N
     (↑ LEMMA) = ↓4 LEMMA
     (↑ GUESS) = ↓4 GUESS
     (↑ ORIGIN) = ↓4 ORIGIN
+    (↑ ADJUNCT) = ↓4 ADJUNCT
+    (↑ POSS) = ↓4 POSS
     (↑ NUM) = ↓2 NUM
     (↑ CARDINAL_VALUE) = ↓2 CARDINAL_VALUE
     (↑ NUM_COMP) = ↓2 NUM_COMP
@@ -2534,6 +2611,8 @@ NP[CASE=GEN] → ADP[CASE=GEN] NUM[CARDINAL] PART[LINK=NG] N
     (↑ LEMMA) = ↓4 LEMMA
     (↑ GUESS) = ↓4 GUESS
     (↑ ORIGIN) = ↓4 ORIGIN
+    (↑ ADJUNCT) = ↓4 ADJUNCT
+    (↑ POSS) = ↓4 POSS
     (↑ NUM) = ↓2 NUM
     (↑ CARDINAL_VALUE) = ↓2 CARDINAL_VALUE
     (↑ NUM_COMP) = ↓2 NUM_COMP
@@ -2549,6 +2628,8 @@ NP[CASE=DAT] → ADP[CASE=DAT] NUM[CARDINAL] PART[LINK=NA] N
     (↑ LEMMA) = ↓4 LEMMA
     (↑ GUESS) = ↓4 GUESS
     (↑ ORIGIN) = ↓4 ORIGIN
+    (↑ ADJUNCT) = ↓4 ADJUNCT
+    (↑ POSS) = ↓4 POSS
     (↑ NUM) = ↓2 NUM
     (↑ CARDINAL_VALUE) = ↓2 CARDINAL_VALUE
     (↑ NUM_COMP) = ↓2 NUM_COMP
@@ -2566,6 +2647,8 @@ NP[CASE=DAT] → ADP[CASE=DAT] NUM[CARDINAL] PART[LINK=NA] N
     (↑ LEMMA) = ↓4 LEMMA
     (↑ GUESS) = ↓4 GUESS
     (↑ ORIGIN) = ↓4 ORIGIN
+    (↑ ADJUNCT) = ↓4 ADJUNCT
+    (↑ POSS) = ↓4 POSS
     (↑ NUM) = ↓2 NUM
     (↑ CARDINAL_VALUE) = ↓2 CARDINAL_VALUE
     (↑ NUM_COMP) = ↓2 NUM_COMP
@@ -2581,6 +2664,8 @@ NP[CASE=DAT] → ADP[CASE=DAT] NUM[CARDINAL] PART[LINK=NG] N
     (↑ LEMMA) = ↓4 LEMMA
     (↑ GUESS) = ↓4 GUESS
     (↑ ORIGIN) = ↓4 ORIGIN
+    (↑ ADJUNCT) = ↓4 ADJUNCT
+    (↑ POSS) = ↓4 POSS
     (↑ NUM) = ↓2 NUM
     (↑ CARDINAL_VALUE) = ↓2 CARDINAL_VALUE
     (↑ NUM_COMP) = ↓2 NUM_COMP
@@ -2598,6 +2683,8 @@ NP[CASE=DAT] → ADP[CASE=DAT] NUM[CARDINAL] PART[LINK=NG] N
     (↑ LEMMA) = ↓4 LEMMA
     (↑ GUESS) = ↓4 GUESS
     (↑ ORIGIN) = ↓4 ORIGIN
+    (↑ ADJUNCT) = ↓4 ADJUNCT
+    (↑ POSS) = ↓4 POSS
     (↑ NUM) = ↓2 NUM
     (↑ CARDINAL_VALUE) = ↓2 CARDINAL_VALUE
     (↑ NUM_COMP) = ↓2 NUM_COMP
@@ -2613,6 +2700,8 @@ NP[CASE=NOM] → DET[CASE=NOM] ADJ PART[LINK=NA] NUM[CARDINAL] PART[LINK=NA] N
     (↑ LEMMA) = ↓6 LEMMA
     (↑ GUESS) = ↓6 GUESS
     (↑ ORIGIN) = ↓6 ORIGIN
+    (↑ ADJUNCT) = ↓6 ADJUNCT
+    (↑ POSS) = ↓6 POSS
     (↑ NUM) = ↓4 NUM
     (↑ CARDINAL_VALUE) = ↓4 CARDINAL_VALUE
     (↑ APPROX) = ↓4 APPROX
@@ -2628,6 +2717,8 @@ NP[CASE=NOM] → DET[CASE=NOM] ADJ PART[LINK=NA] NUM[CARDINAL] PART[LINK=NG] N
     (↑ LEMMA) = ↓6 LEMMA
     (↑ GUESS) = ↓6 GUESS
     (↑ ORIGIN) = ↓6 ORIGIN
+    (↑ ADJUNCT) = ↓6 ADJUNCT
+    (↑ POSS) = ↓6 POSS
     (↑ NUM) = ↓4 NUM
     (↑ CARDINAL_VALUE) = ↓4 CARDINAL_VALUE
     (↑ APPROX) = ↓4 APPROX
@@ -2643,6 +2734,8 @@ NP[CASE=NOM] → DET[CASE=NOM] ADJ PART[LINK=NG] NUM[CARDINAL] PART[LINK=NA] N
     (↑ LEMMA) = ↓6 LEMMA
     (↑ GUESS) = ↓6 GUESS
     (↑ ORIGIN) = ↓6 ORIGIN
+    (↑ ADJUNCT) = ↓6 ADJUNCT
+    (↑ POSS) = ↓6 POSS
     (↑ NUM) = ↓4 NUM
     (↑ CARDINAL_VALUE) = ↓4 CARDINAL_VALUE
     (↑ APPROX) = ↓4 APPROX
@@ -2658,6 +2751,8 @@ NP[CASE=NOM] → DET[CASE=NOM] ADJ PART[LINK=NG] NUM[CARDINAL] PART[LINK=NG] N
     (↑ LEMMA) = ↓6 LEMMA
     (↑ GUESS) = ↓6 GUESS
     (↑ ORIGIN) = ↓6 ORIGIN
+    (↑ ADJUNCT) = ↓6 ADJUNCT
+    (↑ POSS) = ↓6 POSS
     (↑ NUM) = ↓4 NUM
     (↑ CARDINAL_VALUE) = ↓4 CARDINAL_VALUE
     (↑ APPROX) = ↓4 APPROX
@@ -2673,6 +2768,8 @@ NP[CASE=GEN] → ADP[CASE=GEN] ADJ PART[LINK=NA] NUM[CARDINAL] PART[LINK=NA] N
     (↑ LEMMA) = ↓6 LEMMA
     (↑ GUESS) = ↓6 GUESS
     (↑ ORIGIN) = ↓6 ORIGIN
+    (↑ ADJUNCT) = ↓6 ADJUNCT
+    (↑ POSS) = ↓6 POSS
     (↑ NUM) = ↓4 NUM
     (↑ CARDINAL_VALUE) = ↓4 CARDINAL_VALUE
     (↑ APPROX) = ↓4 APPROX
@@ -2688,6 +2785,8 @@ NP[CASE=GEN] → ADP[CASE=GEN] ADJ PART[LINK=NA] NUM[CARDINAL] PART[LINK=NG] N
     (↑ LEMMA) = ↓6 LEMMA
     (↑ GUESS) = ↓6 GUESS
     (↑ ORIGIN) = ↓6 ORIGIN
+    (↑ ADJUNCT) = ↓6 ADJUNCT
+    (↑ POSS) = ↓6 POSS
     (↑ NUM) = ↓4 NUM
     (↑ CARDINAL_VALUE) = ↓4 CARDINAL_VALUE
     (↑ APPROX) = ↓4 APPROX
@@ -2703,6 +2802,8 @@ NP[CASE=GEN] → ADP[CASE=GEN] ADJ PART[LINK=NG] NUM[CARDINAL] PART[LINK=NA] N
     (↑ LEMMA) = ↓6 LEMMA
     (↑ GUESS) = ↓6 GUESS
     (↑ ORIGIN) = ↓6 ORIGIN
+    (↑ ADJUNCT) = ↓6 ADJUNCT
+    (↑ POSS) = ↓6 POSS
     (↑ NUM) = ↓4 NUM
     (↑ CARDINAL_VALUE) = ↓4 CARDINAL_VALUE
     (↑ APPROX) = ↓4 APPROX
@@ -2718,6 +2819,8 @@ NP[CASE=GEN] → ADP[CASE=GEN] ADJ PART[LINK=NG] NUM[CARDINAL] PART[LINK=NG] N
     (↑ LEMMA) = ↓6 LEMMA
     (↑ GUESS) = ↓6 GUESS
     (↑ ORIGIN) = ↓6 ORIGIN
+    (↑ ADJUNCT) = ↓6 ADJUNCT
+    (↑ POSS) = ↓6 POSS
     (↑ NUM) = ↓4 NUM
     (↑ CARDINAL_VALUE) = ↓4 CARDINAL_VALUE
     (↑ APPROX) = ↓4 APPROX
@@ -2733,6 +2836,8 @@ NP[CASE=DAT] → ADP[CASE=DAT] ADJ PART[LINK=NA] NUM[CARDINAL] PART[LINK=NA] N
     (↑ LEMMA) = ↓6 LEMMA
     (↑ GUESS) = ↓6 GUESS
     (↑ ORIGIN) = ↓6 ORIGIN
+    (↑ ADJUNCT) = ↓6 ADJUNCT
+    (↑ POSS) = ↓6 POSS
     (↑ NUM) = ↓4 NUM
     (↑ CARDINAL_VALUE) = ↓4 CARDINAL_VALUE
     (↑ APPROX) = ↓4 APPROX
@@ -2748,6 +2853,8 @@ NP[CASE=DAT] → ADP[CASE=DAT] ADJ PART[LINK=NA] NUM[CARDINAL] PART[LINK=NG] N
     (↑ LEMMA) = ↓6 LEMMA
     (↑ GUESS) = ↓6 GUESS
     (↑ ORIGIN) = ↓6 ORIGIN
+    (↑ ADJUNCT) = ↓6 ADJUNCT
+    (↑ POSS) = ↓6 POSS
     (↑ NUM) = ↓4 NUM
     (↑ CARDINAL_VALUE) = ↓4 CARDINAL_VALUE
     (↑ APPROX) = ↓4 APPROX
@@ -2763,6 +2870,8 @@ NP[CASE=DAT] → ADP[CASE=DAT] ADJ PART[LINK=NG] NUM[CARDINAL] PART[LINK=NA] N
     (↑ LEMMA) = ↓6 LEMMA
     (↑ GUESS) = ↓6 GUESS
     (↑ ORIGIN) = ↓6 ORIGIN
+    (↑ ADJUNCT) = ↓6 ADJUNCT
+    (↑ POSS) = ↓6 POSS
     (↑ NUM) = ↓4 NUM
     (↑ CARDINAL_VALUE) = ↓4 CARDINAL_VALUE
     (↑ APPROX) = ↓4 APPROX
@@ -2778,6 +2887,8 @@ NP[CASE=DAT] → ADP[CASE=DAT] ADJ PART[LINK=NG] NUM[CARDINAL] PART[LINK=NG] N
     (↑ LEMMA) = ↓6 LEMMA
     (↑ GUESS) = ↓6 GUESS
     (↑ ORIGIN) = ↓6 ORIGIN
+    (↑ ADJUNCT) = ↓6 ADJUNCT
+    (↑ POSS) = ↓6 POSS
     (↑ NUM) = ↓4 NUM
     (↑ CARDINAL_VALUE) = ↓4 CARDINAL_VALUE
     (↑ APPROX) = ↓4 APPROX
@@ -2793,6 +2904,8 @@ NP[CASE=NOM] → DET[CASE=NOM] NUM[ORDINAL] PART[LINK=NA] N
     (↑ LEMMA) = ↓4 LEMMA
     (↑ GUESS) = ↓4 GUESS
     (↑ ORIGIN) = ↓4 ORIGIN
+    (↑ ADJUNCT) = ↓4 ADJUNCT
+    (↑ POSS) = ↓4 POSS
     (↑ ORDINAL_VALUE) = ↓2 ORDINAL_VALUE
     ¬ (↓4 ORDINAL_VALUE)
     (↓2 ORDINAL) =c true
@@ -2803,6 +2916,8 @@ NP[CASE=NOM] → DET[CASE=NOM] NUM[ORDINAL] PART[LINK=NG] N
     (↑ LEMMA) = ↓4 LEMMA
     (↑ GUESS) = ↓4 GUESS
     (↑ ORIGIN) = ↓4 ORIGIN
+    (↑ ADJUNCT) = ↓4 ADJUNCT
+    (↑ POSS) = ↓4 POSS
     (↑ ORDINAL_VALUE) = ↓2 ORDINAL_VALUE
     ¬ (↓4 ORDINAL_VALUE)
     (↓2 ORDINAL) =c true
@@ -2813,6 +2928,8 @@ NP[CASE=GEN] → ADP[CASE=GEN] NUM[ORDINAL] PART[LINK=NA] N
     (↑ LEMMA) = ↓4 LEMMA
     (↑ GUESS) = ↓4 GUESS
     (↑ ORIGIN) = ↓4 ORIGIN
+    (↑ ADJUNCT) = ↓4 ADJUNCT
+    (↑ POSS) = ↓4 POSS
     (↑ ORDINAL_VALUE) = ↓2 ORDINAL_VALUE
     ¬ (↓4 ORDINAL_VALUE)
     (↓2 ORDINAL) =c true
@@ -2823,6 +2940,8 @@ NP[CASE=GEN] → ADP[CASE=GEN] NUM[ORDINAL] PART[LINK=NG] N
     (↑ LEMMA) = ↓4 LEMMA
     (↑ GUESS) = ↓4 GUESS
     (↑ ORIGIN) = ↓4 ORIGIN
+    (↑ ADJUNCT) = ↓4 ADJUNCT
+    (↑ POSS) = ↓4 POSS
     (↑ ORDINAL_VALUE) = ↓2 ORDINAL_VALUE
     ¬ (↓4 ORDINAL_VALUE)
     (↓2 ORDINAL) =c true
@@ -2833,6 +2952,8 @@ NP[CASE=DAT] → ADP[CASE=DAT] NUM[ORDINAL] PART[LINK=NA] N
     (↑ LEMMA) = ↓4 LEMMA
     (↑ GUESS) = ↓4 GUESS
     (↑ ORIGIN) = ↓4 ORIGIN
+    (↑ ADJUNCT) = ↓4 ADJUNCT
+    (↑ POSS) = ↓4 POSS
     (↑ ORDINAL_VALUE) = ↓2 ORDINAL_VALUE
     ¬ (↓4 ORDINAL_VALUE)
     (↓2 ORDINAL) =c true
@@ -2843,6 +2964,8 @@ NP[CASE=DAT] → ADP[CASE=DAT] NUM[ORDINAL] PART[LINK=NG] N
     (↑ LEMMA) = ↓4 LEMMA
     (↑ GUESS) = ↓4 GUESS
     (↑ ORIGIN) = ↓4 ORIGIN
+    (↑ ADJUNCT) = ↓4 ADJUNCT
+    (↑ POSS) = ↓4 POSS
     (↑ ORDINAL_VALUE) = ↓2 ORDINAL_VALUE
     ¬ (↓4 ORDINAL_VALUE)
     (↓2 ORDINAL) =c true
@@ -2989,6 +3112,8 @@ NP[CASE=NOM] → DET[CASE=NOM] Q PART[LINK=NA] N
     (↑ LEMMA) = ↓4 LEMMA
     (↑ GUESS) = ↓4 GUESS
     (↑ ORIGIN) = ↓4 ORIGIN
+    (↑ ADJUNCT) = ↓4 ADJUNCT
+    (↑ POSS) = ↓4 POSS
     (↑ QUANT) = ↓2 QUANT
     (↑ VAGUE) = true
     ¬ (↓4 VAGUE)
@@ -3000,6 +3125,8 @@ NP[CASE=NOM] → DET[CASE=NOM] Q PART[LINK=NG] N
     (↑ LEMMA) = ↓4 LEMMA
     (↑ GUESS) = ↓4 GUESS
     (↑ ORIGIN) = ↓4 ORIGIN
+    (↑ ADJUNCT) = ↓4 ADJUNCT
+    (↑ POSS) = ↓4 POSS
     (↑ QUANT) = ↓2 QUANT
     (↑ VAGUE) = true
     ¬ (↓4 VAGUE)
@@ -3011,6 +3138,8 @@ NP[CASE=GEN] → ADP[CASE=GEN] Q PART[LINK=NA] N
     (↑ LEMMA) = ↓4 LEMMA
     (↑ GUESS) = ↓4 GUESS
     (↑ ORIGIN) = ↓4 ORIGIN
+    (↑ ADJUNCT) = ↓4 ADJUNCT
+    (↑ POSS) = ↓4 POSS
     (↑ QUANT) = ↓2 QUANT
     (↑ VAGUE) = true
     ¬ (↓4 VAGUE)
@@ -3022,6 +3151,8 @@ NP[CASE=GEN] → ADP[CASE=GEN] Q PART[LINK=NG] N
     (↑ LEMMA) = ↓4 LEMMA
     (↑ GUESS) = ↓4 GUESS
     (↑ ORIGIN) = ↓4 ORIGIN
+    (↑ ADJUNCT) = ↓4 ADJUNCT
+    (↑ POSS) = ↓4 POSS
     (↑ QUANT) = ↓2 QUANT
     (↑ VAGUE) = true
     ¬ (↓4 VAGUE)
@@ -3033,6 +3164,8 @@ NP[CASE=DAT] → ADP[CASE=DAT] Q PART[LINK=NA] N
     (↑ LEMMA) = ↓4 LEMMA
     (↑ GUESS) = ↓4 GUESS
     (↑ ORIGIN) = ↓4 ORIGIN
+    (↑ ADJUNCT) = ↓4 ADJUNCT
+    (↑ POSS) = ↓4 POSS
     (↑ QUANT) = ↓2 QUANT
     (↑ VAGUE) = true
     ¬ (↓4 VAGUE)
@@ -3045,6 +3178,8 @@ NP[CASE=DAT] → ADP[CASE=DAT] Q PART[LINK=NG] N
     (↑ LEMMA) = ↓4 LEMMA
     (↑ GUESS) = ↓4 GUESS
     (↑ ORIGIN) = ↓4 ORIGIN
+    (↑ ADJUNCT) = ↓4 ADJUNCT
+    (↑ POSS) = ↓4 POSS
     (↑ QUANT) = ↓2 QUANT
     (↑ VAGUE) = true
     ¬ (↓4 VAGUE)
@@ -3057,6 +3192,8 @@ NP[CASE=NOM] → DET[CASE=NOM] Q N
     (↑ LEMMA) = ↓3 LEMMA
     (↑ GUESS) = ↓3 GUESS
     (↑ ORIGIN) = ↓3 ORIGIN
+    (↑ ADJUNCT) = ↓3 ADJUNCT
+    (↑ POSS) = ↓3 POSS
     (↑ QUANT) = ↓2 QUANT
     (↑ UNIV) = true
     ¬ (↓3 UNIV)
@@ -3068,6 +3205,8 @@ NP[CASE=GEN] → ADP[CASE=GEN] Q N
     (↑ LEMMA) = ↓3 LEMMA
     (↑ GUESS) = ↓3 GUESS
     (↑ ORIGIN) = ↓3 ORIGIN
+    (↑ ADJUNCT) = ↓3 ADJUNCT
+    (↑ POSS) = ↓3 POSS
     (↑ QUANT) = ↓2 QUANT
     (↑ UNIV) = true
     ¬ (↓3 UNIV)
@@ -3079,6 +3218,8 @@ NP[CASE=DAT] → ADP[CASE=DAT] Q N
     (↑ LEMMA) = ↓3 LEMMA
     (↑ GUESS) = ↓3 GUESS
     (↑ ORIGIN) = ↓3 ORIGIN
+    (↑ ADJUNCT) = ↓3 ADJUNCT
+    (↑ POSS) = ↓3 POSS
     (↑ QUANT) = ↓2 QUANT
     (↑ UNIV) = true
     ¬ (↓3 UNIV)
@@ -3089,6 +3230,8 @@ NP[CASE=NOM] → Q N
     (↑ LEMMA) = ↓2 LEMMA
     (↑ GUESS) = ↓2 GUESS
     (↑ ORIGIN) = ↓2 ORIGIN
+    (↑ ADJUNCT) = ↓2 ADJUNCT
+    (↑ POSS) = ↓2 POSS
     (↑ QUANT) = ↓1 QUANT
     (↑ UNIV) = true
     (↑ CASE) = 'NOM'
@@ -3145,6 +3288,8 @@ NP[CASE=NOM] → DET[CASE=NOM] Q PART[LINK=NA] N
     (↑ LEMMA) = ↓4 LEMMA
     (↑ GUESS) = ↓4 GUESS
     (↑ ORIGIN) = ↓4 ORIGIN
+    (↑ ADJUNCT) = ↓4 ADJUNCT
+    (↑ POSS) = ↓4 POSS
     (↑ QUANT) = ↓2 QUANT
     (↑ DISTRIB_POSS) = true
     ¬ (↓4 DISTRIB_POSS)
@@ -3156,6 +3301,8 @@ NP[CASE=NOM] → DET[CASE=NOM] Q PART[LINK=NG] N
     (↑ LEMMA) = ↓4 LEMMA
     (↑ GUESS) = ↓4 GUESS
     (↑ ORIGIN) = ↓4 ORIGIN
+    (↑ ADJUNCT) = ↓4 ADJUNCT
+    (↑ POSS) = ↓4 POSS
     (↑ QUANT) = ↓2 QUANT
     (↑ DISTRIB_POSS) = true
     ¬ (↓4 DISTRIB_POSS)
@@ -3167,6 +3314,8 @@ NP[CASE=GEN] → ADP[CASE=GEN] Q PART[LINK=NA] N
     (↑ LEMMA) = ↓4 LEMMA
     (↑ GUESS) = ↓4 GUESS
     (↑ ORIGIN) = ↓4 ORIGIN
+    (↑ ADJUNCT) = ↓4 ADJUNCT
+    (↑ POSS) = ↓4 POSS
     (↑ QUANT) = ↓2 QUANT
     (↑ DISTRIB_POSS) = true
     ¬ (↓4 DISTRIB_POSS)
@@ -3178,6 +3327,8 @@ NP[CASE=GEN] → ADP[CASE=GEN] Q PART[LINK=NG] N
     (↑ LEMMA) = ↓4 LEMMA
     (↑ GUESS) = ↓4 GUESS
     (↑ ORIGIN) = ↓4 ORIGIN
+    (↑ ADJUNCT) = ↓4 ADJUNCT
+    (↑ POSS) = ↓4 POSS
     (↑ QUANT) = ↓2 QUANT
     (↑ DISTRIB_POSS) = true
     ¬ (↓4 DISTRIB_POSS)
@@ -3189,6 +3340,8 @@ NP[CASE=DAT] → ADP[CASE=DAT] Q PART[LINK=NA] N
     (↑ LEMMA) = ↓4 LEMMA
     (↑ GUESS) = ↓4 GUESS
     (↑ ORIGIN) = ↓4 ORIGIN
+    (↑ ADJUNCT) = ↓4 ADJUNCT
+    (↑ POSS) = ↓4 POSS
     (↑ QUANT) = ↓2 QUANT
     (↑ DISTRIB_POSS) = true
     ¬ (↓4 DISTRIB_POSS)
@@ -3200,6 +3353,8 @@ NP[CASE=DAT] → ADP[CASE=DAT] Q PART[LINK=NG] N
     (↑ LEMMA) = ↓4 LEMMA
     (↑ GUESS) = ↓4 GUESS
     (↑ ORIGIN) = ↓4 ORIGIN
+    (↑ ADJUNCT) = ↓4 ADJUNCT
+    (↑ POSS) = ↓4 POSS
     (↑ QUANT) = ↓2 QUANT
     (↑ DISTRIB_POSS) = true
     ¬ (↓4 DISTRIB_POSS)
@@ -3210,6 +3365,8 @@ NP[CASE=NOM] → Q PART[LINK=NA] N
     (↑ LEMMA) = ↓3 LEMMA
     (↑ GUESS) = ↓3 GUESS
     (↑ ORIGIN) = ↓3 ORIGIN
+    (↑ ADJUNCT) = ↓3 ADJUNCT
+    (↑ POSS) = ↓3 POSS
     (↑ QUANT) = ↓1 QUANT
     (↑ DISTRIB_POSS) = true
     (↑ CASE) = 'NOM'
@@ -3221,6 +3378,8 @@ NP[CASE=NOM] → Q PART[LINK=NG] N
     (↑ LEMMA) = ↓3 LEMMA
     (↑ GUESS) = ↓3 GUESS
     (↑ ORIGIN) = ↓3 ORIGIN
+    (↑ ADJUNCT) = ↓3 ADJUNCT
+    (↑ POSS) = ↓3 POSS
     (↑ QUANT) = ↓1 QUANT
     (↑ DISTRIB_POSS) = true
     (↑ CASE) = 'NOM'
@@ -3233,6 +3392,8 @@ NP[CASE=NOM] → DET[CASE=NOM] PRON[CASE=DAT] PART[LINK=NA] N
     (↑ LEMMA) = ↓4 LEMMA
     (↑ GUESS) = ↓4 GUESS
     (↑ ORIGIN) = ↓4 ORIGIN
+    (↑ ADJUNCT) = ↓4 ADJUNCT
+    (↑ POSS) = ↓4 POSS
     (↑ SEM_CLASS) = ↓4 SEM_CLASS
     (↑ POSS) = ↓2
     ¬ (↑ POSS-EXTRACTED)
@@ -3243,6 +3404,8 @@ NP[CASE=NOM] → DET[CASE=NOM] PRON[CASE=DAT] PART[LINK=NG] N
     (↑ LEMMA) = ↓4 LEMMA
     (↑ GUESS) = ↓4 GUESS
     (↑ ORIGIN) = ↓4 ORIGIN
+    (↑ ADJUNCT) = ↓4 ADJUNCT
+    (↑ POSS) = ↓4 POSS
     (↑ SEM_CLASS) = ↓4 SEM_CLASS
     (↑ POSS) = ↓2
     ¬ (↑ POSS-EXTRACTED)
@@ -3253,6 +3416,8 @@ NP[CASE=GEN] → ADP[CASE=GEN] PRON[CASE=DAT] PART[LINK=NA] N
     (↑ LEMMA) = ↓4 LEMMA
     (↑ GUESS) = ↓4 GUESS
     (↑ ORIGIN) = ↓4 ORIGIN
+    (↑ ADJUNCT) = ↓4 ADJUNCT
+    (↑ POSS) = ↓4 POSS
     (↑ SEM_CLASS) = ↓4 SEM_CLASS
     (↑ POSS) = ↓2
     ¬ (↑ POSS-EXTRACTED)
@@ -3263,6 +3428,8 @@ NP[CASE=GEN] → ADP[CASE=GEN] PRON[CASE=DAT] PART[LINK=NG] N
     (↑ LEMMA) = ↓4 LEMMA
     (↑ GUESS) = ↓4 GUESS
     (↑ ORIGIN) = ↓4 ORIGIN
+    (↑ ADJUNCT) = ↓4 ADJUNCT
+    (↑ POSS) = ↓4 POSS
     (↑ SEM_CLASS) = ↓4 SEM_CLASS
     (↑ POSS) = ↓2
     ¬ (↑ POSS-EXTRACTED)
@@ -3273,6 +3440,8 @@ NP[CASE=DAT] → ADP[CASE=DAT] PRON[CASE=DAT] PART[LINK=NA] N
     (↑ LEMMA) = ↓4 LEMMA
     (↑ GUESS) = ↓4 GUESS
     (↑ ORIGIN) = ↓4 ORIGIN
+    (↑ ADJUNCT) = ↓4 ADJUNCT
+    (↑ POSS) = ↓4 POSS
     (↑ SEM_CLASS) = ↓4 SEM_CLASS
     (↑ POSS) = ↓2
     ¬ (↑ POSS-EXTRACTED)
@@ -3283,6 +3452,8 @@ NP[CASE=DAT] → ADP[CASE=DAT] PRON[CASE=DAT] PART[LINK=NG] N
     (↑ LEMMA) = ↓4 LEMMA
     (↑ GUESS) = ↓4 GUESS
     (↑ ORIGIN) = ↓4 ORIGIN
+    (↑ ADJUNCT) = ↓4 ADJUNCT
+    (↑ POSS) = ↓4 POSS
     (↑ SEM_CLASS) = ↓4 SEM_CLASS
     (↑ POSS) = ↓2
     ¬ (↑ POSS-EXTRACTED)
@@ -3293,6 +3464,8 @@ NP[CASE=NOM] → DET[CASE=NOM] Q PART[LINK=NA] N
     (↑ LEMMA) = ↓4 LEMMA
     (↑ GUESS) = ↓4 GUESS
     (↑ ORIGIN) = ↓4 ORIGIN
+    (↑ ADJUNCT) = ↓4 ADJUNCT
+    (↑ POSS) = ↓4 POSS
     (↑ QUANT) = ↓2 QUANT
     (↑ WHOLE) = true
     ¬ (↓4 WHOLE)
@@ -3304,6 +3477,8 @@ NP[CASE=NOM] → DET[CASE=NOM] Q PART[LINK=NG] N
     (↑ LEMMA) = ↓4 LEMMA
     (↑ GUESS) = ↓4 GUESS
     (↑ ORIGIN) = ↓4 ORIGIN
+    (↑ ADJUNCT) = ↓4 ADJUNCT
+    (↑ POSS) = ↓4 POSS
     (↑ QUANT) = ↓2 QUANT
     (↑ WHOLE) = true
     ¬ (↓4 WHOLE)
@@ -3315,6 +3490,8 @@ NP[CASE=GEN] → ADP[CASE=GEN] Q PART[LINK=NA] N
     (↑ LEMMA) = ↓4 LEMMA
     (↑ GUESS) = ↓4 GUESS
     (↑ ORIGIN) = ↓4 ORIGIN
+    (↑ ADJUNCT) = ↓4 ADJUNCT
+    (↑ POSS) = ↓4 POSS
     (↑ QUANT) = ↓2 QUANT
     (↑ WHOLE) = true
     ¬ (↓4 WHOLE)
@@ -3326,6 +3503,8 @@ NP[CASE=GEN] → ADP[CASE=GEN] Q PART[LINK=NG] N
     (↑ LEMMA) = ↓4 LEMMA
     (↑ GUESS) = ↓4 GUESS
     (↑ ORIGIN) = ↓4 ORIGIN
+    (↑ ADJUNCT) = ↓4 ADJUNCT
+    (↑ POSS) = ↓4 POSS
     (↑ QUANT) = ↓2 QUANT
     (↑ WHOLE) = true
     ¬ (↓4 WHOLE)
@@ -3337,6 +3516,8 @@ NP[CASE=DAT] → ADP[CASE=DAT] Q PART[LINK=NA] N
     (↑ LEMMA) = ↓4 LEMMA
     (↑ GUESS) = ↓4 GUESS
     (↑ ORIGIN) = ↓4 ORIGIN
+    (↑ ADJUNCT) = ↓4 ADJUNCT
+    (↑ POSS) = ↓4 POSS
     (↑ QUANT) = ↓2 QUANT
     (↑ WHOLE) = true
     ¬ (↓4 WHOLE)
@@ -3348,6 +3529,8 @@ NP[CASE=DAT] → ADP[CASE=DAT] Q PART[LINK=NG] N
     (↑ LEMMA) = ↓4 LEMMA
     (↑ GUESS) = ↓4 GUESS
     (↑ ORIGIN) = ↓4 ORIGIN
+    (↑ ADJUNCT) = ↓4 ADJUNCT
+    (↑ POSS) = ↓4 POSS
     (↑ QUANT) = ↓2 QUANT
     (↑ WHOLE) = true
     ¬ (↓4 WHOLE)
@@ -3358,6 +3541,8 @@ NP[CASE=NOM] → Q PART[LINK=NA] N
     (↑ LEMMA) = ↓3 LEMMA
     (↑ GUESS) = ↓3 GUESS
     (↑ ORIGIN) = ↓3 ORIGIN
+    (↑ ADJUNCT) = ↓3 ADJUNCT
+    (↑ POSS) = ↓3 POSS
     (↑ QUANT) = ↓1 QUANT
     (↑ WHOLE) = true
     (↑ CASE) = 'NOM'
@@ -3369,6 +3554,8 @@ NP[CASE=NOM] → Q PART[LINK=NG] N
     (↑ LEMMA) = ↓3 LEMMA
     (↑ GUESS) = ↓3 GUESS
     (↑ ORIGIN) = ↓3 ORIGIN
+    (↑ ADJUNCT) = ↓3 ADJUNCT
+    (↑ POSS) = ↓3 POSS
     (↑ QUANT) = ↓1 QUANT
     (↑ WHOLE) = true
     (↑ CASE) = 'NOM'
@@ -4240,6 +4427,11 @@ NP[CASE=DAT, COORD=OR] → NP[CASE=DAT] PUNCT[PUNCT_CLASS=COMMA] PART[COORD=OR] 
     (↑ NUM) = ↓1 NUM
     (↓3 LEMMA) =c 'o_kaya'
 
+NP[CASE=DAT] → ADP[CASE=DAT, MARKER=SA, DEM=false] NearPlace
+    (↑) = ↓1
+    (↑) = ↓2
+    (↓2 PLACE) =c true
+
 NP[CASE=NOM] → DET[CASE=NOM, DEM=false] AfterAng
     (↑ PRED) = 'PRO'
     (↑ CASE) = 'NOM'
@@ -4469,6 +4661,14 @@ NangTime → PART[COMP_TYPE=TEMP_WHEN, LEMMA=nang] NOUN[SEM_CLASS=TIME]
     (↑) = ↓2
     (↑ SUBORD_TYPE) = 'TEMP_WHEN'
     (↑ PRED) = 'BE-TIME'
+```
+
+## NearPlace
+
+```text
+NearPlace → PART[EXISTENTIAL, LEMMA=may] N
+    (↑) = ↓2
+    (↑ APPROX) = true
 ```
 
 ## NgAfterTime
@@ -4912,6 +5112,10 @@ PP[PREP_TYPE=COMPANION] → PREP[PREP_TYPE=COMPANION] NP[CASE=GEN]
     (↑) = ↓1
     (↑ OBJ) = ↓2
     ¬ (↓2 ADJUNCT)
+
+PP[PREP_TYPE=SOURCE] → PREP[PREP_TYPE=SOURCE, LEMMA=galing] N[N_CORE]
+    (↑) = ↓1
+    (↑ OBJ) = ↓2
 ```
 
 ## PRED_GAP
@@ -5108,6 +5312,13 @@ PrepGap → PP[PREP_TYPE=BENEFICIARY]
     ¬ (↓1 OBJ WH)
 
 PrepGap → PP[PREP_TYPE=TOPIC]
+    (↑ PRED) = 'BE-PP <SUBJ>'
+    (↑ PREDICATIVE) = true
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↑ PRED-PP) = ↓1
+    ¬ (↓1 OBJ WH)
+
+PrepGap → PP[PREP_TYPE=REASON]
     (↑ PRED) = 'BE-PP <SUBJ>'
     (↑ PREDICATIVE) = true
     (↑ SUBJ) = (↑ REL-PRO)
@@ -6302,6 +6513,21 @@ S → PP[PREP_TYPE=TOPIC] NP[CASE=NOM]
     ¬ (↓1 OBJ WH)
 
 S[Q_TYPE=WH] → PP[PREP_TYPE=TOPIC] NP[CASE=NOM]
+    (↑ PRED) = 'BE-PP <SUBJ>'
+    (↑ SUBJ) = ↓2
+    (↑ PRED-PP) = ↓1
+    (↑ PREDICATIVE) = true
+    (↓1 OBJ WH) =c true
+    (↑ Q_TYPE) = 'WH'
+
+S → PP[PREP_TYPE=REASON] NP[CASE=NOM]
+    (↑ PRED) = 'BE-PP <SUBJ>'
+    (↑ SUBJ) = ↓2
+    (↑ PRED-PP) = ↓1
+    (↑ PREDICATIVE) = true
+    ¬ (↓1 OBJ WH)
+
+S[Q_TYPE=WH] → PP[PREP_TYPE=REASON] NP[CASE=NOM]
     (↑ PRED) = 'BE-PP <SUBJ>'
     (↑ SUBJ) = ↓2
     (↑ PRED-PP) = ↓1
@@ -15652,6 +15878,102 @@ S → S_MID NP[CASE=DAT]
     (↑) = ↓1
     ↓2 ∈ (↑ ADJUNCT)
 
+S → PREP[PREP_TYPE=SOURCE] NP[CASE=NOM] NP[CASE=DAT]
+    (↑ PRED) = 'BE-PP <SUBJ>'
+    (↑ PREDICATIVE) = true
+    (↑ SUBJ) = ↓2
+    (↑ PRED-PP) = ↓1
+    (↑ PRED-PP OBJ) = ↓3
+    ¬ (↓3 WH)
+
+S → PREP[PREP_TYPE=SOURCE] MidTime NP[CASE=NOM] NP[CASE=DAT]
+    (↑ PRED) = 'BE-PP <SUBJ>'
+    (↑ PREDICATIVE) = true
+    (↑ SUBJ) = ↓3
+    (↑ PRED-PP) = ↓1
+    (↑ PRED-PP OBJ) = ↓4
+    ↓2 ∈ (↑ ADJUNCT)
+    ¬ (↓4 WH)
+
+S → NP[CASE=DAT] PREP[PREP_TYPE=SOURCE, LEMMA=galing] NP[CASE=NOM]
+    (↑ PRED) = 'BE-PP <SUBJ>'
+    (↑ PREDICATIVE) = true
+    (↑ SUBJ) = ↓3
+    (↑ PRED-PP) = ↓2
+    (↑ PRED-PP OBJ) = ↓1
+    (↑ FOCUS) = ↓1
+    ¬ (↓1 WH)
+
+S[Q_TYPE=WH] → NP[CASE=DAT, WH=true] PREP[PREP_TYPE=SOURCE, LEMMA=galing] NP[CASE=NOM]
+    (↑ PRED) = 'BE-PP <SUBJ>'
+    (↑ PREDICATIVE) = true
+    (↑ SUBJ) = ↓3
+    (↑ PRED-PP) = ↓2
+    (↑ PRED-PP OBJ) = ↓1
+    (↑ Q_TYPE) = 'WH'
+    (↑ WH_LEMMA) = ↓1 WH_LEMMA
+
+S[Q_TYPE=WH] → ADV[WH, ADV_TYPE=LOCATION] PREP[PREP_TYPE=SOURCE, LEMMA=galing] NP[CASE=NOM]
+    (↑ PRED) = 'BE-PP <SUBJ>'
+    (↑ PREDICATIVE) = true
+    (↑ SUBJ) = ↓3
+    (↑ PRED-PP) = ↓2
+    (↑ PRED-PP OBJ) = ↓1
+    (↑ Q_TYPE) = 'WH'
+    (↑ WH_LEMMA) = ↓1 LEMMA
+
+S → NP[CASE=DAT] PRON[CASE=NOM] PREP[PREP_TYPE=SOURCE, LEMMA=galing]
+    (↑ PRED) = 'BE-PP <SUBJ>'
+    (↑ PREDICATIVE) = true
+    (↑ SUBJ) = ↓2
+    (↑ PRED-PP) = ↓3
+    (↑ PRED-PP OBJ) = ↓1
+    (↑ FOCUS) = ↓1
+    ¬ (↓1 WH)
+
+S[Q_TYPE=WH] → NP[CASE=DAT, WH=true] PRON[CASE=NOM] PREP[PREP_TYPE=SOURCE, LEMMA=galing]
+    (↑ PRED) = 'BE-PP <SUBJ>'
+    (↑ PREDICATIVE) = true
+    (↑ SUBJ) = ↓2
+    (↑ PRED-PP) = ↓3
+    (↑ PRED-PP OBJ) = ↓1
+    (↑ Q_TYPE) = 'WH'
+    (↑ WH_LEMMA) = ↓1 WH_LEMMA
+
+S[Q_TYPE=WH] → ADV[WH, ADV_TYPE=LOCATION] PRON[CASE=NOM] PREP[PREP_TYPE=SOURCE, LEMMA=galing]
+    (↑ PRED) = 'BE-PP <SUBJ>'
+    (↑ PREDICATIVE) = true
+    (↑ SUBJ) = ↓2
+    (↑ PRED-PP) = ↓3
+    (↑ PRED-PP OBJ) = ↓1
+    (↑ Q_TYPE) = 'WH'
+    (↑ WH_LEMMA) = ↓1 LEMMA
+
+S → PART[LOC_EXISTENTIAL] NearPlace NP[CASE=NOM]
+    (↑ PRED) = 'LOC <SUBJ>'
+    (↑ SUBJ) = ↓3
+    (↑ LOCATION) = ↓2
+    (↑ CLAUSE_TYPE) = 'LOC_EXISTENTIAL'
+    (↓1 LOC_EXISTENTIAL) =c true
+
+S → PART[LOC_EXISTENTIAL] NearPlace NP[CASE=GEN] NP[CASE=NOM]
+    (↑ PRED) = 'LOC <SUBJ>'
+    (↑ SUBJ) = ↓4
+    (↑ LOCATION) = ↓2
+    (↓2 POSS) = ↓3
+    (↑ CLAUSE_TYPE) = 'LOC_EXISTENTIAL'
+    (↓1 LOC_EXISTENTIAL) =c true
+
+S[Q_TYPE=WH] → NP[CASE=DAT, WH=true] NP[CASE=NOM]
+    (↑ PRED) = 'BE-LOC <SUBJ>'
+    (↑ PREDICATIVE) = true
+    (↑ CLAUSE_TYPE) = 'LOCATIVE_CLEFT'
+    (↑ SUBJ) = ↓2
+    (↑ LOC) = ↓1
+    (↑ Q_TYPE) = 'WH'
+    (↑ WH_LEMMA) = ↓1 WH_LEMMA
+    (↓1 PRED)
+
 S[FRONT=ANG] → NP[CASE=NOM] PART[LINK=AY] AfterAy
     (↑) = ↓3
     (↑ TOPIC) = ↓1
@@ -16791,6 +17113,21 @@ S_GAP → V_MID NP[CASE=DAT]
     (↑) = ↓1
     (↑ SUBJ) = (↑ REL-PRO)
     ↓2 ∈ (↑ ADJUNCT)
+
+S_GAP → PART[LOC_EXISTENTIAL] NearPlace
+    (↑ PRED) = 'LOC <SUBJ>'
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↑ LOCATION) = ↓2
+    (↑ CLAUSE_TYPE) = 'LOC_EXISTENTIAL'
+    (↓1 LOC_EXISTENTIAL) =c true
+
+S_GAP → PART[LOC_EXISTENTIAL] NearPlace NP[CASE=GEN]
+    (↑ PRED) = 'LOC <SUBJ>'
+    (↑ SUBJ) = (↑ REL-PRO)
+    (↑ LOCATION) = ↓2
+    (↓2 POSS) = ↓3
+    (↑ CLAUSE_TYPE) = 'LOC_EXISTENTIAL'
+    (↓1 LOC_EXISTENTIAL) =c true
 
 S_GAP → PART[EXISTENTIAL, POLARITY=NEG] SaGap
     (↑) = ↓2

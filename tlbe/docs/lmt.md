@@ -42,6 +42,7 @@ parsed f-structure, and surfaces typed diagnostics.
 | `tgllfg/lmt/surroundings.py` | Rejects an adjective read as "it is ..." when something else in the sentence could be what it describes. |
 | `tgllfg/lmt/time_names.py` | Rejects the name of a time after *noong* or *tuwing* read as a clause. |
 | `tgllfg/lmt/first_phrases.py` | Checks the time or place before a clause: that *hindi* in front of it denies it and not the clause, that no topic comes behind it, and that *akin* without *sa* isn't taken for one. |
+| `tgllfg/lmt/trips.py` | For the ranking: a trip read without the phrase behind it that says where it goes, and *galing* "from" read as "skill". |
 | `tgllfg/lmt/place_predicates.py` | Checks a place or another phrase as the predicate: that a time after *wala* isn't taken for the place, or the place for something else, and that no unknown word is skipped between *ang* or *ay* and the phrase. |
 | `tgllfg/lmt/shared_subjects.py` | Rejects a clause that takes the wrong person or thing from another one (*Nagluto si Ana ng isda at kinain ni Ben*: he didn't eat Ana). Also rejects *Ang relos, nakita mo?* with *mo* as what was seen. Gives the ranker a tie-break: clauses that go with another one than the nearest, one weather verb without the other as the reason, and an adjective that isn't said to be about anybody. |
 | `tgllfg/lmt/side_by_side.py` | Rejects clauses side by side that belong together in another way, such as those that *kaya* or *bago* joins. |

@@ -47,9 +47,10 @@ group.
 | ClockTime | Clock time | Non-terminal for *alas otso*, *alasotso*, *alas otso y medya* and *alas otso ng gabi*, but no other time noun. It can start a clause: `Alas otso siya kumain.` (#291) |
 | FirstPhrase | Phrase that starts a clause | Non-terminal for a time, place, person or reason before a clause without a comma or *ay*, which is the clause's `FOCUS`: a `DayP`, a `ClockTime`, *noong Lunes*, *taun-taon*, a *sa* or *kay* phrase, *dito*, or a phrase with *para*, *mula*, *dahil* and the like, but not *tungkol*. A `PartOfDay` (*umaga*) is one only before a verb, and a `LaterTime` can follow: `Bukas ng gabi nang alas otso siya aalis.` See `cfg/first_phrases.py` (#334). |
 | SurroundingsClause | Adjective without a subject | Non-terminal for *mainit* or *hindi mainit* after a `FirstPhrase`: `Dito mainit.`, `Sa Maynila ay hindi mainit.` (#334) |
-| SaGap, PrepGap, AwayGap | Phrase as the predicate, without its subject | Non-terminals for a *sa* phrase, *akin* or *sa 2020* (`SaGap`), a phrase with *para*, *tungkol*, *buhat* or *mula* (`PrepGap`), and *wala* without a place (`AwayGap`). `AfterAy` is any of them after an *ang* phrase and *ay*, and `AfterAng` any of them after *ang* alone, where a `MarkedSaGap` must have its *sa* or *kay* (`MarkedSa`): `Ang libro ay sa akin.`, `Alin ang sa iyo?` A `PrepGap` can also describe a noun: `ang librong para sa bata`. See `cfg/place_predicates.py` (#334). |
+| SaGap, PrepGap, AwayGap | Phrase as the predicate, without its subject | Non-terminals for a *sa* phrase, *akin* or *sa 2020* (`SaGap`), a phrase with *para*, *tungkol*, *buhat*, *mula*, *galing* or *dahil* (`PrepGap`), and *wala* without a place (`AwayGap`). `AfterAy` is any of them after an *ang* phrase and *ay*, and `AfterAng` any of them after *ang* alone, where a `MarkedSaGap` must have its *sa* or *kay* (`MarkedSa`): `Ang libro ay sa akin.`, `Alin ang sa iyo?` A `PrepGap` can also describe a noun: `ang librong para sa bata`. See `cfg/place_predicates.py` (#334). |
 | Wala, WalaSubject | *Wala* "not at" and its subject | Non-terminals for *wala* in `Wala siya kahapon sa bahay.`, and for an *ang* phrase or pronoun that nothing describes, unlike the one in `Wala akong nakita.` (#334) |
 | SaNumber | *Sa* and a year or clock time | Non-terminal for *sa 2020* and *sa alas otso* as a predicate: `Sa alas otso ang miting.` (#334) |
+| NearPlace | *May* "near" and a place | Non-terminal for *may simbahan* in `Nasa may simbahan siya.` and `Nakita ko sila sa may teatro.` (#334) |
 | S[FRONT=ANG] | Clause with an *ang* phrase and *ay* | An `S` that starts with its *ang* phrase and *ay*. A time or place can come before it: `Bukas, ang bata ay tatakbo.` `FRONT` is only part of the category, and isn't in the f-structure (#334). |
 | S_CLOCK | Clause that is a clock time | Non-terminal for "it is eight", made from `ClockTime`. Only two of them can be joined: `nang alas otso o alas nuwebe` (#291). |
 | S_GAP_WANTED | Clause about what is wanted | Non-terminal for *gusto mong kainin*, where the gap is what is eaten: `Ano ang gusto mong kainin?` `S_GAP_WANTER` (*gustong kumain*, *pumayag na umalis*) has the person as the gap. Both can stand where `S_GAP` can. See `cfg/wanting.py`, which has more of them for *may gusto* (#330). After a verb such as *subukan* the clause is the subject: `Ano ang sinubukan mong gawin?` See `cfg/same_actor.py` (#332). |
@@ -231,7 +232,7 @@ links back here for glosses. Type column: `Binary` (`true` / absent),
 | Abbrev | Type | Notes |
 | -------------- | ---------------- | ---------------------------------------------------------------------------------------------------- |
 | ADV_TYPE | Enum | `FREQUENCY`, `MANNER`, `TIME`, etc. Classifies adverb subtype for grammar rule dispatch. |
-| APPROX | Binary | Approximator-wrap marker; lifts from inner NUM to NP via Phase 6.G cardinal-NP rule. |
+| APPROX | Binary | Approximator-wrap marker; lifts from inner NUM to NP via Phase 6.G cardinal-NP rule. Also on a place after *may* "near": `Nasa may simbahan siya.` (#334). |
 | CARDINAL | Binary | Marks cardinal-numeral surfaces (vs. ordinal). |
 | CARDINAL_VALUE | Numeric-string | The cardinal's numeric payload (e.g. `'2'` for `dalawa`). Lifts to matrix NP via Phase 5f cardinal-NP rule, and to the clause when a number phrase is the predicate (`Limang taon na ang bata.`, #293). With *daan*, *libo* and *milyon* it says how many of them: *dalawang daan* has `2` beside the lemma `daan`. |
 | COMP_DEGREE | Enum | `COMPARATIVE`, `SUPERLATIVE`, `EQUATIVE`, `INTENSIVE`, `INTENSIFIER`, `CONTRASTIVE`. Phase 5h comparison morphology. |
@@ -271,12 +272,13 @@ links back here for glosses. Type column: `Binary` (`true` / absent),
 | OPERAND_1, OPERAND_2 | Numeric-string | The two parts of a sum such as *limampu't walo* (50 and 8), with `COORD_OP=SUM` in place of a `CARDINAL_VALUE`. On the clause when the number phrase is the predicate (#293). Also the operands of an arithmetic predicate. |
 | ORDINAL | Binary | Marks ordinal numerals (`ika-` series). |
 | ORDINAL_VALUE | Numeric-string | The ordinal's numeric payload (e.g. `'1'` for `una`). Lifts via Phase 5f ordinal-NP rule. |
-| ORIGIN | F-structure | The place in a *taga-* noun, "person from X" (`taga-Maynila`, `taga-rito`, `taga saan`); the noun's `LEMMA` is `taga` (#286). |
+| ORIGIN | F-structure | The place in a *taga-* noun, "person from X" (`taga-Maynila`, `taga-rito`, `taga saan`, `tagabukid`); the noun's `LEMMA` is `taga` (#286). |
 | PANG_DERIVED | Binary | Phase 5c `pang-` purpose-nominal marker. |
 | PFX | Enum | `TAGA` on the prefix *taga-*, which `split_taga_prefix` separates from the place (#286). |
+| PLACE | Binary | Noun for a place (`bukid`, `bahay`, `bintana`) or for a part of one (`harap`, `kabila`). It can follow *taga-* (`tagabukid`), unless it is also the root of a verb, and *sa may* "near" (#334). |
 | PLURAL_MARKER | Binary | Phase 5f `mga` PART marker; gates time-NP / cardinal-NP approximation rules. |
 | PREDICATIVE | Binary | Phase 5g / 5n.B predicative ADJ / Q clause marker (e.g. `Marami ang aklat`). |
-| PREP_TYPE | Enum | What a preposition means, on it and on its `PP`: `BENEFICIARY` (*para sa*), `REASON` (*dahil sa*), `SOURCE` (*mula sa*), `GOAL` (*papunta sa*), `AFTER` (*pagkatapos ng*), `BEFORE` (*bago ang*), `COMPANION` (*kasama si Ana*, *kasama ng kaibigan ko* "together with"; #332) and others. |
+| PREP_TYPE | Enum | What a preposition means, on it and on its `PP`: `BENEFICIARY` (*para sa*), `REASON` (*dahil sa*), `SOURCE` (*mula sa*, *galing sa*), `GOAL` (*papunta sa*), `AFTER` (*pagkatapos ng*), `BEFORE` (*bago ang*), `COMPANION` (*kasama si Ana*, *kasama ng kaibigan ko* "together with"; #332) and others. |
 | Q_LEMMA | String | Phase 5n.B predicative-Q lemma lifted from the Q daughter (parallel to ADJ_LEMMA). |
 | Q_TYPE | Enum | `WH`, `YES_NO`, `ALTERNATIVE` (*Kakain ka ba o matutulog?*), `TAG` (*di ba?*, *hindi ba?*, and *ano?* at the end). Phase 5i clausal-question-type marker. |
 | QUESTION | Binary | Phase 5i question-marker on `ba`; lifts to matrix `Q_TYPE=YES_NO`, except in a clause that is already `Q_TYPE=WH` (`Sino ba siya?`), where `ba` only adds emphasis (#302). |
@@ -347,6 +349,7 @@ links back here for glosses. Type column: `Binary` (`true` / absent),
 | SPANISH | Binary | NUM is a Spanish number (`singko`, `kinse`), so it can be the minutes of a clock time (#319). |
 | STATIVE_PRED | Binary | Predicate is stative / non-actor-changing (Phase 9.O.3): *kilala*, *mahal*, *gusto*, *ayaw*, *kailangan* with an *ang* object, or in *ang gusto mo* (#287). |
 | SYMBOLIC | Binary | Particle is symbolic (a mathematical operator). |
+| TRIP | Binary | Noun for a trip or for what one needs for it (`biyahe`, `lipad`, `direksiyon`, `tiket`). A *papunta sa* or *mula sa* phrase right behind it belongs to it: `Mahaba ang biyahe papunta sa Cebu.` See `lmt/trips.py` (#334). |
 | UNCERTAIN | Binary | Particle carries uncertainty (`siguro`, `marahil`). |
 
 ### Affix-class labels (`verbs.yaml` `affix_class:`)

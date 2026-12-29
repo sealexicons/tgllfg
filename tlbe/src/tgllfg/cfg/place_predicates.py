@@ -107,7 +107,7 @@ def _gap_rules() -> list[Rule]:
             "(↑ PRED) = 'BE-PP <SUBJ>'", _PREDICATIVE, _GAP,
             "(↑ PRED-PP) = ↓1", "¬ (↓1 OBJ WH)",
         ])
-        for kind in ("SOURCE", "BENEFICIARY", "TOPIC")
+        for kind in ("SOURCE", "BENEFICIARY", "TOPIC", "REASON")
     ]
     rules += [
         Rule("AwayGap", ["Wala", *when], [
