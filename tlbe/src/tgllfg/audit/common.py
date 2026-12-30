@@ -34,6 +34,7 @@ import time
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import NamedTuple
 
 # Canonical wave files + unattributed corpus. Each entry: (wave_id, filename).
 # Order matches the historical sequential audit's reporting order.
@@ -59,8 +60,22 @@ TIMEOUT_S = 12
 
 _SUCCESS_PREFIX = "parse-success"
 
-# Record tuple shape shared by run + load: (wave_id, source, locator, bucket, text).
-Record = tuple[str, str, str, str, str]
+
+class Record(NamedTuple):
+    """What the audit found for one sentence. ``left_out`` has the unknown
+    words that its parses do without."""
+
+    wave: str
+    source: str
+    locator: str
+    bucket: str
+    text: str
+    left_out: tuple[str, ...] = ()
+
+    @property
+    def is_strict(self) -> bool:
+        """True if the sentence parses with all of its words."""
+        return is_success(self.bucket) and not self.left_out
 
 
 def default_exemplars_dir() -> Path:
@@ -137,11 +152,11 @@ def _alarm(_s, _f):
 def _parse_one(task: tuple[str, str, str, str]) -> Record:
     """Parse one sentence in a worker process.
 
-    ``task`` is ``(wave_id, source, locator, text)``; returns
-    ``(wave_id, source, locator, bucket, text)``.
+    ``task`` is ``(wave_id, source, locator, text)``.
     """
     wave_id, source, locator, text = task
     parse_fn = _get_parse_fn()
+    left_out: tuple[str, ...] = ()
     signal.signal(signal.SIGALRM, _alarm)
     signal.alarm(TIMEOUT_S)
     try:
@@ -149,6 +164,12 @@ def _parse_one(task: tuple[str, str, str, str]) -> Record:
         signal.alarm(0)
         if r.parses:
             bucket = "parse-success-1" if len(r.parses) == 1 else "parse-success-N"
+            # The same for all parses of a sentence.
+            left_out = tuple(
+                str(d.detail["word"])
+                for d in r.parses[0][3]
+                if d.kind == "word-left-out"
+            )
         elif r.fragments:
             bucket = "zero-parse-fragment"
         else:
@@ -159,7 +180,7 @@ def _parse_one(task: tuple[str, str, str, str]) -> Record:
     except Exception:
         bucket = "parse-error"
         signal.alarm(0)
-    return (wave_id, source, locator, bucket, text)
+    return Record(wave_id, source, locator, bucket, text, left_out)
 
 
 def load_tasks(
@@ -321,19 +342,16 @@ def write_results(
         out = exemplars_dir / f"{wave_id}-parse-results.jsonl"
         tmp_out = out.with_suffix(out.suffix + ".tmp")
         with tmp_out.open("w") as f:
-            for _wid, source, locator, bucket, text in records:
-                f.write(
-                    json.dumps(
-                        {
-                            "source": source,
-                            "locator": locator,
-                            "bucket": bucket,
-                            "text": text,
-                        },
-                        ensure_ascii=False,
-                    )
-                    + "\n"
-                )
+            for r in records:
+                row: dict[str, object] = {
+                    "source": r.source,
+                    "locator": r.locator,
+                    "bucket": r.bucket,
+                    "text": r.text,
+                }
+                if r.left_out:
+                    row["left_out"] = r.left_out
+                f.write(json.dumps(row, ensure_ascii=False) + "\n")
         os.replace(tmp_out, out)
         written.append(out)
     return written
@@ -360,12 +378,13 @@ def load_results_dir(exemplars_dir: Path | None = None) -> dict[str, list[Record
                     continue
                 rec = json.loads(line)
                 records.append(
-                    (
+                    Record(
                         wave_id,
                         rec.get("source", ""),
                         rec.get("locator", ""),
                         rec["bucket"],
                         rec.get("text", ""),
+                        tuple(rec.get("left_out", ())),
                     )
                 )
         by_wave[wave_id] = records
@@ -389,15 +408,15 @@ def write_baseline(by_wave: dict[str, list[Record]], path: Path) -> int:
     n = 0
     with tmp.open("w") as f:
         for wave_id, records in by_wave.items():
-            for _wid, source, locator, bucket, text in records:
+            for r in records:
                 f.write(
                     json.dumps(
                         {
                             "wave": wave_id,
-                            "source": source,
-                            "locator": locator,
-                            "text_sha": text_fingerprint(text),
-                            "bucket": bucket,
+                            "source": r.source,
+                            "locator": r.locator,
+                            "text_sha": text_fingerprint(r.text),
+                            "bucket": r.bucket,
                         },
                         ensure_ascii=False,
                     )
@@ -494,7 +513,7 @@ def diff_run(
     diff = AuditDiff()
     seen: set[tuple[str, str, str]] = set()
     for records in by_wave.values():
-        for _wid, source, locator, bucket, text in records:
+        for _wid, source, locator, bucket, text, _left_out in records:
             key = (source, locator, text_fingerprint(text))
             seen.add(key)
             if key not in baseline:
@@ -526,39 +545,51 @@ def wave_summary(
         if wave_id not in by_wave:
             continue
         records = by_wave[wave_id]
-        ok = sum(1 for r in records if is_success(r[3]))
-        timeouts = sum(1 for r in records if r[3] == "parse-timeout")
+        ok = sum(1 for r in records if is_success(r.bucket))
+        timeouts = sum(1 for r in records if r.bucket == "parse-timeout")
         rows.append((wave_id, ok, len(records), timeouts))
     return rows
 
 
 def format_summary(run: AuditRun) -> str:
     """Human per-wave + grand-total summary of a run. A wave with
-    sentences that need curating also shows how many of those parse."""
+    sentences that need curating also shows how many of those parse, and
+    one with parses that leave out an unknown word how many don't
+    (``strict``). Those sentences are listed at the end."""
     marked = {(c.wave, c.source, c.locator, c.text) for c in run.curating}
     lines = [f"workers={run.n_workers}  tasks={run.n_tasks}"]
     grand_ok = 0
     grand_total = 0
+    incomplete: list[Record] = []
     for wave_id, ok, total, timeouts in wave_summary(run.by_wave):
         pct = 100.0 * ok / total if total else 0.0
         lines.append(
             f"  {wave_id:<32}: {ok:>4}/{total:>4} ({pct:5.2f}%)  timeout={timeouts}"
         )
         buckets = [
-            bucket
-            for wave, source, locator, bucket, text in run.by_wave[wave_id]
-            if (wave, source, locator, text) in marked
+            r.bucket
+            for r in run.by_wave[wave_id]
+            if (r.wave, r.source, r.locator, r.text) in marked
         ]
         if buckets:
             lines[-1] += (
                 f"  needs curating={sum(map(is_success, buckets))}/{len(buckets)}"
             )
+        left = [r for r in run.by_wave[wave_id] if is_success(r.bucket) and not r.is_strict]
+        if left:
+            lines[-1] += f"  strict={ok - len(left)}"
+            incomplete += left
         grand_ok += ok
         grand_total += total
-    gpct = 100.0 * grand_ok / grand_total if grand_total else 0.0
-    lines.append(
-        f"  {'XWAVE TOTAL':<32}: {grand_ok:>4}/{grand_total:>4} ({gpct:5.2f}%)"
-    )
+    for name, n in (
+        ("XWAVE TOTAL", grand_ok),
+        ("STRICT TOTAL", grand_ok - len(incomplete)),
+    ):
+        pct = 100.0 * n / grand_total if grand_total else 0.0
+        lines.append(f"  {name:<32}: {n:>4}/{grand_total:>4} ({pct:5.2f}%)")
+    if incomplete:
+        lines.append(f"  parsed with an unknown word left out: {len(incomplete)}")
+        lines += [f"    {r.wave} {r.locator}: {', '.join(r.left_out)}" for r in incomplete]
     lines.append(f"  elapsed: {run.elapsed_s:.1f}s")
     return "\n".join(lines)
 

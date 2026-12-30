@@ -186,6 +186,8 @@ DiagKind = Literal[
     # Informational only — do not block a parse from being returned.
     "deferred",
     "unsupported",
+    # #336: the parser doesn't know a word and parsed the sentence without it.
+    "word-left-out",
 ]
 
 
@@ -193,7 +195,7 @@ DiagKind = Literal[
 # carrying only these may still be returned by the pipeline. Add
 # new informational kinds here to keep the policy in one place.
 NON_BLOCKING_KINDS: frozenset[str] = frozenset({
-    "deferred", "unsupported", "lmt-mismatch",
+    "deferred", "unsupported", "lmt-mismatch", "word-left-out",
 })
 
 
@@ -222,8 +224,8 @@ class Diagnostic:
 
     def is_blocking(self) -> bool:
         """True iff this diagnostic should suppress the parse from
-        being returned. Informational kinds (``deferred``,
-        ``unsupported``) are non-blocking."""
+        being returned. The kinds in
+        :data:`NON_BLOCKING_KINDS` don't."""
         return self.kind not in NON_BLOCKING_KINDS
 
 

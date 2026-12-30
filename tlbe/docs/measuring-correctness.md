@@ -290,6 +290,24 @@ The parser's first ten parses are compared with the reading:
 - The audit sample and the unseen sentences are never added together.
 - Sentences written by the project and starred sentences are not part of either figure.
 
+### Strict coverage
+
+The parser ignores a word that it doesn't know and parses the rest. So *Kumain ang bata blorpe*
+gets the parse of *Kumain ang bata*, and counts as parsed. **Strict coverage** leaves such sentences
+out: it counts only those that parse with all of their words. It stands next to the ordinary
+coverage and doesn't replace it.
+
+- Each such parse has the diagnostic `word-left-out`, which names the word. It doesn't block the
+  parse.
+- `tgllfg audit run` prints both figures and lists the sentences with their unknown words.
+  `tgllfg audit unseen` prints only the numbers.
+- Only the attempt that gave the parse counts. The parser may first fail to know a word, as in
+  *kadalasa'y*, and then read it as *kadalasan ay*.
+- An unknown word that is taken for a name, because of its capital, isn't left out. It is in the
+  f-structure.
+- Strict coverage says nothing about words that the parser knows but that leave no trace in the
+  f-structure. The judgements record those.
+
 ## The records and the test
 
 `data/tgl/correctness/audit-sample.jsonl` has one record for each sentence, the clear ones too:
@@ -326,14 +344,17 @@ the reading, then save it with `tgllfg audit correctness --update`.
 
 ## Results
 
-| Sentences | They parse | First parse right, of those that parse |
-| --- | --- | --- |
-| Audit, used for development | 80.1% | 83.3% (78% to 88%) |
-| Unseen, everyday | 51.0% (46% to 56%) | 71.6% (65% to 77%) |
-| Unseen, news | 1.5% (1% to 4%) | 2 of 3 |
+| Sentences | They parse | With all words (strict) | First parse right, of those that parse |
+| --- | --- | --- | --- |
+| Audit, used for development | 80.1% | 80.0% | 83.3% (78% to 88%) |
+| Unseen, everyday | 51.0% (46% to 56%) | 48.8% (44% to 54%) | 71.6% (65% to 77%) |
+| Unseen, news | 1.5% (1% to 4%) | 1.0% (0% to 4%) | 2 of 3 |
 
 So about 37% of the unseen everyday sentences get a right first parse (51.0% of 71.6%). The parser
 can't handle news yet.
+
+A parse leaves out an unknown word in 8 of the 5,783 parsed audit sentences, in 9 of the 204
+everyday ones and in 1 of the 3 from the news.
 
 ### The audit sample
 

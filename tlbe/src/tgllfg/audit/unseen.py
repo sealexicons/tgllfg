@@ -88,11 +88,13 @@ def find_unseen(sentences: Iterable[UnseenSentence], text: str) -> list[str]:
 @dataclass
 class UnseenRun:
     """Counts by group: ``parsed`` has the sentences that parse and all
-    of them, ``correct`` the figures of the judgements, ``wrong`` the
+    of them, ``strict`` those that parse without leaving out an unknown
+    word, ``correct`` the figures of the judgements, ``wrong`` the
     kinds of error, and ``unchanged`` the parses judged right that are
     still the same, and all of those."""
 
     parsed: dict[str, tuple[int, int]] = field(default_factory=dict)
+    strict: dict[str, int] = field(default_factory=dict)
     correct: dict[str, dict[str, Figures]] = field(default_factory=dict)
     wrong: dict[str, Counter[str]] = field(default_factory=dict)
     unchanged: dict[str, tuple[int, int]] = field(default_factory=dict)
@@ -110,8 +112,9 @@ def run_unseen(
     records = parse_tasks([(s.group, s.writer, s.locator, s.text) for s in counted], workers)
     run = UnseenRun()
     for group in dict.fromkeys(s.group for s in counted):
-        buckets = [r[3] for r in records if r[0] == group]
-        run.parsed[group] = sum(map(is_success, buckets)), len(buckets)
+        found = [r for r in records if r.wave == group]
+        run.parsed[group] = sum(is_success(r.bucket) for r in found), len(found)
+        run.strict[group] = sum(r.is_strict for r in found)
         members = [j for j in judged if j.wave == group]
         if not members:
             continue
@@ -129,7 +132,11 @@ def format_unseen(run: UnseenRun) -> str:
     """The counts as text, with their 95% intervals."""
     lines = []
     for group, (ok, n) in run.parsed.items():
-        lines.append(f"{group}: parsed {ok} of {n}, {share(ok, n)}")
+        strict = run.strict[group]
+        lines.append(
+            f"{group}: parsed {ok} of {n}, {share(ok, n)};"
+            f" strict {strict} of {n}, {share(strict, n)}"
+        )
         if group not in run.correct:
             continue
         for name in ("clear", "doubtful", "translated", "supported"):

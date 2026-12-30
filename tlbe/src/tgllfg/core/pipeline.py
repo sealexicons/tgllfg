@@ -57,7 +57,7 @@ from ..lmt import (
     unlikely_wanting,
 )
 from ..morph import analyze_tokens
-from ..parse import parse_with_annotations
+from ..parse import left_out_words, parse_with_annotations
 from ..text import (
     merge_hyphen_compounds,
     merge_multiword_compounds,
@@ -114,6 +114,19 @@ class ParseResult:
 # child's map by unioning the two halves' maps and pinning each synthetic
 # c-node to the f-structure it projects to.
 _GluedParse = tuple[CNode, FStructure, AStructure, list[Diagnostic], dict[int, int]]
+
+
+def _words_left_out(lex_items: LexItems) -> list[Diagnostic]:
+    """One informational diagnostic for each unknown word that the parse
+    leaves out. The glue functions keep those of both halves (#336)."""
+    return [
+        Diagnostic(
+            kind="word-left-out",
+            message=f"unknown word left out: {word}",
+            detail={"word": word},
+        )
+        for word in left_out_words(lex_items)
+    ]
 
 
 def _glued_result(glued: list[_GluedParse]) -> ParseResult:
@@ -673,6 +686,7 @@ def parse_text_with_fragments(
     candidates: list[
         tuple[CNode, FStructure, AStructure, list[Diagnostic], dict[int, int]]
     ] = []
+    left_out = _words_left_out(lex_items)
     iterations = 0
     for ctree in forest.iter_trees():
         iterations += 1
@@ -682,7 +696,7 @@ def parse_text_with_fragments(
         result = solve(ctree)
         a, lmt_diags = apply_lmt_with_check(result.fstructure, lex_items)
         _, wf_diags = lfg_well_formed(result.fstructure, ctree)
-        diagnostics = list(result.diagnostics) + wf_diags + lmt_diags
+        diagnostics = left_out + list(result.diagnostics) + wf_diags + lmt_diags
         if any(d.is_blocking() for d in diagnostics):
             continue
         # Phase 5n.B Commit 8 (§18 L50): in-situ Q_TYPE matrix lift.
@@ -1008,6 +1022,7 @@ def _parse_segment_as(
     )
 
     candidates: list[_GluedParse] = []
+    left_out = _words_left_out(lex_items)
     iterations = 0
     for ctree in forest.iter_trees():
         iterations += 1
@@ -1017,7 +1032,7 @@ def _parse_segment_as(
         result = solve(ctree)
         a, lmt_diags = apply_lmt_with_check(result.fstructure, lex_items)
         _, wf_diags = lfg_well_formed(result.fstructure, ctree)
-        diagnostics = list(result.diagnostics) + wf_diags + lmt_diags
+        diagnostics = left_out + list(result.diagnostics) + wf_diags + lmt_diags
         if any(d.is_blocking() for d in diagnostics):
             continue
         candidates.append(

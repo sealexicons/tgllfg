@@ -63,6 +63,17 @@ def test_run_counts_what_parses_by_group() -> None:
     assert run.parsed == {"tatoeba": (1, 2), "global-voices": (1, 1)}
 
 
+def test_strict_coverage_leaves_out_parses_that_skip_an_unknown_word() -> None:
+    run = run_unseen(
+        [_s("Kumain ang bata."), _s("Kumain ang bata blorpe.", locator="2")], [], workers=1
+    )
+    assert run.parsed == {"tatoeba": (2, 2)}
+    assert run.strict == {"tatoeba": 1}
+    text = format_unseen(run)
+    assert "strict 1 of 2" in text
+    assert "blorpe" not in text
+
+
 def test_a_used_sentence_no_longer_counts() -> None:
     used = _s("Kumain ang bata.", used="2027-01-01: parsed to find a bug")
     other = _s("Umalis si Ana.", locator="2")

@@ -51,7 +51,7 @@ matches the order rules were added to the grammar.
 
 import itertools
 from collections import deque
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass, field
 
 from ..cfg import (
@@ -664,6 +664,22 @@ def _iter_cnodes(
 
 # === Lexical interface ====================================================
 
+def _is_unknown(cands: Sequence[tuple[MorphAnalysis, LexicalEntry | None]]) -> bool:
+    return all(ma.pos == "_UNK" for ma, _ in cands)
+
+
+def left_out_words(
+    sentence_lex: Sequence[Sequence[tuple[MorphAnalysis, LexicalEntry | None]]],
+) -> list[str]:
+    """The unknown words that :func:`parse_with_annotations` ignores,
+    without punctuation (#336)."""
+    return [
+        cands[0][0].lemma
+        for cands in sentence_lex
+        if cands and _is_unknown(cands) and any(c.isalnum() for c in cands[0][0].lemma)
+    ]
+
+
 def _strip_non_content(
     sentence_lex: list[list[tuple[MorphAnalysis, LexicalEntry | None]]],
 ) -> list[list[tuple[MorphAnalysis, LexicalEntry | None]]]:
@@ -693,7 +709,7 @@ def _strip_non_content(
     position."""
     keep: list[list[tuple[MorphAnalysis, LexicalEntry | None]]] = []
     for cands in sentence_lex:
-        if any(ma.pos != "_UNK" for ma, _ in cands):
+        if not _is_unknown(cands):
             keep.append(cands)
 
     def is_terminator(cands: list[tuple[MorphAnalysis, LexicalEntry | None]]) -> bool:
@@ -787,5 +803,6 @@ __all__ = [
     "PackedForest",
     "LeafCompletion",
     "StateInfo",
+    "left_out_words",
     "parse_with_annotations",
 ]
