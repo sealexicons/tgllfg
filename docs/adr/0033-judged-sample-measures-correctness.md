@@ -15,6 +15,10 @@ the audit still guards coverage, and there is still no gold corpus from outside.
 is small and made here, mostly by a language model, so its figures are always published with
 their margin of error and with who has checked them.
 
+A second set, the unseen sentences, is never used for development, because the audit's sentences are.
+Its sentences are judged by separate runs of the model, which report only counts. No gap is fixed or
+noted because of one, even when that would be an easy gain.
+
 ## Considered Options
 
 - An outside gold corpus. None exists for LFG analyses of Tagalog.

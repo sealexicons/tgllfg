@@ -260,6 +260,21 @@ class AuditRun:
     curating: list[CuratingSentence] = field(default_factory=list)
 
 
+def parse_tasks(
+    tasks: list[tuple[str, str, str, str]],
+    workers: int | None = None,
+    chunksize: int = 8,
+) -> list[Record]:
+    """Parse each ``(wave_id, source, locator, text)``. With one worker
+    the work runs in-process."""
+    if workers is None:
+        workers = default_workers()
+    if workers <= 1:
+        return [_parse_one(t) for t in tasks]
+    with mp.Pool(workers) as pool:
+        return pool.map(_parse_one, tasks, chunksize=chunksize)
+
+
 def run_audit(
     exemplars_dir: Path | None = None,
     waves: list[str] | None = None,
@@ -279,11 +294,7 @@ def run_audit(
     tasks = load_tasks(exemplars_dir, wave_filter)
 
     t0 = time.monotonic()
-    if workers <= 1:
-        results = [_parse_one(t) for t in tasks]
-    else:
-        with mp.Pool(workers) as pool:
-            results = pool.map(_parse_one, tasks, chunksize=chunksize)
+    results = parse_tasks(tasks, workers, chunksize)
     elapsed = time.monotonic() - t0
 
     by_wave: dict[str, list[Record]] = {}

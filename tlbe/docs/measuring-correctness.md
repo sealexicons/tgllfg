@@ -7,7 +7,9 @@ SPDX-License-Identifier: MIT OR Apache-2.0
 
 The corpus audit ([coverage.md](coverage.md)) counts the sentences that get a parse. It doesn't say
 whether the parse is right. This document says how that is measured: on a random sample of
-sentences, each with a reading that was written down before the parse was looked at.
+sentences, each with a reading that was written down before the parse was looked at. A second set,
+the [unseen sentences](#unseen-sentences), shows how the parser does on text it wasn't developed
+with.
 
 The method was fixed before the first sentence was judged. Later changes to it are listed in
 [Changes to the method](#changes-to-the-method).
@@ -192,7 +194,86 @@ With 200 sentences the figure is accurate to about 7 percentage points either wa
 confidence. For a single source, with 6 to 46 sentences, it is much less accurate.
 
 The figure is about sentences that parse. It says nothing about those that don't, and nothing about
-text that the parser wasn't developed with.
+text that the parser wasn't developed with. The unseen sentences are there for that.
+
+## Unseen sentences
+
+The audit's sentences are also what the parser is developed with: words were added and rules written
+because one of them failed. So the audit can't say how the parser does on other text. A second set
+does that. It was never used for development, and it is reported apart from the audit.
+
+### Where they are from
+
+| Group | Number | What it is | Licence |
+| --- | --- | --- | --- |
+| Everyday sentences | 400 | [Tatoeba](https://tatoeba.org), sentences by volunteers, with English translations | CC BY 2.0 FR |
+| News | 200 | [Global Voices](https://fil.globalvoices.org) in Filipino, articles from 2009 to 2018 translated by volunteers, in the OPUS collection (v2018q4) | CC BY 3.0 |
+
+The two are reported apart, because news sentences are longer and harder. Tatoeba alone would make
+the parser look better than it is on ordinary text.
+
+### How they were chosen
+
+These rules were written before the sentences were drawn.
+
+A sentence can be drawn if:
+
+- it has three words or more, is a single sentence, and ends in a full stop, question mark or
+  exclamation mark;
+- an English translation is linked to it;
+- **Tatoeba:** its writer gives Tagalog as a native language, and no reader has marked the sentence
+  as wrong, archaic, dialect or in need of a check;
+- **Global Voices:** one Filipino sentence matches one English sentence, the two differ, and it has
+  no web address, user name or hashtag;
+- **nobody has looked at it** during development, as described next.
+
+**Finding out what was looked at.** Tatoeba was searched for examples while the parser was
+developed. All that was shown or read then is still in the records of the development sessions. So a
+sentence is left out if its words occur anywhere in those records, in the scratch files, or in the
+repository: exemplars, lexicon, tests, documents and plans. This is done by a script that compares
+the words without capitals and punctuation. A sentence inside a longer text counts too, and of a
+long sentence the first 12 words are enough. The records go back to 2026-12-20. The copy of Tatoeba
+that was searched is from 2026-12-28.
+
+**Draw:** the sentences are ordered by the SHA-256 of the seed `336-unseen` and the sentence, and
+taken in that order. One writer wrote 78% of the native speakers' sentences on Tatoeba, so at most
+100 are taken from each writer. From each article at most two are taken. Sentences with the same
+words count once.
+
+### How they are judged
+
+The same way as the audit sample, with these differences:
+
+- **Which ones:** of the sentences that get a parse, the first 200 of Tatoeba in the order of the
+  draw, and all of Global Voices.
+- **By whom:** separate runs of the model make both judgements and the comparison with the parses.
+  They give the run that develops the parser only counts, never a sentence.
+- **Evidence:** a translation on Tatoeba or Global Voices can be free. If it doesn't fit the words,
+  the Tagalog decides, with the dictionaries and grammars.
+- **Text in doubt:** a sentence with a mistake in it stays in the set. If the mistake makes the
+  reading uncertain, it is doubtful.
+
+### How they stay unseen
+
+- **No gap is fixed or noted because of a sentence in the set.** Only the figures and the kinds of
+  error are reported.
+- **Don't open the files `unseen*.jsonl`**, and don't parse a sentence from them by itself. The set
+  is run with `tgllfg audit unseen`, which prints counts only.
+- **Leave them out when searching Tatoeba** or Global Voices for examples. The files have the number
+  or article of each sentence.
+- A test fails if one of the sentences turns up in the exemplars, tests, lexicon or documents. It
+  names the sentence by its number.
+- If a sentence is looked at anyway, it is marked `used` and no longer counts. If more than one in
+  ten are, a new set is drawn with a new seed.
+
+### Limits
+
+- Being a native speaker is what the writers say of themselves.
+- Many of the sentences are translations from English, and can sound like it.
+- 3,468 of the 32,509 suitable Tatoeba sentences were left out because they had been looked at. Most
+  of these had been picked out for a construction that was being worked on, such as places, times
+  and *wala*. So the set has fewer of those than Tatoeba has.
+- Some words of the set are in the lexicon because the same word was looked up on Tatoeba earlier.
 
 ## What is reported
 
@@ -233,6 +314,11 @@ The parser's first ten parses are compared with the reading:
 `word` (another word is meant), `joined` (clauses or phrases are joined wrongly) or `clause` (the
 wrong predicate). If there are several, the first counts.
 
+The unseen set has two files in the same folder. `unseen.jsonl` has the sentences, with `group`,
+`locator`, `text`, `writer`, the English translation (`english`) and where that is from, and `used`
+if somebody looked at the sentence. `unseen-judgements.jsonl` has the records of the judged ones,
+with the fields above. `wave` is the group there, and `source` the writer.
+
 `tgllfg audit correctness` prints the figures. A test parses every clear sentence with the result
 `top`, and compares the main relations of the f-structure with the saved ones. If they differ,
 either the parse got worse or the notation changed. In the second case, check the new parse against
@@ -240,8 +326,19 @@ the reading, then save it with `tgllfg audit correctness --update`.
 
 ## Results
 
-The audit sample, judged on 2026-12-30 with the parser of commit `e216e22`. **No fluent speaker has
-checked these figures yet.**
+| Sentences | They parse | First parse right, of those that parse |
+| --- | --- | --- |
+| Audit, used for development | 80.1% | 83.3% (78% to 88%) |
+| Unseen, everyday | 51.0% (46% to 56%) | 71.6% (65% to 77%) |
+| Unseen, news | 1.5% (1% to 4%) | 2 of 3 |
+
+So about 37% of the unseen everyday sentences get a right first parse (51.0% of 71.6%). The parser
+can't handle news yet.
+
+### The audit sample
+
+Judged on 2026-12-30 with the parser of commit `e216e22`. **No fluent speaker has checked these
+figures yet.**
 
 | Sentences | Number | First parse right | 95% interval | Another right | None right |
 | --- | --- | --- | --- | --- | --- |
@@ -267,6 +364,37 @@ checked these figures yet.**
 
 The figure is for sentences that parse. In the same audit, 80.1% of the sentences parse.
 
+### The unseen sentences
+
+Judged on 2026-12-30 with the parser of commit `3ce8843`, whose grammar and lexicon are those of
+`e216e22`. **No fluent speaker has checked these figures yet.**
+
+| Everyday sentences | Number | First parse right | 95% interval | Another right | None right |
+| --- | --- | --- | --- | --- | --- |
+| All clear ones | 197 | 141 (71.6%) | 65% to 77% | 4 | 52 |
+| Evidence: translated | 191 | 138 (72.3%) | 66% to 78% | 3 | 50 |
+| Evidence: supported | 6 | 3 | 19% to 81% | 1 | 2 |
+| 1 to 4 words | 72 | 59 (81.9%) | 72% to 89% | 0 | 13 |
+| 5 to 7 words | 101 | 69 (68.3%) | 59% to 77% | 2 | 30 |
+| 8 words or more | 24 | 13 (54.2%) | 35% to 72% | 2 | 9 |
+
+- **Why sentences don't parse:** mostly vocabulary. Of the 196 everyday sentences without a parse,
+  130 have a word that the parser doesn't know. If it knows all the words, 200 of 266 parse (75%).
+  In the news, only 35 of 200 sentences have no unknown word, and 2 of those parse. Half of the news
+  sentences have more than 20 words.
+- **Doubtful:** 3 everyday sentences. The first parse agrees with a listed reading in 2.
+- **Kinds of error** in the 56 wrong first parses of everyday sentences: 16 `missing`, 12 `aspect`,
+  9 `function`, 6 `attachment`, 6 `joined`, 4 `word`, 3 `clause`. The wrong one in the news is
+  `missing`.
+- **Function words:** in 2 of the correct parses one leaves no trace.
+- **The two judges** wrote the same relations for 194 of the 203 sentences. In 7 others only the
+  notation differs, and in 2 the meaning. A source settled one of these, and the other is doubtful.
+- **The comparison with the parses** was made twice and agreed on 200 of the 203. Of the other
+  three, one was settled as right and two as wrong. One result that both had as right was changed to
+  wrong.
+- **Strictness:** three results are wrong only by the first two rules for unseen sentences
+  [below](#changes-to-the-method). Without those rules, the figure would be 144 of 197 (73.1%).
+
 ## Upkeep
 
 - **A judgement turns out to be wrong:** correct the record, give the source in `changed`, and
@@ -274,6 +402,10 @@ The figure is for sentences that parse. In the same audit, 80.1% of the sentence
 - **The parser gets better:** the sentences whose first parse was wrong are judged again against the
   same reading. The sample was drawn from what parsed at one commit, so it slowly gets out of date.
   Draw a new one, with a new seed, before publishing a new figure for a much changed parser.
+- **The unseen set:** after a change to the parser, `tgllfg audit unseen` gives the new coverage,
+  and says how many of the parses that were judged right are still the same. Sentences that didn't
+  parse before have no judgement yet. Have them judged in the same way before giving a new figure
+  for correctness.
 - **Wrong parses are fixed as classes**, not one sentence at a time. A sample whose sentences were
   fixed one by one no longer says anything about the others.
 
@@ -294,3 +426,26 @@ count:
   parser uses both. This concerns five correct parses, with *gusto*, *ayaw* and *kailangan*, and no
   difference in meaning.
 - 2026-12-30: `wrong` starts with a kind.
+
+Made while the parses of the unseen sentences were compared. The examples are made up, and aren't in
+the set. The correct parses of the audit sample were checked against the first two, and none
+changes:
+
+- 2026-12-30: naming a word by its root is no error in itself. But the parse is wrong (`word`) if
+  another word of that root, with another meaning, gets the same f-structure, as *nakakapagod*
+  "tiring" and *pagod* "tired" would. This made two parses wrong.
+- 2026-12-30: with *may* before a verb, the owner can stand for the one who acts only if what exists
+  is the thing acted on. *May narinig si Ana* "Ana heard something" is wrong (`function`) if it is
+  read as "Ana has someone who heard". This made one parse wrong.
+- 2026-12-30: an adjective, a linker and a verb: the adjective may be a modifier of the verb if it
+  says how something is done, as in *Matulin siyang maglaro* "He plays fast". It may not if it says
+  what somebody feels about it, as in *Sabik siyang maglaro* "He is eager to play" (`clause`). One
+  parse was right by this rule and one wrong.
+- 2026-12-30: a *sa* phrase or a purpose after *may* may belong to *may* only if a listed reading
+  has it there. This made three parses wrong (`attachment`). In two of them the meaning hardly
+  changes.
+- 2026-12-30: a state with *naka-*, as in *Nakahiga si Ana* "Ana is lying down", is wrong as a
+  completed action (`aspect`). The audit sample was judged this way too. This made three parses
+  wrong.
+- 2026-12-30: a name that is read as the noun it is spelled like is another word (`word`). This made
+  one parse wrong.

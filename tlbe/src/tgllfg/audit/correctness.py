@@ -27,6 +27,10 @@ from tgllfg.audit.common import (
 )
 from tgllfg.core.common import FStructure
 
+NOT_CHECKED_YET = (
+    "Judged mostly by a language model; no fluent speaker has checked the readings yet."
+)
+
 DEFAULT_SIZE = 200
 DEFAULT_SEED = "336"
 
@@ -160,6 +164,14 @@ def wilson(k: int, n: int, z: float = 1.959964) -> tuple[float, float]:
     return max(0.0, middle - half), min(1.0, middle + half)
 
 
+def share(k: int, n: int) -> str:
+    """``k`` out of ``n`` in percent, with its 95% interval."""
+    if n == 0:
+        return "no sentences"
+    low, high = wilson(k, n)
+    return f"{k / n:.1%} ({low:.0%} to {high:.0%})"
+
+
 def _count(judgements: list[Judgement]) -> Figures:
     results = Counter(j.result for j in judgements)
     return Figures(
@@ -190,14 +202,12 @@ def format_figures(groups: dict[str, Figures]) -> str:
     """The figures as text, with their 95% intervals."""
     lines = []
     for name, g in groups.items():
-        low, high = wilson(g.top, g.n)
-        share = f"{g.top / g.n:.1%} ({low:.0%} to {high:.0%})" if g.n else "no sentences"
         lines.append(
-            f"{name:26} first parse right {g.top:3} of {g.n}, {share};"
+            f"{name:26} first parse right {g.top:3} of {g.n}, {share(g.top, g.n)};"
             f" another right {g.other}, none right {g.none}"
         )
     lines.append(f"right, but a function word left out: {groups['clear'].left_out}")
-    lines.append("Judged mostly by a language model; no fluent speaker has checked the readings yet.")
+    lines.append(NOT_CHECKED_YET)
     return "\n".join(lines)
 
 
@@ -294,18 +304,22 @@ def main_relations(f: FStructure) -> list[str]:
     return [f"ROOT {root}", *sorted(found)]
 
 
+def first_relations(text: str) -> list[str]:
+    """The main relations of the first parse, or none without a parse."""
+    from tgllfg.core.pipeline import parse_text
+
+    parses = parse_text(text, n_best=1)
+    return main_relations(parses[0][1]) if parses else []
+
 
 def update_relations(judgements: list[Judgement]) -> list[str]:
     """Save the main relations of the present first parse for each
     judgement whose first parse is right. Returns the texts that changed."""
-    from tgllfg.core.pipeline import parse_text
-
     changed = []
     for j in judgements:
         if j.result != "top":
             continue
-        parses = parse_text(j.text, n_best=1)
-        now = main_relations(parses[0][1]) if parses else []
+        now = first_relations(j.text)
         if now != j.fstructure:
             j.fstructure = now
             changed.append(j.text)

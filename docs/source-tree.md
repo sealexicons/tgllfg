@@ -18,7 +18,7 @@ tlbe/
     clitics/      clitic placement
     audit/ bench/ corpus audit; perf benchmark
     api/ cli/     FastAPI service; `tgllfg` CLI
-  data/tgl/       YAML lexicon; exemplars/ (audit corpus); correctness/ (judged sample);
+  data/tgl/       YAML lexicon; exemplars/ (audit corpus); correctness/ (judged and unseen sentences);
                   references/ (gitignored)
   docs/           architecture, grammar, linguistic analyses, feat definitions
   tests/tgllfg/   per-feature test modules

@@ -25,6 +25,10 @@ SPDX-License-Identifier: MIT OR Apache-2.0
 - **Judged sample** (`tlbe/data/tgl/correctness/`): correct readings of audit sentences.
   Read `tlbe/docs/measuring-correctness.md` before changing one. `tgllfg audit correctness`
   prints the figures.
+- **Unseen sentences** (`unseen*.jsonl` in the same folder) measure how the parser does on new text.
+  Don't open or search these files, don't parse one of the sentences by itself, and don't fix a gap
+  because of one. Leave them out when you search Tatoeba or Global Voices for examples.
+  `tgllfg audit unseen` prints counts only.
 - **Architecture decisions** → `docs/adr/` (index: `docs/adr/README.md`). Read the
   relevant one before changing a design; add an ADR when you make such a decision.
 - **Linguistic decisions** → `tlbe/docs/analysis-choices.md` and
