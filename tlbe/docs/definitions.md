@@ -555,6 +555,7 @@ Terms used in the Phase 8/9 audit work (rolled up into `docs/coverage.md` § "Ph
 
 | Term | Notes |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| judged sample | 200 random audit sentences that parse, each with a reading written down before the parse was seen (#336). Measures how often the first parse is right: [measuring-correctness.md](measuring-correctness.md). |
 | Wave 1 | First audit wave (PR #56): R&G hand-transcriptions (`rg81-excerpts.md`) + R&B 1986 verb-base inventory. 118 sentences. |
 | Wave 2 | Second audit wave (PR #56): R&C 1990 + R&G Intermediate + Ramos 1971 Dictionary. ~1100 sentences. |
 | Wave 3 | Third audit wave (PR #59): S&O 1972 + R&G Conversational, both via `pdftotext -layout` from Acrobat-OCR'd PDFs. 1000 sentences (500/source). |

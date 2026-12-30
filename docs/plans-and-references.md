@@ -22,6 +22,9 @@ SPDX-License-Identifier: MIT OR Apache-2.0
     script, and harvest again.
   - A doubtful reading gets a `curate` mark there. `tgllfg audit curating`
     lists these.
+- **Judged sample** (`tlbe/data/tgl/correctness/`): correct readings of audit sentences.
+  Read `tlbe/docs/measuring-correctness.md` before changing one. `tgllfg audit correctness`
+  prints the figures.
 - **Architecture decisions** → `docs/adr/` (index: `docs/adr/README.md`). Read the
   relevant one before changing a design; add an ADR when you make such a decision.
 - **Linguistic decisions** → `tlbe/docs/analysis-choices.md` and

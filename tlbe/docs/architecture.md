@@ -151,6 +151,8 @@ term definitions live in [`definitions.md`](definitions.md).
   naturalistic corpus (`data/tgl/exemplars/`) and diff against a
   checked-in baseline; a CI matrix gates parse regressions (Phase 12.F).
   Coverage history is in [`coverage.md`](coverage.md).
+  How often the parses are *right* is measured on a judged random sample:
+  [`measuring-correctness.md`](measuring-correctness.md).
 - **Tests** — `tests/tgllfg/`, run via `uv run poe test-gate` (xdist).
 - **Build / CI** — uv + poe (Phase 12.C); path-filtered GitHub Actions
   (Phase 12.E): the static job on every push (lint + `openapi --check` +

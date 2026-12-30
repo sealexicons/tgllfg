@@ -78,6 +78,8 @@ in [definitions.md](../../tlbe/docs/definitions.md).
   Python package
 - [ADR-0025](0025-audit-instead-of-gold-evaluation.md): A corpus audit guards coverage
   instead of gold-standard scoring
+- [ADR-0033](0033-judged-sample-measures-correctness.md): A judged random sample measures
+  how often parses are right
 - [ADR-0026](0026-gate-performance-on-forest-size.md): CI gates performance on forest
   size, not time
 - [ADR-0027](0027-json-node-tables.md): Parses are served as JSON node tables
