@@ -16,6 +16,7 @@ from pathlib import Path
 import pytest
 
 from tgllfg.audit import (
+    Record,
     classify_change,
     default_baseline_path,
     diff_run,
@@ -39,10 +40,10 @@ ZF = "zero-parse-fragment"
 ZN = "zero-parse-no-fragment"
 
 
-def _by_wave(*records: tuple) -> dict[str, list[tuple]]:
-    d: dict[str, list[tuple]] = {}
+def _by_wave(*records: tuple) -> dict[str, list[Record]]:
+    d: dict[str, list[Record]] = {}
     for r in records:
-        d.setdefault(r[0], []).append(r)
+        d.setdefault(r[0], []).append(Record(*r))
     return d
 
 
@@ -54,10 +55,11 @@ class _StubResult:
 
 def _stub_parse(text: str, n_best: int = 2) -> _StubResult:
     """Deterministic bucketing by text marker (no real parser)."""
+    parse: tuple = (None, None, None, [])
     if "@N" in text:
-        return _StubResult([1, 2], [])
+        return _StubResult([parse, parse], [])
     if "@1" in text:
-        return _StubResult([1], [])
+        return _StubResult([parse], [])
     if "@frag" in text:
         return _StubResult([], [object()])
     return _StubResult([], [])
@@ -212,7 +214,7 @@ class TestWaveFilter:
         p = tmp_path / "base.jsonl"
         write_baseline(bw, p)
         shard_base = load_baseline(p, waves={"w1"})
-        shard_cur = {"w1": [("w1", "s", "a", S1, "ta")]}
+        shard_cur = _by_wave(("w1", "s", "a", S1, "ta"))
         d = diff_run(shard_base, shard_cur)
         assert not any([d.regressions, d.improvements, d.shifts, d.new, d.removed])
 
@@ -357,3 +359,62 @@ def test_cli_lists_curating_sentences(
     assert "Guess." in out
     assert "Book, p. 7" in out
     assert "2 sentences need curating" in out
+
+
+# --- strict coverage, and sentences whose words are all known (#336) -----
+
+
+def _write_corpus_with_unknown_words(tmp_path: Path) -> None:
+    texts = [
+        "Kumain ang bata.",
+        "Kumain ang bata blorpe.",
+        "Kumain blorpe ang bata: umalis drimpo si Ben.",
+        "Ng ang blorpe ng sa.",
+        "Ng ang ng sa.",
+    ]
+    (tmp_path / "wave3-so1972.jsonl").write_text(
+        "".join(
+            json.dumps({"source": "s", "locator": f"l{i}", "text": t}) + "\n"
+            for i, t in enumerate(texts, 1)
+        )
+    )
+
+
+def test_run_records_the_unknown_words_with_and_without_a_parse(tmp_path: Path) -> None:
+    _write_corpus_with_unknown_words(tmp_path)
+    run = run_audit(exemplars_dir=tmp_path, workers=1)
+    assert [(r.locator, r.unknown) for r in run.by_wave["wave3-so1972"]] == [
+        ("l1", ()),
+        ("l2", ("blorpe",)),
+        ("l3", ("blorpe", "drimpo")),
+        ("l4", ("blorpe",)),
+        ("l5", ()),
+    ]
+    write_results(run.by_wave, exemplars_dir=tmp_path)
+    assert load_results_dir(exemplars_dir=tmp_path) == run.by_wave
+
+
+def test_summary_gives_strict_coverage_next_to_the_present_figure(
+    tmp_path: Path,
+) -> None:
+    _write_corpus_with_unknown_words(tmp_path)
+    lines = format_summary(run_audit(exemplars_dir=tmp_path, workers=1)).splitlines()
+    [source] = [ln for ln in lines if "so1972" in ln and "timeout" in ln]
+    assert "3/   5 (60.00%)" in source
+    assert "strict=1" in source
+    assert "words known=2" in source
+    [total] = [ln for ln in lines if "XWAVE TOTAL" in ln]
+    [strict] = [ln for ln in lines if "STRICT TOTAL" in ln]
+    [known] = [ln for ln in lines if "ALL WORDS KNOWN" in ln]
+    assert "3/   5 (60.00%)" in total
+    assert "1/   5 (20.00%)" in strict
+    assert "2/   5 (40.00%)" in known
+    assert "  parsed with an unknown word left out: 2" in lines
+    assert "    wave3-so1972 l2: blorpe" in lines
+    assert "    wave3-so1972 l3: blorpe, drimpo" in lines
+
+
+def test_the_baseline_does_not_store_words(tmp_path: Path) -> None:
+    out = tmp_path / "base.jsonl"
+    write_baseline(_by_wave(("w1", "s", "a", S1, "ta", ("blorpe",))), out)
+    assert "blorpe" not in out.read_text()

@@ -27,6 +27,8 @@ from `tlfe/`.
   YAML one. It needs Docker. If Docker isn't running, start it; `test-both`
   alone is not the final gate.
 - **Docs-only diffs**: run `markdownlint` only; skip pytest and `check`.
+  If a Tagalog example was added or changed, also run `uv run poe test-fast
+  tests/tgllfg/test_readme_example.py tests/tgllfg/test_audit_unseen.py`.
 - **Never run the corpus audit and a test suite at the same time.** Both
   `tgllfg audit baseline --run` and the `-n auto` pytest tasks use every core,
   so together they slow each other down and can cause timeouts. Run one, then

@@ -15,8 +15,9 @@ eval` command was dropped, because no gold corpus exists and these two cover the
 
 ## Consequences
 
-- The audit sees whether a sentence parses, not whether the f-structure is right. Only
-  pytest catches the latter.
+- The audit sees whether a sentence parses, not whether the f-structure is right. Pytest
+  catches the latter, and [ADR-0033](0033-judged-sample-measures-correctness.md) adds a
+  sample that measures it.
 - The example sentences are tracked in git, so each must cite its source.
 
 Details: [coverage.md](../../tlbe/docs/coverage.md).

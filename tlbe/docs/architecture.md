@@ -138,8 +138,10 @@ AVM / tree / DOT rendering with reentrancy highlighting is the Phase 14
   reentrancy is identity on `id`.
 - **`AStructure`** — argument structure (`pred`, `roles`, role→GF
   `mapping`).
-- **`Diagnostic`** — a structured failure record (`kind`, `message`,
-  `path`, `equation`, `cnode_label`, `detail`).
+- **`Diagnostic`** — a structured record of a failure (`kind`, `message`,
+  `path`, `equation`, `cnode_label`, `detail`). A few kinds only inform
+  and don't block a parse, such as `word-left-out` for a word that the
+  parser doesn't know and ignores.
 
 Binary f-structure features are registered in `core/feats.py` (the
 inventory is audited in [`feats-binary-audit.md`](feats-binary-audit.md));
@@ -151,6 +153,9 @@ term definitions live in [`definitions.md`](definitions.md).
   naturalistic corpus (`data/tgl/exemplars/`) and diff against a
   checked-in baseline; a CI matrix gates parse regressions (Phase 12.F).
   Coverage history is in [`coverage.md`](coverage.md).
+  How often the parses are *right* is measured on a judged random sample:
+  [`measuring-correctness.md`](measuring-correctness.md). `tgllfg audit unseen` does both for
+  sentences that were never used for development.
 - **Tests** — `tests/tgllfg/`, run via `uv run poe test-gate` (xdist).
 - **Build / CI** — uv + poe (Phase 12.C); path-filtered GitHub Actions
   (Phase 12.E): the static job on every push (lint + `openapi --check` +

@@ -105,7 +105,8 @@ what you used, and say where they differ. The texts are in
    changed, and refresh the audit baseline (`uv run tgllfg audit baseline
    --run --workers 10`).
 4. Add an entry to `tlbe/docs/coverage.md` with the counts before and after,
-   the closed sentences and the changed parses.
+   the closed sentences and the changed parses. Bring the tables at its top up
+   to date, and the figures in the main `README.md`.
 5. Give every gap that is found but not fixed a row in
    `.claude/plans/tgllfg-backlog.md` §18.1.3.
 

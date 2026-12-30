@@ -16,11 +16,9 @@ templates × anchor verbs × NPs. A small set of hand-authored
 "classic" examples (drawn from Schachter & Otanes 1972 and
 Kroeger 1993) is appended at the end.
 
-Run with::
-
-    hatch run python scripts/generate_coverage_corpus.py
-
-Re-running is idempotent — the YAML file is fully regenerated.
+**Don't run it: it is out of date.** The YAML file has been edited by
+hand since, and this script overwrites it: 640 of its 1,461 sentences
+would be lost (#336).
 """
 
 import sys

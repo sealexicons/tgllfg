@@ -13,11 +13,12 @@ Subcommands:
 * ``tgllfg parse`` — parse a Tagalog sentence and print its
   c-/f-structure summary. With ``--strict`` it suppresses fragment
   output on full-parse failure (Phase 4 §7.9).
-* ``tgllfg audit run|diff|baseline|curating`` — run the
+* ``tgllfg audit run|diff|baseline|curating|sample|correctness|unseen`` — run the
   naturalistic-tier corpus audit, diff a run against the checked-in
   baseline (exit 1 on regression — the CI gate), (re)write that
-  baseline (Phase 12.F), or list the sentences whose reading is
-  doubtful.
+  baseline (Phase 12.F), list the sentences whose reading is
+  doubtful, draw a random sample to judge, count how many judged
+  sentences are parsed correctly, or count how many unseen ones are.
 * ``tgllfg docs grammar`` — (re)generate ``docs/grammar.md`` from the
   cfg rule corpus; ``--check`` verifies it is in sync (exit 1 on
   drift) instead of writing (Phase 12.final).
@@ -29,6 +30,7 @@ import json
 import os
 import sys
 from collections.abc import Sequence
+from dataclasses import asdict
 
 from pathlib import Path
 
@@ -110,14 +112,17 @@ def _build_parser() -> argparse.ArgumentParser:
             help="corpus dir (default: data/tgl/exemplars or $TGLLFG_EXEMPLARS_DIR)",
         )
 
-    def _add_audit_common(p: argparse.ArgumentParser) -> None:
-        _add_corpus_options(p)
+    def _add_workers(p: argparse.ArgumentParser) -> None:
         p.add_argument(
             "--workers",
             type=int,
             default=None,
             help="worker count (default: min(cpu_count-1, 11); 1 = in-process)",
         )
+
+    def _add_audit_common(p: argparse.ArgumentParser) -> None:
+        _add_corpus_options(p)
+        _add_workers(p)
 
     a_run = audit_sub.add_parser(
         "run", help="parse the corpus, writing per-wave parse-results"
@@ -128,6 +133,36 @@ def _build_parser() -> argparse.ArgumentParser:
         "curating", help="list the audited sentences whose reading is doubtful"
     )
     _add_corpus_options(a_cur)
+
+    a_sample = audit_sub.add_parser(
+        "sample", help="draw a random sample of parsed sentences to judge"
+    )
+    a_sample.add_argument("--size", type=int, default=200, help="default: 200")
+    a_sample.add_argument("--seed", default="336", help="default: 336")
+    a_sample.add_argument(
+        "--baseline",
+        default=None,
+        help="baseline JSONL (default: tests/tgllfg/data/audit-baseline.jsonl)",
+    )
+
+    a_corr = audit_sub.add_parser(
+        "correctness", help="how often the judged sentences are parsed correctly"
+    )
+    a_corr.add_argument(
+        "--judgements",
+        default=None,
+        help="judged sentences (default: data/tgl/correctness/audit-sample.jsonl)",
+    )
+    a_corr.add_argument(
+        "--update",
+        action="store_true",
+        help="save the present f-structure relations of the correct parses, after checking them",
+    )
+
+    a_unseen = audit_sub.add_parser(
+        "unseen", help="how the parser does on the unseen sentences (counts only)"
+    )
+    _add_workers(a_unseen)
 
     a_diff = audit_sub.add_parser(
         "diff", help="diff current parses against a baseline; exit 1 on regression"
@@ -343,6 +378,55 @@ def _cmd_parse(args: argparse.Namespace) -> None:
             sys.stdout.write(f"  blocked: [{d.kind}] {d.message}\n")
 
 
+def _cmd_audit_sample(args: argparse.Namespace) -> None:
+    """Print the sentences of a random sample, one JSON record a line."""
+    from tgllfg.audit import default_baseline_path, default_exemplars_dir
+    from tgllfg.audit.correctness import draw_sample, population
+
+    baseline = Path(args.baseline) if args.baseline else default_baseline_path()
+    for s in draw_sample(population(default_exemplars_dir(), baseline), args.size, args.seed):
+        sys.stdout.write(json.dumps(asdict(s), ensure_ascii=False) + "\n")
+
+
+def _cmd_audit_correctness(args: argparse.Namespace) -> None:
+    """Print how often the judged sentences are parsed correctly."""
+    from tgllfg.audit.correctness import (
+        default_judgements_path,
+        figures,
+        format_figures,
+        load_judgements,
+        update_relations,
+        write_judgements,
+    )
+
+    path = Path(args.judgements) if args.judgements else default_judgements_path()
+    judgements = load_judgements(path)
+    if args.update:
+        changed = update_relations(judgements)
+        write_judgements(judgements, path)
+        sys.stdout.write("".join(f"updated: {t}\n" for t in changed))
+    sys.stdout.write(format_figures(figures(judgements)) + "\n")
+
+
+def _cmd_audit_unseen(args: argparse.Namespace) -> None:
+    """Print how the parser does on the unseen sentences."""
+    from tgllfg.audit.correctness import load_judgements
+    from tgllfg.audit.unseen import (
+        default_sentences_path,
+        default_unseen_judgements_path,
+        format_unseen,
+        load_unseen,
+        run_unseen,
+    )
+
+    run = run_unseen(
+        load_unseen(default_sentences_path()),
+        load_judgements(default_unseen_judgements_path()),
+        args.workers,
+    )
+    sys.stdout.write(format_unseen(run) + "\n")
+
+
 def _cmd_audit(args: argparse.Namespace) -> None:
     """Phase 12.F: run / diff / (re)baseline the naturalistic-tier audit.
 
@@ -354,6 +438,16 @@ def _cmd_audit(args: argparse.Namespace) -> None:
     ``baseline`` reuse the per-wave parse-results on disk unless
     ``--run`` parses fresh.
     """
+    if args.audit_cmd == "sample":
+        _cmd_audit_sample(args)
+        return
+    if args.audit_cmd == "correctness":
+        _cmd_audit_correctness(args)
+        return
+    if args.audit_cmd == "unseen":
+        _cmd_audit_unseen(args)
+        return
+
     from tgllfg.audit import (
         default_baseline_path,
         default_exemplars_dir,

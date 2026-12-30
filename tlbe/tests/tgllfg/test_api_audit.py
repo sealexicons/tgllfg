@@ -33,7 +33,7 @@ from tgllfg.api.v1.audit import (
     get_audit_differ,
     get_summarizer,
 )
-from tgllfg.audit import AuditDiff, DiffEntry
+from tgllfg.audit import AuditDiff, DiffEntry, Record
 
 _SLEEP_CMD = [sys.executable, "-c", "import time; time.sleep(30)"]
 _OK_CMD = [sys.executable, "-c", "pass"]  # exits 0 immediately
@@ -145,9 +145,9 @@ def test_audit_diff(api_app: FastAPI) -> None:
 def test_summarize_by_wave_counts_and_pct() -> None:
     by_wave = {
         "wave1-exemplars": [
-            ("wave1-exemplars", "s", "l1", "parse-success-1", "t"),
-            ("wave1-exemplars", "s", "l2", "zero-parse", "t"),
-            ("wave1-exemplars", "s", "l3", "parse-timeout", "t"),
+            Record("wave1-exemplars", "s", "l1", "parse-success-1", "t"),
+            Record("wave1-exemplars", "s", "l2", "zero-parse", "t"),
+            Record("wave1-exemplars", "s", "l3", "parse-timeout", "t"),
         ]
     }
     summary = _summarize_by_wave(by_wave, elapsed_s=1.0, n_workers=4)

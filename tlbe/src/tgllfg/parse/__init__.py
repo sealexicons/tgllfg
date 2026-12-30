@@ -7,6 +7,7 @@ from .earley import (
     LeafCompletion,
     PackedForest,
     StateInfo,
+    left_out_words,
     parse_with_annotations,
 )
 
@@ -14,5 +15,6 @@ __all__ = [
     "LeafCompletion",
     "PackedForest",
     "StateInfo",
+    "left_out_words",
     "parse_with_annotations",
 ]
