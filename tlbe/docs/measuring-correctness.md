@@ -16,8 +16,8 @@ The method was fixed before the first sentence was judged. Later changes to it a
 
 The latest figures are in [Results](#results).
 
-**Two limits apply to every figure here.** Most judgements are made by Claude, a language model that
-also helps to develop the parser. No fluent speaker of Tagalog has checked them yet.
+**Two limits apply to every figure here.** So far all judgements are made by Claude, a language model
+that also helps to develop the parser. No fluent speaker of Tagalog has checked them yet.
 
 ## What "correct" means
 
@@ -56,8 +56,8 @@ These differences don't count:
   compared with the f-structure alone.
 
 **What the f-structure leaves out** is recorded, but doesn't make a parse wrong. This concerns
-function words that leave no trace, such as *mas* "more", *lang* "only" or *pala*. The figures give
-their number next to the correct parses. One omission is so general that it isn't recorded per
+function words that leave no trace, such as *mas* "more", *lang* "only" or *pala*, and *napaka-* "very". The
+figures give their number next to the correct parses. One omission is so general that it isn't recorded per
 sentence: a pronoun has case and number but usually no person, so *ko* "I" and *mo* "you" can look
 alike.
 
@@ -169,7 +169,7 @@ Conventions:
   *kumain*.
 - *May* before a verb, as in *May naisip ang mama* "The man thought of something": the owner is also
   the one who acts, so the reading has both `may POSS mama` and `naisip AGENT mama`. A parse with
-  either is right.
+  either is right, if what exists is the thing acted on ([see below](#changes-to-the-method)).
 - A participant that is only understood may stand in the reading, but a parse without it isn't
   wrong.
 - The actor of a noun made from a verb, as in *pagdating niya*, may be `POSS`, `SUBJ` or `AGENT`.
@@ -251,7 +251,7 @@ The same way as the audit sample, with these differences:
 - **Evidence:** a translation on Tatoeba or Global Voices can be free. If it doesn't fit the words,
   the Tagalog decides, with the dictionaries and grammars.
 - **Text in doubt:** a sentence with a mistake in it stays in the set. If the mistake makes the
-  reading uncertain, it is doubtful.
+  reading uncertain, it is doubtful, and there may be no second reading to list.
 
 ### How they stay unseen
 
@@ -346,11 +346,14 @@ the reading, then save it with `tgllfg audit correctness --update`.
 
 | Sentences | They parse | With all words (strict) | First parse right, of those that parse |
 | --- | --- | --- | --- |
-| Audit, used for development | 80.1% | 80.0% | 83.3% (78% to 88%) |
-| Unseen, everyday | 51.0% (46% to 56%) | 48.8% (44% to 54%) | 71.6% (65% to 77%) |
+| Audit, used for development | 80.1% | 80.0% | 82.8% (77% to 87%) |
+| Unseen, everyday | 51.0% (46% to 56%) | 48.8% (44% to 54%) | 71.1% (64% to 77%) |
 | Unseen, news | 1.5% (1% to 4%) | 1.0% (0% to 4%) | 2 of 3 |
 
-So about 37% of the unseen everyday sentences get a right first parse (51.0% of 71.6%). The parser
+**The judge was Claude, which also helps to develop the parser. No fluent speaker has checked the
+readings yet.**
+
+So about 36% of the unseen everyday sentences get a right first parse (71.1% of 51.0%). The parser
 can't handle news yet.
 
 A parse leaves out an unknown word in 8 of the 5,783 parsed audit sentences, in 9 of the 204
@@ -363,17 +366,17 @@ figures yet.**
 
 | Sentences | Number | First parse right | 95% interval | Another right | None right |
 | --- | --- | --- | --- | --- | --- |
-| All clear ones | 198 | 165 (83.3%) | 78% to 88% | 14 | 19 |
-| Evidence: translated | 64 | 54 (84.4%) | 74% to 91% | 4 | 6 |
+| All clear ones | 198 | 164 (82.8%) | 77% to 87% | 14 | 20 |
+| Evidence: translated | 64 | 53 (82.8%) | 72% to 90% | 4 | 7 |
 | Evidence: supported | 134 | 111 (82.8%) | 76% to 88% | 10 | 13 |
-| 1 to 4 words | 59 | 53 (89.8%) | 80% to 95% | 2 | 4 |
+| 1 to 4 words | 59 | 52 (88.1%) | 77% to 94% | 2 | 5 |
 | 5 to 7 words | 96 | 84 (87.5%) | 79% to 93% | 4 | 8 |
 | 8 words or more | 43 | 28 (65.1%) | 50% to 78% | 8 | 7 |
 
 - **Doubtful:** 2 sentences. The first parse agrees with a listed reading in both.
-- **Kinds of error** in the 33 wrong first parses: 10 `function`, 8 `missing`, 5 `aspect`, 4
-  `attachment`, 3 `word`, 2 `joined`, 1 `clause`.
-- **Function words:** in 3 of the correct parses a function word or prefix leaves no trace.
+- **Kinds of error** in the 34 wrong first parses: 10 `function`, 8 `missing`, 5 `aspect`, 4
+  `attachment`, 4 `word`, 2 `joined`, 1 `clause`.
+- **Function words:** in 2 of the correct parses one leaves no trace (*mas* and *napaka-*).
 - **Sources used:** the books, the grammars, Ramos 1971, Ramos & Bautista 1986 and Kaikki. No
   reading needed tagalog.com or Tatoeba.
 - **The two judges** wrote the same relations for 183 of the 200 sentences. The other 17 differ in
@@ -381,7 +384,9 @@ figures yet.**
   Both doubtful sentences are doubtful because the second judge found no source that settles them.
 - **The comparison with the parses** was also made twice, by separate runs. They agreed on 194 of
   the 200. Of the other six, three were settled as right, under rules that are listed below, and
-  three as wrong. If those rules were decided the other way, the figure would be 163 of 198 (82.3%).
+  three as wrong. If those rules were decided the other way, the figure would be 162 of 198 (81.8%).
+  One result that both had as right was changed to wrong later, by the first rule for unseen
+  sentences [below](#changes-to-the-method).
 
 The figure is for sentences that parse. In the same audit, 80.1% of the sentences parse.
 
@@ -392,32 +397,35 @@ Judged on 2026-12-30 with the parser of commit `3ce8843`, whose grammar and lexi
 
 | Everyday sentences | Number | First parse right | 95% interval | Another right | None right |
 | --- | --- | --- | --- | --- | --- |
-| All clear ones | 197 | 141 (71.6%) | 65% to 77% | 4 | 52 |
-| Evidence: translated | 191 | 138 (72.3%) | 66% to 78% | 3 | 50 |
+| All clear ones | 197 | 140 (71.1%) | 64% to 77% | 4 | 53 |
+| Evidence: translated | 191 | 137 (71.7%) | 65% to 78% | 3 | 51 |
 | Evidence: supported | 6 | 3 | 19% to 81% | 1 | 2 |
 | 1 to 4 words | 72 | 59 (81.9%) | 72% to 89% | 0 | 13 |
-| 5 to 7 words | 101 | 69 (68.3%) | 59% to 77% | 2 | 30 |
+| 5 to 7 words | 101 | 68 (67.3%) | 58% to 76% | 2 | 31 |
 | 8 words or more | 24 | 13 (54.2%) | 35% to 72% | 2 | 9 |
 
 - **Why sentences don't parse:** mostly vocabulary. Of the 196 everyday sentences without a parse,
-  130 have a word that the parser doesn't know. If it knows all the words, 200 of 266 parse (75%).
+  131 have a word that the parser doesn't know. Of the 260 others that don't leave a word out, 195
+  parse (75%).
   In the news, only 35 of 200 sentences have no unknown word, and 2 of those parse. Half of the news
   sentences have more than 20 words.
 - **Doubtful:** 3 everyday sentences. The first parse agrees with a listed reading in 2.
-- **Kinds of error** in the 56 wrong first parses of everyday sentences: 16 `missing`, 12 `aspect`,
-  9 `function`, 6 `attachment`, 6 `joined`, 4 `word`, 3 `clause`. The wrong one in the news is
+- **Kinds of error** in the 57 wrong first parses of everyday sentences: 16 `missing`, 12 `aspect`,
+  9 `function`, 6 `attachment`, 6 `joined`, 5 `word`, 3 `clause`. The wrong one in the news is
   `missing`.
 - **Function words:** in 2 of the correct parses one leaves no trace.
 - **The two judges** wrote the same relations for 194 of the 203 sentences. In 7 others only the
   notation differs, and in 2 the meaning. A source settled one of these, and the other is doubtful.
 - **The comparison with the parses** was made twice and agreed on 200 of the 203. Of the other
-  three, one was settled as right and two as wrong. One result that both had as right was changed to
+  three, one was settled as right and two as wrong. Two results that both had as right were changed to
   wrong.
-- **Strictness:** three results are wrong only by the first two rules for unseen sentences
+- **Strictness:** four results are wrong only by the first two rules for unseen sentences
   [below](#changes-to-the-method). Without those rules, the figure would be 144 of 197 (73.1%).
 
 ## Upkeep
 
+- **New figures** also go into the main [README](../../README.md) and the top of
+  [coverage.md](coverage.md).
 - **A judgement turns out to be wrong:** correct the record, give the source in `changed`, and
   update the figures.
 - **The parser gets better:** the sentences whose first parse was wrong are judged again against the
@@ -438,7 +446,7 @@ Made after the readings were written, but before any parse was compared with the
   noun made from a verb. The two judges had written these differently.
 
 Made after the parses were seen. None changes a reading, but each makes a difference count or not
-count:
+count. (One doubtful record got a second possible reading later. Its field `changed` says why.)
 
 - 2026-12-30: basic forms after *nang* and *pagkatapos* count as basic forms, and a time or place
   may belong to *maaari* or to its action. This decided *Nang makita ko siya …*, *Sa loob man o sa
@@ -449,12 +457,17 @@ count:
 - 2026-12-30: `wrong` starts with a kind.
 
 Made while the parses of the unseen sentences were compared. The examples are made up, and aren't in
-the set. The correct parses of the audit sample were checked against the first two, and none
-changes:
+the set. The correct parses of the audit sample were checked against the first two:
 
-- 2026-12-30: naming a word by its root is no error in itself. But the parse is wrong (`word`) if
-  another word of that root, with another meaning, gets the same f-structure, as *nakakapagod*
-  "tiring" and *pagod* "tired" would. This made two parses wrong.
+- 2026-12-30: naming a word by its root is no error in itself. But the parse is wrong (`word`) if the
+  sentence's own word means something else than the f-structure says, as when *nakakapagod* "tiring"
+  gets the same one as *pagod* "tired". A plain word stays right: *Kumain ako* "I ate" isn't wrong
+  because *Nakikain ako* "I ate at somebody's place" gets the same f-structure. At first this made
+  two parses wrong. A review then found that *Makikinood sila ng telebisyon* "They will watch
+  television at someone else's place", in the audit sample, reads like *manonood* "will watch". So a
+  script put every form of the same root that the lexicon has in the place of each word of the
+  correct parses, in both sets, and listed those with the same f-structure. *Makikinood* was the only
+  wrong one in the audit sample, and there was one in the unseen set.
 - 2026-12-30: with *may* before a verb, the owner can stand for the one who acts only if what exists
   is the thing acted on. *May narinig si Ana* "Ana heard something" is wrong (`function`) if it is
   read as "Ana has someone who heard". This made one parse wrong.

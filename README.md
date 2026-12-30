@@ -19,6 +19,99 @@ stack (`compose.yaml`, `Dockerfile.tlbe` / `Dockerfile.tlfe`, `deploy/`,
 `.env.template`), the committed `openapi.json` API contract, CI
 configuration, and the project licenses.
 
+## An example
+
+*Hindi binili ng matandang mangingisda ang bangka ni Ben kahapon.* means "The old fisherman didn't
+buy Ben's boat yesterday." The parser gives one parse, with three structures. The web inspector
+shows them all.
+
+The **c-structure** says how the words are grouped. The words are written in here, with the linker
+*-ng* of *matandang* as a word of its own:
+
+```text
+S
+  S
+    PART                hindi
+    S
+      V                 binili
+      NP[CASE=GEN]
+        ADP             ng
+        N
+          ADJ           matanda
+          PART          -ng
+          N
+            NOUN        mangingisda
+      NP[CASE=NOM]
+        NP[CASE=NOM]
+          DET           ang
+          N
+            NOUN        bangka
+        NP[CASE=GEN]
+          ADP           ni
+          N
+            NOUN        Ben
+  AdvP
+    ADV                 kahapon
+```
+
+The **f-structure** says who does what. Some features are left out here:
+
+```json
+{
+  "PRED": "BUY <SUBJ, OBJ-AGENT>",
+  "VOICE": "OV",
+  "ASPECT": "PFV",
+  "POLARITY": "NEG",
+  "SUBJ": {
+    "LEMMA": "bangka",
+    "CASE": "NOM",
+    "POSS": { "LEMMA": "ben", "CASE": "GEN" }
+  },
+  "OBJ-AGENT": {
+    "LEMMA": "mangingisda",
+    "CASE": "GEN",
+    "ADJ-MOD": [{ "LEMMA": "tanda" }]
+  },
+  "ADJUNCT": [{ "LEMMA": "kahapon", "ADV_TYPE": "TIME" }]
+}
+```
+
+*Binili* is in object voice (`OV`), so the *ang* phrase, the boat, is the subject. The fisherman, who
+acts, is the `OBJ-AGENT`. *Matanda* "old" stands under its root, *tanda*.
+
+The **a-structure** says which function each role of the verb has:
+
+```json
+{
+  "PRED": "BUY",
+  "roles": ["AGENT", "THEME"],
+  "role_to_GF": { "THEME": "SUBJ", "AGENT": "OBJ-AGENT" }
+}
+```
+
+## How well it parses
+
+As of 2026-12-30:
+
+| Sentences | They parse | First parse right, of those that parse |
+| --- | --- | --- |
+| Used for development, mostly from eight books | 80.1% of 7,217 | 82.8% (77% to 87%) |
+| Everyday sentences it wasn't developed with | 51.0% of 400 (46% to 56%) | 71.1% (64% to 77%) |
+| News it wasn't developed with | 1.5% of 200 (1% to 4%) | 2 of 3 |
+
+So about 36% of the unseen everyday sentences get a right first parse. Most of those that don't
+parse have a word that the lexicon lacks. The parser can't handle news yet.
+
+- **Who judged:** so far only Claude, a language model that also helps to develop the parser, from
+  dictionaries, grammars and translations. **No fluent speaker of Tagalog has checked the judgements yet.**
+- **Unknown words:** the parser may leave out a word it doesn't know and parse the rest. Parses with
+  all of their words are 80.0%, 48.8% and 1.0%.
+- **How many:** 198 parsed sentences of the first kind and 197 of the second, drawn at random. The
+  168 that we wrote ourselves are in the 7,217, but not in the draw. The ranges are 95% intervals.
+
+[Measuring correctness](tlbe/docs/measuring-correctness.md) has the method, the sources and the kinds
+of error. [The coverage report](tlbe/docs/coverage.md) has the figures by source.
+
 ## Running the dev stack
 
 The whole stack runs on Docker Desktop via the top-level `compose.yaml`:

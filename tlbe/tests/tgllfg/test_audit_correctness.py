@@ -14,6 +14,7 @@ from tgllfg.audit.correctness import (
     default_judgements_path,
     draw_sample,
     figures,
+    first_relations,
     format_figures,
     load_judgements,
     main_relations,
@@ -23,7 +24,6 @@ from tgllfg.audit.correctness import (
 )
 from tgllfg.cli.main import _build_parser, main
 from tgllfg.core.common import FStructure
-from tgllfg.core.pipeline import parse_text
 
 # --- drawing the sample ----------------------------------------------------
 
@@ -250,6 +250,7 @@ def test_judgement_follows_the_method(j: Judgement) -> None:
     else:
         assert j.cites, "the evidence has no citation"
     assert (j.certainty == "doubtful") == bool(j.doubt)
+    assert j.also or j.certainty == "clear", "a doubtful sentence lists its possible readings"
     assert (j.result == "top") == (not j.wrong) == bool(j.fstructure)
     if j.wrong:
         assert j.wrong.split(":")[0] in KINDS
@@ -263,8 +264,7 @@ def test_right_parses_stay_right(wave: str) -> None:
     for j in JUDGEMENTS:
         if j.wave != wave or j.certainty != "clear" or j.result != "top":
             continue
-        parses = parse_text(j.text, n_best=1)
-        got = main_relations(parses[0][1]) if parses else []
+        got = first_relations(j.text)
         if got != j.fstructure:
             changed[j.text] = (j.fstructure, got)
     assert not changed

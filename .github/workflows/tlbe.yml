@@ -1,8 +1,8 @@
 # Copyright (c) 2025-2026 G & R Associates LLC
 # SPDX-License-Identifier: MIT OR Apache-2.0
 
-# Backend (tlbe) CI. Triggers on every push touching tlbe/ (all branches,
-# incl main). The `static` job (ruff/mypy/pyright/yamllint) runs always —
+# Backend (tlbe) CI. Triggers on every push touching tlbe/ or the main README,
+# whose example is tested (all branches, incl main). The `static` job (ruff/mypy/pyright/yamllint) runs always —
 # cheap early feedback. The `test` (test-both) and `test-postgres`
 # (Docker / testcontainers-backed) jobs run only on `main` (i.e. a merge),
 # since they're the pre-commit gates run locally during branch work;
@@ -14,6 +14,7 @@ on:
   push:
     paths:
       - "tlbe/**"
+      - "README.md"
       - ".github/workflows/tlbe.yml"
   workflow_dispatch:
 

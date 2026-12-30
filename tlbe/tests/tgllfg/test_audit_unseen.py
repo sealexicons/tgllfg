@@ -166,26 +166,30 @@ def test_judgements_follow_the_method() -> None:
         if not ok:
             bad.append(f"{j.wave} {j.locator}")
     assert bad == []
-    assert len({(j.wave, j.locator) for j in JUDGEMENTS}) == len(JUDGEMENTS)
+    # Counted first: a failing assert shows what ``len`` was given.
+    different, judged = len({(j.wave, j.locator) for j in JUDGEMENTS}), len(JUDGEMENTS)
+    assert different == judged
 
 
 def test_no_unseen_sentence_is_used_for_development() -> None:
     """The set stays unseen: none of it is in the exemplars, the lexicon,
     the grammar, the tests or the documents."""
     unused = [s for s in SENTENCES if not s.used]
-    folders = [TLBE / "data" / "tgl", TLBE / "src", TLBE / "tests", TLBE / "docs", TLBE.parent / "docs"]
-    kinds = {".jsonl", ".yaml", ".yml", ".py", ".md", ".txt", ".json"}
+    root = TLBE.parent
+    folders = [TLBE / name for name in ("data/tgl", "src", "tests", "docs", "scripts")]
+    folders += [root / "docs", root / "tlfe" / "src"]
+    kinds = {".jsonl", ".yaml", ".yml", ".py", ".md", ".txt", ".json", ".ts", ".tsx"}
     skip = {TLBE / "data" / "tgl" / "references", TLBE / "data" / "tgl" / "correctness"}
+    paths = [*root.glob("*.md"), *TLBE.glob("*.md"), *(p for folder in folders for p in sorted(folder.rglob("*")))]
     found = []
-    for folder in folders:
-        for path in sorted(folder.rglob("*")):
-            if path.suffix not in kinds or skip & set(path.parents) or path.name.endswith("-parse-results.jsonl"):
-                continue
-            found += [f"{path.relative_to(TLBE.parent)}: {n}" for n in find_unseen(unused, path.read_text("utf-8"))]
+    for path in paths:
+        if path.suffix not in kinds or skip & set(path.parents) or path.name.endswith("-parse-results.jsonl"):
+            continue
+        found += [f"{path.relative_to(root)}: {n}" for n in find_unseen(unused, path.read_text("utf-8"))]
     assert found == []
 
 
 def test_records_have_one_line_each() -> None:
-    lines = default_sentences_path().read_text("utf-8").splitlines()
-    assert len(lines) == len(SENTENCES)
-    assert all(json.loads(line)["text"] for line in lines)
+    texts = [json.loads(line)["text"] for line in default_sentences_path().read_text("utf-8").splitlines()]
+    lines, empty, sentences = len(texts), texts.count(""), len(SENTENCES)
+    assert (lines, empty) == (sentences, 0)

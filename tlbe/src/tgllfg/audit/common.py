@@ -21,7 +21,7 @@ The audit parses every exemplar in the corpus under
 Start-method-agnostic: the worker entry (``_parse_one``) is a
 module-level function that lazily imports the parser, so it is correct
 under both Linux ``fork`` and macOS ``spawn``. ``Pool`` is created only
-inside ``run_audit`` (never at import), keeping ``spawn`` re-imports
+inside ``parse_tasks`` (never at import), keeping ``spawn`` re-imports
 side-effect free.
 """
 
@@ -513,14 +513,14 @@ def diff_run(
     diff = AuditDiff()
     seen: set[tuple[str, str, str]] = set()
     for records in by_wave.values():
-        for _wid, source, locator, bucket, text, _left_out in records:
-            key = (source, locator, text_fingerprint(text))
+        for r in records:
+            key = (r.source, r.locator, text_fingerprint(r.text))
             seen.add(key)
             if key not in baseline:
-                diff.new.append(DiffEntry(source, locator, "", bucket, text))
+                diff.new.append(DiffEntry(r.source, r.locator, "", r.bucket, r.text))
                 continue
-            change = classify_change(baseline[key], bucket)
-            entry = DiffEntry(source, locator, baseline[key], bucket, text)
+            change = classify_change(baseline[key], r.bucket)
+            entry = DiffEntry(r.source, r.locator, baseline[key], r.bucket, r.text)
             if change == "REGRESSION":
                 diff.regressions.append(entry)
             elif change == "IMPROVEMENT":

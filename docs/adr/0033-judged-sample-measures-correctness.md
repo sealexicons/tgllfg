@@ -12,7 +12,7 @@ test fails when a sentence that was parsed correctly no longer is.
 
 This adds to [ADR-0025](0025-audit-instead-of-gold-evaluation.md), which otherwise stands:
 the audit still guards coverage, and there is still no gold corpus from outside. The sample
-is small and made here, mostly by a language model, so its figures are always published with
+is small and made here, so far only by a language model, so its figures are always published with
 their margin of error and with who has checked them.
 
 A second set, the unseen sentences, is never used for development, because the audit's sentences are.

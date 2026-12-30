@@ -28,11 +28,9 @@ from tgllfg.audit.common import (
 from tgllfg.core.common import FStructure
 
 NOT_CHECKED_YET = (
-    "Judged mostly by a language model; no fluent speaker has checked the readings yet."
+    "Judged by a language model; no fluent speaker has checked the readings yet."
 )
 
-DEFAULT_SIZE = 200
-DEFAULT_SEED = "336"
 
 # Written by the project to show a construction, so made to parse.
 _OWN_SENTENCES = "unattributed-constructions"
@@ -70,7 +68,7 @@ def population(exemplars_dir: Path, baseline_path: Path) -> list[Sentence]:
     return list(out.values())
 
 
-def draw_sample(people: Iterable[Sentence], size: int, seed: str) -> list[Sentence]:
+def draw_sample(sentences: Iterable[Sentence], size: int, seed: str) -> list[Sentence]:
     """``size`` sentences, each wave with its share of the population.
 
     Shares are rounded by largest remainder. Within a wave, the
@@ -78,14 +76,14 @@ def draw_sample(people: Iterable[Sentence], size: int, seed: str) -> list[Senten
     order of the population makes no difference.
     """
     waves: dict[str, list[Sentence]] = {}
-    for s in people:
+    for s in sentences:
         waves.setdefault(s.wave, []).append(s)
     total = sum(map(len, waves.values()))
     if size > total:
         raise ValueError(f"cannot draw {size} sentences from {total}")
-    share = {w: size * len(members) / total for w, members in waves.items()}
-    take = {w: math.floor(x) for w, x in share.items()}
-    by_remainder = sorted(share, key=lambda w: (take[w] - share[w], w))
+    quota = {w: size * len(members) / total for w, members in waves.items()}
+    take = {w: math.floor(x) for w, x in quota.items()}
+    by_remainder = sorted(quota, key=lambda w: (take[w] - quota[w], w))
     for w in by_remainder[: size - sum(take.values())]:
         take[w] += 1
 
