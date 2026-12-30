@@ -34,7 +34,7 @@ from functools import partial
 
 from ..cfg import default_grammar
 from ..clitics import reorder_clitics
-from .common import AStructure, CNode, FStructure
+from .common import AStructure, CNode, FStructure, LexicalEntry, MorphAnalysis
 from ..fstruct import Diagnostic, lfg_well_formed, solve
 from ..fstruct.checks import walk_fstructures
 from .lexicon import lookup_lexicon
@@ -334,28 +334,9 @@ def parse_text(
     ).parses
 
 
-def parse_text_with_fragments(
-    text: str,
-    *,
-    n_best: int = 5,
-    fragment_cap: int = 5,
-    chart_state_cap: int | None = None,
-    max_candidates: int | None = None,
-    max_tree_iterations: int | None = 5000,
-    precheck_defining: bool = False,
-    splits_applied: frozenset[str] = frozenset(),
-) -> ParseResult:
-    """Parse text, returning either complete parses (Phase 4 §7.9
-    "happy path") or fragments (the failure-recovery mode).
-
-    When at least one complete parse survives well-formedness
-    filtering, ``parses`` contains up to ``n_best`` complete parses
-    ranked by :func:`_rank_key`, and ``fragments`` is empty. When no
-    complete parse exists, ``parses`` is empty and ``fragments``
-    contains up to ``fragment_cap`` partial parses — the largest
-    non-root completed states from the Earley chart, each with its
-    partial f-structure and the diagnostics that prevented promotion.
-    """
+def _read_words(text: str) -> tuple[str, list[list[tuple[MorphAnalysis, LexicalEntry | None]]]]:
+    """The text with its quotes and parentheses put in order, and what
+    the lexicon has for each of its words, clitics moved."""
     # Phase 10.J.post-12.6: convert balanced ASCII quote pairs to
     # curly variants so the chart's quotation rules consume them.
     # See :func:`tgllfg.text.quotes.normalize_quoted_spans` for the
@@ -439,7 +420,39 @@ def parse_text_with_fragments(
     # the end of the clause and are absorbed by the recursive
     # S → S PART[CLITIC_CLASS=2P] rule.
     mlist = reorder_clitics(mlist)
-    lex_items = lookup_lexicon(mlist)
+    return text, lookup_lexicon(mlist)
+
+
+def unknown_words(text: str) -> list[str]:
+    """The words of ``text`` that the lexicon lacks, whether or not the
+    text has a parse (#336). One with a capital is taken for a name and
+    isn't listed, unless it opens the sentence."""
+    return left_out_words(_read_words(text)[1])
+
+
+def parse_text_with_fragments(
+    text: str,
+    *,
+    n_best: int = 5,
+    fragment_cap: int = 5,
+    chart_state_cap: int | None = None,
+    max_candidates: int | None = None,
+    max_tree_iterations: int | None = 5000,
+    precheck_defining: bool = False,
+    splits_applied: frozenset[str] = frozenset(),
+) -> ParseResult:
+    """Parse text, returning either complete parses (Phase 4 §7.9
+    "happy path") or fragments (the failure-recovery mode).
+
+    When at least one complete parse survives well-formedness
+    filtering, ``parses`` contains up to ``n_best`` complete parses
+    ranked by :func:`_rank_key`, and ``fragments`` is empty. When no
+    complete parse exists, ``parses`` is empty and ``fragments``
+    contains up to ``fragment_cap`` partial parses — the largest
+    non-root completed states from the Earley chart, each with its
+    partial f-structure and the diagnostics that prevented promotion.
+    """
+    text, lex_items = _read_words(text)
     grammar = default_grammar()
 
     # === Phase 10.J.post-1: colon-split fast path ===========================

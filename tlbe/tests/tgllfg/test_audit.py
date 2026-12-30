@@ -361,7 +361,7 @@ def test_cli_lists_curating_sentences(
     assert "2 sentences need curating" in out
 
 
-# --- strict coverage: parses that leave out an unknown word (#336) -------
+# --- strict coverage, and sentences whose words are all known (#336) -----
 
 
 def _write_corpus_with_unknown_words(tmp_path: Path) -> None:
@@ -369,7 +369,8 @@ def _write_corpus_with_unknown_words(tmp_path: Path) -> None:
         "Kumain ang bata.",
         "Kumain ang bata blorpe.",
         "Kumain blorpe ang bata: umalis drimpo si Ben.",
-        "Blorpe ng ang ng sa.",
+        "Ng ang blorpe ng sa.",
+        "Ng ang ng sa.",
     ]
     (tmp_path / "wave3-so1972.jsonl").write_text(
         "".join(
@@ -379,15 +380,15 @@ def _write_corpus_with_unknown_words(tmp_path: Path) -> None:
     )
 
 
-def test_run_records_the_words_that_a_parse_leaves_out(tmp_path: Path) -> None:
+def test_run_records_the_unknown_words_with_and_without_a_parse(tmp_path: Path) -> None:
     _write_corpus_with_unknown_words(tmp_path)
     run = run_audit(exemplars_dir=tmp_path, workers=1)
-    assert [(r.locator, r.left_out) for r in run.by_wave["wave3-so1972"]] == [
+    assert [(r.locator, r.unknown) for r in run.by_wave["wave3-so1972"]] == [
         ("l1", ()),
         ("l2", ("blorpe",)),
         ("l3", ("blorpe", "drimpo")),
-        # Without a parse there is nothing to leave a word out of.
-        ("l4", ()),
+        ("l4", ("blorpe",)),
+        ("l5", ()),
     ]
     write_results(run.by_wave, exemplars_dir=tmp_path)
     assert load_results_dir(exemplars_dir=tmp_path) == run.by_wave
@@ -399,12 +400,15 @@ def test_summary_gives_strict_coverage_next_to_the_present_figure(
     _write_corpus_with_unknown_words(tmp_path)
     lines = format_summary(run_audit(exemplars_dir=tmp_path, workers=1)).splitlines()
     [source] = [ln for ln in lines if "so1972" in ln and "timeout" in ln]
-    assert "3/   4 (75.00%)" in source
+    assert "3/   5 (60.00%)" in source
     assert "strict=1" in source
+    assert "words known=2" in source
     [total] = [ln for ln in lines if "XWAVE TOTAL" in ln]
     [strict] = [ln for ln in lines if "STRICT TOTAL" in ln]
-    assert "3/   4 (75.00%)" in total
-    assert "1/   4 (25.00%)" in strict
+    [known] = [ln for ln in lines if "ALL WORDS KNOWN" in ln]
+    assert "3/   5 (60.00%)" in total
+    assert "1/   5 (20.00%)" in strict
+    assert "2/   5 (40.00%)" in known
     assert "  parsed with an unknown word left out: 2" in lines
     assert "    wave3-so1972 l2: blorpe" in lines
     assert "    wave3-so1972 l3: blorpe, drimpo" in lines

@@ -305,6 +305,13 @@ coverage and doesn't replace it.
   *kadalasa'y*, and then read it as *kadalasan ay*.
 - An unknown word that is taken for a name, because of its capital, isn't left out. It is in the
   f-structure.
+- **All words known** counts the sentences without an unknown word, whether or not they parse. `tgllfg
+  audit run` and `tgllfg audit unseen` print it too. It suggests whether a missing parse is due to
+  missing words or to something else. The words are looked up in the whole sentence, or as the parse
+  read them if there is one. A known word can still lack the meaning or the verb frame that the
+  sentence needs.
+- An unknown name at the start of a sentence counts as an unknown word, because its capital doesn't show
+  that it is a name. About a quarter of the 103 audit sentences with an unknown word are such cases.
 - Strict coverage says nothing about words that the parser knows but that leave no trace in the
   f-structure. The judgements record those.
 
@@ -344,17 +351,29 @@ the reading, then save it with `tgllfg audit correctness --update`.
 
 ## Results
 
-| Sentences | They parse | With all words (strict) | First parse right, of those that parse |
+| Of all sentences | Audit, used for development | Unseen, everyday | Unseen, news |
 | --- | --- | --- | --- |
-| Audit, used for development | 80.1% | 80.0% | 82.8% (77% to 87%) |
-| Unseen, everyday | 51.0% (46% to 56%) | 48.8% (44% to 54%) | 71.1% (64% to 77%) |
-| Unseen, news | 1.5% (1% to 4%) | 1.0% (0% to 4%) | 2 of 3 |
+| Number | 7,217 | 400 | 200 |
+| All words are known | 7,114 (98.6%) | 253 (63.2%; 58% to 68%) | 16 (8.0%; 5% to 13%) |
+| They parse | 5,783 (80.1%) | 204 (51.0%; 46% to 56%) | 3 (1.5%; 1% to 4%) |
+| They parse with all words (strict) | 5,775 (80.0%) | 195 (48.8%; 44% to 54%) | 2 (1.0%; 0% to 4%) |
+| The first parse is right | about 4,800 (66%; 62% to 70%) | about 145 (36%; 33% to 39%) | 2 (1.0%) |
+
+| Of the parses that were judged | Audit | Unseen, everyday | Unseen, news |
+| --- | --- | --- | --- |
+| The first parse is right | 82.8% (77% to 87%) | 71.1% (64% to 77%) | 2 of 3 |
 
 **The judge was Claude, which also helps to develop the parser. No fluent speaker has checked the
 readings yet.**
 
-So about 36% of the unseen everyday sentences get a right first parse (71.1% of 51.0%). The parser
-can't handle news yet.
+**How many are right of all sentences** is an estimate: the share of the judged parses that is right,
+times the share of the sentences that parse (82.8% of 80.1%, and 71.1% of 51.0%). For the audit it
+takes the repeated sentences and those that the project wrote to be like the rest, although neither
+were in the draw. The ranges in this row come from the judged sample alone.
+
+**What is missing** differs. Of the 1,434 audit sentences without a parse, only 95 have an unknown
+word, so for the other 1,339 it is mostly the grammar, or a meaning or verb frame in the lexicon. Of
+the 196 unseen everyday ones, 138 have an unknown word. The parser can't handle news yet.
 
 A parse leaves out an unknown word in 8 of the 5,783 parsed audit sentences, in 9 of the 204
 everyday ones and in 1 of the 3 from the news.
@@ -405,9 +424,8 @@ Judged on 2026-12-30 with the parser of commit `3ce8843`, whose grammar and lexi
 | 8 words or more | 24 | 13 (54.2%) | 35% to 72% | 2 | 9 |
 
 - **Why sentences don't parse:** mostly vocabulary. Of the 196 everyday sentences without a parse,
-  131 have a word that the parser doesn't know. Of the 260 others that don't leave a word out, 195
-  parse (75%).
-  In the news, only 35 of 200 sentences have no unknown word, and 2 of those parse. Half of the news
+  138 have a word that the parser doesn't know. Of the 253 sentences without one, 195 parse (77%).
+  In the news, only 16 of 200 sentences have no unknown word, and 2 of those parse. Half of the news
   sentences have more than 20 words.
 - **Doubtful:** 3 everyday sentences. The first parse agrees with a listed reading in 2.
 - **Kinds of error** in the 57 wrong first parses of everyday sentences: 16 `missing`, 12 `aspect`,

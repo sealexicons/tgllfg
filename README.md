@@ -93,14 +93,19 @@ The **a-structure** says which function each role of the verb has:
 
 As of 2026-12-30:
 
-| Sentences | They parse | First parse right, of those that parse |
-| --- | --- | --- |
-| Used for development, mostly from eight books | 80.1% of 7,217 | 82.8% (77% to 87%) |
-| Everyday sentences it wasn't developed with | 51.0% of 400 (46% to 56%) | 71.1% (64% to 77%) |
-| News it wasn't developed with | 1.5% of 200 (1% to 4%) | 2 of 3 |
+| Sentences | Number | All words known | They parse | First parse right |
+| --- | --- | --- | --- | --- |
+| Used for development, mostly from eight books | 7,217 | 98.6% | 80.1% | about 66% |
+| Everyday sentences it wasn't developed with | 400 | 63.2% | 51.0% | about 36% |
+| News it wasn't developed with | 200 | 8.0% | 1.5% | 1.0% |
 
-So about 36% of the unseen everyday sentences get a right first parse. Most of those that don't
-parse have a word that the lexicon lacks. The parser can't handle news yet.
+All figures are shares of all the sentences in the row. Most of the unseen sentences that don't parse
+have a word that the lexicon lacks. Those used for development fail mostly for other reasons, such as
+missing grammar rules. The parser can't handle news yet.
+
+The last column is an estimate. Not every parse was judged, but a random sample of those that parse:
+82.8% of these are right in the first row (77% to 87%), and 71.1% in the second (64% to 77%). In the
+news, 2 of the 3 parses are right.
 
 - **Who judged:** so far only Claude, a language model that also helps to develop the parser, from
   dictionaries, grammars and translations. **No fluent speaker of Tagalog has checked the judgements yet.**

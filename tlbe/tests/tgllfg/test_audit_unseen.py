@@ -69,8 +69,10 @@ def test_strict_coverage_leaves_out_parses_that_skip_an_unknown_word() -> None:
     )
     assert run.parsed == {"tatoeba": (2, 2)}
     assert run.strict == {"tatoeba": 1}
+    assert run.known == {"tatoeba": 1}
     text = format_unseen(run)
     assert "strict 1 of 2" in text
+    assert "all words known 1 of 2" in text
     assert "blorpe" not in text
 
 

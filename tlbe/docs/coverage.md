@@ -6,14 +6,15 @@ SPDX-License-Identifier: MIT OR Apache-2.0
 # tgllfg coverage report
 
 **As of 2026-12-30**, after #334. Coverage is the share of sentences that get a parse. Whether the
-parse is right is measured separately, in [measuring-correctness.md](measuring-correctness.md).
+parse is right was judged for a random sample, and
+[measuring-correctness.md](measuring-correctness.md) says how. The last column applies that to all.
 
-| Sentences | Parsed | With all words (strict) |
-| --- | --- | --- |
-| Audit corpus | 5,783 / 7,217 (80.1%) | 5,775 (80.0%) |
-| Curated corpus | 1,456 / 1,461 (99.7%) | not counted |
-| Unseen, everyday | 204 / 400 (51.0%) | 195 (48.8%) |
-| Unseen, news | 3 / 200 (1.5%) | 2 (1.0%) |
+| Sentences | All words known | Parsed | Parsed with all words (strict) | First parse right (estimate) |
+| --- | --- | --- | --- | --- |
+| Audit corpus | 7,114 (98.6%) | 5,783 / 7,217 (80.1%) | 5,775 (80.0%) | about 4,800 (66%) |
+| Curated corpus | not counted | 1,456 / 1,461 (99.7%) | not counted | not judged |
+| Unseen, everyday | 253 (63.2%) | 204 / 400 (51.0%) | 195 (48.8%) | about 145 (36%) |
+| Unseen, news | 16 (8.0%) | 3 / 200 (1.5%) | 2 (1.0%) | 2 (1.0%) |
 
 - **The audit corpus** is harvested from reference works and textbooks, in six waves, with four songs
   and 168 sentences of our own. The parser is developed with it, so its figure says little about
@@ -28,19 +29,19 @@ out an unknown word.
 
 ## The audit corpus by source
 
-| Source | Wave | Parsed | Strict, if fewer |
-| --- | --- | --- | --- |
-| Transcriptions and songs | 1 | 154 / 211 (73.0%) | |
-| Ramos 1971 | 2 | 194 / 206 (94.2%) | |
-| Ramos & Cena 1990 | 2 | 838 / 981 (85.4%) | 835 |
-| Ramos & Goulet, *Intermediate* | 2 | 1,315 / 1,902 (69.1%) | 1,313 |
-| Ramos & Goulet, *Conversational* | 3 | 559 / 648 (86.3%) | |
-| Schachter & Otanes 1972 | 3 | 714 / 902 (79.2%) | |
-| Kroeger 1991 | 4 | 192 / 215 (89.3%) | |
-| Zamar 2023 | 5 | 453 / 500 (90.6%) | 452 |
-| Domigpe & Domingo 2012 | 6 | 1,196 / 1,484 (80.6%) | 1,195 |
-| Our own (`unattributed-constructions`) | none | 168 / 168 | 167 |
-| All | | 5,783 / 7,217 (80.1%) | 5,775 |
+| Source | Wave | All words known | Parsed | Strict, if fewer |
+| --- | --- | --- | --- | --- |
+| Transcriptions and songs | 1 | 210 (99.5%) | 154 / 211 (73.0%) | |
+| Ramos 1971 | 2 | 204 (99.0%) | 194 / 206 (94.2%) | |
+| Ramos & Cena 1990 | 2 | 966 (98.5%) | 838 / 981 (85.4%) | 835 |
+| Ramos & Goulet, *Intermediate* | 2 | 1,865 (98.1%) | 1,315 / 1,902 (69.1%) | 1,313 |
+| Ramos & Goulet, *Conversational* | 3 | 645 (99.5%) | 559 / 648 (86.3%) | |
+| Schachter & Otanes 1972 | 3 | 885 (98.1%) | 714 / 902 (79.2%) | |
+| Kroeger 1991 | 4 | 215 (100.0%) | 192 / 215 (89.3%) | |
+| Zamar 2023 | 5 | 498 (99.6%) | 453 / 500 (90.6%) | 452 |
+| Domigpe & Domingo 2012 | 6 | 1,459 (98.3%) | 1,196 / 1,484 (80.6%) | 1,195 |
+| Our own (`unattributed-constructions`) | none | 167 (99.4%) | 168 / 168 | 167 |
+| All | | 7,114 (98.6%) | 5,783 / 7,217 (80.1%) | 5,775 |
 
 How it got there. The corpus grew too, so the rates before #314 are not of the same sentences:
 

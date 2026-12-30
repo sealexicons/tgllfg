@@ -9,7 +9,7 @@
 import pytest
 
 from tgllfg.cli.main import main
-from tgllfg.core.pipeline import parse_text
+from tgllfg.core.pipeline import parse_text, unknown_words
 
 
 def _left_out(text: str) -> list[object]:
@@ -40,6 +40,23 @@ def test_nothing_is_left_out(text: str) -> None:
 
 def test_both_halves_of_a_split_sentence_count() -> None:
     assert _left_out("Kumain blorpe ang bata: umalis drimpo si Ben.") == ["blorpe", "drimpo"]
+
+
+@pytest.mark.parametrize(
+    ("text", "unknown"),
+    [
+        ("Kumain ang bata.", []),
+        ("Kumain ang bata blorpe.", ["blorpe"]),
+        ("Kumain si Blorpe.", []),
+        # The capital of a first word doesn't show that it is a name.
+        ("Blorpe ang pangalan niya.", ["blorpe"]),
+        # Neither of these has a parse.
+        ("Ng ang ng sa.", []),
+        ("Ng drimpo ang blorpe ng sa.", ["drimpo", "blorpe"]),
+    ],
+)
+def test_unknown_words_are_found_without_a_parse(text: str, unknown: list[str]) -> None:
+    assert unknown_words(text) == unknown
 
 
 def test_the_command_line_shows_it(capsys: pytest.CaptureFixture[str]) -> None:

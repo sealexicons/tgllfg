@@ -62,20 +62,21 @@ _SUCCESS_PREFIX = "parse-success"
 
 
 class Record(NamedTuple):
-    """What the audit found for one sentence. ``left_out`` has the unknown
-    words that its parses do without."""
+    """What the audit found for one sentence. ``unknown`` has the words
+    that the lexicon lacks: those that its parses leave out, or without a
+    parse, those of the sentence (not looked up after a ``parse-error``)."""
 
     wave: str
     source: str
     locator: str
     bucket: str
     text: str
-    left_out: tuple[str, ...] = ()
+    unknown: tuple[str, ...] = ()
 
     @property
     def is_strict(self) -> bool:
         """True if the sentence parses with all of its words."""
-        return is_success(self.bucket) and not self.left_out
+        return is_success(self.bucket) and not self.unknown
 
 
 def default_exemplars_dir() -> Path:
@@ -154,9 +155,11 @@ def _parse_one(task: tuple[str, str, str, str]) -> Record:
 
     ``task`` is ``(wave_id, source, locator, text)``.
     """
+    from tgllfg.core.pipeline import unknown_words
+
     wave_id, source, locator, text = task
     parse_fn = _get_parse_fn()
-    left_out: tuple[str, ...] = ()
+    unknown: tuple[str, ...] = ()
     signal.signal(signal.SIGALRM, _alarm)
     signal.alarm(TIMEOUT_S)
     try:
@@ -165,7 +168,7 @@ def _parse_one(task: tuple[str, str, str, str]) -> Record:
         if r.parses:
             bucket = "parse-success-1" if len(r.parses) == 1 else "parse-success-N"
             # The same for all parses of a sentence.
-            left_out = tuple(
+            unknown = tuple(
                 str(d.detail["word"])
                 for d in r.parses[0][3]
                 if d.kind == "word-left-out"
@@ -180,7 +183,9 @@ def _parse_one(task: tuple[str, str, str, str]) -> Record:
     except Exception:
         bucket = "parse-error"
         signal.alarm(0)
-    return Record(wave_id, source, locator, bucket, text, left_out)
+    if not is_success(bucket) and bucket != "parse-error":
+        unknown = tuple(unknown_words(text))
+    return Record(wave_id, source, locator, bucket, text, unknown)
 
 
 def load_tasks(
@@ -349,8 +354,8 @@ def write_results(
                     "bucket": r.bucket,
                     "text": r.text,
                 }
-                if r.left_out:
-                    row["left_out"] = r.left_out
+                if r.unknown:
+                    row["unknown"] = r.unknown
                 f.write(json.dumps(row, ensure_ascii=False) + "\n")
         os.replace(tmp_out, out)
         written.append(out)
@@ -384,7 +389,7 @@ def load_results_dir(exemplars_dir: Path | None = None) -> dict[str, list[Record
                         rec.get("locator", ""),
                         rec["bucket"],
                         rec.get("text", ""),
-                        tuple(rec.get("left_out", ())),
+                        tuple(rec.get("unknown", ())),
                     )
                 )
         by_wave[wave_id] = records
@@ -555,16 +560,20 @@ def format_summary(run: AuditRun) -> str:
     """Human per-wave + grand-total summary of a run. A wave with
     sentences that need curating also shows how many of those parse, and
     one with parses that leave out an unknown word how many don't
-    (``strict``). Those sentences are listed at the end."""
+    (``strict``). Those sentences are listed at the end. ``words known``
+    counts the sentences without an unknown word, parsed or not."""
     marked = {(c.wave, c.source, c.locator, c.text) for c in run.curating}
     lines = [f"workers={run.n_workers}  tasks={run.n_tasks}"]
     grand_ok = 0
     grand_total = 0
+    grand_known = 0
     incomplete: list[Record] = []
     for wave_id, ok, total, timeouts in wave_summary(run.by_wave):
         pct = 100.0 * ok / total if total else 0.0
+        known = sum(not r.unknown for r in run.by_wave[wave_id])
         lines.append(
-            f"  {wave_id:<32}: {ok:>4}/{total:>4} ({pct:5.2f}%)  timeout={timeouts}"
+            f"  {wave_id:<32}: {ok:>4}/{total:>4} ({pct:5.2f}%)"
+            f"  timeout={timeouts}  words known={known}"
         )
         buckets = [
             r.bucket
@@ -581,15 +590,17 @@ def format_summary(run: AuditRun) -> str:
             incomplete += left
         grand_ok += ok
         grand_total += total
+        grand_known += known
     for name, n in (
         ("XWAVE TOTAL", grand_ok),
         ("STRICT TOTAL", grand_ok - len(incomplete)),
+        ("ALL WORDS KNOWN", grand_known),
     ):
         pct = 100.0 * n / grand_total if grand_total else 0.0
         lines.append(f"  {name:<32}: {n:>4}/{grand_total:>4} ({pct:5.2f}%)")
     if incomplete:
         lines.append(f"  parsed with an unknown word left out: {len(incomplete)}")
-        lines += [f"    {r.wave} {r.locator}: {', '.join(r.left_out)}" for r in incomplete]
+        lines += [f"    {r.wave} {r.locator}: {', '.join(r.unknown)}" for r in incomplete]
     lines.append(f"  elapsed: {run.elapsed_s:.1f}s")
     return "\n".join(lines)
 

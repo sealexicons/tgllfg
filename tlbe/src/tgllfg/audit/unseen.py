@@ -89,12 +89,14 @@ def find_unseen(sentences: Iterable[UnseenSentence], text: str) -> list[str]:
 class UnseenRun:
     """Counts by group: ``parsed`` has the sentences that parse and all
     of them, ``strict`` those that parse without leaving out an unknown
-    word, ``correct`` the figures of the judgements, ``wrong`` the
+    word, ``known`` those without an unknown word, parsed or not,
+    ``correct`` the figures of the judgements, ``wrong`` the
     kinds of error, and ``unchanged`` the parses judged right that are
     still the same, and all of those."""
 
     parsed: dict[str, tuple[int, int]] = field(default_factory=dict)
     strict: dict[str, int] = field(default_factory=dict)
+    known: dict[str, int] = field(default_factory=dict)
     correct: dict[str, dict[str, Figures]] = field(default_factory=dict)
     wrong: dict[str, Counter[str]] = field(default_factory=dict)
     unchanged: dict[str, tuple[int, int]] = field(default_factory=dict)
@@ -115,6 +117,7 @@ def run_unseen(
         found = [r for r in records if r.wave == group]
         run.parsed[group] = sum(is_success(r.bucket) for r in found), len(found)
         run.strict[group] = sum(r.is_strict for r in found)
+        run.known[group] = sum(not r.unknown for r in found)
         members = [j for j in judged if j.wave == group]
         if not members:
             continue
@@ -132,10 +135,11 @@ def format_unseen(run: UnseenRun) -> str:
     """The counts as text, with their 95% intervals."""
     lines = []
     for group, (ok, n) in run.parsed.items():
-        strict = run.strict[group]
+        strict, known = run.strict[group], run.known[group]
         lines.append(
             f"{group}: parsed {ok} of {n}, {share(ok, n)};"
-            f" strict {strict} of {n}, {share(strict, n)}"
+            f" strict {strict} of {n}, {share(strict, n)};"
+            f" all words known {known} of {n}, {share(known, n)}"
         )
         if group not in run.correct:
             continue
