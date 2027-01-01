@@ -26,6 +26,7 @@ tlbe/
 tlfe/src/         views/ (c-/f-/a-structure …), api/ (hooks over generated client/)
 review/           app in which fluent speakers check the readings; a uv project of its own
   src/tgllfg_review/  web.py (pages), store.py (the only database code), cli.py (`tgllfg-review`)
+  Dockerfile, DEPLOY.md  its image, and how to run it on Google Cloud
 docs/             project instructions indexed by .claude/CLAUDE.md; adr/ (decisions); agents/ (skill config)
 deploy/           config for the compose.yaml dev stack
 openapi.json      committed API contract

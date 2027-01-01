@@ -36,6 +36,10 @@ Open the link that it prints. To try it on a phone in the same network, start th
 
 Git ignores the questions, the database and exported answers. Delete `review.db` to start again.
 
+## Put it on the web
+
+[`DEPLOY.md`](DEPLOY.md) has the steps for Google Cloud, what it costs, and how to remove everything.
+
 ## Commands
 
 | Command | What it does |

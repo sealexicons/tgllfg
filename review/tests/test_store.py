@@ -4,27 +4,11 @@
 """Both stores have to do the same, so the same tests run on both."""
 
 import uuid
-from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
 
 from tgllfg_review.store import FileStore, FirestoreStore, Store, open_store
-
-EMULATOR = "gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators"
-
-
-@pytest.fixture(scope="session")
-def emulator() -> Iterator[str]:
-    from testcontainers.core.container import DockerContainer
-    from testcontainers.core.wait_strategies import LogMessageWaitStrategy
-
-    command = "gcloud emulators firestore start --host-port=0.0.0.0:8080"
-    container = DockerContainer(EMULATOR).with_command(command).with_exposed_ports(8080)
-    container.waiting_for(LogMessageWaitStrategy("Dev App Server is now running"))
-    with container:
-        yield f"{container.get_container_host_ip()}:{container.get_exposed_port(8080)}"
-
 
 @pytest.fixture(params=["file", pytest.param("firestore", marks=pytest.mark.firestore)])
 def store(

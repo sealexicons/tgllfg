@@ -76,6 +76,8 @@ in [definitions.md](../../tlbe/docs/definitions.md).
 - [ADR-0023](0023-monorepo.md): Backend and inspector share one repository
 - [ADR-0024](0024-ship-container-images.md): The project ships container images, not a
   Python package
+- [ADR-0034](0034-review-app-on-google-cloud.md): The review app runs on Google Cloud, with
+  Firestore
 - [ADR-0025](0025-audit-instead-of-gold-evaluation.md): A corpus audit guards coverage
   instead of gold-standard scoring
 - [ADR-0033](0033-judged-sample-measures-correctness.md): A judged random sample measures

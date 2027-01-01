@@ -1,14 +1,30 @@
 # Copyright (c) 2025-2026 G & R Associates LLC
 # SPDX-License-Identifier: MIT OR Apache-2.0
 
-"""Questions to test with. They have the form that
-``tgllfg audit questions`` writes."""
+"""What several test modules need."""
+
+from collections.abc import Iterator
 
 import pytest
+
+EMULATOR = "gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators"
+
+
+@pytest.fixture(scope="session")
+def emulator() -> Iterator[str]:
+    from testcontainers.core.container import DockerContainer
+    from testcontainers.core.wait_strategies import LogMessageWaitStrategy
+
+    command = "gcloud emulators firestore start --host-port=0.0.0.0:8080"
+    container = DockerContainer(EMULATOR).with_command(command).with_exposed_ports(8080)
+    container.waiting_for(LogMessageWaitStrategy("Dev App Server is now running"))
+    with container:
+        yield f"{container.get_container_host_ip()}:{container.get_exposed_port(8080)}"
 
 
 @pytest.fixture
 def questions() -> dict:
+    """They have the form that ``tgllfg audit questions`` writes."""
     return {
         "format": 1,
         "questions": [
