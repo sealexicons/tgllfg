@@ -1,0 +1,39 @@
+{# Copyright (c) 2025-2026 G & R Associates LLC
+   SPDX-License-Identifier: MIT OR Apache-2.0 #}
+{% extends "base.html" %}
+{% block main %}
+<h1>What do these Tagalog sentences mean?</h1>
+{% if next is none %}
+<p class="thanks">Thank you! You have answered all the questions. You can still change any answer below.</p>
+{% else %}
+<p>You will see {{ total }} short sentences, one at a time. For each, please tell us whether it sounds
+natural and what it can mean. There are no trick questions, and you need no grammar terms.</p>
+{% endif %}
+<ul>
+<li><strong>Choose everything that fits.</strong> There can be more than one right answer.</li>
+<li><strong>"He", "him" and "his" also stand for "she" and "her"</strong>, because Tagalog doesn't
+distinguish them.</li>
+<li>In some sentences, A and B are two people in a textbook's dialogue.</li>
+<li>Please answer from your own sense of the language, without asking others or looking things up.
+"Not sure" is a useful answer too.</li>
+<li><strong>You can stop at any time.</strong> Your answers are saved after each sentence. Open the same
+link again to go on.</li>
+<li>The link is only for you, so please don't pass it on.</li>
+</ul>
+<p class="progress"><progress value="{{ done | sum }}" max="{{ total }}"></progress>
+{{ done | sum }} of {{ total }} answered</p>
+{% if next is not none %}
+<p><a class="button" href="{{ home }}/{{ next }}">{{ "Continue" if done | sum else "Start" }}</a></p>
+{% endif %}
+{% if done | sum %}
+<details{% if next is none %} open{% endif %}>
+<summary>Go to a sentence</summary>
+<ol class="numbers">
+{% for d in done %}
+<li><a href="{{ home }}/{{ loop.index }}"{% if d %} class="done"{% endif %}>{{ loop.index }}<span
+class="hidden">{{ ", answered" if d }}</span></a></li>
+{% endfor %}
+</ol>
+</details>
+{% endif %}
+{% endblock %}

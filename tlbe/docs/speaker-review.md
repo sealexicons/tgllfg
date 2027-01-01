@@ -31,11 +31,14 @@ same text and help to understand it.
 | Does it sound natural? | Yes, a bit odd, no, not sure |
 | What can it mean? Choose all that fit. | Two to four meanings in English, "Something else", "Not sure" |
 | For some sentences: *What does "sa bahay" tell you?* | Two to four answers, "Something else", "Not sure" |
-| A comment | Never required |
+| A comment | Never required, at most 1,000 characters |
 
 They are told at the start that "he", "him" and "his" also stand for "she" and "her", because
 Tagalog doesn't distinguish them, that there can be more than one right answer, and that A and B in
-some sentences are two people in a textbook's dialogue.
+some sentences are two people in a textbook's dialogue. They are asked to answer from their own sense
+of the language, without asking others or looking things up.
+
+The app that asks them is in [`review/`](../../review/README.md).
 
 **Why all that fit:** many sentences have two meanings. If only one could be chosen, a speaker who
 sees both would seem to contradict the other.

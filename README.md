@@ -6,15 +6,17 @@ SPDX-License-Identifier: MIT OR Apache-2.0
 # tgllfg — monorepo
 
 A prototype LFG (Lexical-Functional Grammar) parser for Tagalog, plus
-its web inspector. Two top-level trees:
+its web inspector. The top-level trees:
 
 - **[`tlbe/`](tlbe/)** — *Tagalog LFG BackEnd*: the Python parser
   (lexicon → morphology → chart parser → unifier → LMT) and the
   `tgllfg` CLI. See [`tlbe/README.md`](tlbe/README.md).
 - **[`tlfe/`](tlfe/)** — *Tagalog LFG FrontEnd*: the web inspector
   (Vite + React). See [`tlfe/README.md`](tlfe/README.md).
+- **[`review/`](review/)** — a small web app in which fluent speakers
+  check the parser's readings. See [`review/README.md`](review/README.md).
 
-The top level holds material that belongs to neither tree — the local dev
+The top level holds material that belongs to none of them — the local dev
 stack (`compose.yaml`, `Dockerfile.tlbe` / `Dockerfile.tlfe`, `deploy/`,
 `.env.template`), the committed `openapi.json` API contract, CI
 configuration, and the project licenses.

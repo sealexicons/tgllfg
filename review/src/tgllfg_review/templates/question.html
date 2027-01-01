@@ -1,0 +1,54 @@
+{# Copyright (c) 2025-2026 G & R Associates LLC
+   SPDX-License-Identifier: MIT OR Apache-2.0 #}
+{% extends "base.html" %}
+
+{% macro problem(field) %}
+{% if field in wrong %}<p class="wrong">{{ wrong[field] }}</p>{% endif %}
+{% endmacro %}
+
+{% macro option(type, field, value, text) %}
+<label><input type="{{ type }}" name="{{ field }}" value="{{ value }}"
+{%- if value == answer[field] or (type == "checkbox" and value in answer[field]) %} checked{% endif %}>
+<span>{{ text }}</span></label>
+{% endmacro %}
+
+{% macro all_that_fit(field, ask, choices) %}
+<fieldset>
+<legend>{{ ask }} <small>Choose all that fit.</small></legend>
+{{ problem(field) }}
+{% for c in choices %}{{ option("checkbox", field, c.id, c.english) }}{% endfor %}
+{{ option("checkbox", field, SOMETHING_ELSE, "Something else") }}
+{{ option("checkbox", field, NOT_SURE, "Not sure") }}
+</fieldset>
+{% endmacro %}
+
+{% block main %}
+<p class="progress">Sentence {{ number }} of {{ total }}</p>
+<div class="sentence" lang="tl">
+{% for line in question.before %}<p class="around">{{ line }}</p>{% endfor %}
+<h1>{{ question.text }}</h1>
+{% for line in question.after %}<p class="around">{{ line }}</p>{% endfor %}
+</div>
+{% if wrong %}
+<p class="wrong" role="alert">This answer isn't saved yet. Please complete it, or
+<a href="{{ home }}">leave it without saving</a>.</p>
+{% endif %}
+<form method="post" action="{{ home }}/{{ number }}">
+<fieldset class="short">
+<legend>Does it sound natural?</legend>
+{{ problem("natural") }}
+{% for value, text in NATURAL.items() %}{{ option("radio", "natural", value, text) }}{% endfor %}
+</fieldset>
+{{ all_that_fit("meaning", "What can it mean?", question.meaning) }}
+{% if question.goes %}{{ all_that_fit("goes", question.goes.ask, question.goes.choices) }}{% endif %}
+<label class="comment">Comment <small>(only if you like)</small>
+{{ problem("comment") }}
+<textarea name="comment" rows="3" maxlength="{{ LONGEST_COMMENT }}">
+{{ answer.comment }}</textarea></label>
+<div class="buttons">
+<button class="button" name="then" value="next">Save and go on</button>
+{% if number > 1 %}<button name="then" value="back">Back</button>{% endif %}
+<button name="then" value="stop">Stop for now</button>
+</div>
+</form>
+{% endblock %}
