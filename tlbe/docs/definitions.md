@@ -556,6 +556,7 @@ Terms used in the Phase 8/9 audit work (rolled up into `docs/coverage.md` § "Ph
 | Term | Notes |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | judged sample | 200 random audit sentences that parse, each with a reading written down before the parse was seen (#336). Measures how often the first parse is right: [measuring-correctness.md](measuring-correctness.md). |
+| speaker review | Fluent speakers check the readings of the judged sample by choosing what each sentence can mean (#338): [speaker-review.md](speaker-review.md). |
 | unseen sentences | 600 sentences from Tatoeba and Global Voices that were never used for development (#336). They measure coverage and correctness on new text, and only counts are shown: [measuring-correctness.md](measuring-correctness.md#unseen-sentences) |
 | all words known | The share of sentences without a word that the lexicon lacks, parsed or not (#336). An unknown word with a capital counts as known, because it is taken for a name, but not at the start of the sentence: [measuring-correctness.md](measuring-correctness.md#strict-coverage) |
 | strict coverage | The share of sentences that parse with all of their words (#336). The ordinary figure also counts parses that leave out a word the parser doesn't know; those have the diagnostic `word-left-out`: [measuring-correctness.md](measuring-correctness.md#strict-coverage) |

@@ -13,12 +13,13 @@ Subcommands:
 * ``tgllfg parse`` — parse a Tagalog sentence and print its
   c-/f-structure summary. With ``--strict`` it suppresses fragment
   output on full-parse failure (Phase 4 §7.9).
-* ``tgllfg audit run|diff|baseline|curating|sample|correctness|unseen`` — run the
+* ``tgllfg audit run|diff|baseline|curating|sample|correctness|unseen|questions`` — run the
   naturalistic-tier corpus audit, diff a run against the checked-in
   baseline (exit 1 on regression — the CI gate), (re)write that
   baseline (Phase 12.F), list the sentences whose reading is
   doubtful, draw a random sample to judge, count how many judged
-  sentences are parsed correctly, or count how many unseen ones are.
+  sentences are parsed correctly, count how many unseen ones are, or
+  write the questions for fluent speakers.
 * ``tgllfg docs grammar`` — (re)generate ``docs/grammar.md`` from the
   cfg rule corpus; ``--check`` verifies it is in sync (exit 1 on
   drift) instead of writing (Phase 12.final).
@@ -163,6 +164,11 @@ def _build_parser() -> argparse.ArgumentParser:
         "unseen", help="how the parser does on the unseen sentences (counts only)"
     )
     _add_workers(a_unseen)
+
+    a_questions = audit_sub.add_parser(
+        "questions", help="write the questions with which fluent speakers check the readings"
+    )
+    a_questions.add_argument("--out", required=True, help="the JSON file to write")
 
     a_diff = audit_sub.add_parser(
         "diff", help="diff current parses against a baseline; exit 1 on regression"
@@ -427,6 +433,19 @@ def _cmd_audit_unseen(args: argparse.Namespace) -> None:
     sys.stdout.write(format_unseen(run) + "\n")
 
 
+def _cmd_audit_questions(args: argparse.Namespace) -> None:
+    """Write the questions for fluent speakers."""
+    from tgllfg.audit.correctness import default_judgements_path, load_judgements
+    from tgllfg.audit.review import build_questions, default_choices_path, load_choices
+
+    questions = build_questions(
+        load_judgements(default_judgements_path()), load_choices(default_choices_path())
+    )
+    text = json.dumps(questions, ensure_ascii=False, indent=1) + "\n"
+    Path(args.out).write_text(text, encoding="utf-8")
+    sys.stdout.write(f"{len(questions['questions'])} questions written to {args.out}\n")
+
+
 def _cmd_audit(args: argparse.Namespace) -> None:
     """Phase 12.F: run / diff / (re)baseline the naturalistic-tier audit.
 
@@ -446,6 +465,9 @@ def _cmd_audit(args: argparse.Namespace) -> None:
         return
     if args.audit_cmd == "unseen":
         _cmd_audit_unseen(args)
+        return
+    if args.audit_cmd == "questions":
+        _cmd_audit_questions(args)
         return
 
     from tgllfg.audit import (
