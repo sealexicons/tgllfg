@@ -175,6 +175,13 @@ def test_answers_survive_the_file(tmp_path: Path) -> None:
         ({"goes": []}, "goes"),
         ({"speaker": "Ana Cruz"}, "speaker"),
         ({"at": "yesterday"}, "time"),
+        ({"speaker": 1}, "speaker"),
+        ({"question": ["0000000000"]}, "question"),
+        ({"at": 20270105}, "at"),
+        ({"meaning": "else"}, "meaning"),
+        ({"goes": [1]}, "goes"),
+        ({"comment": 5}, "comment"),
+        ({"comment": "a" * 1001}, "comment"),
     ],
 )
 def test_malformed_answers_are_rejected(change: dict, message: str) -> None:

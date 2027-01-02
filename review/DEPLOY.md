@@ -7,7 +7,8 @@ SPDX-License-Identifier: MIT OR Apache-2.0
 
 The app runs on Cloud Run and keeps its data in Firestore.
 [ADR-0034](../docs/adr/0034-review-app-on-google-cloud.md) says why. Prices and commands were looked up
-on 2027-01-01. The steps haven't been carried out on a real project yet.
+on 2027-01-01, and the steps up to the first answers were carried out on a real project the same day.
+"Remove everything" hasn't been tried.
 
 Keep the project's ID, the address of the app and the links out of this repository.
 
@@ -71,11 +72,20 @@ gcloud services enable run.googleapis.com cloudbuild.googleapis.com \
 
 **4. Set the alert and the cap** in the console, under Billing, "Budgets & alerts". Make two budgets:
 
-- An **alert** for this project and all services: $5 a month, with e-mails at 20%, 50% and 100%, and at
-  100% of the forecast.
-- A **spending cap** (enforcement "Spend cap") for this project and the service Cloud Run: $5 a month.
+- An **alert** ("Alerts only") for all services: $5 a month. It sends e-mails at 50%, 90% and 100% unless
+  you change that. It covers all projects of the billing account unless you choose this one.
+- A **spending cap** ("Spend cap enforcement") for this project and the service Cloud Run: $5 a month.
+  A cap is always for one project, one service and one month, and its e-mails come at 50%, 80% and 100%.
   It counts use before the free amounts are taken off, and it isn't available for other services that the
-  app uses.
+  app uses. Google advises setting it slightly lower than what you are ready to pay.
+
+To check both from the command line, look for `spendCap` with `CONFIGURED` in the output. `gcloud beta`
+doesn't show the cap.
+
+```bash
+gcloud services enable billingbudgets.googleapis.com
+gcloud billing budgets list --billing-account=<account ID>
+```
 
 **5. Make the database.** Its location can't be changed later.
 
@@ -126,6 +136,8 @@ gcloud run deploy review --source . --region "$REGION" \
   the pages.
 - The first time, `gcloud` asks whether it may make a place for the images. Say yes.
 - If nobody has used the app for a while, the first page takes some seconds.
+- The app gets two addresses, and both work. The one that `gcloud` prints at the end has the project's
+  number in it. The one below doesn't, so use it for the links.
 
 Check that it runs. This prints `{"status":"ok"}`:
 
@@ -145,7 +157,7 @@ export REVIEW_STORE=firestore
 uv run tgllfg-review link A
 ```
 
-Open the link on your phone and try it before you send it to anyone. Then check that step 7 works. This
+Open the link on your phone or laptop and try it before you send it to anyone. Then check that step 7 works. This
 must print nothing:
 
 ```bash
@@ -153,7 +165,7 @@ gcloud logging read 'LOG_ID("run.googleapis.com/requests")' --limit 1
 ```
 
 If you tried it with a letter that a speaker will get, your answers are still there. Use a letter that
-you won't give to anyone, such as `Z`, and leave its lines out of what you commit.
+you won't give to anyone: `Z`, because `tgllfg audit answers --import` leaves that one out.
 
 `cancel`, `status` and `export` work in the same way. Export now and then: that file is the only backup.
 

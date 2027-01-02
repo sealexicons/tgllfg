@@ -165,6 +165,25 @@ One answer a line, as JSON:
 
 Answers that don't fit the questions are rejected when they are read.
 
+The speakers' answers are in `data/tgl/correctness/speaker-answers.jsonl`. There is no such file until
+somebody has answered.
+
+### From the app to the figures
+
+1. Export the answers from the [app](../../review/README.md#commands).
+2. `tgllfg audit answers --import FILE` checks them and saves them in place of the earlier ones. If one
+   doesn't fit, nothing is saved. Answers of speaker `Z`, a letter for trying out the app, are left out.
+3. Read the comments before you commit the file, and take out names. A later import brings them back,
+   so look at the changes again then.
+4. `tgllfg audit answers` prints the figures under
+   [What is reported](#how-the-answers-count), with 95% intervals. With `--list` it also shows what
+   each speaker said about every sentence that may change the record: those that a speaker contradicts,
+   the doubtful ones, those where a speaker chose `parser` and not `reading`, and those with a comment.
+
+Two speakers are compared in the sentences that both answered. If one of them wasn't sure, the sentence
+is counted apart. This comparison and the count of made-up choices (`other`) are only about the
+meanings, because few sentences ask about a phrase. `--list` shows both questions.
+
 ## Changes to the method
 
 None yet.

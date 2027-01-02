@@ -11,6 +11,7 @@ SPDX-License-Identifier: MIT OR Apache-2.0
 | --- | --- |
 | `audit-sample.jsonl` | 200 audit sentences with their correct readings |
 | `review-choices.jsonl` | the English meanings that fluent speakers choose from, for the same sentences: [speaker-review.md](../../../docs/speaker-review.md) |
+| `speaker-answers.jsonl` | what the speakers answered. Not there until somebody has |
 | `unseen.jsonl` | 600 sentences that were never used for development |
 | `unseen-judgements.jsonl` | the correct readings of those that parsed |
 

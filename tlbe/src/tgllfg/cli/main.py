@@ -13,13 +13,14 @@ Subcommands:
 * ``tgllfg parse`` — parse a Tagalog sentence and print its
   c-/f-structure summary. With ``--strict`` it suppresses fragment
   output on full-parse failure (Phase 4 §7.9).
-* ``tgllfg audit run|diff|baseline|curating|sample|correctness|unseen|questions`` — run the
+* ``tgllfg audit run|diff|baseline|curating|sample|correctness|unseen|questions|answers`` — run the
   naturalistic-tier corpus audit, diff a run against the checked-in
   baseline (exit 1 on regression — the CI gate), (re)write that
   baseline (Phase 12.F), list the sentences whose reading is
   doubtful, draw a random sample to judge, count how many judged
-  sentences are parsed correctly, count how many unseen ones are, or
-  write the questions for fluent speakers.
+  sentences are parsed correctly, count how many unseen ones are,
+  write the questions for fluent speakers, or import and count their
+  answers.
 * ``tgllfg docs grammar`` — (re)generate ``docs/grammar.md`` from the
   cfg rule corpus; ``--check`` verifies it is in sync (exit 1 on
   drift) instead of writing (Phase 12.final).
@@ -169,6 +170,24 @@ def _build_parser() -> argparse.ArgumentParser:
         "questions", help="write the questions with which fluent speakers check the readings"
     )
     a_questions.add_argument("--out", required=True, help="the JSON file to write")
+
+    a_answers = audit_sub.add_parser(
+        "answers", help="how often fluent speakers agree with the readings and with each other"
+    )
+    a_answers.add_argument(
+        "--import",
+        dest="export",
+        metavar="FILE",
+        help="first save the answers that the review app exported, in place of the earlier ones",
+    )
+    a_answers.add_argument(
+        "--list", action="store_true", help="also list the sentences that need another look"
+    )
+    a_answers.add_argument(
+        "--answers",
+        default=None,
+        help="saved answers (default: data/tgl/correctness/speaker-answers.jsonl)",
+    )
 
     a_diff = audit_sub.add_parser(
         "diff", help="diff current parses against a baseline; exit 1 on regression"
@@ -446,6 +465,42 @@ def _cmd_audit_questions(args: argparse.Namespace) -> None:
     sys.stdout.write(f"{len(questions['questions'])} questions written to {args.out}\n")
 
 
+def _cmd_audit_answers(args: argparse.Namespace) -> None:
+    """Import the speakers' answers if asked to, and print what they say."""
+    from tgllfg.audit.answers import (
+        count_answers,
+        default_answers_path,
+        format_counts,
+        import_answers,
+        to_look_at,
+    )
+    from tgllfg.audit.correctness import default_judgements_path, load_judgements
+    from tgllfg.audit.review import (
+        build_questions,
+        default_choices_path,
+        load_answers,
+        load_choices,
+    )
+
+    path = Path(args.answers) if args.answers else default_answers_path()
+    judgements = load_judgements(default_judgements_path())
+    choices = load_choices(default_choices_path())
+    questions = build_questions(judgements, choices)
+    try:
+        if args.export:
+            saved, left_out = import_answers(Path(args.export), path, questions)
+            sys.stdout.write(
+                f"{saved} answers saved to {path}, {left_out} from a trial left out.\n"
+                "Read the comments before you commit them: they can have names in them.\n"
+            )
+        answers = load_answers(path, questions) if path.exists() else []
+    except (OSError, ValueError) as err:
+        sys.exit(f"tgllfg audit answers: {err}")
+    sys.stdout.write(format_counts(count_answers(answers, judgements, choices)) + "\n")
+    if args.list:
+        sys.stdout.write("".join(f"\n{e}\n" for e in to_look_at(answers, judgements, choices)))
+
+
 def _cmd_audit(args: argparse.Namespace) -> None:
     """Phase 12.F: run / diff / (re)baseline the naturalistic-tier audit.
 
@@ -468,6 +523,9 @@ def _cmd_audit(args: argparse.Namespace) -> None:
         return
     if args.audit_cmd == "questions":
         _cmd_audit_questions(args)
+        return
+    if args.audit_cmd == "answers":
+        _cmd_audit_answers(args)
         return
 
     from tgllfg.audit import (

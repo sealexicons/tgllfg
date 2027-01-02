@@ -24,6 +24,7 @@ NATURAL = ("yes", "odd", "no", "unsure")
 # Answers that every list of choices ends with.
 SOMETHING_ELSE = "else"
 NOT_SURE = "unsure"
+MAX_COMMENT = 1000
 
 _SEED = "338"
 # The doubtful sentences are mixed into this many, so that a speaker who
@@ -171,6 +172,17 @@ class Answer:
     comment: str = ""
 
 
+def _check_types(a: Answer) -> None:
+    """The file can have been edited by hand, so any field can be anything."""
+    for name, value in asdict(a).items():
+        if name in ("meaning", "goes"):
+            fits = isinstance(value, list) and all(isinstance(v, str) for v in value)
+        else:
+            fits = isinstance(value, str)
+        if not fits:
+            raise ValueError(f"{name}: {value!r} has the wrong type")
+
+
 def _check_picked(name: str, picked: list[str], choices: list[dict]) -> None:
     allowed = {c["id"] for c in choices} | {SOMETHING_ELSE, NOT_SURE}
     alone = NOT_SURE not in picked or len(picked) == 1
@@ -183,6 +195,9 @@ def check_answers(answers: Iterable[Answer], questions: dict) -> None:
     by_id = {q["id"]: q for q in questions["questions"]}
     seen = set()
     for a in answers:
+        _check_types(a)
+        if len(a.comment) > MAX_COMMENT:
+            raise ValueError(f"comment: longer than {MAX_COMMENT} characters")
         # A letter, so that no name gets into the repository.
         if not re.fullmatch("[A-Z]", a.speaker):
             raise ValueError("a speaker is named by a capital letter")
@@ -207,8 +222,13 @@ def check_answers(answers: Iterable[Answer], questions: dict) -> None:
 
 def load_answers(path: Path, questions: dict) -> list[Answer]:
     """Read the answers, one a line, and check them."""
+    answers = []
     with Path(path).open(encoding="utf-8") as f:
-        answers = [Answer(**json.loads(line)) for line in f]
+        for number, line in enumerate(f, 1):
+            try:
+                answers.append(Answer(**json.loads(line)))
+            except (TypeError, ValueError) as err:
+                raise ValueError(f"line {number}: {err}") from err
     check_answers(answers, questions)
     return answers
 

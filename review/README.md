@@ -52,7 +52,10 @@ Git ignores the questions, the database and exported answers. Delete `review.db`
 
 - **A link is shown only once.** The database has just a fingerprint of it, so that nobody can open the
   pages by reading the database. If a link is lost, make a new one.
-- **Read the comments in an export before you commit it.** They can have names in them.
+- **To count the answers**, run `uv --directory ../tlbe run tgllfg audit answers --import ../review/FILE`.
+  It saves them in the repository and prints how often the speakers agree with the readings and with each
+  other.
+- **Read the comments before you commit the answers.** They can have names in them.
 - **If the questions change**, answers whose choices were reworded no longer count. They are asked again,
   and `export` says how many it left out.
 
