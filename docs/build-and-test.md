@@ -22,6 +22,12 @@ from `tlfe/`.
 | Perf regression gate               | `uv run poe bench`         |              | forest-size count gate              |
 | Markdown lint                      | `markdownlint <files>`     |              | Homebrew binary on PATH, not npx    |
 
+The review app in `review/` has tasks of its own, run with `uv --directory review
+run poe <task>`: `check`, `test` (~1s) and `test-firestore` (needs Docker; ~20s, but
+the first run downloads an image of 1.5 GB). The last one also builds the app's own
+image and tries it. Run all three for a change there. The gates of `tlbe/` don't cover
+it, and it doesn't need them.
+
 - **The final gate is always `test-gate`** for a change to Python or to the
   lexicon data, because it also checks that the database lexicon equals the
   YAML one. It needs Docker. If Docker isn't running, start it; `test-both`

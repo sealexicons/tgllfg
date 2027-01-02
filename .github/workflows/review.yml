@@ -1,0 +1,42 @@
+# Copyright (c) 2025-2026 G & R Associates LLC
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# Review app CI, on every push touching review/. The Firestore tests run only
+# on `main`, like test-postgres in tlbe.yml: they download a large image and
+# are run locally during branch work.
+name: review
+
+on:
+  push:
+    paths:
+      - "review/**"
+      - ".github/workflows/review.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: review
+
+jobs:
+  test:
+    name: check and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v8.2.0 # no moving v8 major tag; node24 full pin
+        with:
+          enable-cache: true
+          cache-dependency-glob: "review/uv.lock"
+      - name: Sync (locked)
+        run: uv sync --locked
+      - name: Check (ruff + mypy + pyright)
+        run: uv run poe check
+      - name: Test
+        run: uv run poe test
+      - name: Test the Firestore store
+        if: github.ref == 'refs/heads/main'
+        run: uv run poe test-firestore

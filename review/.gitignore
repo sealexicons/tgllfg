@@ -1,0 +1,16 @@
+# Copyright (c) 2025-2026 G & R Associates LLC
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+.venv/
+__pycache__/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+
+# Made by `tgllfg audit questions`.
+questions.json
+# The links and the answers of a local trial.
+*.db
+*.db-journal
+# Exported answers may have names in the comments. Read them first.
+*.jsonl

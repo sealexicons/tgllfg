@@ -1,0 +1,13 @@
+# Copyright (c) 2025-2026 G & R Associates LLC
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# Only what the image needs. So no local database or exported answers can get
+# into it. Keep it the same as .gcloudignore.
+/*
+!/Dockerfile
+!/README.md
+!/pyproject.toml
+!/questions.json
+!/src
+!/uv.lock
+**/__pycache__

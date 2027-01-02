@@ -86,8 +86,8 @@ alike.
    make, because it is the same model.
 5. **Only then compare with the parse.** After that, a reading changes only with a cited source, and
    the record says so.
-6. **A fluent speaker checks** all doubtful readings and a random part of the clear ones. This step
-   is still to come.
+6. **Fluent speakers check** all doubtful readings and a random part of the clear ones.
+   [speaker-review.md](speaker-review.md) says how. This step is still to come.
 
 ### Kinds of evidence
 

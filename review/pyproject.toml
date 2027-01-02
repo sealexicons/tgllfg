@@ -1,0 +1,65 @@
+# Copyright (c) 2025-2026 G & R Associates LLC
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# The review app is a project of its own, so that the parser doesn't need
+# Google's packages and the app doesn't need the parser.
+
+[project]
+name = "tgllfg-review"
+version = "0.1.0"
+description = "Web app in which fluent speakers of Tagalog check the parser's readings"
+readme = "README.md"
+requires-python = ">=3.14"
+license = { text = "MIT OR Apache-2.0" }
+dependencies = [
+  "fastapi>=0.168.3",
+  "google-cloud-firestore>=2.20",
+  "jinja2>=3.1",
+  "python-multipart>=0.0.20",
+  "uvicorn>=0.58.0",
+]
+
+[project.scripts]
+tgllfg-review = "tgllfg_review.cli:main"
+
+[dependency-groups]
+dev = [
+  "httpx2>=2.18.1",
+  "mypy>=1.0.0",
+  "poethepoet>=0.24",
+  "pyright>=1.1",
+  "pytest",
+  "ruff",
+  "testcontainers>=4.0",
+]
+
+[tool.poe.tasks]
+check = { shell = "ruff check . && mypy src tests && pyright" }
+test = "pytest -m 'not firestore'"
+# Needs Docker: runs the same tests of the store against Google's emulator.
+test-firestore = "pytest -m firestore"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]
+
+[tool.mypy]
+check_untyped_defs = true
+
+[[tool.mypy.overrides]]
+module = ["google.cloud.*", "testcontainers.*"]
+ignore_missing_imports = true
+
+[tool.pyright]
+include = ["src", "tests"]
+venvPath = "."
+venv = ".venv"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+  "firestore: tests that need Docker, for Google's Firestore emulator",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

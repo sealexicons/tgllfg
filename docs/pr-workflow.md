@@ -119,7 +119,11 @@ Part of every PR crank, decided from the merged diff without asking:
 | Backend code or dependencies, `Dockerfile.tlbe`       | `tlbe`  | no               |
 | Lexicon YAML, seeding, database models or a migration | `tlbe`  | yes              |
 | Frontend code or dependencies, `Dockerfile.tlfe`      | `tlfe`  | no               |
+| Review app (`review/`)                                | none    | no               |
 | Only docs, tests or plans                             | none    | no               |
+
+The review app isn't part of the stack. If it or its questions changed, ask the
+user whether to deploy it again (`review/DEPLOY.md`).
 
 If nothing needs a rebuild, stop here. Otherwise, from the updated `main`:
 
